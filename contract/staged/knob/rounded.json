@@ -1,0 +1,1 @@
+{"id":"knob","family":"rounded","author":"Zudo Icons contributors","origin":"Original media artwork for Zudo Icons","license":"MIT","nodes":[{"kind":"path","d":[["M",6,20],["A",10,10,0,1,1,18,20],["M",12,13],["L",8,7]],"fill":"none","stroke":"ink","stroke-width":2.7,"stroke-linejoin":"round","stroke-linecap":"round"},{"kind":"circle","cx":12,"cy":13,"r":3.2,"fill":"ink"}]}
