@@ -7,6 +7,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from staged import inspect
 from generate import CONTRACT, FAMILIES, ROOT, audit, catalog, load_art, promote, read_json, svg, validate
 
 
@@ -37,6 +38,28 @@ class Admission(unittest.TestCase):
                 audit({'test/invalid': svg(nodes)})
         with self.assertRaises(subprocess.CalledProcessError):
             audit({'a/x': svg([dot]), 'b/y': svg([dot])})
+
+    def test_ownership(self):
+        subjects = catalog()
+        key = next(k for k, row in subjects.items() if row['batch'] == '01')
+        with tempfile.TemporaryDirectory() as tmp:
+            directory = Path(tmp) / key
+            directory.mkdir()
+            with self.assertRaises(AssertionError):
+                inspect(directory, subjects, '02', {})
+            with self.assertRaises(AssertionError):
+                inspect(directory, subjects, '01', {})
+            for family in FAMILIES:
+                node = dict(kind='circle', cx=12, cy=12, r=1,
+                            fill='hue' if family == 'prism' else 'ink')
+                cell = dict(family=family, id=key, author='test', origin='fixture',
+                            license='MIT', nodes=[node])
+                (directory / (family + '.json')).write_text(json.dumps(cell))
+            cells = {}
+            inspect(directory, subjects, '01', cells)
+            self.assertEqual(len(cells), 10)
+            with self.assertRaises(AssertionError):
+                inspect(directory, subjects, '01', cells)
 
     def test_search(self):
         subjects = catalog()
