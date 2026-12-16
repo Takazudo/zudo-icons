@@ -73,7 +73,10 @@ def composite(color, surface, alpha):
 
 
 def design():
-    data = read_json((CONTRACT / 'design.json').read_text('utf8'))
+    source = (CONTRACT / 'design.json').read_bytes()
+    data = read_json(source)
+    # Preserve the actual hue assigned to each slot, even if two hues pass contrast.
+    assert hashlib.sha256(source).hexdigest() == '999e38345ab63dd7b943624bf57f46532c88478ea26a5b8ea0cb18da406b4d90'
     assert list(data['families']) == FAMILIES and data['viewBox'] == [0, 0, 24, 24]
     assert data['sizes'] == [14, 16, 18, 24, 32]
     assert len(data['prism']) == 6

@@ -22,7 +22,7 @@ The last four use a centered 22/24 inset (stored scale 0.91666667, translated by
 
 **Shared contours need an explicit decision.** The candidate matrix has no two subjects with identical alpha in the same family. Between families, Duotone and Prism `team` have exactly the same two-person alpha mask, including the 45% second figure. Retain this one proposed exception for continuity of the small people symbol, subject to independent approval. If declined, redraw Prism before promotion. Never rely on the hue to communicate which subject is assigned.
 
-Ignoring both paint and opacity also groups Copper/Duotone `pattern`, Solid/Prism `kanban`, `mind-map`, `pattern` and Solid with the two `team` variants. Retain these common arrangements provisionally because their differentiated layers or spot rhythm survive ordinary rendering. Treat them as a bounded baseline, not a way to grow a family. Recheck in mono. A new exact match or a new differing-ID lookalike blocks promotion until redrawn or explicitly justified.
+Ignoring both paint and opacity also groups Copper/Duotone `pattern`, Solid/Prism `kanban`, `mind-map`, `pattern` and Solid with the two `team` variants. Retain these common arrangements provisionally because their differentiated layers or spot rhythm survive ordinary rendering. Limit these exceptions to the seed set. Recheck in mono. A new exact match or a new differing-ID lookalike blocks promotion until redrawn or explicitly justified.
 
 ## Optical rules
 
