@@ -1,0 +1,1 @@
+{"id":"map","family":"chisel","author":"Zudo Icons contributors (Codex)","origin":"Original navigation drawing for #6","license":"MIT","nodes":[{"kind":"path","d":[["M",2,7],["L",5,4],["H",7],["V",18],["L",2,21],["Z"],["M",9,3],["L",15,6],["V",21],["L",9,18],["Z"],["M",17,6],["L",22,3],["V",17],["L",19,20],["H",17],["Z"]],"fill":"ink","fill-rule":"evenodd"}]}

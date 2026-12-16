@@ -1,0 +1,1 @@
+{"id":"clock","family":"rounded","author":"Zudo Icons contributors (Codex)","origin":"Original navigation drawing for #6","license":"MIT","nodes":[{"kind":"path","d":[["M",2.25,12],["a",9.75,9.75,0,1,0,19.5,0],["a",9.75,9.75,0,1,0,-19.5,0],["Z"],["M",12,6],["V",12],["L",17,12]],"fill":"none","stroke":"ink","stroke-width":2,"stroke-linecap":"round","stroke-linejoin":"round"}]}
