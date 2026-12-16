@@ -1,0 +1,282 @@
+import assert from "node:assert/strict";
+import { readFileSync, statSync, existsSync } from "node:fs";
+import { createServer } from "node:http";
+import { chromium } from "playwright";
+import ts from "typescript";
+import { design } from "../dist/metadata.js";
+import { resolve } from "../dist/build.js";
+const root = "evidence/site";
+function guard(source) {
+  const tree = ts.createSourceFile("client.js", source, ts.ScriptTarget.Latest);
+  function visit(n) {
+    assert(
+      !ts.isImportDeclaration(n) &&
+        n.kind !== ts.SyntaxKind.ImportKeyword &&
+        !ts.isExportDeclaration(n) &&
+        !(ts.isIdentifier(n) && n.text === "require"),
+      "client must be import-free",
+    );
+    ts.forEachChild(n, visit);
+  }
+  visit(tree);
+}
+guard(readFileSync(root + "/client.js", "utf8"));
+for (const bad of [
+  'import {resolve as r} from "@takazudo/zudo-icons/build"',
+  "import(path)",
+  'import "./proxy.js"',
+])
+  assert.throws(() => guard(bad), /import-free/);
+assert.deepEqual(await resolve({ enabled: false }), []);
+assert.equal(
+  (
+    await resolve({
+      enabled: true,
+      family: "rounded",
+      ids: ["rocket", "rocket", "components", "book-open"],
+    })
+  ).length,
+  3,
+);
+const hits = [];
+const server = createServer((req, res) => {
+  const path = new URL(req.url, "http://localhost").pathname.replace(
+    /^\/demo\//,
+    "/",
+  );
+  hits.push(path);
+  const file = root + path + (path.endsWith("/") ? "index.html" : "");
+  if (!existsSync(file) || !statSync(file).isFile()) {
+    res.writeHead(404);
+    res.end();
+    return;
+  }
+  res.writeHead(200, {
+    "Content-Type":
+      { js: "text/javascript", css: "text/css", svg: "image/svg+xml" }[
+        file.split(".").pop()
+      ] || "text/html; charset=utf-8",
+    "Cache-Control": "max-age=600",
+    "Content-Security-Policy": "default-src 'self'; object-src 'none'",
+  });
+  res.end(readFileSync(file));
+});
+await new Promise((r) => server.listen(0, "127.0.0.1", r));
+const base = "http://127.0.0.1:" + server.address().port + "/",
+  url = base + "demo/";
+const browser = await chromium.launch();
+const failures = [];
+try {
+  const plain = await browser.newPage({ javaScriptEnabled: false });
+  let total = 0;
+  for (const lang of ["", "ja/"])
+    for (const fam of Object.keys(design.families)) {
+      const path = lang + "browse/" + fam + "/";
+      await plain.goto(url + path);
+      const links = await plain
+        .locator("li a")
+        .evaluateAll((as) => as.map((a) => a.hash));
+      assert.equal(links.length, 15);
+      const destinations = await plain
+        .locator("article")
+        .evaluateAll((list) =>
+          list.map((el) => Array.from(el.querySelectorAll("a"), (a) => a.href)),
+        );
+      for (const [i, hash] of links.entries()) {
+        for (const k of Object.keys(design.families))
+          assert(
+            destinations[i].includes(url + lang + "browse/" + k + "/" + hash),
+          );
+        assert(
+          destinations[i].includes(
+            url + (lang ? "" : "ja/") + "browse/" + fam + "/" + hash,
+          ),
+        );
+      }
+      for (const hash of links) {
+        await plain.goto(url + path + hash);
+        assert.equal(await plain.locator(hash).count(), 1);
+        assert.equal(
+          await plain
+            .locator("article:has(" + hash + ') a[href$="' + hash + '"]')
+            .count(),
+          12,
+        );
+        total++;
+      }
+    }
+  console.log("direct script-free subjects", total);
+  const p = await browser.newPage();
+  p.on("pageerror", (e) => failures.push(String(e)));
+  p.on("console", (m) => {
+    if (m.text().includes("Content Security Policy")) failures.push(m.text());
+  });
+  const paths = [];
+  p.on("request", (r) => paths.push(r.url().slice(url.length)));
+  const start = url + "browse/prism/";
+  hits.length = 0;
+  await p.goto(start + "#icon-rocket");
+  console.log("cold", hits.splice(0));
+  await p.reload();
+  console.log("warm", hits.splice(0));
+  assert.deepEqual(
+    [...new Set(paths)],
+    ["browse/prism/", "style.css", "colors.css", "client.js"],
+  );
+  p.setDefaultTimeout(4000);
+  for (const lang of ["", "ja/"])
+    for (const mode of ["light", "dark"]) {
+      await p.goto("about:blank");
+      await p.emulateMedia({ colorScheme: mode });
+      await p.goto(url + lang + "browse/prism/#icon-rocket");
+      await p.evaluate(() => document.fonts.ready);
+      const ratios = await p.evaluate(() => {
+        function lum(rgb) {
+          const channels = rgb
+            .match(/[0-9]+/g)
+            .map((x) => x / 255)
+            .map((x) =>
+              x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4,
+            );
+          return channels.reduce(
+            (a, b, i) => a + b * [0.2126, 0.7152, 0.0722][i],
+            0,
+          );
+        }
+        return [
+          "input[type=search]",
+          "article:not([hidden])",
+          "li a[aria-current]",
+        ].map((s) => {
+          const el = document.querySelector(s);
+          const a = lum(
+              getComputedStyle(
+                el,
+                s.startsWith("input") ? "::placeholder" : null,
+              ).color,
+            ),
+            b = lum(getComputedStyle(el).backgroundColor);
+          return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+        });
+      });
+      console.log(mode, ratios);
+      assert(Math.min(...ratios) >= 4.5);
+      for (const width of [
+        320, 360, 390, 619, 620, 621, 779, 780, 781, 1023, 1024, 1025, 1279,
+        1280, 1281,
+      ]) {
+        await p.setViewportSize({ width, height: 930 });
+        await p.evaluate(() => scrollTo(0, 0));
+        const info = await p.evaluate(() => [
+          document.documentElement.scrollWidth,
+          ...Array.from(
+            document.querySelectorAll("article:not([hidden]) .sizes svg"),
+            (s) => s.getBoundingClientRect().width,
+          ),
+        ]);
+        assert.deepEqual(info, [width, 14, 16, 18, 24, 32]);
+        if ([360, 390, 1280].includes(width))
+          await p.screenshot({
+            path: `evidence/${lang ? "ja" : "en"}-${mode}-${width}.png`,
+            fullPage: true,
+          });
+      }
+      await p.setViewportSize({ width: 320, height: 800 });
+      await p.evaluate(
+        () => (document.documentElement.style.fontSize = "200%"),
+      );
+      assert.equal(
+        await p.evaluate(() => document.documentElement.scrollWidth),
+        320,
+      );
+    }
+  await p.goto(start);
+  await p.setViewportSize({ width: 390, height: 840 });
+  const cdp = await p.context().newCDPSession(p);
+  await cdp.send("DOM.enable");
+  await cdp.send("CSS.enable");
+  const { root: doc } = await cdp.send("DOM.getDocument");
+  const { nodeId } = await cdp.send("DOM.querySelector", {
+    nodeId: doc.nodeId,
+    selector: "h1",
+  });
+  console.log(await cdp.send("CSS.getPlatformFontsForNode", { nodeId }));
+  assert(
+    (await p.locator("li a").first().ariaSnapshot()).includes("Open book"),
+  );
+  const input = p.locator("input[type=search]");
+  await input.dispatchEvent("compositionstart");
+  await input.fill("はじめ");
+  assert.equal(await p.locator("li:visible").count(), 15);
+  await input.dispatchEvent("compositionend");
+  await input.fill("はじめに");
+  assert.equal(await p.locator("li:visible").count(), 1);
+  await p.locator("#row-rocket").press("Enter");
+  await p.evaluate(() =>
+    Object.defineProperty(navigator, "clipboard", {
+      value: { writeText: () => Promise.reject(Error("denied")) },
+      configurable: true,
+    }),
+  );
+  await p.locator("[data-copy=code]:visible").click();
+  await p.waitForFunction(() => getSelection().toString() === "rocket");
+  await p.evaluate(() => delete navigator.clipboard);
+  assert.equal(await p.evaluate(() => getSelection().toString()), "rocket");
+  await p.locator("article:visible a").first().press("Enter");
+  assert.equal(await p.evaluate(() => document.activeElement.id), "row-rocket");
+  await p.locator("#row-rocket").click();
+  await p.selectOption("select", "folded");
+  await p.waitForURL("**/folded/**");
+  assert.equal(new URL(p.url()).hash, "#icon-rocket");
+  await p.goBack();
+  await p.waitForSelector("main[data-family=prism]");
+  await p.route("**/chisel/**", (r) => r.abort());
+  await p.selectOption("select", "chisel");
+  await p.waitForSelector("#error button");
+  assert.equal(await p.inputValue("select"), "prism");
+  await p.route("**/pixel/**", async (r) => {
+    await new Promise((a) => setTimeout(a, 300));
+    await r.continue().catch(() => {});
+  });
+  await p.selectOption("select", "pixel");
+  await p.selectOption("select", "copper");
+  await p.waitForSelector("main[data-family=copper]");
+  await p.waitForTimeout(400);
+  assert.equal(await p.inputValue("select"), "copper");
+  await p.emulateMedia({ forcedColors: "active" });
+  for (const family of ["prism", "copper"]) {
+    await p.goto(base + "browse/" + family + "/");
+    assert(
+      await p.evaluate(() =>
+        Array.from(
+          document.querySelectorAll("li svg [fill]:not([fill=none])"),
+        ).every((n) => getComputedStyle(n).fill === getComputedStyle(n).color),
+      ),
+    );
+  }
+  await p.goto(base + "ja/browse/rounded/");
+  assert((await p.locator("li a").first().ariaSnapshot()).includes("開いた本"));
+  const jaDoc = await cdp.send("DOM.getDocument");
+  const jaNode = await cdp.send("DOM.querySelector", {
+    nodeId: jaDoc.root.nodeId,
+    selector: "h1",
+  });
+  console.log(await cdp.send("CSS.getPlatformFontsForNode", jaNode));
+  await p.goto(base + "ja/browse/rounded/#icon-rocket");
+  await p.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+  await p.locator("[data-copy=pre]:visible").click();
+  assert.equal(
+    await p.evaluate(() => navigator.clipboard.readText()),
+    'import icon from "@takazudo/zudo-icons/styles/rounded/icons/rocket"',
+  );
+  await p.goto(base + "guide/");
+  await p.locator("main summary").first().click();
+  await p.screenshot({ path: "evidence/demo.png" });
+  await p.goto(base);
+  await p.screenshot({ path: "evidence/home.png", fullPage: true });
+  assert.deepEqual(failures, []);
+  console.log(browser.version(), "site checks passed");
+} finally {
+  await browser.close();
+  server.close();
+}
