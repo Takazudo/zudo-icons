@@ -1,9 +1,8 @@
 ---
 name: l-make-release
-description: Prepare or verify a single zudo-icons release on Linux using RELEASE.md.
+description: Rehearse the private zudo-icons seed on Linux without release access.
 ---
-Read RELEASE.md and the issue scope. Default to the local rehearsal. Record the
-accepted main SHA, push CI run, version, rehearsal run and digest. Report missing
-gates. Stop before any dispatch unless explicitly authorized for that stage.
-Never run local publication, create or move tags, modify credentials or settings,
-or treat a draft as approval. After uncertainty use read-only verification.
+Read RELEASE.md and run only its local rehearsal from a clean checkout.
+Report the tested SHA, package integrity, checks and unresolved I08 gates.
+Stop after rehearsal. Never dispatch, tag, create a release, publish, change
+settings or use credentials. Stable release requires separate owner activation.

@@ -1,76 +1,64 @@
-# Releasing @takazudo/zudo-icons
+# Private seed rehearsal
 
-The current private 0.0.0-seed.0 build is for rehearsal and admission only.
-The root workbench always stays private. No push, PR or tag triggers publication.
+I03 provides Linux rehearsal only. Stable admission, manual dispatch, tag creation,
+draft creation, registry writes and OIDC are unavailable. No input or environment
+variable enables them. The seed receipt grants no authority for a release.
 
-## Local Linux rehearsal
+## Run locally
 
-Use a clean checkout, the Node and Python versions in the root version files
-and npm 11.9.0. Invoke Codex `$l-make-release` or Claude `/l-make-release`,
-or run these commands directly.
+Use a clean checkout with the root Node and Python version pins and npm 11.9.0.
+Codex `$l-make-release` and Claude `/l-make-release` follow these same steps.
 
 ```sh
 npm ci --ignore-scripts
 npm exec -- playwright install chromium --only-shell
 npm test
+npm publish ./evidence/seed.tgz --offline --ignore-scripts --dry-run --tag latest --access public --json > evidence/dry-run.json
 python3 -B tools/test_release.py
-npm publish ./evidence/seed.tgz --tag latest --dry-run --ignore-scripts --access public
+python3 -B tools/release.py
 ```
 
-The package tests build twice, check the file allowlist and committed SHA-256
-pin, then install the tarball outside the checkout for consumer tests.
-The filename stays seed.tgz throughout the pipeline. The version comes from
-the packed manifest. The dry run demonstrates packaging only.
+The existing Icon contracts workflow runs these checks on PRs and main pushes
+with contents read permission. Inspect the successful **Rehearse private seed
+offline** step and the icon-evidence artifact. The PR checkout can be a merge
+commit. The receipt records the actual checkout SHA, repository, package,
+version, pinned tarball SHA-256, SHA-512 integrity and hashes of the pack,
+installed imports, browser and npm dry-run reports. The package tests pack twice
+and run consumers outside the checkout. The validator checks all 150 seed cells
+and their JS, declaration and SVG files. Reports alone cannot prove execution,
+independent review or provenance.
 
-## Before any write
+## I08 owner-only activation requirements
 
-1. Merge a separately reviewed release PR with a public stable X.Y.Z manifest,
-   all 240 subjects in all ten families, final README, updated package tests
-   and reviewed archive pin, plus nonempty releases/X.Y.Z.en.md and
-   releases/X.Y.Z.ja.md. Review the packed file list and diff. Confirm the
-   version is available and higher than latest. Record the accepted main SHA.
-2. The owner must verify branch protection, immutable v* tags and an existing
-   production environment restricted to main with independent required review,
-   self-review disabled and no bypass. A workflow environment name alone
-   does not establish these controls. Block writes until verified.
-3. Verify npm trusted publishing for Takazudo/zudo-icons, release.yml,
-   environment production, publish only. No token fallback. If first-publication
-   trust is unavailable, stop for owner resolution. Never bootstrap locally.
-   See [npm trusted publishers](https://docs.npmjs.com/trusted-publishers/)
-   and [GitHub environments](https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments).
+A separate reviewed implementation and explicit owner authorization are required.
+Keep every write unavailable if evidence is missing, ambiguous or inaccessible.
 
-## Actions → Manual package release → Run workflow
-
-Select main. Supply version, source (full accepted SHA) and ci_run (successful
-Icon contracts push run on that same main commit). Use first attempts only.
-All stages check the live main head. Record each run URL and outcome in the
-tracker. Use one dispatch per stage, waiting for completion between stages.
-
-1. **rehearse** runs the Linux suite and dry run. Save the run ID as rehearsal
-   and the uploaded ZIP SHA-256 as digest (64 hex, no prefix). Inspect the
-   package receipt and keep these exact inputs for every subsequent dispatch.
-2. **admit** verifies the executed jobs, source, single artifact, archive digest,
-   receipt, package identity and integrity. No write permission is granted.
-3. **tag** requires confirm equal to `tag @takazudo/zudo-icons@X.Y.Z`.
-   A reviewer checks the admission log before approving production. Creates
-   only a lightweight vX.Y.Z ref at source. A matching existing ref is reused.
-4. **draft** requires `draft @takazudo/zudo-icons@X.Y.Z`. Review the exact
-   bilingual draft, tag, SHA, run, digest and integrity before going further.
-5. **publish** requires `publish @takazudo/zudo-icons@X.Y.Z` and separate
-   approval. Only this job has OIDC. It checks the draft and publishes the
-   original downloaded bytes with provenance to latest. No rebuild.
-6. **verify** is read-only. Check exact registry metadata, SHA-512, downloaded
-   bytes and provenance metadata. Independently verify provenance identity,
-   latest, a clean install and consumer smoke tests before owner sign-off.
-   The GitHub release remains a draft for separate owner action.
-
-## Recovery
-
-After a timeout never retry a write blindly. Inspect the original run and
-registry, then use verify. A missing result can reflect propagation delay.
-An exact existing version skips publication. Any conflicting version, tag,
-draft, missing provenance or ambiguous evidence blocks progress. Never move
-a tag, replace a draft silently or reuse a version with different bytes.
-For stale main, expired evidence or a rerun, stop for a fresh reviewed
-candidate and reconcile any existing remote state first. The draft lookup
-fails closed at 100 releases until pagination support is reviewed.
+1. Require independently reviewed I06 promotion decisions for each of 240 IDs
+   across ten families. Bind them to the exact accepted tree and artifact.
+   Reject missing, extra, duplicate, empty or unapproved members. Verify JS,
+   declarations and SVG parity, the allowlist, exact package repository URL,
+   version, bilingual notes and clean installed consumer and pack reports.
+2. Recheck live main, tested SHA and tree, repository ID, workflow path and
+   revision, run ID, first attempt, dispatch event, authorized actor and
+   triggering actor. Verify exact successful executed test and dry-run steps,
+   a unique immutable artifact and its digest, and every report digest.
+   Use those same bytes throughout. Reject stale or substituted evidence.
+3. Before any privileged job, prove production already exists with main-only
+   restrictions, independent required review, no self-review or bypass,
+   immutable tags and protected main. Verify the actual approval for the
+   exact candidate and operation. A typed confirmation proves no review.
+4. Separate read-only admission, create-only tag, bilingual draft and reviewed
+   publication. Reconcile existing refs and drafts without moving or overwriting
+   them. Require a trusted immutable draft-verification receipt tied to the
+   draft identity, body, tag, source and artifact. Block if freshness or
+   independent approval cannot be proved. Never give publication contents write.
+5. Verify npm trusted publisher identity for this repository, exact workflow,
+   production environment and publish-only scope. Only publication may request
+   OIDC. No secret fallback or local bootstrap. Owner resolves first-use trust.
+6. Record attempts durably before publishing. On timeout, missing readback or
+   unknown outcome, freeze writes and reconcile the original run and registry
+   with the owner. A 404 alone cannot authorize retry. Never blindly republish.
+   Verify exact version, latest, repository metadata, downloaded bytes and
+   integrity, and cryptographically verify signed provenance subject digest,
+   issuer, workflow identity, source repository and SHA. Require a clean
+   install and independent sign-off before finalizing. Block conflicting state.
