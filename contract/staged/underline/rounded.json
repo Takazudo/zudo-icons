@@ -1,0 +1,1 @@
+{"id":"underline","family":"rounded","author":"OpenAI Codex for Zudo Icons","origin":"Original B03 writing study, drawn on the 24-unit grid","license":"MIT","nodes":[{"kind":"path","d":[["M",5,3],["V",10],["C",5,19,19,19,19,10],["V",3],["M",4,21],["H",20]],"fill":"none","stroke":"ink","stroke-width":2,"stroke-linecap":"round","stroke-linejoin":"round"}]}
