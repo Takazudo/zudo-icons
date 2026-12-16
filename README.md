@@ -1,8 +1,8 @@
 # Zudo Icons
 
-One subject, ten drawing families. A project can switch family or turn icons off without losing its choices. This repository currently defines the source contract for `@takazudo/zudo-icons`. Package exports and installation tests come later.
+One subject, ten drawing families. A project can switch family or turn icons off without losing its choices. This repository builds a private preview of `@takazudo/zudo-icons`. The 150 promoted cells cover 15 subjects across ten families. The other 225 subjects are reserved.
 
-Run `python3 -B tools/check.py` with Python 3.10 or newer. The same offline check runs as **icon-contract** on Linux.
+Run `python3 -B tools/check.py` with Python 3.10 or newer. For the full **icon-contract** check, use [the pinned build and test commands](docs/package.md). See [the packaged API guide](tools/package/README.md) for static imports and subset selection.
 
 ## Find a subject
 
@@ -22,7 +22,7 @@ MIT licensed. Contribute only original drawings with traceable authorship.
 - [Vector grammar, SSR, subset and release requirements](docs/delivery.md)
 - [Original structured masters](contract/originals) and [seven separate candidates](contract/candidates.jsonl)
 
-Generate all comparison sheets in a new directory with `python3 -B tools/proof.py /tmp/icon-proof`. Open the SVGs at 100% zoom. For the optional ink bounds and duplicate check, use `python3 -B tools/measure.py` with Inkscape and Pillow available. Only the standard library is needed for CI. The review sheets are illustrations of the contract and stay outside package exports.
+Generate all comparison sheets in a new directory with `python3 -B tools/proof.py /tmp/icon-proof`. Open the SVGs at 100% zoom. For the optional ink bounds and duplicate check, use `python3 -B tools/measure.py` with Inkscape and Pillow available. The source-only check needs just the standard library. The review sheets are illustrations of the contract and stay outside package exports.
 
 [![Ten families at 14 px on light](docs/proofs/candidate-light-14.png)](docs/proofs/candidate-light-14.png)
 [![Ten families at 18 px on dark](docs/proofs/candidate-dark-18.png)](docs/proofs/candidate-dark-18.png)
