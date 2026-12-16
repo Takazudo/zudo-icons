@@ -15,3 +15,14 @@ Run `python3 -B tools/check.py` with Python 3.10 or newer. The same offline chec
 - Correct labels and search terms in place. A rename requires a documented, direct old-key alias to a live key, deprecation period, collision checks and migration notes. Removing a key or changing its meaning is breaking. Never recycle IDs or turn a local alias into a global redirect. The identity checksum pins ID, batch and slot per line, with one space between fields and a final LF. Review any change to that mapping explicitly.
 
 MIT licensed. Contribute only original drawings with traceable authorship.
+
+## Review the first 150 drawings
+
+- [Visual decisions, comparisons and acceptance rubric](docs/drawing.md)
+- [Vector grammar, SSR, subset and release requirements](docs/delivery.md)
+- [Original structured masters](contract/originals) and [seven separate candidates](contract/candidates.jsonl)
+
+Generate all comparison sheets in a new directory with `python3 -B tools/proof.py /tmp/icon-proof`. Open the SVGs at 100% zoom. For the optional ink bounds and duplicate check, use `python3 -B tools/measure.py` with Inkscape and Pillow available. Only the standard library is needed for CI. The review sheets are illustrations of the contract and stay outside package exports.
+
+[![Ten families at 14 px on light](docs/proofs/candidate-light-14.png)](docs/proofs/candidate-light-14.png)
+[![Ten families at 18 px on dark](docs/proofs/candidate-dark-18.png)](docs/proofs/candidate-dark-18.png)
