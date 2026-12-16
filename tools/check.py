@@ -1,0 +1,89 @@
+"""Cheap, offline checks. Run from any directory with Python 3.10+."""
+
+import hashlib
+import json
+import re
+import unicodedata
+from collections import Counter
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+CONTRACT = ROOT / 'contract'
+IDENTITIES = '8e63b3b750e6d3be95868f834e852064570127cc4ce4d0938c25cec61dd929a6'
+FAMILIES = 'fine-line rounded chisel solid duotone folded pixel reverse copper prism'.split()
+
+
+def unique(pairs):
+    result = {}
+    for key, value in pairs:
+        assert key not in result, f'duplicate key {key}'
+        result[key] = value
+    return result
+
+
+def read_json(source):
+    return json.loads(source, object_pairs_hook=unique)
+
+
+def catalog():
+    rows = [read_json(line) for line in (CONTRACT / 'subjects.jsonl').read_text('utf8').splitlines()]
+    subjects = unique((r['id'], r) for r in rows)
+    assert list(subjects) == sorted(subjects)
+    assert Counter(r['batch'] for r in rows) == {f'{i:02}': 15 for i in range(16)}
+    for key, row in subjects.items():
+        assert set(row) == {'id', 'category', 'label', 'aliases', 'near', 'prismSlot', 'batch'}, key
+        for slug in (key, row['category']):
+            assert re.fullmatch('[a-z0-9]+(-[a-z0-9]+)*', slug), key
+        assert type(row['prismSlot']) is int and 0 <= row['prismSlot'] < 6, key
+        assert set(row['label']) == set(row['aliases']) == {'en', 'ja'}, key
+        for lang, aliases in row['aliases'].items():
+            assert isinstance(aliases, list) and len(aliases) >= 2, key
+            terms = [row['label'][lang], *aliases]
+            assert all(t and t.strip() == t and t.isprintable() for t in terms), key
+            assert len({unicodedata.normalize('NFKC', t).casefold() for t in terms}) == len(terms), key
+        assert row['near'] and sorted(set(row['near'])) == row['near'], key
+        for peer in row['near']:
+            assert key != peer and key in subjects[peer]['near'], key
+    frozen = ''.join(f"{k} {r['batch']} {r['prismSlot']}\n" for k, r in subjects.items())
+    assert hashlib.sha256(frozen.encode()).hexdigest() == IDENTITIES, 'identity mapping drift'
+    return subjects
+
+
+def luminance(color):
+    assert re.fullmatch('#[a-fA-F0-9]{6}', color)
+    channels = [v / 255 for v in bytes.fromhex(color[1:])]
+    linear = [c / 12.92 if c <= .04045 else ((c + .055) / 1.055) ** 2.4 for c in channels]
+    return sum(a * b for a, b in zip(linear, (.2126, .7152, .0722)))
+
+
+def contrast(a, b):
+    low, high = sorted(map(luminance, (a, b)))
+    return (high + .05) / (low + .05)
+
+
+def design():
+    data = read_json((CONTRACT / 'design.json').read_text('utf8'))
+    assert list(data['families']) == FAMILIES and data['viewBox'] == [0, 0, 24, 24]
+    assert data['sizes'] == [14, 16, 18, 24, 32]
+    assert len(data['prism']) == 6
+    for mode, ink, bg, hover, alt, weak in [
+        ('light', '#3a4146', '#f2f3f2', '#f6e9dd', '#1359ad', '#eeeeee'),
+        ('dark', '#d3d5d9', '#242629', '#3a302b', '#72dbff', '#333333'),
+    ]:
+        colors = [pair[mode] for pair in data['prism']] + [data['copper'][mode], alt, ink]
+        assert len(set(colors)) == len(colors)
+        for surface in (bg, hover):
+            ratios = [contrast(c, surface) for c in colors]
+            assert min(ratios) >= 3 and ratios[-1] >= 4.5
+            assert contrast(weak, surface) < 3
+            print(mode, surface, 'Prism 0–5 / Copper / alternate / ink',
+                  ' '.join(f'{n:.2f}' for n in ratios))
+    return data
+
+
+if __name__ == '__main__':
+    if not __debug__:
+        raise SystemExit('Run without Python optimization so assertions are active')
+    rows = catalog()
+    config = design()
+    print(len(rows), 'bilingual subjects,', len(FAMILIES), 'families')
