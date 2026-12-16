@@ -196,6 +196,6 @@ for (const ja of [false, true]) {
   const title = ja ? "スタイルが見つかりません" : "Family not found";
   writeFileSync(
     out + (ja ? "ja/" : "") + "404.html",
-    `<!doctype html><html lang="${lang}"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>${title}</title><link rel="stylesheet" href="../../style.css"><main><h1>${title}</h1><a href="../rounded/">${ja ? "アイコン一覧に戻る" : "Return to Browse"}</a></main></html>`,
+    `<!doctype html><html lang="${lang}"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>${title}</title><link rel="stylesheet" href="${ja ? "../../../" : "../../"}style.css"><main><h1>${title}</h1><a href="../rounded/">${ja ? "アイコン一覧に戻る" : "Return to Browse"}</a></main></html>`,
   );
 }

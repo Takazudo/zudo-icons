@@ -25,15 +25,14 @@ theme.onclick = () => {
 const normalize = (s) =>
   s.normalize("NFKC").toLowerCase().trim().replace(/\s+/g, " ");
 let pending, timer;
-function stop() {
+function cancelSwitch() {
   pending?.abort();
   pending = null;
-  clearTimeout(timer);
   $("#main").removeAttribute("aria-busy");
 }
 let bindings;
 function setup(focus = false) {
-  stop();
+  cancelSwitch();
   const main = $("main"),
     search = $("[type=search]"),
     select = $("select"),
@@ -167,7 +166,7 @@ function setup(focus = false) {
   };
   $("fieldset").onchange = () => update(true);
   select.onchange = async () => {
-    stop();
+    cancelSwitch();
     const target = select.value;
     const link = [...$("#plain").querySelectorAll("a")].find(
       (a) => a.getAttribute("href") === "../" + target + "/",
@@ -213,7 +212,7 @@ function setup(focus = false) {
       $("select").focus();
     } catch {
       if (controller.signal.aborted) return;
-      stop();
+      cancelSwitch();
       select.value = main.dataset.family;
       const retry = document.createElement("button");
       retry.textContent = T("Retry", "再試行");
@@ -280,7 +279,7 @@ if ($("#tools")) {
   setup(true);
   window.onpopstate = () => {
     if (location.pathname.split("/").at(-2) !== $("main").dataset.family) {
-      stop();
+      cancelSwitch();
       location.reload();
     } else {
       $("#locale").href = $("#locale").href.split(/[?#]/)[0];

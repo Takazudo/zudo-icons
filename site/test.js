@@ -94,16 +94,43 @@ try {
           fullPage: true,
         });
       }
-      for (const suffix of ["bogus", "bogus/"]) {
-        const response = await plain.goto(url + locale + "browse/" + suffix);
-        assert.equal(response.status(), 404);
-        assert.equal(
-          await plain.locator("html").getAttribute("lang"),
-          locale ? "ja" : "en",
-        );
-        await plain.locator("main a").click();
-        assert.equal(plain.url(), url + locale + "browse/rounded/");
-      }
+      for (const mount of [base, url])
+        for (const suffix of ["unknown", "unknown/"]) {
+          const css = plain.waitForResponse(
+            (r) => r.url().endsWith("/style.css"),
+            { timeout: 4000 },
+          );
+          const response = await plain.goto(
+            mount + locale + "browse/" + suffix,
+          );
+          assert.equal(response.status(), 404);
+          const sheet = await css;
+          assert.equal(sheet.url(), mount + "style.css");
+          assert.equal(sheet.status(), 200);
+          const height = (await plain.locator("main a").boundingBox()).height;
+          assert(height >= 44);
+          console.log(
+            new URL(plain.url()).pathname,
+            "stylesheet",
+            sheet.status(),
+            "link height",
+            height,
+          );
+          await plain.screenshot({
+            path:
+              "evidence/404-" +
+              (mount === base ? "root" : "demo") +
+              "-" +
+              (locale ? "ja" : "en") +
+              ".png",
+          });
+          assert.equal(
+            await plain.locator("html").getAttribute("lang"),
+            locale ? "ja" : "en",
+          );
+          await plain.locator("main a").click();
+          assert.equal(plain.url(), mount + locale + "browse/rounded/");
+        }
     }
     console.log(
       "installation, sparse disclosure rail, opt-out and localized 404 passed",
@@ -321,6 +348,72 @@ try {
     await p.waitForSelector("main[data-family=solid]");
     console.log("malformed replacement remains atomic and retry succeeds");
   }
+  async function checkFastFailure() {
+    for (const mount of [base, url])
+      for (const locale of ["", "ja/"])
+        for (const failure of ["abort", "corrupt"]) {
+          const route = mount + locale + "browse/";
+          await p.goto(route + "prism/");
+          await p
+            .getByText(locale ? "全15件中 15件" : "15 of 15 icons", {
+              exact: true,
+            })
+            .waitFor();
+          await p.route(
+            route + "solid/",
+            (r) =>
+              failure === "abort"
+                ? r.abort()
+                : r.fulfill({
+                    contentType: "text/html",
+                    body: "<main>broken</main>",
+                  }),
+            { times: 1 },
+          );
+          const previous = await p.evaluate(() => {
+            const input = document.querySelector("input[type=search]");
+            input.value = "start";
+            input.dispatchEvent(new Event("input", { bubbles: true }));
+            const select = document.querySelector("select");
+            select.focus();
+            select.value = "solid";
+            select.dispatchEvent(new Event("change", { bubbles: true }));
+            return [location.href, history.length, document.title];
+          });
+          await p.waitForSelector("#error button");
+          const expected = locale ? "全15件中 1件" : "1 of 15 icons";
+          await p.waitForFunction(
+            (text) => document.querySelector("#count").textContent === text,
+            expected,
+          );
+          assert.equal(await p.locator("li:visible").count(), 1);
+          assert.equal(await p.inputValue("select"), "prism");
+          assert.deepEqual(
+            await p.evaluate(() => [
+              location.href,
+              history.length,
+              document.title,
+            ]),
+            previous,
+          );
+          assert(await p.locator("select:focus").count());
+          console.log(new URL(route).pathname, failure, expected);
+          if (failure === "corrupt")
+            await p.screenshot({
+              path:
+                "evidence/count-" +
+                (mount === base ? "root" : "demo") +
+                "-" +
+                (locale ? "ja" : "en") +
+                ".png",
+              fullPage: true,
+            });
+          await p.locator("#error button").click();
+          await p.waitForSelector("main[data-family=solid]");
+          assert.equal(p.url(), route + "solid/?q=start");
+        }
+  }
+  await checkFastFailure();
   await checkBackAndOrder();
   await checkExplicitReturn();
   await checkDetailSwitches();
