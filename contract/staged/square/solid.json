@@ -1,0 +1,1 @@
+{"id":"square","family":"solid","author":"Zudo Icons contributors","origin":"Original graphics artwork for Zudo Icons","license":"MIT","nodes":[{"kind":"path","d":[["M",4,2],["H",20],["Q",22,2,22,4],["V",20],["Q",22,22,20,22],["H",4],["Q",2,22,2,20],["V",4],["Q",2,2,4,2],["Z"]],"fill":"ink","fill-rule":"evenodd"}]}

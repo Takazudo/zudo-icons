@@ -1,0 +1,1 @@
+{"id":"square","family":"chisel","author":"Zudo Icons contributors","origin":"Original graphics artwork for Zudo Icons","license":"MIT","nodes":[{"kind":"path","d":[["M",2,2],["H",22],["V",18],["L",18,22],["H",2],["Z"],["M",6,6],["V",18],["H",14],["L",18,14],["V",6],["Z"]],"fill":"ink","fill-rule":"evenodd"}]}
