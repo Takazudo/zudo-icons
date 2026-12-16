@@ -31,15 +31,17 @@ function draw(leaf, n) {
 }
 const out = "evidence/site/";
 mkdirSync(out, { recursive: true });
-for (const file of ["style.css"]) copyFileSync("site/" + file, out + file);
+for (const file of ["style.css", "theme.js"])
+  copyFileSync("site/" + file, out + file);
 writeFileSync(
   out + "colors.css",
   ["light", "dark"]
     .map(
       (mode) =>
-        `html[data-theme=${mode}] {--spot:${design.copper[mode]};${design.prism.map((c, i) => `--p${i}:${c[mode]};`).join("")}}`,
+        `${mode === "light" ? "html" : "html[data-theme=dark]"} {--spot:${design.copper[mode]};${design.prism.map((c, i) => `--p${i}:${c[mode]};`).join("")}}`,
     )
-    .join("\n"),
+    .join("\n") +
+    `@media(prefers-color-scheme:dark){html:not([data-theme]){--spot:${design.copper.dark};${design.prism.map((c, i) => `--p${i}:${c.dark};`).join("")}}}`,
 );
 const sparse = await resolve({
   enabled: true,
@@ -71,8 +73,8 @@ for (const lang of ["en", "ja"]) {
     mkdirSync(dir, { recursive: true });
     writeFileSync(
       dir + "index.html",
-      `<!doctype html><html lang="${lang}"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>${title} · Zudo Icons</title><link rel=stylesheet href="${base}style.css"><link rel=stylesheet href="${base}colors.css"><script defer src="${base}client.js"></script>
-<body><a class=skip href="#main">${t("Skip to content", "本文へ")}</a><header><strong>Zudo Icons</strong><nav>${links.slice(0, 4).join("")}</nav><details class=menu><summary>${t("Menu", "メニュー")}</summary>${links.slice(0, 4).join("")}</details><a id=locale href="${base + other + path}">${locale}</a><button id=theme hidden></button></header>
+      `<!doctype html><html lang="${lang}"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>${title} · Zudo Icons</title><script src="${base}theme.js"></script><link rel=stylesheet href="${base}style.css"><link rel=stylesheet href="${base}colors.css"><script defer src="${base}client.js"></script>
+<body><a class=skip href="#main">${t("Skip to content", "本文へ")}</a><header><strong>Zudo Icons</strong><nav>${links.slice(0, 4).join("")}</nav><details class=menu><summary>${t("Menu", "メニュー")}</summary>${links.slice(0, 4).join("")}</details><a id=locale href="${base + other + path}">${locale}</a><select id=theme hidden aria-label="${t("Theme", "テーマ")}"><option value=light>${t("Light", "ライト")}</option><option value=dark>${t("Dark", "ダーク")}</option><option value=system>${t("System", "システム")}</option></select></header>
 <main id=main tabindex=-1 data-family="${family}">${content}</main><footer>${links.slice(4).join("")}</footer></body></html>`,
     );
     if (family)
@@ -196,6 +198,6 @@ for (const ja of [false, true]) {
   const title = ja ? "スタイルが見つかりません" : "Family not found";
   writeFileSync(
     out + (ja ? "ja/" : "") + "404.html",
-    `<!doctype html><html lang="${lang}"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>${title}</title><link rel="stylesheet" href="${ja ? "../../../" : "../../"}style.css"><main><h1>${title}</h1><a href="../rounded/">${ja ? "アイコン一覧に戻る" : "Return to Browse"}</a></main></html>`,
+    `<!doctype html><html lang="${lang}"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>${title}</title><script src="${ja ? "../../../" : "../../"}theme.js"></script><link rel="stylesheet" href="${ja ? "../../../" : "../../"}style.css"><main><h1>${title}</h1><a href="../rounded/">${ja ? "アイコン一覧に戻る" : "Return to Browse"}</a></main></html>`,
   );
 }

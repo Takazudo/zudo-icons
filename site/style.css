@@ -7,6 +7,7 @@
   display: none !important;
 }
 :root {
+  color-scheme: light;
   --bg: #f2f3f2;
   --paper: white;
   --ink: #232b31;
@@ -58,6 +59,10 @@ header,
 footer {
   padding: 10px max(16px, (100% - 1192px)/2);
   background: var(--paper);
+}
+#theme {
+  width: auto;
+  margin-top: 0;
 }
 header strong {
   margin-right: auto;

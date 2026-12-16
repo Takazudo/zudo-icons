@@ -1,27 +1,6 @@
 const $ = (s) => document.querySelector(s),
   html = document.documentElement;
 const T = (en, ja) => (html.lang === "ja" ? ja : en);
-const theme = $("#theme"),
-  pref = matchMedia("(prefers-color-scheme:dark)");
-let override;
-try {
-  override = localStorage.theme;
-} catch {}
-function paint() {
-  const dark = override ? override === "dark" : pref.matches;
-  html.dataset.theme = dark ? "dark" : "light";
-  theme.textContent = dark ? T("Light", "ライト") : T("Dark", "ダーク");
-  theme.hidden = false;
-}
-paint();
-pref.onchange = paint;
-theme.onclick = () => {
-  override = html.dataset.theme === "dark" ? "light" : "dark";
-  paint();
-  try {
-    localStorage.theme = override;
-  } catch {}
-};
 const normalize = (s) =>
   s.normalize("NFKC").toLowerCase().trim().replace(/\s+/g, " ");
 let pending, timer;
@@ -35,7 +14,7 @@ function setup(focus = false) {
   cancelSwitch();
   const main = $("main"),
     search = $("[type=search]"),
-    select = $("select"),
+    select = $("#tools select"),
     mono = $("#mono"),
     count = $("#count"),
     error = $("#error"),
@@ -209,7 +188,7 @@ function setup(focus = false) {
       locale.href = counterpart;
       main.replaceWith(next);
       setup();
-      $("select").focus();
+      $("#tools select").focus();
     } catch {
       if (controller.signal.aborted) return;
       cancelSwitch();

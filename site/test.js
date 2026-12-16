@@ -1,3 +1,4 @@
+import { checkThemes } from "./theme-test.js";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { preview } from "./preview.js";
@@ -21,6 +22,7 @@ function guard(source) {
   visit(tree);
 }
 guard(readFileSync(root + "/client.js", "utf8"));
+guard(readFileSync(root + "/theme.js", "utf8"));
 for (const bad of [
   'import {resolve as r} from "@takazudo/zudo-icons/build"',
   "import(path)",
@@ -142,6 +144,7 @@ try {
     );
   }
   await checkGuideAndRecovery();
+  await checkThemes(browser, url);
   let total = 0;
   for (const lang of ["", "ja/"])
     for (const fam of Object.keys(design.families)) {
@@ -195,7 +198,7 @@ try {
   console.log("warm", hits.splice(0));
   assert.deepEqual(
     [...new Set(paths)],
-    ["browse/prism/", "style.css", "colors.css", "client.js"],
+    ["browse/prism/", "theme.js", "style.css", "colors.css", "client.js"],
   );
   p.setDefaultTimeout(4000);
   for (const lang of ["", "ja/"])
@@ -321,7 +324,7 @@ try {
         document.title,
         document.querySelector("#locale").href,
         document.querySelector("article:not([hidden])").outerHTML,
-        document.querySelector("select").value,
+        document.querySelector("#tools select").value,
       ]);
     const before = await snapshot();
     for (const marker of [
@@ -344,7 +347,7 @@ try {
         },
         { times: 1 },
       );
-      await p.selectOption("select", "solid");
+      await p.selectOption("#tools select", "solid");
       await p.waitForSelector("#error button");
       assert.deepEqual(await snapshot(), before);
     }
@@ -379,7 +382,7 @@ try {
             const input = document.querySelector("input[type=search]");
             input.value = "start";
             input.dispatchEvent(new Event("input", { bubbles: true }));
-            const select = document.querySelector("select");
+            const select = document.querySelector("#tools select");
             select.focus();
             select.value = "solid";
             select.dispatchEvent(new Event("change", { bubbles: true }));
@@ -392,7 +395,7 @@ try {
             expected,
           );
           assert.equal(await p.locator("li:visible").count(), 1);
-          assert.equal(await p.inputValue("select"), "prism");
+          assert.equal(await p.inputValue("#tools select"), "prism");
           assert.deepEqual(
             await p.evaluate(() => [
               location.href,
@@ -401,7 +404,7 @@ try {
             ]),
             previous,
           );
-          assert(await p.locator("select:focus").count());
+          assert(await p.locator("#tools select:focus").count());
           console.log(new URL(route).pathname, failure, expected);
           if (failure === "corrupt")
             await p.screenshot({
@@ -457,24 +460,24 @@ try {
   await p.locator("article:visible a").first().press("Enter");
   assert.equal(await p.evaluate(() => document.activeElement.id), "row-rocket");
   await p.locator("#row-rocket").click();
-  await p.selectOption("select", "folded");
+  await p.selectOption("#tools select", "folded");
   await p.waitForURL("**/folded/**");
   assert.equal(new URL(p.url()).hash, "#icon-rocket");
   await p.goBack();
   await p.waitForSelector("main[data-family=prism]");
   await p.route("**/chisel/**", (r) => r.abort());
-  await p.selectOption("select", "chisel");
+  await p.selectOption("#tools select", "chisel");
   await p.waitForSelector("#error button");
-  assert.equal(await p.inputValue("select"), "prism");
+  assert.equal(await p.inputValue("#tools select"), "prism");
   await p.route("**/pixel/**", async (r) => {
     await new Promise((a) => setTimeout(a, 300));
     await r.continue().catch(() => {});
   });
-  await p.selectOption("select", "pixel");
-  await p.selectOption("select", "copper");
+  await p.selectOption("#tools select", "pixel");
+  await p.selectOption("#tools select", "copper");
   await p.waitForSelector("main[data-family=copper]");
   await p.waitForTimeout(400);
-  assert.equal(await p.inputValue("select"), "copper");
+  assert.equal(await p.inputValue("#tools select"), "copper");
   await p.emulateMedia({ forcedColors: "active" });
   for (const family of ["prism", "copper"]) {
     await p.goto(base + "browse/" + family + "/");

@@ -8,6 +8,10 @@ export const preview = (hits = []) =>
       "/",
     );
     hits.push(path);
+    res.setHeader(
+      "Content-Security-Policy",
+      "default-src 'self'; object-src 'none'",
+    );
     const file = root + path + (path.endsWith("/") ? "index.html" : "");
     if (!existsSync(file) || !statSync(file).isFile()) {
       if (/^\/(ja\/)?browse\/[^/]+\/?$/.test(path)) {
@@ -36,7 +40,6 @@ export const preview = (hits = []) =>
           file.split(".").pop()
         ] || "text/html; charset=utf-8",
       "Cache-Control": "max-age=600",
-      "Content-Security-Policy": "default-src 'self'; object-src 'none'",
     });
     res.end(readFileSync(file));
   });
