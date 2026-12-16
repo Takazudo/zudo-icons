@@ -7,6 +7,8 @@ import unicodedata
 from collections import Counter
 from pathlib import Path
 
+from art import load_art, validate
+
 ROOT = Path(__file__).resolve().parents[1]
 CONTRACT = ROOT / 'contract'
 IDENTITIES = '8e63b3b750e6d3be95868f834e852064570127cc4ce4d0938c25cec61dd929a6'
@@ -61,11 +63,22 @@ def contrast(a, b):
     return (high + .05) / (low + .05)
 
 
+def spot_color(proposal, surface, ink):
+    return proposal if contrast(proposal, surface) >= 3 else ink
+
+
+def composite(color, surface, alpha):
+    values = zip(bytes.fromhex(color[1:]), bytes.fromhex(surface[1:]))
+    return '#' + bytes(round(c * alpha + s * (1 - alpha)) for c, s in values).hex()
+
+
 def design():
     data = read_json((CONTRACT / 'design.json').read_text('utf8'))
     assert list(data['families']) == FAMILIES and data['viewBox'] == [0, 0, 24, 24]
     assert data['sizes'] == [14, 16, 18, 24, 32]
     assert len(data['prism']) == 6
+    assert set(data) == {'viewBox', 'sizes', 'families', 'prism', 'copper'}
+    assert all(set(pair) == {'light', 'dark'} for pair in [*data['prism'], data['copper']])
     for mode, ink, bg, hover, alt, weak in [
         ('light', '#3a4146', '#f2f3f2', '#f6e9dd', '#1359ad', '#eeeeee'),
         ('dark', '#d3d5d9', '#242629', '#3a302b', '#72dbff', '#333333'),
@@ -75,15 +88,42 @@ def design():
         for surface in (bg, hover):
             ratios = [contrast(c, surface) for c in colors]
             assert min(ratios) >= 3 and ratios[-1] >= 4.5
-            assert contrast(weak, surface) < 3
+            assert spot_color(weak, surface, ink) == ink
+            assert spot_color(alt, surface, ink) == alt
             print(mode, surface, 'Prism 0–5 / Copper / alternate / ink',
                   ' '.join(f'{n:.2f}' for n in ratios))
+            faint = [contrast(composite(color, surface, .45), surface) for color in colors[:6]]
+            print('45% Prism range', f'{min(faint):.2f}–{max(faint):.2f}')
     return data
+
+
+def reject_bad_inputs():
+    path = {'kind': 'path', 'd': [['M', 1, 1], ['L', 4, 4]], 'fill': 'ink', 'fill-rule': 'evenodd'}
+    attacks = [
+        {'kind': 'script'}, {'kind': 'foreignObject'}, {'kind': 'animate'},
+        {'href': 'x'}, {'onload': 'x'}, {'style': 'x'}, {'fill': 'url(#x)'},
+        {'opacity': True}, {'opacity': float('nan')}, {'fill': 'spot'},
+        {'d': 'M0 0'}, {'d': [['M', 1]]}, {'d': [['M', 0, 0], ['L', 0, 100]]},
+        {'d': [['M', 0, 0], ['A', 3, 4, 0, 2, 1, 5, 6]]},
+        {'kind': 'g', 'children': [path], 'transform': [['scale', 100]]},
+        {'kind': 'g', 'children': [dict(path, onclick='x')]},
+    ]
+    for mutation in attacks:
+        node = mutation if 'children' in mutation else path | mutation
+        try:
+            validate([node], 'solid')
+        except (AssertionError, KeyError, TypeError, ValueError, IndexError):
+            continue
+        raise AssertionError(f'unexpectedly allowed {mutation}')
+    print(len(attacks), 'invalid vectors rejected')
 
 
 if __name__ == '__main__':
     if not __debug__:
         raise SystemExit('Run without Python optimization so assertions are active')
+    reject_bad_inputs()
     rows = catalog()
     config = design()
     print(len(rows), 'bilingual subjects,', len(FAMILIES), 'families')
+    originals, candidates = load_art(CONTRACT, FAMILIES, rows, read_json)
+    print(len(originals), 'originals and', len(candidates), 'candidates checked')
