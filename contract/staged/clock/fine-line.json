@@ -1,0 +1,1 @@
+{"id":"clock","family":"fine-line","author":"Zudo Icons contributors (Codex)","origin":"Original navigation drawing for #6","license":"MIT","nodes":[{"kind":"path","d":[["M",2,12],["a",10,10,0,1,0,20,0],["a",10,10,0,1,0,-20,0],["Z"],["M",12,6],["V",12],["L",16,15]],"fill":"none","stroke":"ink","stroke-width":1.55,"stroke-linecap":"square","stroke-linejoin":"miter"}]}
