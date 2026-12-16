@@ -94,7 +94,11 @@ function setup(focus = false) {
     const query = normalize(search.value);
     const results = entries
       .filter((e) => e.rank(query) < 7)
-      .sort((a, b) => a.rank(query) - b.rank(query));
+      .sort(
+        (a, b) =>
+          a.rank(query) - b.rank(query) ||
+          (a.id < b.id ? -1 : a.id > b.id ? 1 : 0),
+      );
     for (const e of entries) {
       e.item.hidden = !results.includes(e);
       const a = e.item.firstElementChild;
@@ -113,7 +117,12 @@ function setup(focus = false) {
     ])
       if (value) current.searchParams.set(key, value);
       else current.searchParams.delete(key);
-    history.replaceState(null, "", current);
+    history.replaceState(history.state, "", current);
+    for (const link of main.querySelectorAll('article a[href^="../"]'))
+      link.setAttribute(
+        "href",
+        link.getAttribute("href").split(/[?#]/)[0] + current.search + link.hash,
+      );
     locale.href = other + current.search + current.hash;
     error.textContent =
       id && !selected && !edit
@@ -173,23 +182,32 @@ function setup(focus = false) {
         signal: controller.signal,
         redirect: "error",
       });
-      if (!res.ok) throw Error();
+      if (!res.ok || res.url !== link.href) throw Error();
+      const bytes = await res.arrayBuffer();
+      const digest = await crypto.subtle.digest("SHA-256", bytes);
+      if (
+        Array.from(new Uint8Array(digest), (b) =>
+          b.toString(16).padStart(2, "0"),
+        ).join("") !== hashes[html.lang + "/" + target]
+      )
+        throw Error();
       const doc = new DOMParser().parseFromString(
-        await res.text(),
+        new TextDecoder().decode(bytes),
         "text/html",
       );
       const next = doc.querySelector("main");
+      const counterpart = doc.querySelector("#locale")?.getAttribute("href");
       if (
+        !counterpart ||
         next?.dataset.family !== target ||
         doc.documentElement.lang !== html.lang ||
-        next.querySelector("script") ||
-        next.querySelectorAll("li").length !== items.length
+        !doc.title
       )
         throw Error();
       if (controller.signal.aborted) return;
       history.pushState(null, "", link.href + location.search + location.hash);
       document.title = doc.title;
-      locale.href = doc.querySelector("#locale").getAttribute("href");
+      locale.href = counterpart;
       main.replaceWith(next);
       setup();
       $("select").focus();
@@ -234,6 +252,7 @@ function setup(focus = false) {
     const a = e.target.closest('a[href^="#"]');
     if (!a || e.ctrlKey || e.shiftKey || e.metaKey || e.altKey) return;
     e.preventDefault();
+    if (a.id.startsWith("row-")) history.replaceState({ origin: a.id }, "");
     history.pushState(null, "", a.hash);
     update();
     document.getElementById(a.hash.slice(1)).focus();
@@ -250,12 +269,12 @@ function setup(focus = false) {
   $("#plain").hidden = true;
   $("#tools").hidden = false;
   main.querySelectorAll("[data-copy]").forEach((b) => (b.hidden = false));
-  if (focus && location.hash)
-    document.getElementById(location.hash.slice(1))?.focus();
-  for (const a of main.querySelectorAll('article a[href*="/browse/"]'))
-    a.onclick = () => {
-      a.search = location.search;
-    };
+  if (focus) {
+    const origin = history.state?.origin;
+    const target = document.getElementById(origin || location.hash.slice(1));
+    if (target && !target.closest("[hidden]")) target.focus();
+    else if (origin || location.hash) count.focus();
+  }
 }
 if ($("#tools")) {
   setup(true);

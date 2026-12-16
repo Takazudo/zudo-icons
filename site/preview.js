@@ -1,0 +1,43 @@
+import { createServer } from "node:http";
+import { readFileSync, statSync, existsSync } from "node:fs";
+const root = "evidence/site";
+export const preview = (hits = []) =>
+  createServer((req, res) => {
+    const path = new URL(req.url, "http://localhost").pathname.replace(
+      /^\/demo\//,
+      "/",
+    );
+    hits.push(path);
+    const file = root + path + (path.endsWith("/") ? "index.html" : "");
+    if (!existsSync(file) || !statSync(file).isFile()) {
+      if (/^\/(ja\/)?browse\/[^/]+\/?$/.test(path)) {
+        if (!path.endsWith("/")) {
+          res.writeHead(308, {
+            Location: new URL(req.url, "http://localhost").pathname + "/",
+          });
+          res.end();
+          return;
+        }
+        res.writeHead(404, { "Content-Type": "text/html; charset=utf-8" });
+        res.end(
+          readFileSync(
+            root + (path.startsWith("/ja/") ? "/ja/" : "/") + "404.html",
+          ),
+        );
+        return;
+      }
+      res.writeHead(404);
+      res.end();
+      return;
+    }
+    res.writeHead(200, {
+      "Content-Type":
+        { js: "text/javascript", css: "text/css", svg: "image/svg+xml" }[
+          file.split(".").pop()
+        ] || "text/html; charset=utf-8",
+      "Cache-Control": "max-age=600",
+      "Content-Security-Policy": "default-src 'self'; object-src 'none'",
+    });
+    res.end(readFileSync(file));
+  });
+if (import.meta.main) preview().listen(4173, "127.0.0.1");

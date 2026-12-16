@@ -1,3 +1,5 @@
+import { createHash } from "node:crypto";
+const hashes = {};
 import { mkdirSync, writeFileSync, readFileSync, copyFileSync } from "node:fs";
 import { subjects, design } from "../dist/metadata.js";
 import { isDrawable } from "../dist/validate.js";
@@ -29,8 +31,7 @@ function draw(leaf, n) {
 }
 const out = "evidence/site/";
 mkdirSync(out, { recursive: true });
-for (const file of ["style.css", "client.js"])
-  copyFileSync("site/" + file, out + file);
+for (const file of ["style.css"]) copyFileSync("site/" + file, out + file);
 writeFileSync(
   out + "colors.css",
   ["light", "dark"]
@@ -74,6 +75,10 @@ for (const lang of ["en", "ja"]) {
 <body><a class=skip href="#main">${t("Skip to content", "本文へ")}</a><header><strong>Zudo Icons</strong><nav>${links.slice(0, 4).join("")}</nav><details class=menu><summary>${t("Menu", "メニュー")}</summary>${links.slice(0, 4).join("")}</details><a id=locale href="${base + other + path}">${locale}</a><button id=theme hidden></button></header>
 <main id=main tabindex=-1 data-family="${family}">${content}</main><footer>${links.slice(4).join("")}</footer></body></html>`,
     );
+    if (family)
+      hashes[lang + "/" + family] = createHash("sha256")
+        .update(readFileSync(dir + "index.html"))
+        .digest("hex");
   }
   const launch = t("Getting started", "はじめに"),
     missing = `<div class=row><span>›</span>${t("Archive · Unassigned", "アーカイブ · 未割り当て")}</div>`;
@@ -89,26 +94,40 @@ for (const lang of ["en", "ja"]) {
     names[""],
     `<div class=hero><section><code>@takazudo/zudo-icons</code><h1>${t("One ID.<br>Ten families.", "ひとつの ID。<br>10 のスタイル。")}</h1><p>${t("Choose a subject once. Change its style without changing its meaning.", "アイコンの意味はそのままに、見た目だけを切り替えられます。")}</p><a class=primary href="browse/rounded/">${t("Browse icons", "一覧を見る")}</a> <a href="guide/">${t("Get started", "使い方")}</a></section><article>Rounded · rocket<div class=sample>${draw(rocket, 144)}</div>${demo(rocket, launch)}</article></div><h2>${t("Using Zudo Icons", "Zudo Icons の使い方")}</h2><a href="guide/appearance/">${t("Appearance and accessibility", "配色とアクセシビリティ")}</a>`,
   );
-  page(
-    "guide/",
-    names["guide/"],
-    `<h1>${names["guide/"]}</h1><p>${t("Local preview only. From the checkout run the first two commands. Install the archive in a separate project.", "ローカル確認用です。リポジトリで最初の2行を実行し、別のプロジェクトでアーカイブをインストールします。")}</p><pre>npm ci --ignore-scripts
+  for (const variant of ["rounded", "folded", "off"]) {
+    const path = variant === "rounded" ? "guide/" : "guide/" + variant + "/";
+    const up = variant === "rounded" ? "./" : "../";
+    const ids = ["rocket", "book-open", "components", "rocket"];
+    const options =
+      variant === "off"
+        ? { enabled: false }
+        : { enabled: true, family: variant, ids };
+    const leaves = await resolve(options);
+    page(
+      path,
+      names["guide/"],
+      `<h1>${names["guide/"]}</h1><p>${t("Local preview only. From the checkout run the first three commands. Install the archive in a separate project.", "ローカル確認用です。リポジトリで最初の3行を実行し、別のプロジェクトでアーカイブをインストールします。")}</p><pre>npm ci --ignore-scripts
 npm run build
 npm pack ./dist --ignore-scripts
-npm install /path/to/takazudo-zudo-icons-0.0.0-seed.0.tgz</pre><a href="appearance/">${t("Appearance and accessibility", "配色とアクセシビリティ")}</a><h2>${t("Three leaves, four assignments", "3種類を4か所に表示")}</h2><pre>import { resolve } from "@takazudo/zudo-icons/build"
-await resolve({enabled:true, family:"rounded", ids:["rocket","book-open","components","rocket"]})</pre>
-${["rocket", "book-open", "components", "rocket"]
-  .map(
-    (id, i) =>
-      `<details><summary>${draw(
-        sparse.find((l) => l.id === id),
-        18,
-      )} ${[launch, t("Guides", "ガイド"), t("Components", "部品"), t("Quick start", "クイックスタート")][i]}</summary><a href="../browse/rounded/#icon-${id}">${id}</a></details>`,
-  )
-  .join(
-    "",
-  )}${missing}<p>${t("Disable with {enabled:false} and keep the saved IDs. Missing mappings retain the chevron.", "{enabled:false} で ID を保持したまま無効にできます。未設定の場合は矢印が残ります。")}</p>`,
-  );
+</pre><p>${t("In the consuming project, replace /path/to with the checkout directory.", "利用するプロジェクトで /path/to をリポジトリの絶対パスに置き換えます。")}</p><pre>npm install /path/to/takazudo-zudo-icons-0.0.0-seed.0.tgz</pre><a href="${up}appearance/">${t("Appearance and accessibility", "配色とアクセシビリティ")}</a><h2>${t("Three leaves, four assignments", "3種類を4か所に表示")}</h2><pre>import { resolve } from "@takazudo/zudo-icons/build"
+await resolve(${JSON.stringify(options)})</pre>
+<nav class="choices" aria-label="${t("Example style", "表示例")}">${["rounded", "folded", "off"].map((k) => `<a href="${up + (k === "rounded" ? "" : k + "/")}" ${k === variant ? 'aria-current="page"' : ""}>${design.families[k] ?? t("Off", "無効")}</a>`).join("")}</nav>
+<section class="tree">${ids
+        .map((id, i) => {
+          const leaf = leaves.find((l) => l.id === id);
+          const label = [
+            launch,
+            t("Guides", "ガイド"),
+            t("Components", "部品"),
+            t("Quick start", "クイックスタート"),
+          ][i];
+          return `<details open data-id="${id}"><summary><span>${leaf ? draw(leaf, 18) : "›"}</span>${label}</summary><div class="rail"><a href="${up}../browse/${leaf?.family ?? "rounded"}/#icon-${id}">${t("Inspect", "詳細")} · ${id}</a></div></details>`;
+        })
+        .join(
+          "",
+        )}${missing}</section><p>${t("Disable with {enabled:false} and keep the saved IDs. Missing mappings retain the chevron.", "{enabled:false} で ID を保持したまま無効にできます。未設定の場合は矢印が残ります。")}</p>`,
+    );
+  }
   page(
     "guide/appearance/",
     t("Appearance", "配色"),
@@ -162,4 +181,21 @@ import family from "@takazudo/zudo-icons/styles/rounded/registry"</pre><p>${t("M
       f,
     );
   }
+}
+
+// Pin complete generated responses before a browser can parse a replacement.
+writeFileSync(
+  out + "client.js",
+  "const hashes=" +
+    JSON.stringify(hashes) +
+    ";\n" +
+    readFileSync("site/client.js", "utf8"),
+);
+for (const ja of [false, true]) {
+  const lang = ja ? "ja" : "en";
+  const title = ja ? "スタイルが見つかりません" : "Family not found";
+  writeFileSync(
+    out + (ja ? "ja/" : "") + "404.html",
+    `<!doctype html><html lang="${lang}"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>${title}</title><link rel="stylesheet" href="../../style.css"><main><h1>${title}</h1><a href="../rounded/">${ja ? "アイコン一覧に戻る" : "Return to Browse"}</a></main></html>`,
+  );
 }

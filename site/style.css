@@ -427,3 +427,30 @@ input::placeholder {
   color: var(--sub);
   opacity: 1;
 }
+nav.choices {
+  display: flex;
+  justify-content: start;
+}
+.tree summary {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 0;
+}
+.tree summary::after {
+  content: "+";
+}
+.tree details[open] summary::after {
+  content: "−";
+}
+.tree summary span {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  flex: none;
+}
+.rail {
+  margin-inline-start: 14px;
+  border-inline-start: 2px solid var(--edge);
+  padding-inline-start: 14px;
+}

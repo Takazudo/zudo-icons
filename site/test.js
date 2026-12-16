@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
-import { readFileSync, statSync, existsSync } from "node:fs";
-import { createServer } from "node:http";
+import { readFileSync } from "node:fs";
+import { preview } from "./preview.js";
 import { chromium } from "playwright";
 import ts from "typescript";
 import { design } from "../dist/metadata.js";
@@ -39,28 +39,7 @@ assert.equal(
   3,
 );
 const hits = [];
-const server = createServer((req, res) => {
-  const path = new URL(req.url, "http://localhost").pathname.replace(
-    /^\/demo\//,
-    "/",
-  );
-  hits.push(path);
-  const file = root + path + (path.endsWith("/") ? "index.html" : "");
-  if (!existsSync(file) || !statSync(file).isFile()) {
-    res.writeHead(404);
-    res.end();
-    return;
-  }
-  res.writeHead(200, {
-    "Content-Type":
-      { js: "text/javascript", css: "text/css", svg: "image/svg+xml" }[
-        file.split(".").pop()
-      ] || "text/html; charset=utf-8",
-    "Cache-Control": "max-age=600",
-    "Content-Security-Policy": "default-src 'self'; object-src 'none'",
-  });
-  res.end(readFileSync(file));
-});
+const server = preview(hits);
 await new Promise((r) => server.listen(0, "127.0.0.1", r));
 const base = "http://127.0.0.1:" + server.address().port + "/",
   url = base + "demo/";
@@ -68,6 +47,69 @@ const browser = await chromium.launch();
 const failures = [];
 try {
   const plain = await browser.newPage({ javaScriptEnabled: false });
+  async function checkGuideAndRecovery() {
+    for (const locale of ["", "ja/"]) {
+      const guide = url + locale + "guide/";
+      await plain.goto(guide);
+      assert.deepEqual(
+        (await plain.locator("pre").first().textContent()).trim().split("\n"),
+        [
+          "npm ci --ignore-scripts",
+          "npm run build",
+          "npm pack ./dist --ignore-scripts",
+        ],
+      );
+      assert.match(
+        await plain.locator("pre").nth(1).textContent(),
+        /^npm install /,
+      );
+      let baseline;
+      for (const [index, variant] of [
+        [0, "rounded"],
+        [1, "folded"],
+        [2, "off"],
+        [0, "rounded"],
+      ]) {
+        await plain.locator(".choices a").nth(index).click();
+        assert.equal(
+          await plain.locator(".tree svg").count(),
+          variant === "off" ? 0 : 4,
+        );
+        assert.deepEqual(
+          await plain
+            .locator(".tree details")
+            .evaluateAll((ds) => ds.map((d) => d.dataset.id)),
+          ["rocket", "book-open", "components", "rocket"],
+        );
+        const rail = await plain.locator(".rail").first().boundingBox();
+        baseline ??= rail.x;
+        assert.equal(rail.x, baseline);
+        await plain.locator(".tree summary").first().click();
+        assert(!(await plain.locator(".rail").first().isVisible()));
+        await plain.locator(".tree summary").first().click();
+        assert(await plain.locator(".rail").first().isVisible());
+        await plain.screenshot({
+          path:
+            "evidence/" + (locale ? "ja" : "en") + "-tree-" + variant + ".png",
+          fullPage: true,
+        });
+      }
+      for (const suffix of ["bogus", "bogus/"]) {
+        const response = await plain.goto(url + locale + "browse/" + suffix);
+        assert.equal(response.status(), 404);
+        assert.equal(
+          await plain.locator("html").getAttribute("lang"),
+          locale ? "ja" : "en",
+        );
+        await plain.locator("main a").click();
+        assert.equal(plain.url(), url + locale + "browse/rounded/");
+      }
+    }
+    console.log(
+      "installation, sparse disclosure rail, opt-out and localized 404 passed",
+    );
+  }
+  await checkGuideAndRecovery();
   let total = 0;
   for (const lang of ["", "ja/"])
     for (const fam of Object.keys(design.families)) {
@@ -192,6 +234,98 @@ try {
     }
   await p.goto(start);
   await p.setViewportSize({ width: 390, height: 840 });
+  async function checkBackAndOrder() {
+    await p.goto(start);
+    const ids = () =>
+      p.locator("li a").evaluateAll((as) => as.map((a) => a.id));
+    const order = await ids();
+    await p.locator("input[type=search]").fill("start");
+    await p.locator("#row-rocket").press("Enter");
+    await p.goBack();
+    await p.waitForFunction(() => document.activeElement.id === "row-rocket");
+    await p.locator("#clear").click();
+    assert.deepEqual(await ids(), order);
+    await p.locator("#row-rocket").press("Enter");
+    await p.goBack();
+    await p.waitForFunction(() => document.activeElement.id === "row-rocket");
+    await p.keyboard.press("Tab");
+    assert.equal(await p.evaluate(() => document.activeElement.id), "row-team");
+    console.log("native Back, Tab continuation and canonical order passed");
+  }
+  async function checkExplicitReturn() {
+    await p.goto(start);
+    await p.locator("#row-rocket").press("Enter");
+    await p.locator("article:visible a").first().press("Enter");
+    assert.equal(
+      await p.evaluate(() => document.activeElement.id),
+      "row-rocket",
+    );
+    console.log("explicit return passed");
+  }
+  async function checkDetailSwitches() {
+    const suffix = "?q=start&mono=1#icon-rocket";
+    await p.goto(start + "#icon-rocket");
+    await p.locator("input[type=search]").fill("start");
+    await p.locator("#mono").check();
+    await p.locator("article:visible summary").last().click();
+    await p.locator('article:visible a[href^="../folded/"]').click();
+    await p.waitForURL(url + "browse/folded/" + suffix);
+    await p.locator('article:visible a[href*="ja/browse/"]').click();
+    await p.waitForURL(url + "ja/browse/folded/" + suffix);
+    assert(await p.locator("#mono").isChecked());
+    assert.equal(await p.locator('article:visible a[href^="./"]').count(), 1);
+    assert.equal(
+      await p.locator('article:visible a[href^="./"]').getAttribute("href"),
+      "./#icon-rocket",
+    );
+    console.log("detail family, locale and clean permalink passed");
+  }
+  async function checkMalformed() {
+    await p.goto(start + "?q=start&mono=1#icon-rocket");
+    const snapshot = () =>
+      p.evaluate(() => [
+        location.href,
+        history.length,
+        document.title,
+        document.querySelector("#locale").href,
+        document.querySelector("article:not([hidden])").outerHTML,
+        document.querySelector("select").value,
+      ]);
+    const before = await snapshot();
+    for (const marker of [
+      "id=locale",
+      "row-rocket",
+      "icon-rocket",
+      "../folded/#icon-rocket",
+      "data-terms",
+      "data-family",
+    ]) {
+      await p.route(
+        "**/solid/",
+        async (r) => {
+          const body = readFileSync(root + "/browse/solid/index.html", "utf8");
+          assert(body.includes(marker));
+          await r.fulfill({
+            contentType: "text/html",
+            body: body.replace(marker, "broken"),
+          });
+        },
+        { times: 1 },
+      );
+      await p.selectOption("select", "solid");
+      await p.waitForSelector("#error button");
+      assert.deepEqual(await snapshot(), before);
+    }
+    await p.screenshot({ path: "evidence/retry.png", fullPage: true });
+    await p.locator("#error button").click();
+    await p.waitForSelector("main[data-family=solid]");
+    console.log("malformed replacement remains atomic and retry succeeds");
+  }
+  await checkBackAndOrder();
+  await checkExplicitReturn();
+  await checkDetailSwitches();
+  await checkMalformed();
+  await p.goto(start);
   const cdp = await p.context().newCDPSession(p);
   await cdp.send("DOM.enable");
   await cdp.send("CSS.enable");
