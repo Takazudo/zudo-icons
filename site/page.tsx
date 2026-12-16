@@ -48,6 +48,12 @@ export default function Page(data) {
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width,initial-scale=1" />
         <title>{title + (recovery ? "" : " · Zudo Icons")}</title>
+        <link
+          rel="icon"
+          type="image/svg+xml"
+          sizes="any"
+          href={assets + "brand.svg"}
+        />
         <script src={assets + "theme.js"}></script>
         {!recovery && (
           <>
@@ -70,7 +76,19 @@ export default function Page(data) {
               {t("Skip to content", "本文へ")}
             </a>
             <header class="bg-paper gap-cluster">
-              <strong class="text-lead">Zudo Icons</strong>
+              <strong class="text-lead">
+                <svg
+                  aria-hidden="true"
+                  focusable="false"
+                  viewBox="0 0 100 100"
+                  width="32"
+                  height="32"
+                  fill="currentColor"
+                >
+                  <use href={base + "brand.svg#mark"} />
+                </svg>
+                Zudo Icons
+              </strong>
               <nav>{links.slice(0, 4)}</nav>
               <details class="menu">
                 <summary>{t("Menu", "メニュー")}</summary>

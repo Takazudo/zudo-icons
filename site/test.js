@@ -1,4 +1,5 @@
 import { checkThemes } from "./theme-test.js";
+import { createHash } from "node:crypto";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { preview } from "./preview.js";
@@ -30,7 +31,14 @@ assert.deepEqual(
     .filter((f) => !f.name.endsWith(".html"))
     .map((f) => f.name)
     .sort(),
-  ["client.js", "colors.css", "rocket.svg", "style.css", "theme.js"],
+  [
+    "brand.svg",
+    "client.js",
+    "colors.css",
+    "rocket.svg",
+    "style.css",
+    "theme.js",
+  ],
 );
 const pages = publicFiles.filter((f) => f.name.endsWith(".html"));
 assert.equal(pages.length, 38);
@@ -74,6 +82,35 @@ const browser = await chromium.launch();
 const failures = [];
 try {
   const plain = await browser.newPage({ javaScriptEnabled: false });
+  for (const [mount, locale] of [
+    [base, ""],
+    [url, "ja/"],
+  ]) {
+    await plain.goto(mount + locale + "browse/rounded/");
+    const brand = plain.locator("header strong");
+    assert.equal((await brand.innerText()).trim(), "Zudo Icons");
+    assert.equal(
+      await brand.locator("svg").getAttribute("aria-hidden"),
+      "true",
+    );
+    assert(
+      await brand.locator("use").evaluate((el) => el.getBBox().width > 98),
+    );
+    const href = await plain
+      .locator('link[rel="icon"]')
+      .evaluate((el) => el.href);
+    assert.equal(href, mount + "brand.svg");
+    const asset = await plain.request.get(href);
+    assert.equal(asset.status(), 200);
+    assert.equal(asset.headers()["content-type"], "image/svg+xml");
+    const svg = await asset.text();
+    assert.match(svg, /viewBox="0 0 100 100"/);
+    const geometry = svg.match(/<g id="mark">(.+)<\/g>/)[1];
+    assert.equal(
+      createHash("sha256").update(geometry).digest("hex"),
+      "a25f81cec87a9d281197b6360aa88dfd235b76b879e68ac2b937d0f63b1fd226",
+    );
+  }
   async function checkGuideAndRecovery() {
     for (const locale of ["", "ja/"]) {
       const guide = url + locale + "guide/";
@@ -232,6 +269,7 @@ try {
     [...new Set(paths)].sort(),
     [
       "browse/prism/",
+      "brand.svg",
       "theme.js",
       "colors.css",
       "client.js",

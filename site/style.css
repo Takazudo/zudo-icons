@@ -51,6 +51,10 @@ footer {
   margin-top: 0;
 }
 header strong {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  --paper: var(--zw-color-paper);
   margin-right: auto;
 }
 nav {
@@ -306,6 +310,10 @@ svg {
   --p5: currentColor;
 }
 @media (forced-colors: active) {
+  header strong {
+    --paper: Canvas;
+    color: CanvasText;
+  }
   svg {
     --spot: currentColor;
     --p0: currentColor;
@@ -377,7 +385,7 @@ svg {
     margin-block: 20px;
   }
 }
-@media (max-width: 24rem) {
+@media (max-width: 28rem) {
   header strong {
     flex-basis: 100%;
   }

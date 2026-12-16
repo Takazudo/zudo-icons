@@ -147,6 +147,7 @@ async function build() {
     out + "colors.css",
     `html{${accents("light")}}html[data-theme=dark]{${accents("dark")}}@media(prefers-color-scheme:dark){html:not([data-theme]){${accents("dark")}}}`,
   );
+  copyFileSync("site/brand.svg", out + "brand.svg");
   copyFileSync("site/theme.js", out + "theme.js");
   copyFileSync("dist/styles/rounded/icons/rocket.svg", out + "rocket.svg");
   writeFileSync(
