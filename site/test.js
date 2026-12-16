@@ -97,7 +97,7 @@ try {
       for (const mount of [base, url])
         for (const suffix of ["unknown", "unknown/"]) {
           const css = plain.waitForResponse(
-            (r) => r.url().endsWith("/style.css"),
+            (r) => r.url() === mount + "style.css",
             { timeout: 4000 },
           );
           const response = await plain.goto(
@@ -128,7 +128,12 @@ try {
             await plain.locator("html").getAttribute("lang"),
             locale ? "ja" : "en",
           );
-          await plain.locator("main a").click();
+          await Promise.all([
+            plain.waitForURL(mount + locale + "browse/rounded/", {
+              waitUntil: "load",
+            }),
+            plain.locator("main a").click(),
+          ]);
           assert.equal(plain.url(), mount + locale + "browse/rounded/");
         }
     }
