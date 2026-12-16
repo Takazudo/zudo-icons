@@ -25,7 +25,14 @@ async function palette(page, mode) {
       names.map((name) => [
         name,
         root
-          .getPropertyValue("--" + name)
+          .getPropertyValue(
+            "--" +
+              (name === "spot" || /^p[0-5]$/.test(name)
+                ? name
+                : "zw-color-" +
+                  ({ bg: "canvas", sub: "secondary", blue: "focus" }[name] ??
+                    name)),
+          )
           .trim()
           .toLowerCase(),
       ]),
@@ -78,6 +85,7 @@ export async function checkThemes(browser, url) {
     const observer = new MutationObserver(() => {
       if (document.body) {
         window.initialMode = document.documentElement.dataset.theme;
+        window.initialTime = performance.now();
         observer.disconnect();
       }
     });
@@ -95,7 +103,8 @@ export async function checkThemes(browser, url) {
         getComputedStyle(document.documentElement).colorScheme === mode,
       [pref, mode],
     );
-    assert((await theme.boundingBox()).height >= 44);
+    const { height, width } = await theme.boundingBox();
+    assert(height >= 44 && width >= 44);
     await palette(page, mode);
   }
   const response = await page.goto(url + "browse/prism/");
@@ -108,6 +117,13 @@ export async function checkThemes(browser, url) {
   await check("system", "dark");
   await theme.focus();
   await theme.press("Home");
+  assert.deepEqual(
+    await theme.evaluate((el) => {
+      const style = getComputedStyle(el);
+      return [style.outlineWidth, style.outlineOffset];
+    }),
+    ["2px", "2px"],
+  );
   await check("light", "light");
   for (const mode of ["light", "dark"]) {
     const other = mode === "light" ? "dark" : "light";
@@ -124,13 +140,25 @@ export async function checkThemes(browser, url) {
     }
     await page.reload();
     assert.equal(await page.evaluate(() => window.initialMode), mode);
+    await page.waitForFunction(
+      () => performance.getEntriesByName("first-contentful-paint").length > 0,
+    );
+    assert(
+      await page.evaluate(
+        () =>
+          window.initialTime <=
+          performance.getEntriesByName("first-contentful-paint")[0].startTime,
+      ),
+    );
     await check(mode, mode);
     const family = mode === "light" ? "copper" : "prism";
     await page.selectOption("#tools select", family);
     await page.waitForSelector("main[data-family=" + family + "]");
     await check(mode, mode);
     await page.locator("#locale").click();
-    await page.waitForLoadState("load");
+    await page.waitForURL(
+      url + (mode === "light" ? "ja/" : "") + "browse/" + family + "/**",
+    );
     await check(mode, mode);
     assert.equal(
       await theme.getAttribute("aria-label"),

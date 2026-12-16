@@ -1,6 +1,6 @@
 import { checkThemes } from "./theme-test.js";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { preview } from "./preview.js";
 import { chromium } from "playwright";
 import ts from "typescript";
@@ -20,6 +20,31 @@ function guard(source) {
     ts.forEachChild(n, visit);
   }
   visit(tree);
+}
+const publicFiles = readdirSync(root, {
+  recursive: true,
+  withFileTypes: true,
+}).filter((file) => file.isFile());
+assert.deepEqual(
+  publicFiles
+    .filter((f) => !f.name.endsWith(".html"))
+    .map((f) => f.name)
+    .sort(),
+  ["client.js", "colors.css", "rocket.svg", "style.css", "theme.js"],
+);
+const pages = publicFiles.filter((f) => f.name.endsWith(".html"));
+assert.equal(pages.length, 38);
+for (const file of pages) {
+  const html = readFileSync(file.parentPath + "/" + file.name, "utf8");
+  assert.doesNotMatch(
+    html,
+    /data-zfb-|data-props=|modulepreload|rel="prefetch"/,
+  );
+  const scripts = Array.from(html.matchAll(/<script\b[^>]*>/g), (m) => m[0]);
+  assert.equal(scripts.length, file.name === "404.html" ? 1 : 2);
+  assert.match(scripts[0], /^<script src="(?:\.\.?\/)+theme\.js">$/);
+  if (scripts[1])
+    assert.match(scripts[1], /^<script defer src="(?:\.\.?\/)+client\.js">$/);
 }
 guard(readFileSync(root + "/client.js", "utf8"));
 guard(readFileSync(root + "/theme.js", "utf8"));
@@ -145,44 +170,51 @@ try {
   }
   await checkGuideAndRecovery();
   await checkThemes(browser, url);
-  let total = 0;
-  for (const lang of ["", "ja/"])
-    for (const fam of Object.keys(design.families)) {
-      const path = lang + "browse/" + fam + "/";
-      await plain.goto(url + path);
-      const links = await plain
-        .locator("li a")
-        .evaluateAll((as) => as.map((a) => a.hash));
-      assert.equal(links.length, 15);
-      const destinations = await plain
-        .locator("article")
-        .evaluateAll((list) =>
-          list.map((el) => Array.from(el.querySelectorAll("a"), (a) => a.href)),
-        );
-      for (const [i, hash] of links.entries()) {
-        for (const k of Object.keys(design.families))
-          assert(
-            destinations[i].includes(url + lang + "browse/" + k + "/" + hash),
+  for (const mount of [base, url]) {
+    let total = 0;
+    for (const lang of ["", "ja/"])
+      for (const fam of Object.keys(design.families)) {
+        const path = lang + "browse/" + fam + "/";
+        await plain.goto(mount + path);
+        const links = await plain
+          .locator("li a")
+          .evaluateAll((as) => as.map((a) => a.hash));
+        assert.equal(links.length, 15);
+        const destinations = await plain
+          .locator("article")
+          .evaluateAll((list) =>
+            list.map((el) =>
+              Array.from(el.querySelectorAll("a"), (a) => a.href),
+            ),
           );
-        assert(
-          destinations[i].includes(
-            url + (lang ? "" : "ja/") + "browse/" + fam + "/" + hash,
-          ),
-        );
+        for (const [i, hash] of links.entries()) {
+          for (const k of Object.keys(design.families))
+            assert(
+              destinations[i].includes(
+                mount + lang + "browse/" + k + "/" + hash,
+              ),
+            );
+          assert(
+            destinations[i].includes(
+              mount + (lang ? "" : "ja/") + "browse/" + fam + "/" + hash,
+            ),
+          );
+        }
+        for (const hash of links) {
+          await plain.goto(mount + path + hash);
+          assert.equal(await plain.locator(hash).count(), 1);
+          assert.equal(
+            await plain
+              .locator("article:has(" + hash + ') a[href$="' + hash + '"]')
+              .count(),
+            12,
+          );
+          total++;
+        }
       }
-      for (const hash of links) {
-        await plain.goto(url + path + hash);
-        assert.equal(await plain.locator(hash).count(), 1);
-        assert.equal(
-          await plain
-            .locator("article:has(" + hash + ') a[href$="' + hash + '"]')
-            .count(),
-          12,
-        );
-        total++;
-      }
-    }
-  console.log("direct script-free subjects", total);
+    assert.equal(total, 300);
+    console.log("direct script-free subjects", mount, total);
+  }
   const p = await browser.newPage();
   p.on("pageerror", (e) => failures.push(String(e)));
   p.on("console", (m) => {
@@ -197,8 +229,14 @@ try {
   await p.reload();
   console.log("warm", hits.splice(0));
   assert.deepEqual(
-    [...new Set(paths)],
-    ["browse/prism/", "theme.js", "style.css", "colors.css", "client.js"],
+    [...new Set(paths)].sort(),
+    [
+      "browse/prism/",
+      "theme.js",
+      "colors.css",
+      "client.js",
+      "style.css",
+    ].sort(),
   );
   p.setDefaultTimeout(4000);
   for (const lang of ["", "ja/"])
@@ -328,7 +366,7 @@ try {
       ]);
     const before = await snapshot();
     for (const marker of [
-      "id=locale",
+      'id="locale"',
       "row-rocket",
       "icon-rocket",
       "../folded/#icon-rocket",

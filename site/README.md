@@ -11,10 +11,16 @@ The build writes static pages into ignored `evidence/site/`. For manual inspecti
 
 The generated documents contain one family and repeat closed SVG projections at the displayed sizes. The art-free client swaps trusted same-origin family pages on explicit choice. Use only generated documents on this origin. No runtime package or styleguide dependency is required. Regenerate after changes to the seed. The test intentionally checks the current 15 drawable subjects and will need review at catalog expansion.
 
-The script starts a temporary loopback server and records synthetic screenshots under `evidence/`. Run the existing packed consumer suite separately for disabled and sparse graph and transfer evidence. CI covers the package suite. The site checks are local. Review rendered pages with real screen readers and system high contrast settings before sign-off. No publishing step is included.
+The script starts a temporary loopback server and records synthetic screenshots under `evidence/`. Run the existing packed consumer suite separately for disabled and sparse graph and transfer evidence. CI covers the package suite. The site workflow runs the static build and browser checks for site-related pull requests. Review rendered pages with real screen readers and system high contrast settings before sign-off. No publishing step is included.
 
 Use http://127.0.0.1:4173/ or http://127.0.0.1:4173/demo/ for the local preview. The preview serves the localized 404 document at unknown family paths with a trailing slash and redirects the slashless form first. A static host needs equivalent missing-route handling for the English and Japanese trees. No host configuration is included.
 
 The build pins the exact HTML bytes for each language and family in the generated client. Serve those documents and the client together without HTML rewriting. On loopback or HTTPS the enhanced switch checks SHA-256 before parsing. Mismatches leave the current selection intact and expose retry and a native link. The digest is a consistency check within a trusted build. Native links also work without Web Crypto.
 
 In the guide, Rounded, Folded and Off are separate documents. Each renders four stable assignments, an unmapped row and native disclosures with the same child alignment. Off omits the drawings. The documentation shell remains available in every mode.
+
+## Static build and appearance
+
+The root development dependencies pin ZFB and its matching build runtime to 9.1.0. Run the commands above from the repository root. The build prepares route-specific data and TSX entry points in a temporary project under `evidence/`. ZFB renders the page components with zudo-react and compiles the named Wind tokens in `site/zfb.config.json`. The build joins the resulting rules with the component stylesheet and makes the asset link document-relative so the same tree works at either mount. Only HTML, two stylesheets, the two hand-written scripts and the guide's external example reach the output. No island, route inventory or serialized props are needed.
+
+The blocking same-origin `theme.js` reads the existing `theme` preference before the body. Light and Dark override the device. System follows it, including live changes. Unavailable storage permits in-page changes, with persistence dependent on the browser. Without scripts the control remains hidden and CSS follows the device. Keep the head script blocking and serve it under the same CSP as the other files.
