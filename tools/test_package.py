@@ -80,6 +80,18 @@ def pack():
     expected = {p.relative_to(out).as_posix(): p.read_bytes() for p in out.rglob('*') if p.is_file()}
     manifest = json.loads(expected['package.json'])
     assert set(expected) == set(manifest['files']) | {'package.json'}
+    allowed = {'README.md', 'LICENSE', 'loaders.js', 'package.json'}
+    modules = ['metadata', 'validate', 'build']
+    subjects = catalog()
+    for family in FAMILIES:
+        modules.append(f'styles/{family}/registry')
+        for key, row in subjects.items():
+            if row['batch'] == '00':
+                leaf = f'styles/{family}/icons/{key}'
+                modules.append(leaf)
+                allowed.add(leaf + '.svg')
+    allowed.update(path + ext for path in modules for ext in ('.js', '.d.ts'))
+    assert set(expected) == allowed, set(expected) ^ allowed
     with tempfile.TemporaryDirectory() as tmp:
         subprocess.run(['npm', 'pack', '--ignore-scripts', '--silent', '--pack-destination', tmp],
                        cwd=out, check=True)
@@ -87,7 +99,7 @@ def pack():
         inventory = {}
         with tarfile.open(archive) as tar:
             for entry in tar:
-                assert entry.isfile() and entry.name.startswith('package/')
+                assert entry.isfile() and entry.mode == 0o644 and entry.name.startswith('package/')
                 name = entry.name.removeprefix('package/')
                 data = tar.extractfile(entry).read()
                 assert name not in inventory and data == expected[name], name
@@ -100,6 +112,8 @@ if __name__ == '__main__':
     if not unittest.TextTestRunner().run(unittest.defaultTestLoader.loadTestsFromTestCase(Admission)).wasSuccessful():
         raise SystemExit(1)
     archive, files = pack()
+    pin = (ROOT / 'contract' / 'seed.sha256').read_text().strip()
+    assert digest(archive) == pin, f'Unexpected seed archive {digest(archive)}'
     assert (archive, files) == pack(), 'pack drift'
     evidence = ROOT / 'evidence'
     evidence.mkdir(exist_ok=True)

@@ -126,4 +126,5 @@ if __name__ == '__main__':
         path = out / name
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(text, encoding='utf8', newline='\n')
+        path.chmod(0o644)  # npm retains mode bits, including a restrictive caller umask.
     print(len(files), 'package files')

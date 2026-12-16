@@ -52,6 +52,16 @@ try {
     "./seed.tgz",
   ]);
   run("node", ["checks.js"]);
+  // Prove every declaration binds the same literal family and ID as its source.
+  const samples = expected.map(
+    ({ family, id }, index) => `
+    import leaf${index} from "@takazudo/zudo-icons/styles/${family}/icons/${id}"
+    const cell${index}: Leaf<"${family}","${id}">=leaf${index}
+  `,
+  );
+  const declarations =
+    readFileSync(join(cwd, "types.ts"), "utf8") + samples.join("\n");
+  writeFileSync(join(cwd, "types.ts"), declarations);
   run("node", [
     "node_modules/typescript/bin/tsc",
     "--module",
