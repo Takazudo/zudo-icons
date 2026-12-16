@@ -1,0 +1,1 @@
+{"id":"clock","family":"solid","author":"Zudo Icons contributors (Codex)","origin":"Original navigation drawing for #6","license":"MIT","nodes":[{"kind":"path","d":[["M",1.3000000000000007,12],["a",10.7,10.7,0,1,0,21.4,0],["a",10.7,10.7,0,1,0,-21.4,0],["Z"],["M",10.5,5],["H",13.5],["V",11],["L",18,14],["L",16.5,16.5],["L",10.5,13],["Z"]],"fill":"ink","fill-rule":"evenodd"}]}
