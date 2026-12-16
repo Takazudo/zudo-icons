@@ -1,0 +1,86 @@
+"""Check the promotion boundary before any package is packed."""
+import hashlib
+import json
+import subprocess
+import tarfile
+import tempfile
+import unittest
+from pathlib import Path
+
+from generate import CONTRACT, FAMILIES, ROOT, audit, catalog, load_art, promote, read_json, svg, validate
+
+
+class Admission(unittest.TestCase):
+    def test_choice(self):
+        subjects = catalog()
+        sources = load_art(CONTRACT, FAMILIES, subjects, read_json)
+        rows = list(map(read_json, (CONTRACT / 'promotions.jsonl').read_bytes().splitlines()))
+        for bad in [rows[:-1], rows + rows[:1], [rows[0] | {'batch': '01'}, *rows[1:]],
+                    [r | {'source': 'original'} for r in rows]]:
+            with self.assertRaises(AssertionError):
+                promote(bad, subjects, *sources)
+        with self.assertRaises(AssertionError):
+            read_json('{"id":"a","id":"b"}')
+
+    def test_extent(self):
+        dot = dict(kind='circle', cx=12, cy=12, r=1, fill='ink')
+        line = dict(kind='path', d=[['M', 1, 1], ['L', 2, 2]], fill='ink', **{'fill-rule': 'evenodd'})
+        for shape in [dot | {'r': float('inf')}, dot | {'cx': False}, dot | {'onclick': 'x'},
+                      line | {'d': [['M', 0, 0], ['A', 1, 2, 3, 0, 2, 1, 2]]}]:
+            with self.assertRaises(AssertionError):
+                validate([shape], 'rounded')
+        for nodes in [[line], [dot | {'cx': 0}], [dot | {'cx': 1}],
+                      [dict(kind='g', transform=[['scale', 1.5]], children=[dot | {'cx': 18}])],
+                      [dot, line | {'d': [['M', 12, 12], ['l', 36, 0], ['l', 0, 2], ['Z']]}]]:
+            validate(nodes, 'rounded')
+            with self.assertRaises(subprocess.CalledProcessError):
+                audit({'test/invalid': svg(nodes)})
+        with self.assertRaises(subprocess.CalledProcessError):
+            audit({'a/x': svg([dot]), 'b/y': svg([dot])})
+
+    def test_search(self):
+        subjects = catalog()
+        for term, key in [('todo view', 'list-checks'), ('TODO ビュー', 'list-checks'),
+                          ('mind maps', 'mind-map'), ('color gradients', 'gradient'),
+                          ('インストール', 'package')]:
+            self.assertEqual([k for k, row in subjects.items()
+                              if term in row['aliases']['en'] + row['aliases']['ja']], [key])
+
+
+def digest(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def pack():
+    subprocess.run(['python3', '-B', 'tools/generate.py'], check=True)
+    out = ROOT / 'dist'
+    expected = {p.relative_to(out).as_posix(): p.read_bytes() for p in out.rglob('*') if p.is_file()}
+    manifest = json.loads(expected['package.json'])
+    assert set(expected) == set(manifest['files']) | {'package.json'}
+    with tempfile.TemporaryDirectory() as tmp:
+        subprocess.run(['npm', 'pack', '--ignore-scripts', '--silent', '--pack-destination', tmp],
+                       cwd=out, check=True)
+        archive, = Path(tmp).glob('*.tgz')
+        inventory = {}
+        with tarfile.open(archive) as tar:
+            for entry in tar:
+                assert entry.isfile() and entry.name.startswith('package/')
+                name = entry.name.removeprefix('package/')
+                data = tar.extractfile(entry).read()
+                assert name not in inventory and data == expected[name], name
+                inventory[name] = dict(bytes=len(data), sha256=digest(data))
+        assert set(inventory) == set(expected)
+        return archive.read_bytes(), inventory
+
+
+if __name__ == '__main__':
+    if not unittest.TextTestRunner().run(unittest.defaultTestLoader.loadTestsFromTestCase(Admission)).wasSuccessful():
+        raise SystemExit(1)
+    archive, files = pack()
+    assert (archive, files) == pack(), 'pack drift'
+    evidence = ROOT / 'evidence'
+    evidence.mkdir(exist_ok=True)
+    (evidence / 'seed.tgz').write_bytes(archive)
+    report = dict(sha256=digest(archive), packed=len(archive), installed=sum(x['bytes'] for x in files.values()))
+    print(report)
+    (evidence / 'pack.json').write_text(json.dumps(dict(**report, files=files), indent=2) + '\n')
