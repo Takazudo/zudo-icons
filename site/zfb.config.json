@@ -1,0 +1,22 @@
+{
+  "wind": {
+    "spec": 1,
+    "strict": true,
+    "reset": "none",
+    "tokens": {
+      "colors": {
+        "canvas": "#f2f3f2",
+        "paper": "#ffffff",
+        "ink": "#232b31",
+        "secondary": "#4c565e",
+        "edge": "#69747b",
+        "line": "#d3d9d9",
+        "accent": "#884019",
+        "selected": "#f6e9dd",
+        "focus": "#1359ad"
+      },
+      "spacing": { "cluster": "12px", "panel": "18px" },
+      "fontSizes": { "body": { "size": "1rem" }, "lead": { "size": "1.2rem" } }
+    }
+  }
+}
