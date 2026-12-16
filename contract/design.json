@@ -1,0 +1,57 @@
+{
+  "viewBox": [
+    0,
+    0,
+    24,
+    24
+  ],
+  "sizes": [
+    14,
+    16,
+    18,
+    24,
+    32
+  ],
+  "families": {
+    "fine-line": "Fine line",
+    "rounded": "Rounded",
+    "chisel": "Chisel",
+    "solid": "Solid",
+    "duotone": "Duotone",
+    "folded": "Folded",
+    "pixel": "Pixel",
+    "reverse": "Reverse",
+    "copper": "Copper",
+    "prism": "Prism"
+  },
+  "prism": [
+    {
+      "light": "#ad4924",
+      "dark": "#ffa580"
+    },
+    {
+      "light": "#196fa1",
+      "dark": "#77caf0"
+    },
+    {
+      "light": "#6649ac",
+      "dark": "#bcabff"
+    },
+    {
+      "light": "#167462",
+      "dark": "#69daba"
+    },
+    {
+      "light": "#ab3b6c",
+      "dark": "#ffa3c8"
+    },
+    {
+      "light": "#946207",
+      "dark": "#f6c462"
+    }
+  ],
+  "copper": {
+    "light": "#9A4919",
+    "dark": "#E9AA79"
+  }
+}
