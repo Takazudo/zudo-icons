@@ -81,12 +81,32 @@ const base = "http://127.0.0.1:" + server.address().port + "/",
 const browser = await chromium.launch();
 const failures = [];
 try {
+  function results(page, locale) {
+    return page.getByRole("list", {
+      name: locale ? "アイコンの検索結果" : "Icon search results",
+      exact: true,
+    });
+  }
+  async function checkCurrent(scope, name, state = "page") {
+    const link = scope.getByRole("link", { name, exact: true });
+    assert.equal(await link.getAttribute("aria-current"), state);
+    const mark = link.locator(".current-mark");
+    assert(await mark.isVisible());
+    assert.equal(await mark.innerText(), "✓");
+    assert.equal(await mark.getAttribute("aria-hidden"), "true");
+  }
   const plain = await browser.newPage({ javaScriptEnabled: false });
   for (const [mount, locale] of [
     [base, ""],
     [url, "ja/"],
   ]) {
     await plain.goto(mount + locale + "browse/rounded/");
+    assert.equal(
+      await results(plain, locale).getByRole("listitem").count(),
+      15,
+    );
+    assert(await plain.locator("#search-privacy").isHidden());
+    await checkCurrent(plain.locator("#plain"), "Rounded");
     const brand = plain.locator("header strong");
     assert.equal((await brand.innerText()).trim(), "Zudo Icons");
     assert.equal(
@@ -115,6 +135,7 @@ try {
     for (const locale of ["", "ja/"]) {
       const guide = url + locale + "guide/";
       await plain.goto(guide);
+      await checkCurrent(plain.locator(".choices"), "Rounded");
       assert.deepEqual(
         (await plain.locator("pre").first().textContent()).trim().split("\n"),
         [
@@ -281,7 +302,59 @@ try {
     for (const mode of ["light", "dark"]) {
       await p.goto("about:blank");
       await p.emulateMedia({ colorScheme: mode });
-      await p.goto(url + lang + "browse/prism/#icon-rocket");
+      const browse = url + lang + "browse/prism/";
+      await p.goto(browse);
+      const list = results(p, lang);
+      const query = lang ? "はじめに" : "rocket";
+      const name = lang ? "開始 rocket" : "Launch rocket";
+      const search = p.getByRole("searchbox", {
+        name: lang ? "検索" : "Search",
+        exact: true,
+      });
+      assert.equal(
+        await search.getAttribute("aria-describedby"),
+        "search-privacy",
+      );
+      const note = p.locator("#search-privacy");
+      assert(await note.isVisible());
+      assert.match(
+        await note.innerText(),
+        lang ? /通信しません.*URL.*ログ/ : /no requests.*URL.*logs/,
+      );
+      const requests = paths.length;
+      await search.fill(query);
+      await p.waitForFunction(
+        (text) => document.querySelector("#count").textContent === text,
+        lang ? "全15件中 1件" : "1 of 15 icons",
+      );
+      assert.equal(paths.length, requests);
+      assert.equal(new URL(p.url()).searchParams.get("q"), query);
+      assert.equal(
+        new URL(
+          await p.locator("#locale").evaluate((a) => a.href),
+        ).searchParams.get("q"),
+        query,
+      );
+      const row = list.getByRole("link", { name, exact: true });
+      assert(await row.locator(".current-mark").isHidden());
+      await row.press("Enter");
+      await checkCurrent(list, name, "true");
+      assert.equal(
+        await p.evaluate(() => document.activeElement.id),
+        "icon-rocket",
+      );
+      await p
+        .getByRole("link", {
+          name: lang ? "一覧に戻る" : "Back to results",
+          exact: true,
+        })
+        .press("Enter");
+      assert.equal(
+        await p.evaluate(() => document.activeElement.id),
+        "row-rocket",
+      );
+      assert(await row.locator(".current-mark").isHidden());
+      await p.goto(browse + "#icon-rocket");
       await p.evaluate(() => document.fonts.ready);
       const ratios = await p.evaluate(() => {
         function lum(rgb) {

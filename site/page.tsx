@@ -113,6 +113,14 @@ export default function Page(data) {
     </html>
   );
 }
+function CurrentMark() {
+  return (
+    <span class="current-mark" aria-hidden="true">
+      ✓
+    </span>
+  );
+}
+
 function Content({
   lang,
   t,
@@ -227,6 +235,7 @@ function Content({
               aria-current={k === variant ? "page" : undefined}
             >
               {families[k] ?? t("Off", "無効")}
+              {k === variant && <CurrentMark />}
             </a>
           ))}
         </nav>
@@ -338,6 +347,7 @@ import family from "@takazudo/zudo-icons/styles/rounded/registry"`}</pre>
           aria-current={family === k ? "page" : undefined}
         >
           {families[k]}
+          {family === k && <CurrentMark />}
         </a>{" "}
       </>
     ));
@@ -365,6 +375,7 @@ import family from "@takazudo/zudo-icons/styles/rounded/registry"`}</pre>
               {t("Search", "検索")}
               <input
                 type="search"
+                aria-describedby="search-privacy"
                 placeholder={t("Name, ID or keyword", "名前、ID、キーワード")}
               />
             </label>
@@ -389,19 +400,29 @@ import family from "@takazudo/zudo-icons/styles/rounded/registry"`}</pre>
                 {t("Mono", "単色")}
               </label>
             </fieldset>
+            <small id="search-privacy">
+              {t(
+                "Filtering sends no requests. Search terms appear in the URL and may reach this site’s server logs when you navigate.",
+                "絞り込み自体は通信しません。検索語はURLに表示され、サイト内の移動時にサーバーのログに残ることがあります。",
+              )}
+            </small>
           </div>
           <p role="status" id="count" tabindex="-1"></p>
           <div id="error" role="alert"></div>
           <button hidden id="clear">
             {t("Clear search", "検索をクリア")}
           </button>
-          <ul>
+          <ul
+            role="list"
+            aria-label={t("Icon search results", "アイコンの検索結果")}
+          >
             {rows.map(({ id, terms, leaf, label, prismSlot }) => (
               <li data-terms={JSON.stringify(terms)}>
                 <a id={"row-" + id} href={"#icon-" + id}>
                   {draw(leaf, 32, prismSlot)}
                   <b>{label}</b>
                   <code>{id}</code>
+                  <CurrentMark />
                 </a>
               </li>
             ))}

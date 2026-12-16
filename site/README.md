@@ -7,7 +7,7 @@ node site/build.js
 node site/test.js
 ```
 
-The build writes static pages into ignored `evidence/site/`. For manual inspection run `node site/preview.js`. Try `/ja/browse/folded/#icon-rocket` with scripting disabled. The named links in each detail keep the current ID across languages and families. With scripting, search both languages, change family, follow browser history and deny clipboard permission. The selection stays local.
+The build writes static pages into ignored `evidence/site/`. For manual inspection run `node site/preview.js`. Try `/ja/browse/folded/#icon-rocket` with scripting disabled. The named links in each detail keep the current ID across languages and families. With scripting, search both languages, change family, follow browser history and deny clipboard permission. Filtering sends no request. The URL includes the search query and selected fragment. Same-origin navigation may send the query to the server, where it can appear in logs.
 
 The generated documents contain one family and repeat closed SVG projections at the displayed sizes. The art-free client swaps trusted same-origin family pages on explicit choice. Use only generated documents on this origin. No runtime package or styleguide dependency is required. Regenerate after changes to the seed. The test intentionally checks the current 15 drawable subjects and will need review at catalog expansion.
 
