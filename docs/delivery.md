@@ -1,6 +1,6 @@
 # Source and delivery contract
 
-The initial deliverable is a set of reviewed inputs and acceptance tests. The package described here is the next implementation step. No published version, installation, bundle measurement or browser support is claimed.
+The [private seed build and measurements](package.md) implement the package boundaries below. The production integration and release gates remain open.
 
 ## Source of truth and provenance
 
@@ -20,7 +20,7 @@ Use [the executable grammar](../tools/art.py) as the I01 reference. Inputs are t
 - A filled shape uses `ink`, Copper-only `spot` or Prism-only `hue`. Prism always uses hue. Filled paths use evenodd. Stroked paths and rectangles have fill none, one permitted stroke and width 1–4. Stroked paths require butt, round or square caps and round or miter joins. No circle strokes. Use true empty space for knockouts.
 - Reject arbitrary SVG, XML, HTML, scripts, CSS, style attributes, events, URLs, references including href and xlink, external resources, animation, IDs, text and foreign objects. Treat unknown numbers, booleans masquerading as numbers, unbounded nesting and malformed arrays as errors. Never inject the input as markup or spread its keys into an element. Construct elements and props explicitly from validated fields with namespace-aware primitives or an escaping serializer. Escape names independently. No DOM access or code evaluation during import or SSR.
 
-## Typed surface for the next package
+## Typed surface for the seed package
 
 All paths are relative to `@takazudo/zudo-icons`. Generate declaration files and literal export entries from one reviewed manifest. A family slug is distinct from an icon ID. Generate exact unions for the full catalog and the currently drawable IDs. The build helper accepts a discriminated choice equivalent to the following shape.
 

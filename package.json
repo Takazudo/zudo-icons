@@ -1,0 +1,20 @@
+{
+  "name": "zudo-icons-workbench",
+  "private": true,
+  "type": "module",
+  "packageManager": "npm@11.9.0",
+  "scripts": {
+    "build": "python3 -B tools/generate.py",
+    "test": "python3 -B tools/check.py && python3 -B tools/test_package.py && node tools/verify.js"
+  },
+  "devDependencies": {
+    "@resvg/resvg-js": "2.6.2",
+    "@takazudo/zfb": "9.1.0",
+    "esbuild": "0.28.2",
+    "playwright": "1.56.1",
+    "preact": "10.27.2",
+    "preact-render-to-string": "6.6.3",
+    "prettier": "3.6.2",
+    "typescript": "5.9.3"
+  }
+}
