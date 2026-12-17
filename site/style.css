@@ -593,15 +593,13 @@ main[data-family]:not([data-family=""]) {
     margin: 0;
   }
 }
-@media (max-width: 619px) {
-  .enhanced #details .sample {
-    padding: 8px;
-    margin-block: 6px;
-  }
-  .enhanced #details .row {
-    min-height: 36px;
-  }
-  .enhanced #details .sizes {
-    margin-block: 6px;
-  }
+.enhanced #details .sample {
+  padding: 8px;
+  margin-block: 6px;
+}
+.enhanced #details .row {
+  min-height: 36px;
+}
+.enhanced #details .sizes {
+  margin-block: 6px;
 }
