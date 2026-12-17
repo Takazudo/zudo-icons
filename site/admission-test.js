@@ -113,6 +113,7 @@ try {
       );
       await app.selectOption("#tools select", "folded");
       await app.waitForURL(base + prefix + "browse/folded/#icon-team");
+      await app.waitForSelector("main[data-family=folded]");
       assert.equal(
         await app.locator('link[rel="canonical"]').getAttribute("href"),
         origin + prefix + "browse/folded/",

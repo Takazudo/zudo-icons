@@ -42,23 +42,16 @@ fieldset {
   flex-wrap: wrap;
   gap: var(--zw-spacing-cluster);
 }
-header,
 footer {
   padding: 10px max(16px, (100% - 1192px)/2);
-}
-#theme {
-  width: auto;
-  margin-top: 0;
 }
 header strong {
   display: inline-flex;
   align-items: center;
   gap: 8px;
   --paper: var(--zw-color-paper);
-  margin-right: auto;
-}
-nav {
-  margin-right: auto;
+  margin-right: 1rem;
+  white-space: nowrap;
 }
 .menu {
   display: none;
@@ -389,14 +382,6 @@ svg {
     margin-block: 20px;
   }
 }
-@media (max-width: 28rem) {
-  header strong {
-    flex-basis: 100%;
-  }
-  .menu {
-    margin-right: auto;
-  }
-}
 @media (max-width: 359px) {
   ul {
     grid-template-columns: 1fr;
@@ -495,10 +480,6 @@ header {
   padding: 5px max(12px, (100% - var(--wide))/2 + 16px);
   border-bottom: 1px solid var(--zw-color-line);
 }
-header strong {
-  margin-right: 1rem;
-  white-space: nowrap;
-}
 header a,
 header button,
 .menu summary {
@@ -562,13 +543,9 @@ header [aria-current],
   #locale {
     margin-left: 0;
   }
-  .menu {
-    margin-right: 0;
-  }
 }
 @media (max-width: 28rem) {
   header strong {
-    flex-basis: auto;
     white-space: normal;
   }
   header {
@@ -597,9 +574,12 @@ main[data-family]:not([data-family=""]) {
     align-self: start;
     position: sticky;
     top: calc(var(--bar) + 1rem);
-    max-height: calc(100dvh - var(--bar) - 2rem);
+    /* Reserve the main bottom margin and footer at the end of the list. */
+    max-height: max(
+      8rem,
+      calc(100dvh - var(--bar) - 2rem - 40px - var(--footer, 64px))
+    );
     overflow: auto;
-    overscroll-behavior: auto;
   }
   .enhanced #details article {
     margin: 0;

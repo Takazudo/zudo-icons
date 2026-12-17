@@ -49,6 +49,17 @@
   }
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") close(true);
+    if (
+      e.target.closest("#schemes") &&
+      ["ArrowDown", "ArrowUp"].includes(e.key)
+    ) {
+      e.preventDefault();
+      const options = [...document.querySelectorAll("#schemes button")];
+      const delta = e.key === "ArrowDown" ? 1 : -1;
+      options[
+        (options.indexOf(e.target) + delta + options.length) % options.length
+      ].focus();
+    }
   });
   document.addEventListener("focusin", (e) => {
     if (!e.target.closest(".appearance, .menu")) close();

@@ -18,6 +18,7 @@ function focusTarget(target, restore = false) {
 let bindings;
 function setup(focus = false, restore = false) {
   clearTimeout(timer);
+  $("#main").removeAttribute("aria-busy");
   $("#main").classList.add("enhanced");
   const main = $("main"),
     search = $("[type=search]"),
@@ -90,7 +91,11 @@ function setup(focus = false, restore = false) {
       if (selected === e) a.setAttribute("aria-current", "true");
       else a.removeAttribute("aria-current");
     }
-    for (const e of results) $("ul").append(e.item);
+    // Moving a focused row even to its existing position can reset scroll.
+    const list = $("ul");
+    const visible = [...list.children].filter((item) => !item.hidden);
+    if (results.some((e, i) => visible[i] !== e.item))
+      for (const e of results) list.append(e.item);
     articles.forEach(
       (a) => (a.hidden = a.querySelector("h2").id !== "icon-" + selected?.id),
     );
@@ -219,13 +224,25 @@ const routes = new Map(
   ]),
 );
 let renderedPath = location.pathname;
-const observer = new ResizeObserver(([entry]) => {
-  html.style.setProperty(
-    "--bar",
-    entry.target.getBoundingClientRect().height + "px",
-  );
+// ZFB settles hash destinations with location.href inside its swap.
+// The resulting synchronous popstate is not another user traversal.
+let settling = false;
+document.addEventListener("zfb:after-swap", () => {
+  settling = false;
 });
-observer.observe($("header"));
+const observer = new ResizeObserver((entries) => {
+  for (const { target } of entries)
+    html.style.setProperty(
+      target.matches("header") ? "--bar" : "--footer",
+      target.getBoundingClientRect().height + "px",
+    );
+});
+function measureShell() {
+  observer.disconnect();
+  observer.observe($("header"));
+  observer.observe($("footer"));
+}
+measureShell();
 
 async function verifiedPage(to, signal) {
   const url = new URL(to);
@@ -300,7 +317,7 @@ document.addEventListener("zfb:before-preparation", (event) => {
         syncHistoryEntry(event.to, { replace: true });
       reportFailure(target, event.sourceElement);
     } finally {
-      main.removeAttribute("aria-busy");
+      if (!event.signal.aborted) main.removeAttribute("aria-busy");
     }
   };
 });
@@ -309,22 +326,23 @@ document.addEventListener("zfb:before-swap", (event) => {
   const doc = event.newDocument;
   if (doc === document) {
     const y = scrollY;
-    event.swap = () => {};
+    event.swap = () => {
+      settling = true;
+    };
     document.addEventListener("zfb:after-swap", () => scrollTo(0, y), {
       once: true,
     });
     return;
   }
   event.swap = () => {
+    settling = true;
     bindings?.abort();
     clearTimeout(timer);
     document.title = doc.title;
     const next = (s) => doc.querySelector(s);
     if (html.lang !== doc.documentElement.lang) {
       html.lang = doc.documentElement.lang;
-      observer.disconnect();
       $("header").replaceWith(next("header"));
-      observer.observe($("header"));
       $(".skip").replaceWith(next(".skip"));
     } else {
       const links = doc.querySelectorAll("header a, header use");
@@ -343,6 +361,7 @@ document.addEventListener("zfb:before-swap", (event) => {
       );
     $("footer").replaceWith(next("footer"));
     $("main").replaceWith(next("main"));
+    measureShell();
     renderedPath = location.pathname;
     const restore = event.navigationType === "traverse";
     const choice = event.sourceElement instanceof HTMLSelectElement;
@@ -355,5 +374,6 @@ document.addEventListener("zfb:before-swap", (event) => {
 init();
 if ($("#tools")) setup(true);
 addEventListener("popstate", () => {
-  if (location.pathname === renderedPath && $("#tools")) setup(true, true);
+  if (!settling && location.pathname === renderedPath && $("#tools"))
+    setup(true, true);
 });

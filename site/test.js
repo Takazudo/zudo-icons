@@ -1,3 +1,4 @@
+import { checkShell } from "./shell-test.js";
 import { checkCatalog } from "./catalog-test.js";
 import { checkThemes } from "./theme-test.js";
 import { createHash } from "node:crypto";
@@ -230,6 +231,7 @@ try {
   }
   await checkGuideAndRecovery();
   await checkThemes(browser, url);
+  await checkShell(browser, url);
   for (const mount of [base, url]) {
     let total = 0;
     for (const lang of ["", "ja/"])
@@ -469,12 +471,14 @@ try {
     await p.locator("article:visible summary").last().click();
     await p.locator('article:visible a[href^="../folded/"]').click();
     await p.waitForURL(url + "browse/folded/" + suffix);
+    await p.waitForSelector("main[data-family=folded]");
     assert.equal(
       await p.locator('link[rel="canonical"]').getAttribute("href"),
       "https://zudo-icons.zudolab.dev/browse/folded/",
     );
     await p.locator('article:visible a[href*="ja/browse/"]').click();
     await p.waitForURL(url + "ja/browse/folded/" + suffix);
+    await p.waitForSelector("html[lang=ja] main[data-family=folded]");
     assert(await p.locator("#mono").isChecked());
     assert.equal(await p.locator('article:visible a[href^="./"]').count(), 1);
     assert.equal(
@@ -630,6 +634,7 @@ try {
   await p.locator("#row-rocket").click();
   await p.selectOption("#tools select", "folded");
   await p.waitForURL("**/folded/**");
+  await p.waitForSelector("main[data-family=folded]");
   assert.equal(new URL(p.url()).hash, "#icon-rocket");
   await p.goBack();
   await p.waitForSelector("main[data-family=prism]");
