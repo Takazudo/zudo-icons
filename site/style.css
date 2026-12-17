@@ -1085,10 +1085,9 @@ header {
 }
 #tools {
   display: grid;
-  grid-template-columns: minmax(12rem, 1fr) minmax(8rem, 16%) minmax(
-      9rem,
-      17%
-    ) auto;
+  grid-template-columns:
+    minmax(12rem, 1fr) minmax(8rem, 16%) minmax(9rem, 17%)
+    auto;
   gap: 0.7rem;
   padding: 0.7rem 0;
   border-bottom: 1px solid var(--zw-color-line);
@@ -1121,7 +1120,10 @@ header {
 @media (min-width: 921px) {
   .enhanced #details {
     top: var(--inspect-top);
-    max-height: max(8rem, calc(100dvh - var(--inspect-top) - 1rem));
+    max-height: max(
+      8rem,
+      calc(100dvh - var(--inspect-top) - var(--footer, 64px) - 40px)
+    );
   }
 }
 @media (max-width: 690px) {
@@ -1169,4 +1171,15 @@ header {
   .catalog-heading {
     flex-wrap: wrap;
   }
+}
+
+header .brand-home {
+  font: inherit;
+  white-space: nowrap;
+  padding: 0;
+}
+#quick label {
+  display: block;
+  padding: 0;
+  margin-block: 0.8rem;
 }

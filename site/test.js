@@ -665,7 +665,9 @@ try {
               : "Keywords inclusive / assistive / a11y",
           );
           if (width === 390) {
-            await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
+            await page
+              .locator(hash)
+              .evaluate((el) => el.scrollIntoView({ block: "center" }));
             assert(
               (await page.locator(hash).boundingBox()).y >=
                 (await page.locator("header").boundingBox()).height,
@@ -695,7 +697,11 @@ try {
             await check("rounded", true);
             assert.equal(await page.evaluate(() => history.length), start[1]);
             await page.keyboard.press("Tab");
+            assert(await page.locator("#category:focus").count());
+            await page.keyboard.press("Tab");
             assert(await page.locator("[name=mode]:focus").count());
+            await page.keyboard.press("Tab");
+            assert(await page.locator("#privacy summary:focus").count());
             await page.keyboard.press("Tab");
             assert(await page.locator("#error button:focus").count());
             await page.keyboard.press("Enter");

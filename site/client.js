@@ -42,11 +42,9 @@ function setup(focus = false, restore = false) {
   const entries = items.map((item) => {
     const [id, labels, aliases, category] = JSON.parse(item.dataset.terms);
     const categoryName =
-      [...categoryFilter.options].find((o) => o.value === category)
-        ?.textContent || "";
-    const terms = [id, ...labels, ...aliases, category, categoryName].map(
-      normalize,
-    );
+      [...categoryFilter.options].find((o) => o.value === category)?.dataset
+        .ja || "";
+    const terms = [id, ...labels, ...aliases].map(normalize);
     return {
       id,
       item,
@@ -64,7 +62,7 @@ function setup(focus = false, restore = false) {
                   ? 4
                   : terms.some((t) => t.includes(q))
                     ? 5
-                    : category.includes(q)
+                    : [category, categoryName].some((term) => term.includes(q))
                       ? 6
                       : 7,
     };

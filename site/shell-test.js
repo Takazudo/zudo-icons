@@ -182,7 +182,7 @@ export async function checkShell(browser, base) {
           .locator("header nav a")
           .first()
           .evaluate((a) => a.href),
-        base,
+        base + "#styles",
       );
       assert.equal(
         await p

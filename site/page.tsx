@@ -102,17 +102,19 @@ export default function Page(data) {
             </a>
             <header class="bg-paper gap-cluster">
               <strong class="text-lead">
-                <svg
-                  aria-hidden="true"
-                  focusable="false"
-                  viewBox="0 0 100 100"
-                  width="32"
-                  height="32"
-                  fill="currentColor"
-                >
-                  <use href={base + "brand.svg#mark"} />
-                </svg>
-                Zudo Icons
+                <a href={base + prefix} class="brand-home">
+                  <svg
+                    aria-hidden="true"
+                    focusable="false"
+                    viewBox="0 0 100 100"
+                    width="32"
+                    height="32"
+                    fill="currentColor"
+                  >
+                    <use href={base + "brand.svg#mark"} />
+                  </svg>
+                  Zudo Icons
+                </a>
               </strong>
               <nav>
                 <a href={base + prefix + "#styles"}>
@@ -558,7 +560,9 @@ function Content({
           <select id="category">
             <option value="">{t("All categories", "すべて")}</option>
             {[...new Set(rows.map((row) => row.terms[3]))].sort().map((key) => (
-              <option value={key}>{t(key, categoryLabels[key])}</option>
+              <option value={key} data-ja={categoryLabels[key]}>
+                {t(key, categoryLabels[key])}
+              </option>
             ))}
           </select>
         </label>
