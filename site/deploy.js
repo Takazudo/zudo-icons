@@ -10,7 +10,7 @@ import {
 import { tmpdir } from "node:os";
 import { resolve } from "node:path";
 import { folder, hash, inventory, origin } from "./admission.js";
-import { readback, verifyReceipt } from "./readback.js";
+import { waitForReadback, verifyReceipt } from "./readback.js";
 
 const repository = "Takazudo/zudo-icons";
 const worker = {
@@ -206,7 +206,7 @@ async function main() {
       CLOUDFLARE_API_TOKEN: token,
     });
     await verifyTarget();
-    await readback(origin, receipt);
+    await waitForReadback(origin, receipt);
     console.log("Canonical deploy verified", head);
   } finally {
     rmSync(tmp, { recursive: true, force: true });

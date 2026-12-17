@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { extname } from "node:path";
+import { setTimeout as delay } from "node:timers/promises";
 import { folder, hash, inventory, origin } from "./admission.js";
 
 export function verifyReceipt(expected) {
@@ -17,7 +18,9 @@ export function assertLiveOrigin(base) {
   assert.equal(base, origin, "expected the canonical gallery origin");
 }
 
-export async function readback(base, receipt) {
+class AssetDigestMismatch extends Error {}
+
+export async function readback(base, receipt, { signal } = {}) {
   // Only the local admission harness can also target a loopback server.
   if (!/^http:\/\/127\.0\.0\.1:[1-9]\d{0,4}$/.test(base))
     assertLiveOrigin(base);
@@ -31,7 +34,10 @@ export async function readback(base, receipt) {
     const response = await fetch(base + path, {
       redirect: "error",
       credentials: "omit",
-      signal: AbortSignal.timeout(15000),
+      signal: AbortSignal.any([
+        AbortSignal.timeout(15000),
+        ...(signal ? [signal] : []),
+      ]),
     });
     assert.equal(response.status, status, path);
     const type = response.headers.get("content-type")?.split(";")[0];
@@ -62,11 +68,12 @@ export async function readback(base, receipt) {
       path,
     );
     assert.equal(response.headers.get("referrer-policy"), "no-referrer", path);
-    assert.equal(
-      hash(new Uint8Array(await response.arrayBuffer())),
-      receipt.files[name].sha256,
-      path,
-    );
+    const actual = hash(new Uint8Array(await response.arrayBuffer()));
+    const expected = receipt.files[name].sha256;
+    if (actual !== expected)
+      throw new AssetDigestMismatch(
+        `Asset digest mismatch at ${path}: expected ${expected}, got ${actual}`,
+      );
   }
   let successful = 0;
   for (const name of Object.keys(receipt.files)) {
@@ -89,6 +96,32 @@ export async function readback(base, receipt) {
       " successful paths and six localized 404 responses",
     receipt.commit,
   );
+}
+
+// The activated Worker can take time to reach the edge. Retry only otherwise
+// valid responses with old bytes, and only after a successful live deploy.
+export async function waitForReadback(
+  base,
+  receipt,
+  { timeoutMs = 120_000, intervalMs = 5_000 } = {},
+) {
+  const signal = AbortSignal.timeout(timeoutMs);
+  for (;;) {
+    try {
+      await readback(base, receipt, { signal });
+      return;
+    } catch (error) {
+      if (!(error instanceof AssetDigestMismatch)) throw error;
+      if (signal.aborted) throw error;
+      console.log(error.message + "; waiting for edge convergence");
+      try {
+        await delay(intervalMs, undefined, { signal });
+      } catch (waitError) {
+        if (signal.aborted) throw error;
+        throw waitError;
+      }
+    }
+  }
 }
 
 if (import.meta.main) {

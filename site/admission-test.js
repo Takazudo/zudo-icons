@@ -11,7 +11,12 @@ import {
 import { extname } from "node:path";
 import { chromium } from "playwright";
 import { folder, hash, inventory, origin } from "./admission.js";
-import { assertLiveOrigin, verifyReceipt, readback } from "./readback.js";
+import {
+  assertLiveOrigin,
+  verifyReceipt,
+  readback,
+  waitForReadback,
+} from "./readback.js";
 
 const scratch = mkdtempSync("evidence/reject-");
 try {
@@ -54,6 +59,8 @@ const types = {
 };
 // Model force-trailing-slash and nearest 404.html on loopback only.
 let cacheOverride;
+let staleApiResponses = 0;
+let apiRequests = 0;
 const server = createServer((req, res) => {
   const path = new URL(req.url, "http://localhost").pathname;
   const name = path.slice(1) + (path.endsWith("/") ? "index.html" : "");
@@ -66,6 +73,13 @@ const server = createServer((req, res) => {
   else if (cacheOverride !== undefined)
     res.setHeader("Cache-Control", cacheOverride);
   res.writeHead(found ? 200 : 404, { "content-type": types[extname(file)] });
+  if (path === "/api/") {
+    apiRequests++;
+    if (staleApiResponses > 0) {
+      staleApiResponses--;
+      return res.end("older version");
+    }
+  }
   res.end(asset(file));
 });
 server.listen(0, "127.0.0.1");
@@ -98,6 +112,23 @@ try {
   const changed = structuredClone(receipt);
   changed.files["api/index.html"].sha256 = "0".repeat(64);
   await assert.rejects(readback(base, changed), /\/api\//);
+  // An old edge response must trigger a complete fresh readback, not a
+  // successful result from just the first path that happens to converge.
+  const before = apiRequests;
+  staleApiResponses = 1;
+  await waitForReadback(base, receipt, { intervalMs: 0 });
+  assert.equal(apiRequests - before, 2);
+  staleApiResponses = Infinity;
+  await assert.rejects(
+    waitForReadback(base, receipt, { timeoutMs: 1000, intervalMs: 1000 }),
+    /Asset digest mismatch at \/api\//,
+  );
+  staleApiResponses = 0;
+  const beforeHeaderFailure = apiRequests;
+  cacheOverride = null;
+  await assert.rejects(waitForReadback(base, receipt), /Cache-Control/);
+  assert.equal(apiRequests - beforeHeaderFailure, 1);
+  cacheOverride = undefined;
   const browser = await chromium.launch();
   try {
     for (const prefix of ["/", "/ja/"]) {
