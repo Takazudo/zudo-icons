@@ -185,6 +185,9 @@ function setup(focus = false) {
       if (controller.signal.aborted) return;
       history.pushState(null, "", link.href + location.search + location.hash);
       document.title = doc.title;
+      $('link[rel="canonical"]').href = doc.querySelector(
+        'link[rel="canonical"]',
+      ).href;
       locale.href = counterpart;
       main.replaceWith(next);
       setup();
