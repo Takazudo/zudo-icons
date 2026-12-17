@@ -16,7 +16,7 @@ export function attempt({
   for (const id of [runId, artifactId])
     assert(Number.isSafeInteger(id) && id > 0);
   // Source, artifact and run deliberately do not change the exclusion slot.
-  const ref = "refs/attempts/takazudo/zudo-icons/0.1.0/" + operation;
+  const ref = "refs/tags/zudo-icons-attempt/0.1.0/" + operation;
   const record =
     JSON.stringify({
       schema: 1,

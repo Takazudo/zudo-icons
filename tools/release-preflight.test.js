@@ -1,13 +1,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createHash, generateKeyPairSync, sign } from "node:crypto";
+import { createHash, sign } from "node:crypto";
 import { fixtureKey, observations, spki } from "./review-fixture.js";
 import { statement } from "./receipt.js";
-import { policyBytes, preflight } from "./release-preflight.js";
+import { preflight } from "./release-preflight.js";
 
 const hash = (b) => createHash("sha256").update(b).digest("hex");
-// Ephemeral test authority separate from the RFC receipt vector.
-const { privateKey, publicKey } = generateKeyPairSync("ed25519");
 const now = Date.parse("2026-06-12T12:00:00Z") / 1000;
 function sample() {
   const [pin, evidence] = observations();
@@ -35,9 +33,17 @@ function sample() {
   const payload = statement(pin, evidence, now);
   const operationBytes = Buffer.from("synthetic workflow only");
   const root = {
-    key: publicKey.export({ format: "der", type: "spki" }),
+    observedAt: now - 30,
+    expires: now + 60,
+    receiptKey: pin.key,
+    issuer: pin.issuer,
+    recipients: { ...pin.recipients },
+    status: { issuer: "active", reviewer: "active", publisher: "active" },
+    tagRetention: true,
+    claimRetention: true,
+    operationRunId: 9,
+    jobId: 10,
     maxRunAgeSeconds: 1800,
-    fingerprint: hash(publicKey.export({ format: "der", type: "spki" })),
     challenge: pin.nonce,
     currentRunId: run.id,
     mainSha: pin.sha,
@@ -53,7 +59,7 @@ function sample() {
     started_at: "2026-06-12T11:40:05Z",
     completed_at: "2026-06-12T11:54:00Z",
   };
-  const env = { id: 8, name: "production" };
+
   const snapshot = {
     pin,
     evidence,
@@ -61,20 +67,20 @@ function sample() {
     payload,
     signature: sign(null, payload, fixtureKey()),
     operationBytes,
-    policy: {
-      issued: now - 30,
-      expires: now + 60,
-      challenge: root.challenge,
-      actor: 4,
-      reviewer: 5,
-      environmentId: 8,
-      operationRunId: 9,
-      operationWorkflow: root.operationDigest,
-      jobId: 10,
-      noBypass: true,
-      issuerStatus: "active",
-      reviewerStatus: "active",
-      publisherStatus: "active",
+    protection: {
+      required_status_checks: {
+        strict: true,
+        checks: [{ context: "icon-contract", app_id: 15368 }],
+      },
+      enforce_admins: { enabled: true },
+      allow_force_pushes: { enabled: false },
+      allow_deletions: { enabled: false },
+      required_pull_request_reviews: { required_approving_review_count: 0 },
+    },
+    trigger: {
+      action: "completed",
+      workflow_run: { ...run },
+      repository: run.repository,
     },
     job: {
       ...success,
@@ -103,36 +109,15 @@ function sample() {
     operationRun: {
       ...run,
       id: 9,
-      event: "workflow_dispatch",
+      event: "workflow_run",
+      created_at: "2026-06-12T11:55:05Z",
+      run_started_at: "2026-06-12T11:55:06Z",
       status: "in_progress",
       conclusion: null,
       workflow_id: 7,
       path: root.operationPath,
-      actor: { id: 4 },
-      triggering_actor: { id: 4 },
     },
-    environment: {
-      ...env,
-      deployment_branch_policy: {
-        custom_branch_policies: true,
-        protected_branches: false,
-      },
-      protection_rules: [
-        {
-          type: "required_reviewers",
-          prevent_self_review: true,
-          reviewers: [{ type: "User", reviewer: { id: 5 } }],
-        },
-      ],
-    },
-    policies: {
-      total_count: 1,
-      branch_policies: [{ name: "main", type: "branch" }],
-    },
-    approvalRunId: 9,
-    approvals: [{ state: "approved", user: { id: 5 }, environments: [env] }],
   };
-  snapshot.policySignature = sign(null, policyBytes(snapshot), privateKey);
   return [snapshot, root];
 }
 
@@ -141,7 +126,7 @@ test("even complete fixtures hold, with a canonical nonsecret slot", () => {
   assert.equal(result.decision, "HOLD");
   assert.equal(
     result.fixture.ref,
-    "refs/attempts/takazudo/zudo-icons/0.1.0/publish",
+    "refs/tags/zudo-icons-attempt/0.1.0/publish",
   );
   assert.equal(JSON.parse(result.fixture.record).runId, 9);
   assert.deepEqual(preflight(), { decision: "HOLD", fixture: null });
@@ -165,25 +150,27 @@ for (const [path, value] of Object.entries({
   "evidence.artifact.workflow_run.id": 3,
   "evidence.artifact.id": 4,
   "evidence.archive": Buffer.from("wrong"),
-  "environment.id": 7,
-  "environment.name": "test",
-  "environment.deployment_branch_policy.custom_branch_policies": false,
-  "environment.protection_rules.0.prevent_self_review": false,
-  "environment.protection_rules.0.reviewers": [],
-  "policies.branch_policies.0.name": "*",
-  "policies.branch_policies.0.type": "tag",
-  "policies.total_count": 2,
-  approvalRunId: 1,
-  "approvals.0.user.id": 4,
-  "approvals.0.environments.0.id": 2,
-  "approvals.0.state": "pending",
-  "operationRun.triggering_actor.id": 6,
+  protection: null,
+  "protection.enforce_admins.enabled": false,
+  "protection.allow_deletions.enabled": true,
+  "protection.allow_force_pushes.enabled": true,
+  "protection.required_status_checks.strict": false,
+  "protection.required_status_checks.checks": [],
+  "protection.required_pull_request_reviews": null,
+  trigger: null,
+  "trigger.action": "requested",
+  "trigger.workflow_run.id": 42,
+  "trigger.workflow_run.conclusion": "failure",
+  "trigger.workflow_run.run_attempt": 2,
+  "trigger.repository.id": 1,
+  "operationRun.event": "workflow_dispatch",
+  "operationRun.created_at": "2026-06-12T11:54:00Z",
+  "operationRun.id": 42,
   "operationRun.head_branch": "other",
   "operationRun.run_attempt": 2,
   operationBytes: Buffer.from("wrong"),
-  policySignature: Buffer.alloc(64),
+
   signature: Buffer.alloc(64),
-  "policy.actor": 8,
 })) {
   test("hold on " + path, () => {
     const [s, root] = sample();
@@ -193,45 +180,24 @@ for (const [path, value] of Object.entries({
     assert.equal(preflight(s, root, now).fixture, null);
   });
 }
-for (const field of [
-  "issuerStatus",
-  "reviewerStatus",
-  "publisherStatus",
-  "noBypass",
-]) {
-  test("reject even authenticated negative " + field, () => {
-    const [s, root] = sample();
-    s.policy[field] = field === "noBypass" ? false : "revoked";
-    s.policySignature = sign(null, policyBytes(s), privateKey);
-    assert.equal(preflight(s, root, now).fixture, null);
-  });
-}
-test("reject stale authority, challenge, run and main pins", () => {
+test("reject absent trusted state and stale receipts", () => {
   const [s, root] = sample();
-  assert.equal(preflight(s, root, now + 60).fixture, null);
-  for (const field of [
-    "fingerprint",
-    "challenge",
-    "currentRunId",
-    "mainSha",
-    "mainTree",
-    "contractDigest",
-  ])
-    assert.equal(preflight(s, { ...root, [field]: null }, now).fixture, null);
-});
-
-test("even correctly signed same-key policy is rejected", () => {
-  const [s, root] = sample();
-  root.key = Buffer.from(spki);
-  root.fingerprint = hash(root.key);
-  s.policySignature = sign(null, policyBytes(s), fixtureKey());
-  assert.equal(preflight(s, root, now).fixture, null);
-});
-test("authority rejects trailing DER even when fingerprint matches", () => {
-  const [s, root] = sample();
-  root.key = Buffer.concat([root.key, Buffer.of(0)]);
-  root.fingerprint = hash(root.key);
-  assert.equal(preflight(s, root, now).fixture, null);
+  assert.equal(preflight(s, root, now + 120).fixture, null);
+  for (const field of Object.keys(root))
+    assert.equal(
+      preflight(s, { ...root, [field]: null }, now).fixture,
+      null,
+      field,
+    );
+  for (const role of Object.keys(root.status))
+    assert.equal(
+      preflight(
+        s,
+        { ...root, status: { ...root.status, [role]: "revoked" } },
+        now,
+      ).fixture,
+      null,
+    );
 });
 for (const [path, value] of [
   ["job.started_at", "2026"],
