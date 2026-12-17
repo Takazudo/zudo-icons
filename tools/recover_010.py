@@ -3,6 +3,7 @@
 import json
 import os
 from pathlib import Path
+import subprocess
 import sys
 import time
 
@@ -319,7 +320,24 @@ def verify_public():
         )
     os.chdir("../historical")
     same(c.source(), commit=ORIGINAL, tree=TREE)
-    registry.installed(raw)
+    historical_install(raw)
+
+
+def historical_install(raw):
+    # check.ROOT is fixed at import. Start with a clean module graph and
+    # only the original checkout's tools and dependencies.
+    subprocess.run(
+        [
+            sys.executable,
+            "-I",
+            "-B",
+            "-c",
+            "import sys; sys.path.insert(0,'tools'); from registry_proof import installed; installed(sys.stdin.buffer.read())",
+        ],
+        input=raw,
+        check=True,
+        env={key: ENV[key] for key in ("PATH", "HOME")},
+    )
 
 
 def admit():

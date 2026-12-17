@@ -1,9 +1,26 @@
+import os
+import tempfile
 import unittest
 from unittest.mock import patch
 import recover_010 as r
 
 
 class Recovery(unittest.TestCase):
+    def test_isolated_historical_import(self):
+        original = os.getcwd()
+        try:
+            with tempfile.TemporaryDirectory() as tmp:
+                os.chdir(tmp)
+                r.Path("tools").mkdir()
+                r.Path("tools/registry_proof.py").write_text(
+                    "import os\ndef installed(data):\n    assert data==b'public' and 'GH_TOKEN' not in os.environ\n"
+                )
+                with patch.dict(os.environ, {"GH_TOKEN": "fixture"}):
+                    r.historical_install(b"public")
+                os.chdir(original)
+        finally:
+            os.chdir(original)
+
     def test_authority(self):
         r.fresh(1, 2, 3)
         for times in [(1, 2, 3601), (5, 3, 6), (2, 5, 4)]:
