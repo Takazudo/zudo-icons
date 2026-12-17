@@ -38,6 +38,24 @@ export async function checkAuthoring(browser, mount) {
     await page.goto(mount + prefix + "guide/");
     await page.locator('main a[href$="guide/creating-icons/"]').click();
     await page.waitForURL(url);
+    const links = page.locator(".authoring nav a:visible");
+    await links.first().waitFor();
+    assert.deepEqual(
+      await links.evaluateAll((nodes) => nodes.map((a) => a.hash)),
+      recipes.families.map((f) => "#" + f.id),
+    );
+    await links.last().click();
+    await page.waitForURL(url + "#prism");
+    await page.waitForFunction(() => {
+      const heading = document
+        .querySelector("#prism h3")
+        .getBoundingClientRect();
+      return (
+        heading.top >=
+          document.querySelector("header").getBoundingClientRect().bottom &&
+        heading.bottom <= innerHeight
+      );
+    });
     const prompt = page.locator(".prompt").last();
     await prompt.locator("summary").press("Enter");
     const source = recipes.families.at(-1)[lang].prompt;

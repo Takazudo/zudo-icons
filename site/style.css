@@ -359,7 +359,7 @@ svg {
   main {
     padding-inline: 20px;
   }
-  nav {
+  header nav {
     display: none;
   }
   .menu {
