@@ -91,3 +91,55 @@ require independent registry inspection after any attempted publication.
 The workbench uses Preact 10.27.3 for [GHSA-36hm-qxxp-pg3m](https://github.com/advisories/GHSA-36hm-qxxp-pg3m).
 The historical seed checkout retains its original dependency graph. Keep that
 job isolated and read-only. Recheck the active lock with npm audit.
+
+## Offline draft receipt contract
+
+Run `node --test tools/receipt.test.js` on Node 24.19.0. This exercise uses
+the published [RFC 8032 test vector 1](https://www.rfc-editor.org/rfc/rfc8032#section-7.1)
+and synthetic snapshots. Anyone can sign with that vector. No operational
+issuer, key, signer, provider client or authorization is configured. Never
+accept this test domain or key for a real release.
+
+`tools/receipt.js` reconstructs a fixed-order UTF-8 statement from separately
+supplied policy pins and observed fields. The fixture signs those exact bytes
+using Ed25519. The record is the 64-byte detached signature followed by the
+statement. Verify with a separately obtained DER SPKI whose SHA-256 matches
+the issuer pin. Reconstruct every byte from independent readback. Reject any
+difference, unknown outcome or time outside the signed interval (Unix seconds,
+maximum 15 minutes in this exercise). Never derive pins from a supplied receipt.
+`recordOnce` uses exclusive creation and syncs both file and parent directory
+in a trusted local directory. Existing, partial and uncertain attempts block
+reuse, even with a fresh nonce. Verification can be repeated for inspection.
+Local storage cannot establish global uniqueness or prevent deletion.
+
+### Required before any future activation
+
+- [ ] Complete gallery acceptance, rights review, independent code and art
+  review, explicit operator authorization and first-use publisher resolution.
+  Require a separately approved issuer, key fingerprint, rotation and revocation
+  procedure, fresh independent challenge and append-only shared attempt ledger.
+- [ ] Independently fetch protected main and its Git commit tree. Check the
+  reviewed workflow bytes at that SHA, repository ID, and successful first
+  push attempt of [the workflow run](https://docs.github.com/en/rest/actions/workflow-runs).
+  Verify executed jobs and steps, including the installed checks and offline
+  dry-run. Separately verify the release operation, exact workflow identity,
+  both actors and actual independent production approval. Never infer approval
+  from successful CI.
+- [ ] Resolve a unique unexpired [Actions artifact](https://docs.github.com/en/rest/actions/artifacts)
+  by ID under that run. Verify its archive digest, safe inventory and all inner
+  bytes against independently approved pack and report hashes. The offline
+  helper compares supplied byte buffers. It cannot prove their origin or ZIP
+  membership. Today's JSON upload lacks the stable pack and nested reports.
+  Missing or inaccessible bytes block activation.
+- [ ] Require immutable tag protection and independent readback of the
+  [Git ref](https://docs.github.com/en/rest/git/refs) and annotated tag object
+  pointing directly to the accepted main SHA. Check the exact
+  [draft by ID](https://docs.github.com/en/rest/releases/releases), title,
+  target SHA, tag, draft flags, empty assets and exact bilingual notes bytes.
+  Recheck immediately before each operation. Never overwrite or retag.
+- [ ] Persist the attempt before any write. Freeze on timeout, 404 after an
+  attempt, stale evidence, lost state or conflict. Independently reconcile
+  [npm trusted publishing](https://docs.npmjs.com/trusted-publishers/),
+  exact version, latest, downloaded SHA-512 integrity, verified signed
+  provenance and clean public installation before finalization. This receipt
+  cannot stand in for registry provenance or a live approval.
