@@ -4,6 +4,7 @@ on:
     paths:
       - "site/**"
       - "package*.json"
+      - "tools/generate.py"
       - "tools/consumer/render.js"
       - ".github/workflows/site.yml"
 
