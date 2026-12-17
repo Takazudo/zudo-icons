@@ -1,39 +1,39 @@
-# The private seed package contains 15 drawable IDs in every family
+# The private candidate contains 240 drawable IDs in every family
 
-Use Linux x64, Node 24.19.0, npm 11.9.0 and Python 3.12.14. The root and the generated package are private. The seed version is a local fixture. Start in a clean checkout with a writable npm cache.
+Use Linux x64, Node 24.19.0, npm 11.9.0 and Python 3.12.14. The root and the generated package are private. The candidate uses the local fixture identifier `0.0.0-private.0`. Start in a clean checkout with a writable npm cache.
 
 ```sh
 npm ci --ignore-scripts
 npm exec -- playwright install chromium --only-shell
 npm run build
 npm test
+node site/build.js
+node site/test.js
 ```
 
 The build replaces disposable `dist/` after source admission. See [imports and rendering](../tools/package/README.md) and [the three example renderers](../tools/consumer/render.js). Use `@takazudo/zudo-icons/build` from a Node ESM build step (TypeScript `NodeNext`). Its `node` export condition covers both the declarations and the asynchronous resolver. A browser bundle must reject the import even for an empty selection because the resolver can load every promoted cell. Pass only the selected data or explicit leaf imports to the browser. It imports literal leaves and returns serializable values in ASCII order. Registries are opt-in. No root entry, CSS, JSX runtime or runtime npm dependency ships.
 
-## Promotion requires an explicit decision for every cell
+## I06 admission and review
 
-[The ledger](../contract/promotions.jsonl) selects 143 originals and all seven approved alternatives from [the review](https://github.com/Takazudo/zudo-icons/pull/3#issuecomment-7777464226). The original study and alternatives retain their separate hashes. The generator requires exact key coverage, batch, source choice, ordering and grammar. It rejects optimized Python. The raster audit uses transformed bounds plus a padded monochrome render at 14, 16, 18, 24, 32 and 384 px. It requires nonempty paint, no escaped pixels and a positive clear margin at 384. The bounds are approximate and exact raster comparison cannot detect every near-copy. Human visual review remains mandatory.
+[Issue 48](https://github.com/Takazudo/zudo-icons/issues/48) records the full selection against `15d970815745c5f417cd2661851306458f8fb574`. The [selection ledger](../contract/i06/selections.jsonl) is sorted by family and ID. Its digest pins each batch, source and exact source-file SHA-256. The generator enforces the complete Cartesian product and checks these inputs before rendering.
 
-The sole equal monochrome mask exception is Duotone and Prism `team`, limited to the frozen seed pair. B09 must propose a distinct Prism version for separate review before I06, without overwriting the originals. Remove the exception after approval. Keep visible text for every meaning until essential marks have verified contrast. Preserve the host control, label and focus. Do not depend on translucent details or accent colors.
+- The original [seed decisions](../contract/promotions.jsonl) remain historical evidence. Retain 142 original cells and all seven [reviewed alternatives](drawing.md) under the repository MIT license. Original family files and the alternatives file are hashed as whole JSONL files. Select by family and ID.
+- All 2,250 [staged drawings](../contract/staged) from R1–R5 retain their individual authorship, origin and MIT declarations. Resolve a staged entry as `contract/staged/<id>/<family>.json`. No batch is enabled separately.
+- Replace only Prism team with the separately authored [NEW-A](../contract/i06/NEW-A.json). This is a new study, distinct from historical B09. The [unaltered study receipt](../contract/i06/receipt.json) records the earlier pre-admission state and both alternatives. The private study ZIP hashes to `6e9f76edcea5826c44c4494b7080f20b2721ff7569dfa4c94c09a2dc0cff105f`. The subsequent independent review reported 4.93 minimum essential contrast, 4.83 separation and four components in 180/180 checks. NEW-B stays outside the candidate. The prior Prism team master remains intact. No equal-mask exception applies to the current catalog.
 
-### Batch workers own only their assigned directories
+Every selected cell passes the grammar and padded bounds and duplicate checks at 14, 16, 18, 24, 32 and 384 px. These checks cannot rule out every near-copy. Keep visible labels and review the rendered output independently.
 
-The catalog's two-digit batch is the assignment. For each reserved ID write only `contract/staged/<id>/<family>.json`, one file per family with exactly `id`, `family`, `author`, `origin`, `license` (MIT) and `nodes`. Use the [source grammar](delivery.md). Check an individual completed ID with `python3 -B tools/staged.py 01 home` or all 15 assigned IDs with `python3 -B tools/staged.py 01`. The command rejects mismatched ownership, missing families, malformed or duplicate art and collisions with promoted cells. It leaves the package untouched. Run the seed suite to detect unintended changes. Staged drawings are deliberately absent from the tarball.
+## Reproduce and inspect
 
-Submit label corrections for serial integration. The integration owner alone updates shared metadata, the promotion reader and ledger, lockfile, package inventory and digest after provenance and independent visual approval. Recheck every batch together and compare all sheets before expanding the seed allowlist. B09's team correction requires a separate owner decision outside its 15 new IDs.
+Run the commands above on the exact draft commit. Two clean builds and packs must match the [candidate pin](../contract/i06/candidate.sha256). The independent path allowlist comprises 2,400 × three leaf files, ten × two registry files, three × two shared modules and four support files. There are 7,230 files, 4,813 export keys, 593,249 packed bytes and 4,070,148 installed file bytes. No private source ledger or proof sheet ships.
 
-## Independent inventories make drift visible
+Compare `sha256sum evidence/candidate.tgz` with the pin and inspect `evidence/pack.json` for all paths, sizes and hashes. Keep the archive private. The offline consumer installs it outside the checkout and checks installed bytes, literal TypeScript paths, registries, resolution and both SSR projections against source and SVG. Inspect `evidence/imports.json` and `evidence/browser.json` for exports, input graphs, transfer sizes, cold and warm requests and hydration. The icon-contract job retains the JSON reports. The separate legacy-seed job checks out the fixed historical revision for [I03](../RELEASE.md).
 
-The suite regenerates twice from clean output, checks exact tar paths, modes, bytes and hashes, and compares both archives with [the reviewed digest](../contract/seed.sha256). On intentional changes inspect the inventory and review the cause before changing the pin. The baseline has 480 files, 313 exported paths, 57,681 packed bytes and 346,248 installed file bytes excluding filesystem overhead. The npm pack format preserves file permissions, so generated files use 0644.
+For the site, compare `evidence/site/` with the generated standalone assets using the site tests. Inspect the local EN/JA screenshots under `evidence/` and use `node site/preview.js` for loopback review. The browser suite covers both mounts and all 9,600 fragment destinations. Native Windows speech, IME composition and OS forced colors remain unverified. No publication or deployment is part of I06.
 
-The consumer runs outside the checkout with an offline lockfile install and the actual tarball. TypeScript checks every leaf plus invalid imports. Node compares the source, registry, resolver and installed vectors. Both Preact and zudo-react SSR rasterizations match standalone SVG at 96 px. Chromium checks two hydrated roots, DOM rendering, keyboard focus, forced monochrome, external images, CSP and cold and warm loads. A stable display name preserves zudo-react island identity after minification.
+## Historical seed measurements
 
-The CI artifact contains `pack.json` (file bytes and SHA-256), `imports.json` (literal exports) and `browser.json` (esbuild inputs, files, compression, deltas, browser requests and warm server hits). Local copies and the test archive live in ignored `evidence/`. No test archive is uploaded.
-
-### Disabled output matches the absent fixture byte for byte
-
-Chromium 141.0.7390.37, Playwright 1.56.1 and esbuild 0.28.2 on Linux. Deltas in bytes sum per-file sizes relative to the 80-byte HTML page. Compression is measured offline, excluding headers. All fixtures have zero CSS.
+The following figures describe only the earlier 15-ID fixture. Use the current browser report for full-family payloads.
 
 | Fixture | Raw delta | gzip | Brotli | Cold assets after HTML |
 | --- | ---: | ---: | ---: | --- |
@@ -47,5 +47,3 @@ Chromium 141.0.7390.37, Playwright 1.56.1 and esbuild 0.28.2 on Linux. Deltas in
 | Both hydration runtimes | 66994 | 23740 | 21342 | app.js including both frameworks |
 
 The picker requests a full selected registry (8,466 raw bytes for Rounded and 9,720 for Folded) and discards stale results. Native module downloads cannot be aborted. Warm navigation reached the server for HTML only. The fixtures measure package consumption, not production product budgets. Product-specific cancellation, recovery, responsive layouts, no-JS navigation, accessibility and visual comparisons remain integration work.
-
-I03 depends on acceptance of this package. That work must separate the publishable manifest from this private seed preview, enforce reviewed release inputs, provenance and registry readback, and implement the release procedure and admission tests. No release or hosting operation is part of these checks.

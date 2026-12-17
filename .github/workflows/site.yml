@@ -4,6 +4,7 @@ on:
     paths:
       - "site/**"
       - "package*.json"
+      - "contract/**"
       - "tools/generate.py"
       - "tools/consumer/render.js"
       - ".github/workflows/site.yml"
@@ -19,7 +20,7 @@ jobs:
   site:
     name: site-checks
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:

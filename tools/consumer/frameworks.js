@@ -2,7 +2,7 @@ import { jsx } from "@takazudo/zfb/zudo-react/jsx-runtime";
 import { h } from "preact";
 import rocket from "@takazudo/zudo-icons/styles/rounded/icons/rocket";
 import { icon } from "./render.js";
-export const identity = { component: "Icon", build: "seed" };
+export const identity = { component: "Icon", build: "i06" };
 export function Icon() {
   return icon(
     (tag, props, children) => jsx(tag, { ...props, children }),

@@ -1,3 +1,4 @@
+import { checkCatalog } from "./catalog-test.js";
 import { checkThemes } from "./theme-test.js";
 import { createHash } from "node:crypto";
 import assert from "node:assert/strict";
@@ -5,9 +6,10 @@ import { readFileSync, readdirSync } from "node:fs";
 import { preview } from "./preview.js";
 import { chromium } from "playwright";
 import ts from "typescript";
-import { design } from "../dist/metadata.js";
+import { design, subjects } from "../dist/metadata.js";
 import { resolve } from "../dist/build.js";
 const root = "evidence/site";
+checkCatalog(root);
 function guard(source) {
   const tree = ts.createSourceFile("client.js", source, ts.ScriptTarget.Latest);
   function visit(n) {
@@ -103,7 +105,7 @@ try {
     await plain.goto(mount + locale + "browse/rounded/");
     assert.equal(
       await results(plain, locale).getByRole("listitem").count(),
-      15,
+      240,
     );
     assert(await plain.locator("#search-privacy").isHidden());
     await checkCurrent(plain.locator("#plain"), "Rounded");
@@ -237,7 +239,11 @@ try {
         const links = await plain
           .locator("li a")
           .evaluateAll((as) => as.map((a) => a.hash));
-        assert.equal(links.length, 15);
+        assert.equal(links.length, 240);
+        assert.deepEqual(
+          links,
+          subjects.map(({ id }) => "#icon-" + id),
+        );
         const destinations = await plain
           .locator("article")
           .evaluateAll((list) =>
@@ -260,17 +266,23 @@ try {
         }
         for (const hash of links) {
           await plain.goto(mount + path + hash);
-          assert.equal(await plain.locator(hash).count(), 1);
-          assert.equal(
-            await plain
-              .locator("article:has(" + hash + ') a[href$="' + hash + '"]')
-              .count(),
-            12,
-          );
+          // Scope the twelve links to the actual fragment target. A page-wide
+          // :has() on every navigation repeatedly scans all 240 detail panels.
+          const match = await plain.evaluate((hash) => {
+            const targets = document.querySelectorAll(hash);
+            const article = targets[0]?.closest("article");
+            return [
+              location.hash,
+              targets.length,
+              article?.querySelectorAll('a[href$="' + hash + '"]').length,
+            ];
+          }, hash);
+          assert.deepEqual(match, [hash, 1, 12]);
           total++;
         }
+        console.log(path, total);
       }
-    assert.equal(total, 300);
+    assert.equal(total, 4800);
     console.log("direct script-free subjects", mount, total);
   }
   const p = await browser.newPage();
@@ -325,7 +337,7 @@ try {
       await search.fill(query);
       await p.waitForFunction(
         (text) => document.querySelector("#count").textContent === text,
-        lang ? "全15件中 1件" : "1 of 15 icons",
+        lang ? "全240件中 1件" : "1 of 240 icons",
       );
       assert.equal(paths.length, requests);
       assert.equal(new URL(p.url()).searchParams.get("q"), query);
@@ -433,7 +445,10 @@ try {
     await p.goBack();
     await p.waitForFunction(() => document.activeElement.id === "row-rocket");
     await p.keyboard.press("Tab");
-    assert.equal(await p.evaluate(() => document.activeElement.id), "row-team");
+    assert.equal(
+      await p.evaluate(() => document.activeElement.id),
+      "row-rotate",
+    );
     console.log("native Back, Tab continuation and canonical order passed");
   }
   async function checkExplicitReturn() {
@@ -512,7 +527,7 @@ try {
           const route = mount + locale + "browse/";
           await p.goto(route + "prism/");
           await p
-            .getByText(locale ? "全15件中 15件" : "15 of 15 icons", {
+            .getByText(locale ? "全240件中 240件" : "240 of 240 icons", {
               exact: true,
             })
             .waitFor();
@@ -529,7 +544,7 @@ try {
           );
           const previous = await p.evaluate(() => {
             const input = document.querySelector("input[type=search]");
-            input.value = "start";
+            input.value = "rocket";
             input.dispatchEvent(new Event("input", { bubbles: true }));
             const select = document.querySelector("#tools select");
             select.focus();
@@ -538,7 +553,7 @@ try {
             return [location.href, history.length, document.title];
           });
           await p.waitForSelector("#error button");
-          const expected = locale ? "全15件中 1件" : "1 of 15 icons";
+          const expected = locale ? "全240件中 1件" : "1 of 240 icons";
           await p.waitForFunction(
             (text) => document.querySelector("#count").textContent === text,
             expected,
@@ -567,7 +582,7 @@ try {
             });
           await p.locator("#error button").click();
           await p.waitForSelector("main[data-family=solid]");
-          assert.equal(p.url(), route + "solid/?q=start");
+          assert.equal(p.url(), route + "solid/?q=rocket");
         }
   }
   await checkFastFailure();
@@ -586,12 +601,12 @@ try {
   });
   console.log(await cdp.send("CSS.getPlatformFontsForNode", { nodeId }));
   assert(
-    (await p.locator("li a").first().ariaSnapshot()).includes("Open book"),
+    (await p.locator("#row-book-open").ariaSnapshot()).includes("Open book"),
   );
   const input = p.locator("input[type=search]");
   await input.dispatchEvent("compositionstart");
   await input.fill("はじめ");
-  assert.equal(await p.locator("li:visible").count(), 15);
+  assert.equal(await p.locator("li:visible").count(), 240);
   await input.dispatchEvent("compositionend");
   await input.fill("はじめに");
   assert.equal(await p.locator("li:visible").count(), 1);
@@ -639,7 +654,9 @@ try {
     );
   }
   await p.goto(base + "ja/browse/rounded/");
-  assert((await p.locator("li a").first().ariaSnapshot()).includes("開いた本"));
+  assert(
+    (await p.locator("#row-book-open").ariaSnapshot()).includes("開いた本"),
+  );
   const jaDoc = await cdp.send("DOM.getDocument");
   const jaNode = await cdp.send("DOM.querySelector", {
     nodeId: jaDoc.root.nodeId,

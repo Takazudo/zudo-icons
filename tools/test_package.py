@@ -8,7 +8,7 @@ import unittest
 from pathlib import Path
 
 from staged import inspect
-from generate import CONTRACT, FAMILIES, ROOT, audit, catalog, load_art, promote, read_json, svg, validate
+from generate import CONTRACT, FAMILIES, ROOT, I06, decisions, audit, catalog, load_art, promote, read_json, svg, validate
 
 
 class Admission(unittest.TestCase):
@@ -22,6 +22,17 @@ class Admission(unittest.TestCase):
                 promote(bad, subjects, *sources)
         with self.assertRaises(AssertionError):
             read_json('{"id":"a","id":"b"}')
+
+    def test_decisions(self):
+        rows = list(map(read_json, (I06 / 'selections.jsonl').read_bytes().splitlines()))
+        subjects = catalog()
+        decisions(rows, subjects)
+        for bad in [[], rows[:-1], rows + rows[:1], [rows[1], *rows[1:]],
+                    *[[rows[0] | change, *rows[1:]] for change in
+                      ({'source': ''}, {'source': 'unknown'}, {'source': 'NEW-A'},
+                       {'sha256': '0' * 64}, {'id': 'unknown'}, {'extra': True}, {'batch': 1})]]:
+            with self.assertRaises(AssertionError):
+                decisions(bad, subjects)
 
     def test_extent(self):
         dot = dict(kind='circle', cx=12, cy=12, r=1, fill='ink')
@@ -38,6 +49,8 @@ class Admission(unittest.TestCase):
                 audit({'test/invalid': svg(nodes)})
         with self.assertRaises(subprocess.CalledProcessError):
             audit({'a/x': svg([dot]), 'b/y': svg([dot])})
+        with self.assertRaises(subprocess.CalledProcessError):
+            audit({'duotone/team': svg([dot]), 'prism/team': svg([dot])})
 
     def test_ownership(self):
         subjects = catalog()
@@ -85,11 +98,12 @@ def pack():
     subjects = catalog()
     for family in FAMILIES:
         modules.append(f'styles/{family}/registry')
-        for key, row in subjects.items():
-            if row['batch'] == '00':
-                leaf = f'styles/{family}/icons/{key}'
-                modules.append(leaf)
-                allowed.add(leaf + '.svg')
+        for key in subjects:
+            leaf = f'styles/{family}/icons/{key}'
+            modules.append(leaf)
+            allowed.add(leaf + '.svg')
+    assert len(expected) == 7230 and len(manifest['exports']) == 4813
+    assert manifest['private'] is True
     allowed.update(path + ext for path in modules for ext in ('.js', '.d.ts'))
     assert set(expected) == allowed, set(expected) ^ allowed
     with tempfile.TemporaryDirectory() as tmp:
@@ -112,12 +126,12 @@ if __name__ == '__main__':
     if not unittest.TextTestRunner().run(unittest.defaultTestLoader.loadTestsFromTestCase(Admission)).wasSuccessful():
         raise SystemExit(1)
     archive, files = pack()
-    pin = (ROOT / 'contract' / 'seed.sha256').read_text().strip()
-    assert digest(archive) == pin, f'Unexpected seed archive {digest(archive)}'
+    pin = (I06 / 'candidate.sha256').read_text().strip()
+    assert digest(archive) == pin, f'Unexpected candidate archive {digest(archive)}'
     assert (archive, files) == pack(), 'pack drift'
     evidence = ROOT / 'evidence'
     evidence.mkdir(exist_ok=True)
-    (evidence / 'seed.tgz').write_bytes(archive)
+    (evidence / 'candidate.tgz').write_bytes(archive)
     report = dict(sha256=digest(archive), packed=len(archive), installed=sum(x['bytes'] for x in files.values()))
     print(report)
     (evidence / 'pack.json').write_text(json.dumps(dict(**report, files=files), indent=2) + '\n')

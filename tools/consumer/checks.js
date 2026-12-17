@@ -87,14 +87,18 @@ for (const bad of [
   {},
   false,
   { enabled: false, ids: [] },
-  { enabled: true, family: "rounded", ids: ["eye"] },
+  { enabled: true, family: "rounded", ids: ["unknown-subject"] },
 ])
   await assert.rejects(resolve(bad));
+assert.deepEqual(
+  await resolve({ enabled: true, family: "prism", ids: [] }),
+  [],
+);
 assert.deepEqual(await resolve(), []);
 assert.deepEqual(await resolve({ enabled: false }), []);
 for (const suffix of [
   "",
-  "/styles/rounded/icons/eye",
+  "/styles/rounded/icons/unknown-subject",
   "/styles/rounded/icons/rocket.js",
   "/loaders.js",
 ])
@@ -103,5 +107,5 @@ for (const suffix of [
   });
 writeFileSync("imports.json", JSON.stringify(paths, null, 2));
 console.log(
-  "All 150 installed leaves, SVGs, registries and both SSR projections passed",
+  "All 2400 installed leaves, SVGs, registries and both SSR projections passed",
 );

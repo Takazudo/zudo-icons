@@ -1,0 +1,78 @@
+{
+  "status": "NEW local studies only. Awaiting independent review. No admission.",
+  "recommendation": "NEW-A",
+  "family": "prism",
+  "id": "team",
+  "labels": {
+    "en": "Team",
+    "ja": "チーム"
+  },
+  "prismSlot": 1,
+  "license": "MIT",
+  "author": "Zudo Icons contributors (Codex)",
+  "repository": "Takazudo/zudo-icons",
+  "base": "15d970815745c5f417cd2661851306458f8fb574",
+  "tree": "28425c6dd858daf60c0da95d0785335a577f6b32",
+  "sourceSHA256": {
+    "NEW-A.json": "643586d501d7fc1bdaf176cb697a6a15c935f7c52fa6f3d3ac94cca9ef3880e1",
+    "NEW-A.svg": "218272011fb1652c29d10c98b57b1a4639457670c17df8558db275ec6291cf4d",
+    "NEW-B.json": "e7b8afc3ecfb5d2731efa9d8bff9d2de5020b8a03de203e3088a13320aec86a5",
+    "NEW-B.svg": "1edb40369393d28f94af45d8c0fc5c62101302cdd60fbe27efc1d8fcde330f3d"
+  },
+  "contractSHA256": {
+    "contract/design.json": "999e38345ab63dd7b943624bf57f46532c88478ea26a5b8ea0cb18da406b4d90",
+    "contract/subjects.jsonl": "fb2091af1b0b387f6da897e574a678e8a3a5fbfa9cf48635df1f4ecd27f73fe3",
+    "contract/promotions.jsonl": "0016dfae411ca3672915b8813beee4fb290a937b8e269dcd1b2f332770a8ba03",
+    "contract/originals/prism.jsonl": "5187e34595cb19a1aaa31ea2682117fdaa4ff034ba11e0c007403a677c4e005c",
+    "contract/originals/duotone.jsonl": "0c45646aa9069363c14b8e02976264cf5a3fc4676be6bee3a14a3a39e9975724",
+    "contract/candidates.jsonl": "99da1fb634032df3f7439aa8c740c788d814dce9716c22b1b996bd6d6df9c914",
+    "contract/seed.sha256": "33ac63ac179d5028ce7cf469127c8a1cf8e56325cc7f4a79e1dab47b0991abce",
+    "tools/extent.js": "e82f3d86eee110d8eab956e2d47262e25689e56a44c3a108da9c92843b39fa24"
+  },
+  "r01": {
+    "version": 0,
+    "bytes": 384203,
+    "sha256": "344e8022947067c45745d6179ba5f54fc11723cdc8514f6d8b0106bdcc294529",
+    "crc": 173,
+    "manifest": 172,
+    "qa": [
+      "check.py passed",
+      "baseline.py passed"
+    ]
+  },
+  "engines": [
+    "Inkscape 1.4",
+    "@resvg/resvg-js 2.6.2"
+  ],
+  "extent": {
+    "cells": 2402,
+    "sizes": [
+      14,
+      16,
+      18,
+      24,
+      32,
+      384
+    ],
+    "passed": true,
+    "soleException": [
+      "duotone/team",
+      "prism/team"
+    ]
+  },
+  "reviewSizes": [
+    14,
+    16,
+    18,
+    24,
+    32
+  ],
+  "modes": [
+    "mono",
+    "color"
+  ],
+  "themes": [
+    "light",
+    "dark"
+  ]
+}

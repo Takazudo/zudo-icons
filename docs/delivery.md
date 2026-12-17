@@ -1,10 +1,10 @@
 # Source and delivery contract
 
-The [private seed build and measurements](package.md) implement the package boundaries below. The production integration and release gates remain open.
+The [private catalog build and measurements](package.md) implement the package boundaries below. The production integration and release gates remain open.
 
 ## Source of truth and provenance
 
-The [catalog](../contract/subjects.jsonl) owns identity. The [design table](../contract/design.json) fixes the order and slugs of ten families, color pairs and square viewBox. Batches 01 through 15 each reserve 15 more subjects across all ten styles. Require complete parity of the promoted key set in each family. A reserved ID without promoted artwork cannot be resolved. No placeholder, inferred drawing, fallback family or implicit substitution of a candidate.
+The [catalog](../contract/subjects.jsonl) owns identity. The [design table](../contract/design.json) fixes the order and slugs of ten families, color pairs and square viewBox. Batches 01 through 15 each contribute 15 more subjects across all ten styles. Require complete parity of the promoted key set in each family. A reserved ID without promoted artwork cannot be resolved. No placeholder, inferred drawing, fallback family or implicit substitution of a candidate.
 
 The original artwork is the Zudo Icons contributors' 24-unit drawing study. Each original file contains one family, one JSON record per subject, sorted by ID. [The proposed revisions](../contract/candidates.jsonl) add an explicit family field. Three redraw the Chisel contours and four wrap the original in a uniform inset. [The drawing record](drawing.md) documents each change. The transcription expands implicit commands, converts numeric operands and transforms to arrays and maps paints to roles. Ordered layers, counters, coordinates, stroke settings and opacities are preserved. No site markup, third-party icon path, font or screenshot is a source asset.
 
@@ -20,7 +20,7 @@ Use [the executable grammar](../tools/art.py) as the I01 reference. Inputs are t
 - A filled shape uses `ink`, Copper-only `spot` or Prism-only `hue`. Prism always uses hue. Filled paths use evenodd. Stroked paths and rectangles have fill none, one permitted stroke and width 1–4. Stroked paths require butt, round or square caps and round or miter joins. No circle strokes. Use true empty space for knockouts.
 - Reject arbitrary SVG, XML, HTML, scripts, CSS, style attributes, events, URLs, references including href and xlink, external resources, animation, IDs, text and foreign objects. Treat unknown numbers, booleans masquerading as numbers, unbounded nesting and malformed arrays as errors. Never inject the input as markup or spread its keys into an element. Construct elements and props explicitly from validated fields with namespace-aware primitives or an escaping serializer. Escape names independently. No DOM access or code evaluation during import or SSR.
 
-## Typed surface for the seed package
+## Typed surface for the private package
 
 All paths are relative to `@takazudo/zudo-icons`. Generate declaration files and literal export entries from one reviewed manifest. A family slug is distinct from an icon ID. Generate exact unions for the full catalog and the currently drawable IDs. The build helper accepts a discriminated choice equivalent to the following shape.
 

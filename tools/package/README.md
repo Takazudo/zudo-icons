@@ -1,6 +1,6 @@
-# Zudo Icons seed preview
+# Zudo Icons private candidate
 
-This private test build has 240 subject records and 15 drawable IDs in each of ten families. Use visible text for every meaning. Artwork is decorative while essential mark contrast is under review.
+This private test build has 240 subject records and 240 drawable IDs in each of ten families. Use visible text for every meaning. Artwork is decorative while essential mark contrast is under review.
 
 ```js
 import { subjects, design } from "@takazudo/zudo-icons/metadata";
@@ -9,7 +9,7 @@ import rocket from "@takazudo/zudo-icons/styles/rounded/icons/rocket";
 import rounded from "@takazudo/zudo-icons/styles/rounded/registry";
 ```
 
-Keep the ID with the assignment and the family with the project. Check membership before lookup. An unknown key or a reserved subject without art keeps the host marker. Never treat a title as an ID. A registry loads one complete family. For sparse sites resolve only at build time and serialize the returned data once.
+Keep the ID with the assignment and the family with the project. Check membership before lookup. An unknown key keeps the host marker. Never treat a title as an ID. A registry loads one complete family. For sparse sites resolve only at build time and serialize the returned data once.
 
 ```js
 import { resolve } from "@takazudo/zudo-icons/build";
