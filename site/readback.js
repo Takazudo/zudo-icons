@@ -13,7 +13,14 @@ export function verifyReceipt(expected) {
   return receipt;
 }
 
+export function assertLiveOrigin(base) {
+  assert.equal(base, origin, "expected the canonical gallery origin");
+}
+
 export async function readback(base, receipt) {
+  // Only the local admission harness can also target a loopback server.
+  if (!/^http:\/\/127\.0\.0\.1:[1-9]\d{0,4}$/.test(base))
+    assertLiveOrigin(base);
   const mime = {
     ".html": "text/html",
     ".css": "text/css",
@@ -84,11 +91,7 @@ if (import.meta.main) {
   const [digest, url] = process.argv.slice(2);
   const receipt = verifyReceipt(digest);
   if (url) {
-    assert(
-      url === origin ||
-        /^https:\/\/[a-z0-9-]+\.[a-z0-9-]+\.workers\.dev$/.test(url),
-      "expected production or Workers preview origin",
-    );
+    assertLiveOrigin(url);
     await readback(url, receipt);
   } else console.log("Local asset inventory verified", receipt.commit);
 }

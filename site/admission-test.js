@@ -11,7 +11,7 @@ import {
 import { extname } from "node:path";
 import { chromium } from "playwright";
 import { folder, hash, inventory, origin } from "./admission.js";
-import { verifyReceipt, readback } from "./readback.js";
+import { assertLiveOrigin, verifyReceipt, readback } from "./readback.js";
 
 const scratch = mkdtempSync("evidence/reject-");
 try {
@@ -27,6 +27,18 @@ try {
 const digest = hash(readFileSync(folder + "/receipt.json"));
 assert.throws(() => verifyReceipt("0".repeat(64)), /receipt digest/);
 const receipt = verifyReceipt(digest);
+assertLiveOrigin("https://zudo-icons.zudolab.dev");
+for (const other of [
+  "https://v1-zudo-icons.example.workers.dev",
+  "https://zudo-icons.example.workers.dev",
+  "https://zudo-icons.zudolab.dev.example.org",
+  "https://zudo-icons.zudolab.dev@other.example.org",
+  "https://zudo-icons.zudolab.dev/",
+  "http://zudo-icons.zudolab.dev",
+]) {
+  assert.throws(() => assertLiveOrigin(other), /canonical gallery origin/);
+  await assert.rejects(readback(other, receipt), /canonical gallery origin/);
+}
 const asset = (name) => readFileSync(folder + "/assets/" + name);
 const headers = asset("_headers")
   .toString()
@@ -60,6 +72,7 @@ server.listen(0, "127.0.0.1");
 await once(server, "listening");
 const base = "http://127.0.0.1:" + server.address().port;
 try {
+  assert.throws(() => assertLiveOrigin(base), /canonical gallery origin/);
   await readback(base, receipt);
   const policy = "public, max-age=0, must-revalidate, no-transform";
   for (cacheOverride of [
