@@ -16,14 +16,21 @@ export async function checkShell(browser, base) {
         document.documentElement.scrollWidth - innerWidth,
       ];
     });
-  const direct = await geometry();
+  const direct = {};
+  for (const path of ["ja/guide/", "browse/rounded/", "guide/"]) {
+    await page.goto(base + path);
+    direct[path] = { geometry: await geometry(), title: await page.title() };
+    assert.deepEqual(direct[path].geometry.slice(1), [0, 0]);
+  }
   assert.equal(await page.locator(".zfb-route-announcer").count(), 0);
   async function announced(path) {
     await page.waitForURL(base + path);
     await page.waitForFunction(
-      () =>
+      (title) =>
+        document.title === title &&
         document.querySelector(".zfb-route-announcer")?.textContent ===
-        document.title,
+          document.title,
+      direct[path].title,
     );
     const a = page.locator(".zfb-route-announcer");
     assert.equal(await a.count(), 1);
@@ -56,7 +63,7 @@ export async function checkShell(browser, base) {
       ],
     );
     await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
-    assert.deepEqual(await geometry(), direct);
+    assert.deepEqual(await geometry(), direct[path].geometry);
   }
   for (let i = 0; i < 2; i++) {
     await page.locator("header nav a").nth(1).click();
