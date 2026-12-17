@@ -469,6 +469,10 @@ try {
     await p.locator("article:visible summary").last().click();
     await p.locator('article:visible a[href^="../folded/"]').click();
     await p.waitForURL(url + "browse/folded/" + suffix);
+    assert.equal(
+      await p.locator('link[rel="canonical"]').getAttribute("href"),
+      "https://zudo-icons.zudolab.dev/browse/folded/",
+    );
     await p.locator('article:visible a[href*="ja/browse/"]').click();
     await p.waitForURL(url + "ja/browse/folded/" + suffix);
     assert(await p.locator("#mono").isChecked());

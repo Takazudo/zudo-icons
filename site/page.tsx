@@ -48,6 +48,14 @@ export default function Page(data) {
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width,initial-scale=1" />
         <title>{title + (recovery ? "" : " · Zudo Icons")}</title>
+        {recovery ? (
+          <meta name="robots" content="noindex" />
+        ) : (
+          <link
+            rel="canonical"
+            href={"https://zudo-icons.zudolab.dev/" + prefix + path}
+          />
+        )}
         <link
           rel="icon"
           type="image/svg+xml"

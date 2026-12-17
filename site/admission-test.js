@@ -1,0 +1,127 @@
+import assert from "node:assert/strict";
+import { once } from "node:events";
+import { createServer } from "node:http";
+import {
+  readFileSync,
+  mkdtempSync,
+  rmSync,
+  writeFileSync,
+  symlinkSync,
+} from "node:fs";
+import { extname } from "node:path";
+import { chromium } from "playwright";
+import { folder, hash, inventory, origin } from "./admission.js";
+import { verifyReceipt, readback } from "./readback.js";
+
+const scratch = mkdtempSync("evidence/reject-");
+try {
+  assert.throws(() => inventory(scratch));
+  writeFileSync(scratch + "/extra.txt", "extra");
+  assert.throws(() => inventory(scratch), /extra.txt/);
+  rmSync(scratch + "/extra.txt");
+  symlinkSync("absent", scratch + "/client.js");
+  assert.throws(() => inventory(scratch), /client.js/);
+} finally {
+  rmSync(scratch, { recursive: true });
+}
+const digest = hash(readFileSync(folder + "/receipt.json"));
+assert.throws(() => verifyReceipt("0".repeat(64)), /receipt digest/);
+const receipt = verifyReceipt(digest);
+const asset = (name) => readFileSync(folder + "/assets/" + name);
+const headers = asset("_headers")
+  .toString()
+  .trim()
+  .split("\n")
+  .slice(1)
+  .map((line) => line.trim().split(": "));
+const types = {
+  ".html": "text/html; charset=utf-8",
+  ".css": "text/css",
+  ".svg": "image/svg+xml",
+  ".js": "text/javascript",
+};
+// Model force-trailing-slash and nearest 404.html on loopback only.
+let cacheOverride;
+const server = createServer((req, res) => {
+  const path = new URL(req.url, "http://localhost").pathname;
+  const name = path.slice(1) + (path.endsWith("/") ? "index.html" : "");
+  const found = Object.hasOwn(receipt.files, name) && name !== "_headers";
+  const file = found
+    ? name
+    : (path.startsWith("/ja/") ? "ja/" : "") + "404.html";
+  for (const [key, value] of headers) res.setHeader(key, value);
+  if (cacheOverride === null) res.removeHeader("Cache-Control");
+  else if (cacheOverride !== undefined)
+    res.setHeader("Cache-Control", cacheOverride);
+  res.writeHead(found ? 200 : 404, { "content-type": types[extname(file)] });
+  res.end(asset(file));
+});
+server.listen(0, "127.0.0.1");
+await once(server, "listening");
+const base = "http://127.0.0.1:" + server.address().port;
+try {
+  await readback(base, receipt);
+  const policy = "public, max-age=0, must-revalidate, no-transform";
+  for (cacheOverride of [
+    "public, max-age=31536000, must-revalidate",
+    null,
+    "public, max-age=0, must-revalidate",
+    "public, max-age=31536000, must-revalidate, no-transform",
+    "public, must-revalidate, no-transform",
+    "max-age=0, must-revalidate, no-transform",
+    "public, max-age=0, x-must-revalidate, no-transform",
+    [policy, "max-age=31536000"],
+    policy + ", max-age=0",
+    policy + ", s-maxage=60",
+    policy + ", stale-while-revalidate=60",
+    policy + ", immutable",
+    policy + ", private",
+  ]) {
+    await assert.rejects(readback(base, receipt), /Cache-Control/);
+  }
+  cacheOverride = "No-Transform, MUST-REVALIDATE,	Public,MAX-AGE=0";
+  await readback(base, receipt);
+  cacheOverride = undefined;
+  const changed = structuredClone(receipt);
+  changed.files["api/index.html"].sha256 = "0".repeat(64);
+  await assert.rejects(readback(base, changed), /\/api\//);
+  const browser = await chromium.launch();
+  try {
+    for (const prefix of ["/", "/ja/"]) {
+      const page = await browser.newPage({ javaScriptEnabled: false });
+      for (const suffix of [
+        "browse/unknown",
+        "browse/unknown/",
+        "missing/deep/path/",
+      ]) {
+        const response = await page.goto(base + prefix + suffix);
+        assert.equal(response.status(), 404);
+        assert.equal(
+          await page.locator("html").getAttribute("lang"),
+          prefix === "/" ? "en" : "ja",
+        );
+        assert((await page.locator("main a").boundingBox()).height >= 44);
+        await page.locator("main a").click();
+        assert.equal(page.url(), base + prefix + "browse/rounded/");
+      }
+      await page.close();
+      const app = await browser.newPage();
+      await app.goto(base + prefix + "browse/prism/#icon-team");
+      assert.equal(
+        await app.evaluate(() => document.activeElement.id),
+        "icon-team",
+      );
+      await app.selectOption("#tools select", "folded");
+      await app.waitForURL(base + prefix + "browse/folded/#icon-team");
+      assert.equal(
+        await app.locator('link[rel="canonical"]').getAttribute("href"),
+        origin + prefix + "browse/folded/",
+      );
+      await app.close();
+    }
+  } finally {
+    await browser.close();
+  }
+} finally {
+  server.close();
+}
