@@ -180,7 +180,23 @@ function CurrentMark() {
   );
 }
 
+// Only site/highlight.js supplies HTML. Normal JSX escapes the fallback.
+function Code({ block }) {
+  return block.html ? (
+    <div rawHtml={block.html} />
+  ) : (
+    <pre>
+      <code>{block.source}</code>
+    </pre>
+  );
+}
+
 function Content({
+  prepare,
+  install,
+  resolver,
+  appearance,
+  api,
   lang,
   t,
   locale,
@@ -189,7 +205,6 @@ function Content({
   path,
   variant,
   ids,
-  options,
   leaves,
   family,
   families,
@@ -266,27 +281,19 @@ function Content({
             "ローカル確認用です。リポジトリで最初の3行を実行し、別のプロジェクトでアーカイブをインストールします。",
           )}
         </p>
-        <pre>
-          {
-            "npm ci --ignore-scripts\nnpm run build\nnpm pack ./dist --ignore-scripts\n"
-          }
-        </pre>
+        <Code block={prepare} />
         <p>
           {t(
             "In the consuming project, replace /path/to with the checkout directory.",
             "利用するプロジェクトで /path/to をリポジトリの絶対パスに置き換えます。",
           )}
         </p>
-        <pre>npm install /path/to/takazudo-zudo-icons-0.0.0-private.0.tgz</pre>
+        <Code block={install} />
         <a href={up + "appearance/"}>
           {t("Appearance and accessibility", "配色とアクセシビリティ")}
         </a>
         <h2>{t("Three leaves, four assignments", "3種類を4か所に表示")}</h2>
-        <pre>
-          {'import { resolve } from "@takazudo/zudo-icons/build"\nawait resolve(' +
-            JSON.stringify(options) +
-            ")"}
-        </pre>
+        <Code block={resolver} />
         <nav class="choices" aria-label={t("Example style", "表示例")}>
           {["rounded", "folded", "off"].map((k) => (
             <a
@@ -350,7 +357,7 @@ function Content({
         <div class="row blue">
           {draw(rocket, 32)} {launch}
         </div>
-        <pre>{"color: #1359ad /* light */\ncolor: #72dbff /* dark */"}</pre>
+        <Code block={appearance} />
         <p>
           {t(
             "External images use their own color. Copy the exported SVG at build time.",
@@ -385,10 +392,7 @@ function Content({
     return (
       <>
         <h1>API</h1>
-        <pre>{`import {subjects, design} from "@takazudo/zudo-icons/metadata"
-import {isDrawable, isId, isFamily} from "@takazudo/zudo-icons/validate"
-import icon from "@takazudo/zudo-icons/styles/rounded/icons/rocket"
-import family from "@takazudo/zudo-icons/styles/rounded/registry"`}</pre>
+        <Code block={api} />
         <p>
           {t(
             "Metadata carries labels without artwork. Check family and drawable membership before lookup. All 240 IDs are drawable in each family. A leaf has family, id, viewBox and ordered nodes. A registry maps drawable IDs to leaves for one family. The build-only resolver returns unique sorted leaves and rejects invalid explicit choices.",
@@ -488,7 +492,7 @@ import family from "@takazudo/zudo-icons/styles/rounded/registry"`}</pre>
           </ul>
         </section>
         <section id="details">
-          {rows.map(({ id, leaf, label, aliases, prismSlot }) => (
+          {rows.map(({ id, leaf, label, aliases, prismSlot, snippet }) => (
             <article class="p-panel">
               <h2 id={"icon-" + id} tabindex="-1">
                 {label}
@@ -520,13 +524,7 @@ import family from "@takazudo/zudo-icons/styles/rounded/registry"`}</pre>
                 <summary>
                   {t("Code and permanent link", "コードと固定リンク")}
                 </summary>
-                <pre>
-                  {'import icon from "@takazudo/zudo-icons/styles/' +
-                    family +
-                    "/icons/" +
-                    id +
-                    '"'}
-                </pre>
+                <Code block={snippet} />
                 <a href={"./#icon-" + id}>{t("Permalink", "固定リンク")}</a>
               </details>
               <a

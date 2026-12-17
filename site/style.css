@@ -616,3 +616,30 @@ main[data-family]:not([data-family=""]) {
   width: 1px;
   height: 1px;
 }
+
+.hi-root code {
+  color: var(--zw-color-ink);
+}
+.hi-kw,
+.hi-fn {
+  color: var(--zw-color-accent);
+  font-weight: 600;
+}
+.hi-str,
+.hi-num,
+.hi-bool {
+  color: var(--zw-color-focus);
+}
+.hi-com,
+.hi-var {
+  color: var(--zw-color-secondary);
+}
+.hi-com {
+  font-style: italic;
+}
+@media (forced-colors: active) {
+  .hi-root code,
+  .hi-root span {
+    color: CanvasText;
+  }
+}

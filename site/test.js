@@ -1,3 +1,4 @@
+import { checkHighlight } from "./highlight-test.js";
 import { checkShell } from "./shell-test.js";
 import { checkCatalog } from "./catalog-test.js";
 import { checkThemes } from "./theme-test.js";
@@ -232,6 +233,7 @@ try {
   await checkGuideAndRecovery();
   await checkThemes(browser, url);
   await checkShell(browser, url);
+  await checkHighlight(browser, url);
   for (const mount of [base, url]) {
     let total = 0;
     for (const lang of ["", "ja/"])
