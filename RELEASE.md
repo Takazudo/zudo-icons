@@ -51,7 +51,8 @@ and skipped writes. Do not set the record until these controls are verified.
 3. Record those nonsecret readbacks in repository variable ICONS_010_SETUP
    before the reviewed main push. Its UTC verified time must be less than an
    hour old through submission. Fields publisher and contract are lowercase
-   SHA-256 over the exact workflow files. No token belongs here.
+   SHA-256 over the exact workflow files. Pin tree to the reviewed merge
+   tree so unrelated pushes cannot use the setup. No token belongs here.
 
 ```json
 {
@@ -59,6 +60,7 @@ and skipped writes. Do not set the record until these controls are verified.
   "package": "@takazudo/zudo-icons",
   "version": "0.1.0",
   "workflow": "publish-icons.yml",
+  "tree": "<reviewed git tree>",
   "publisher": "<sha256>",
   "contract": "<sha256>",
   "trustId": "<npm connection ID>",

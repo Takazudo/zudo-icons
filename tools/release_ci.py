@@ -119,7 +119,10 @@ def event_check(event, run, op, sha, tree, rid, oid, wid):
         status="in_progress",
         conclusion=None,
     )
-    require(oid != rid and wid != 456734661, "distinct operations")
+    require(
+        oid != rid and wid != 456734661 and all(type(i) is int and i > 0 for i in (oid, rid, wid)),
+        "distinct operations",
+    )
 
 
 def timestamp(value):
@@ -164,6 +167,13 @@ def inspect():
     for job in jobs["jobs"]:
         same(job, run_id=rid, run_attempt=1, head_sha=sha, status="completed", conclusion="success")
         last = timestamp(job["started_at"])
+        require(
+            timestamp(run["run_started_at"])
+            <= last
+            <= timestamp(job["completed_at"])
+            <= timestamp(run["updated_at"]),
+            "job interval",
+        )
         number = 0
         for step in job["steps"]:
             same(step, status="completed", conclusion="success")
@@ -176,10 +186,13 @@ def inspect():
                 "execution",
             )
             last, number = timestamp(step["completed_at"]), step["number"]
+        require(number > 0, "empty execution")
         if job["name"] == "icon-contract":
             names = [s["name"] for s in job["steps"]]
             a, b = "Run npm test", "Verify offline stable-format rehearsal (no release)"
+            contract_end = timestamp(job["completed_at"])
             require(names.count(a) == names.count(b) == 1 and names.index(a) < names.index(b), "checks")
+            rehearsal_end = timestamp(job["steps"][names.index(b)]["completed_at"])
     artifacts = api(f"actions/runs/{rid}/artifacts")
     same(artifacts, total_count=2)
     (meta,) = [m for m in artifacts["artifacts"] if m["name"] == "icon-evidence-" + sha]
@@ -192,7 +205,7 @@ def inspect():
         head_branch="main",
     )
     require(
-        timestamp(run["created_at"]) <= timestamp(meta["created_at"]) <= timestamp(run["updated_at"]),
+        rehearsal_end <= timestamp(meta["created_at"]) <= contract_end,
         "artifact creation",
     )
     require(timestamp(meta["expires_at"]) > now and 0 < meta["size_in_bytes"] < 8000000, "artifact")
@@ -268,13 +281,17 @@ def ready():
         package=NAME,
         version=VERSION,
         workflow="publish-icons.yml",
+        tree=source()["tree"],
         publisher=digest(Path(FLOW).read_bytes()),
         contract=digest(Path(CI).read_bytes()),
         publish=True,
         adminProtection=True,
         noBypass=True,
     )
-    require(isinstance(setup["trustId"], str) and setup["trustId"].strip(), "npm trust readback")
+    require(
+        isinstance(setup["trustId"], str) and re.fullmatch("[A-Za-z0-9_-]+", setup["trustId"]),
+        "npm trust readback",
+    )
     require(time.time() - 3600 < timestamp(setup["verified"]) <= time.time(), "setup expired")
     rule = setup["rule"]
     require(type(rule) is int and rule > 0, "ruleset ID")

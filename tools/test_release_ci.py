@@ -1,5 +1,6 @@
 import copy
 import io
+import json
 import unittest
 import zipfile
 from unittest.mock import patch
@@ -64,6 +65,98 @@ class LiveBoundary(unittest.TestCase):
             with self.assertRaises(TimeoutError):
                 c.claim("fixture")
             self.assertEqual(gh.call_count, 5)
+
+    def test_setup_before_reservation(self):
+        setup = dict(
+            repository=c.REPO,
+            package=c.NAME,
+            version=c.VERSION,
+            workflow="publish-icons.yml",
+            publisher=c.digest(c.Path(c.FLOW).read_bytes()),
+            contract=c.digest(c.Path(c.CI).read_bytes()),
+            publish=True,
+            adminProtection=True,
+            noBypass=True,
+            tree="tree",
+            trustId="trust-1",
+            verified="2026-01-01T00:00:00Z",
+            rule=123,
+            rulesUpdated="revision",
+        )
+        with (
+            patch.object(c, "source", return_value={"tree": "tree"}),
+            patch.object(c.time, "time", return_value=c.timestamp(setup["verified"]) + 1),
+            patch.object(c, "api") as gh,
+        ):
+            for field in setup:
+                bad = dict(setup)
+                del bad[field]
+                with (
+                    self.subTest(field=field),
+                    patch.dict(c.ENV, {"SETUP": json.dumps(bad)}),
+                    self.assertRaises((ValueError, KeyError)),
+                ):
+                    c.ready()
+            with (
+                patch.dict(c.ENV, {"SETUP": json.dumps(dict(setup, tree="different"))}),
+                self.assertRaises(ValueError),
+            ):
+                c.ready()
+            self.assertTrue(all(len(call.args) == 1 for call in gh.call_args_list))
+
+    def test_claim_and_readback(self):
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as d:
+            output = c.Path(d) / "out"
+            env = dict(GITHUB_SHA="a" * 40, GITHUB_OUTPUT=str(output))
+            tags = {}
+            drafts = {}
+
+            def fake(path, create=None):
+                if path.startswith("git/matching-refs/") or path == "releases?per_page=100":
+                    return []
+                if path == "git/tags":
+                    oid = str(len(tags) + 1) * 40
+                    tags[oid] = dict(
+                        tag=create["tag"],
+                        message=create["message"],
+                        sha=oid,
+                        object=dict(type="commit", sha=create["object"]),
+                    )
+                    return dict(sha=oid)
+                if path.startswith("git/tags/"):
+                    return tags[path.split("/")[-1]]
+                if path == "git/refs":
+                    ref = create["ref"]
+                    drafts["git/ref/" + ref[5:]] = dict(
+                        ref=ref, object=dict(type="tag", sha=create["sha"])
+                    )
+                    return drafts["git/ref/" + ref[5:]]
+                if path == "releases":
+                    drafts["releases/77"] = dict(create, id=77, assets=[])
+                    return dict(id=77)
+                return drafts[path]
+
+            with (
+                patch.dict(c.ENV, env),
+                patch.object(c, "api", side_effect=fake),
+                patch.object(c, "ready"),
+            ):
+                c.claim("exact")
+                self.assertIn("draftproof=" + c.draft_digest("exact", 77), output.read_text())
+                with self.assertRaises(ValueError):
+                    c.verify_tag(c.MARK, "1" * 40, "other")
+                with (
+                    patch.dict(
+                        c.ENV,
+                        dict(MARKER="1" * 40, TAG_OBJECT="2" * 40, DRAFT="77", DRAFT_PROOF="other"),
+                    ),
+                    patch.object(c.subprocess, "run") as run,
+                ):
+                    with self.assertRaises(ValueError):
+                        c.submit("exact")
+                    run.assert_not_called()
 
     def test_registry(self):
         pkg = dict(name=c.NAME, maintainers=[dict(name="takazudo")], versions={}, time={})
