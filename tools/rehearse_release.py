@@ -8,6 +8,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import tarfile
 
 from release import NAME, digest, inventory, parse, require
 from generate import admit, catalog
@@ -48,7 +49,6 @@ def source():
 
 def stable(root, private):
     require(digest(private.read_bytes()) == BASE, "private baseline")
-    import tarfile
     dist = root / 'dist'
     with tarfile.open(private) as archive:
         for member in archive:
@@ -74,6 +74,22 @@ def stable(root, private):
     return path
 
 
+def validate_dry(dry, raw, files, modes, sri):
+    expected = dict(id=f'{NAME}@{VERSION}', name=NAME, version=VERSION,
+                    size=len(raw), unpackedSize=sum(v['bytes'] for v in files.values()),
+                    shasum=hashlib.sha1(raw).hexdigest(), integrity=sri,
+                    filename=f'{NAME[1:].replace("/", "-")}-{VERSION}.tgz',
+                    entryCount=len(files), bundled=[],
+                    files=[dict(path=k, size=files[k]['bytes'], mode=modes[k])
+                           for k in sorted(files)])
+    require(isinstance(dry, dict) and isinstance(dry.get('files'), list)
+            and all(isinstance(row, dict) and isinstance(row.get('path'), str)
+                    for row in dry['files']), 'dry-run drift')
+    actual = dict(dry, files=sorted(dry['files'], key=lambda row: row['path']))
+    require(json.dumps(actual, sort_keys=True) == json.dumps(expected, sort_keys=True),
+            'dry-run drift')
+
+
 def check(path, baseline, dry):
     raw = path.read_bytes()
     require(digest(raw) == PIN, 'unexpected stable digest ' + digest(raw))
@@ -87,19 +103,20 @@ def check(path, baseline, dry):
             and pkg['publishConfig'] == {'access': 'public'}, 'metadata')
     sri = 'sha512-' + base64.b64encode(hashlib.sha512(raw).digest()).decode()
     total = sum(v['bytes'] for v in files.values())
-    require(dry['name'] == NAME and dry['version'] == VERSION and dry['size'] == len(raw)
-            and dry['unpackedSize'] == total and dry['integrity'] == sri
-            and sorted((f['path'], f['size']) for f in dry['files']) ==
-            sorted((k, v['bytes']) for k, v in files.items()), 'dry-run drift')
+    with tarfile.open(path) as archive:
+        modes = {m.name.removeprefix('package/'): m.mode for m in archive}
+    require(set(modes) == set(files) and set(modes.values()) == {0o644}, 'archive modes')
+    validate_dry(dry, raw, files, modes, sri)
     return dict(files=files, sha256=PIN, integrity=sri, packed=len(raw), installed=total)
 
 
 def main():
-    require(sys.argv[1:] == ['--version', VERSION], 'expected --version 0.1.0 only')
     OUT.mkdir(parents=True, exist_ok=True)
-    receipt = OUT / 'receipt.json'
-    receipt.unlink(missing_ok=True)
+    attempt = Path(tempfile.mkdtemp(prefix='attempt-', dir=OUT))
+    print('Rehearsal directory:', attempt, flush=True)
+    require(sys.argv[1:] == ['--version', VERSION], 'expected --version 0.1.0 only')
     state = source()
+    state['attempt'] = attempt.name
     require(run('npm', '--version') == '11.9.0', 'npm pin')
     require(len(admit(catalog())) == 2400, 'selections')
     notes = Path('notes/0.1.0.md').read_bytes()
@@ -137,10 +154,11 @@ def main():
         for name in ('pack.json', 'dry-run.json', 'imports.json', 'browser.json'):
             data = (evidence / name).read_bytes()
             proofs[name] = digest(data)
-            (OUT / name).write_bytes(data)
+            (attempt / name).write_bytes(data)
         state.update(purpose='offline-rehearsal-only', package=NAME, version=VERSION,
                      notes=digest(notes), reports=proofs,
                      **{k: v for k, v in report.items() if k != 'files'})
+        receipt = attempt / 'receipt.json'
         receipt.write_text(json.dumps(state, sort_keys=True) + '\n')
         print(receipt.read_text())
 

@@ -78,7 +78,12 @@ This preserves the default private archive. Two fresh temporary packs differ
 from the pinned I06 contents only in README.md and package.json. Verify the
 public-format digest, all paths, npm offline dry-run and installed consumers.
 The temporary packs are deleted. Review notes/0.1.0.md and the local reports
-under evidence/rehearsal/ including receipt.json. Compare its source tree and
+under the printed `evidence/rehearsal/attempt-*/` directory. Accept only
+a successful exit and a receipt.json whose attempt matches that directory.
+Never use an older receipt or a top-level receipt. Failed attempts leave no
+success receipt in their directory. Earlier reports remain untouched.
+The read-only icon-contract job runs this same sequence without uploading
+the nested rehearsal reports. Compare its source tree and
 report hashes with an independent clean run. These unsigned local results
 grant no release authority. The simulated recovery classifications always
 require independent registry inspection after any attempted publication.
