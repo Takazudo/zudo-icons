@@ -1,5 +1,6 @@
 """Only synthetic data and temporary, independently generated test keys."""
 import json
+import re
 from pathlib import Path
 import tempfile
 import unittest
@@ -30,8 +31,24 @@ class Handoff(unittest.TestCase):
         self.assertIn(b'id-smime-ct-authEnvelopedData', description)
         self.assertIn(b'aes-256-gcm', description)
         self.assertEqual(description.count(b'rsaesOaep'), 2)
+        for params in description.split(b'rsaesOaep')[1:]:
+            params = params.split(b'encryptedKey:', 1)[0]
+            self.assertEqual(re.findall(rb'OBJECT +:(\w+)', params),
+                             [b'sha256', b'mgf1', b'sha256'])
         for pair in self.pairs.values():
             h.receive(self.cipher, h.digest(self.cipher), pair, self.files, self.pins)
+
+    def test_signed_boundary(self):
+        state = dict(commit='a' * 40, tree='b' * 40)
+        signature = h.bind_fixture(self.cipher, self.files, self.pins, state)
+        h.bind_fixture(self.cipher, self.files, self.pins, state, signature)
+        changed = {**self.files, 'candidate.tgz': b'changed'}
+        swapped = dict(zip(h.ROLES, reversed(list(self.pins.values()))))
+        for cipher, files, pins in [(self.cipher[:-1], self.files, self.pins),
+                                    (self.cipher, changed, self.pins),
+                                    (self.cipher, self.files, swapped)]:
+            self.assertRaisesRegex(ValueError, 'signature rejected', h.bind_fixture,
+                                   cipher, files, pins, state, signature)
 
     def test_tamper(self):
         pair = self.pairs['reviewer']

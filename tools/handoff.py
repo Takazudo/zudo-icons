@@ -1,4 +1,5 @@
 """In-memory CMS rehearsal only. No user-supplied keys or output paths."""
+import base64
 import io
 import json
 from pathlib import Path
@@ -102,6 +103,27 @@ def inspect(clear, expected, pins):
             require(bundle.read(name) == data, 'member mismatch')
 
 
+def bind_fixture(cipher, files, pins, state, signature=None):
+    """Each call reconstructs independently. Only a test signature crosses back."""
+    def b64(data):
+        return base64.b64encode(data).decode('ascii')
+
+    request = dict(commit=state['commit'], tree=state['tree'], recipients=pins,
+                   envelope=b64(cipher), manifest=b64(inventory(files, pins)),
+                   notes=b64(files['notes/0.1.0.md']), pack=b64(files['candidate.tgz']),
+                   reports={k: b64(files[k]) for k in REPORTS})
+    if signature is None:
+        request.update(operation='sign-fixture')
+    else:
+        require(len(signature) == 64, 'invalid signature length')
+        request.update(operation='verify-fixture', signature=b64(signature))
+    result = subprocess.run(['node', 'tools/bind-fixture.js'], input=encode(request),
+                            capture_output=True, timeout=30)
+    require(result.returncode == 0 and len(result.stdout) == (64 if signature is None else 0),
+            'fixture signature rejected')
+    return result.stdout
+
+
 def rehearse(pack, notes, reports, state, receipt):
     require(digest(pack) == state['sha256'] and len(pack) == state['packed']
             and digest(notes) == state['notes'] and receipt == encode(state)
@@ -116,7 +138,9 @@ def rehearse(pack, notes, reports, state, receipt):
         certs = {role: pair[0] for role, pair in pairs.items()}
         pins = {role: identity(cert) for role, cert in certs.items()}
         cipher = seal(archive(files, inventory(files, pins)), certs, pins)
+        signature = bind_fixture(cipher, files, pins, state)
         expected_digest = digest(cipher)
         for role in ROLES:
+            bind_fixture(cipher, files, pins, state, signature)
             receive(cipher, expected_digest, pairs[role], files, pins)
-    print('CMS fixture handoff verified:', version, 'both recipients, 7 files + manifest')
+    print('CMS fixture handoff verified:', version, 'both recipients, signed fixture, 7 files + manifest')

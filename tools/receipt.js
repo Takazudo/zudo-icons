@@ -99,11 +99,29 @@ export function statement(pin, evidence, now) {
   assert.equal(hash(notes), pin.notes);
   assert.deepEqual(draft.assets, []);
   assert(typeof pin.issuer === "string" && pin.issuer.trim());
+  assert.equal(pin.signerStatus, "active");
+  const { envelope, manifest, recipients } = evidence;
+  assert(Buffer.isBuffer(envelope) && envelope.length);
+  assert(Buffer.isBuffer(manifest) && manifest.length);
+  assert.equal(hash(envelope), hex(pin.envelope));
+  assert.equal(hash(manifest), hex(pin.manifest));
+  assert.deepEqual(Object.keys(recipients).sort(), ["publisher", "reviewer"]);
+  assert.deepEqual(recipients, pin.recipients);
+  const roles = ["reviewer", "publisher"].map((role) => {
+    const pair = recipients[role];
+    assert(Array.isArray(pair) && pair.length === 2);
+    return [role, hex(pair[0]), hex(pair[1])];
+  });
+  assert.notEqual(roles[0][1], roles[1][1]);
+  assert.notEqual(roles[0][2], roles[1][2]);
   // Fixed field order, UTF-8, no trailing newline. Domain separates this
   // exercise from any future authorization or npm provenance statement.
   return Buffer.from(
     JSON.stringify({
-      purpose: "zudo-icons/offline-draft-review/v1",
+      purpose: "zudo-icons/offline-draft-review/v2",
+      envelope: pin.envelope,
+      manifest: pin.manifest,
+      recipients: roles,
       issuer: pin.issuer,
       key: hex(pin.key),
       issued,
