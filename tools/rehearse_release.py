@@ -10,6 +10,7 @@ import sys
 import tempfile
 import tarfile
 
+from handoff import rehearse
 from release import NAME, digest, inventory, parse, require
 from generate import admit, catalog
 
@@ -158,7 +159,11 @@ def main():
                      notes=digest(notes), reports=proofs,
                      **{k: v for k, v in report.items() if k != 'files'})
         receipt = attempt / 'receipt.json'
-        receipt.write_text(json.dumps(state, sort_keys=True) + '\n')
+        raw = (json.dumps(state, sort_keys=True) + '\n').encode()
+        rehearse((evidence / 'candidate.tgz').read_bytes(), notes,
+                 {name: (attempt / name).read_bytes() for name in proofs}, state, raw)
+        require(source()['commit'] == state['commit'], 'source changed during handoff')
+        receipt.write_bytes(raw)
         print(receipt.read_text())
 
 
