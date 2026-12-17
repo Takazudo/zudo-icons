@@ -9,6 +9,7 @@ function guide(locale) {
     brief,
     lookup,
     repository + "/site/recipes.json",
+    repository + "/contract/design.json",
     output,
     review,
   ].join("\n");
@@ -28,6 +29,7 @@ function family({ id, references: ids, en, ja }) {
       ...references.map(({ url }) => url),
       rules.construction,
       rules.avoid,
+      repository + "/contract/design.json",
       output,
       review,
       rules.inspect,

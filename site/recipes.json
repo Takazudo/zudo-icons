@@ -3,7 +3,7 @@
     "intro": "Choose one family and name the feature that must survive at 14 px. Give an agent the subject, where it will appear and what users might confuse it with. Copy a brief into your own tool and replace the bracketed fields.",
     "local": [
       "Open two drawings in the chosen family. Compare their painted edges and empty spaces in Browse. Ask for fresh geometry and record the author, origin, tools and permission to use it. Avoid tracing paths, vendor marks and third-party artwork.",
-      "Request one standalone SVG or an equivalent local vector. Inspect it as data before rendering. Allow only svg, g, path, rect and circle with finite geometry and explicit paint. Reject scripts, events, CSS, IDs, URLs, references, external resources, filters, animation, text and foreign content. Check every attribute and path command with a strict allowlist.",
+      "Request one standalone SVG or an equivalent local vector. Inspect it as data before rendering. Allow only svg, g, path, rect and circle with finite geometry and explicit paint. Reject scripts, events, CSS, IDs, resource URLs, references, external resources, filters, animation, text and foreign content. Check every attribute and path command with a strict allowlist.",
       "Compare the validated icon beside its references. Keep it in your project assets and import it through your own component. Inline ink can inherit currentColor. An external image needs a resolved foreground. Name the control once and hide decorative artwork from assistive technology. Give informative images a localized accessible name.",
       "Leave the installed package and its registry intact. A local asset has no official ID."
     ],
@@ -22,7 +22,7 @@
     "example": "Imagine a mechanical metronome with a tapered case, a level foot and a tilted pendulum carrying a sliding weight. Compare it with timer and music. This is a drawing exercise only, outside the catalog.",
     "brief": "Design one original project-local [family] icon for [subject] in [context]. Emphasize [feature]. Distinguish it from [neighbor]. Do not trace the references or register an ID.",
     "lookup": "Read the [family] recipe. Inspect its two reference drawings under contract/staged/<id>/[family].json in the same repository. Follow the construction, paint and inspection notes for that family.",
-    "output": "Return one standalone SVG with viewBox=\"0 0 24 24\" and a short verification report. Use only finite g, path, rect and filled circle geometry, explicit paint and transparent evenodd cutouts. Use currentColor for monochrome. Exclude scripts, events, CSS, IDs, URLs, references, filters, animation, text and foreign content. Validate elements, attributes and commands before rendering.",
+    "output": "Return one standalone SVG with viewBox=\"0 0 24 24\" and a short verification report. Use only finite g, path, rect and filled circle geometry, explicit paint and transparent evenodd cutouts. Set xmlns=\"http://www.w3.org/2000/svg\" on the root. Convert paint roles to SVG colors. Map ink to currentColor. For the target theme (light or dark), use design.json copper for spot and one prism slot (0–5) for hue. Report the chosen slot. In monochrome map all roles to currentColor and keep opacity. Exclude scripts, events, CSS, IDs, resource URLs, references, filters, animation, text and foreign content. Validate elements, attributes and commands before rendering.",
     "review": "Center the painted mass. Start near 1 unit of margin and 2 units between key features. Include caps and joins. Compare with both references at 14, 16, 18, 24 and 32 px in light, dark, mono and forced colors. Check recognition, clipping, gaps and contrast. Report any untested cases.",
     "compare": "Inspect these drawings for weight and spacing before drawing."
   },
@@ -30,7 +30,7 @@
     "intro": "まずファミリーをひとつ選び、14pxでも残したい特徴を決めます。何を描くか、どこで使うか、何と見分けたいかをエージェントに伝えましょう。依頼文をお使いのツールに貼り付け、角括弧の中を置き換えてください。",
     "local": [
       "選んだファミリーの作例を2点開き、一覧で輪郭と余白を比べます。形は一から描くように依頼し、作者、出典、使用ツール、利用許諾を記録します。既存のパスや他社のロゴ、第三者の作品をなぞらないでください。",
-      "単体のSVGまたは同等のローカル用ベクターデータを1点依頼し、描画前にデータとして検証します。要素は svg、g、path、rect、circle に限り、座標には有限の値を使い、塗りや線を明示します。スクリプト、イベント、CSS、ID、URL、参照、外部リソース、フィルター、アニメーション、文字、外部形式の埋め込みは禁止です。属性とパス命令も許可リストで検査します。",
+      "単体のSVGまたは同等のローカル用ベクターデータを1点依頼し、描画前にデータとして検証します。要素は svg、g、path、rect、circle に限り、座標には有限の値を使い、塗りや線を明示します。スクリプト、イベント、CSS、ID、リソースURL、参照、外部リソース、フィルター、アニメーション、文字、外部形式の埋め込みは禁止です。属性とパス命令も許可リストで検査します。",
       "検証したアイコンを作例と並べて比べ、プロジェクト内に保存して自前のコンポーネントから読み込みます。インラインでは ink に currentColor を使えます。外部画像には前景色を指定します。操作部に名前を一度だけ付け、装飾用の図は読み上げ対象から外します。情報を伝える画像にはその言語で代替テキストを付けます。",
       "インストール済みのパッケージや登録一覧は変更しません。手元で作ったアイコンに公式IDは付きません。"
     ],
@@ -49,7 +49,7 @@
     "example": "上が細い本体、水平な台座、傾いた振り子と移動式のおもりがある機械式メトロノームを想像してください。timer や music と見分けられる形を考えます。これは練習用の題材で、カタログには含まれません。",
     "brief": "[context]で使う[subject]を [family] の作風で1点、プロジェクト専用に描き起こしてください。[feature]を強調し、[neighbor]と区別できるようにします。作例のトレースや公式IDの登録はしないでください。",
     "lookup": "[family] のレシピを読み、同じリポジトリの contract/staged/<id>/[family].json にある作例2点を調べます。そのファミリーの形、配色、検査の指針に従ってください。",
-    "output": "viewBox=\"0 0 24 24\" の単体SVGと短い検証報告を返してください。座標は有限の値とし、g、path、rect、塗りの circle に限ります。塗りと線を明示し、穴は evenodd で透明に抜きます。単色には currentColor を使います。スクリプト、イベント、CSS、ID、URL、参照、フィルター、アニメーション、文字、外部形式の埋め込みは禁止です。描画前に要素、属性、命令を検証します。",
+    "output": "viewBox=\"0 0 24 24\" の単体SVGと短い検証報告を返してください。座標は有限の値とし、g、path、rect、塗りの circle に限ります。塗りと線を明示し、穴は evenodd で透明に抜きます。ルートに xmlns=\"http://www.w3.org/2000/svg\" を指定します。色の役割をSVGの色に変換し、ink は currentColor にします。対象テーマ（light または dark）に合わせ、spot は design.json の copper、hue は prism の1枠（0〜5）の色を使い、選んだ枠を報告します。単色では不透明度を保って全色を currentColor にします。スクリプト、イベント、CSS、ID、リソースURL、参照、フィルター、アニメーション、文字、外部形式の埋め込みは禁止です。描画前に要素、属性、命令を検証します。",
     "review": "見た目の重心を中央に置き、外周は約1単位、主要な形の間は約2単位空けます。線端や結合部も含めて測ります。14、16、18、24、32pxの実寸で作例2点と比べ、ライト、ダーク、単色、強制カラーでの判別しやすさ、見切れ、隙間、コントラストを確認します。未検証の項目も報告してください。",
     "compare": "描き始める前に以下の作例で太さと余白を確認してください。"
   },
