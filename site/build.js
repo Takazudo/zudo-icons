@@ -1,3 +1,4 @@
+import { buildSync } from "esbuild";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
@@ -88,6 +89,7 @@ async function build() {
         rows: rows.map(({ id, label, aliases, category, prismSlot }) => ({
           id,
           label: label[lang],
+          aliases: aliases[lang],
           terms: [
             id,
             Object.values(label),
@@ -135,10 +137,8 @@ async function build() {
       out + target + (recovery ? "404.html" : "index.html"),
       result,
     );
-    if (family)
-      hashes[lang + "/" + family] = createHash("sha256")
-        .update(result)
-        .digest("hex");
+    if (!recovery)
+      hashes[path] = createHash("sha256").update(result).digest("hex");
   }
   function accents(mode) {
     return `--spot:${design.copper[mode]};${design.prism.map((c, i) => `--p${i}:${c[mode]};`).join("")}`;
@@ -152,9 +152,13 @@ async function build() {
   copyFileSync("dist/styles/rounded/icons/rocket.svg", out + "rocket.svg");
   writeFileSync(
     out + "client.js",
-    "const hashes=" +
-      JSON.stringify(hashes) +
-      ";\n" +
-      readFileSync("site/client.js", "utf8"),
+    buildSync({
+      entryPoints: ["site/client.js"],
+      bundle: true,
+      write: false,
+      format: "iife",
+      minify: true,
+      define: { hashes: JSON.stringify(hashes) },
+    }).outputFiles[0].contents,
   );
 }

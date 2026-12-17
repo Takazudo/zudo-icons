@@ -1,3 +1,4 @@
+import { checkShell } from "./shell-test.js";
 import { checkCatalog } from "./catalog-test.js";
 import { checkThemes } from "./theme-test.js";
 import { createHash } from "node:crypto";
@@ -230,6 +231,7 @@ try {
   }
   await checkGuideAndRecovery();
   await checkThemes(browser, url);
+  await checkShell(browser, url);
   for (const mount of [base, url]) {
     let total = 0;
     for (const lang of ["", "ja/"])
@@ -243,6 +245,17 @@ try {
         assert.deepEqual(
           links,
           subjects.map(({ id }) => "#icon-" + id),
+        );
+        const keywords = await plain
+          .locator("#details article .keywords")
+          .allTextContents();
+        assert.deepEqual(
+          keywords,
+          subjects.map(
+            ({ aliases }) =>
+              (lang ? "キーワード " : "Keywords ") +
+              aliases[lang ? "ja" : "en"].join(" / "),
+          ),
         );
         const destinations = await plain
           .locator("article")
@@ -469,12 +482,14 @@ try {
     await p.locator("article:visible summary").last().click();
     await p.locator('article:visible a[href^="../folded/"]').click();
     await p.waitForURL(url + "browse/folded/" + suffix);
+    await p.waitForSelector("main[data-family=folded]");
     assert.equal(
       await p.locator('link[rel="canonical"]').getAttribute("href"),
       "https://zudo-icons.zudolab.dev/browse/folded/",
     );
     await p.locator('article:visible a[href*="ja/browse/"]').click();
     await p.waitForURL(url + "ja/browse/folded/" + suffix);
+    await p.waitForSelector("html[lang=ja] main[data-family=folded]");
     assert(await p.locator("#mono").isChecked());
     assert.equal(await p.locator('article:visible a[href^="./"]').count(), 1);
     assert.equal(
@@ -589,6 +604,104 @@ try {
           assert.equal(p.url(), route + "solid/?q=rocket");
         }
   }
+  async function checkFamilyKeyboard() {
+    const page = await browser.newPage();
+    const errors = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+    await page.addInitScript(() => {
+      window.settled = [];
+      document.addEventListener("zfb:before-swap", ({ viewTransition }) => {
+        const ready = viewTransition.ready.then(
+          () => true,
+          () => false,
+        );
+        viewTransition.finished.then(async () => {
+          window.settled.push(await ready);
+        });
+      });
+    });
+    // Keep interception enabled between cases so cached successful responses
+    // cannot replace the one failing response under test.
+    let fault;
+    await page.route("**/browse/chisel/", (request) => {
+      const mode = fault;
+      fault = null;
+      if (mode === "abort") return request.abort();
+      if (mode === "corrupt")
+        return request.fulfill({
+          contentType: "text/html",
+          body: "<main>corrupt</main>",
+        });
+      return request.continue();
+    });
+    const family = page.locator("#tools select");
+    for (const [mount, width, height, reducedMotion] of [
+      [base, 390, 844, "no-preference"],
+      [url, 1440, 900, "reduce"],
+    ]) {
+      await page.setViewportSize({ width, height });
+      await page.emulateMedia({ reducedMotion });
+      for (const locale of ["", "ja/"]) {
+        const route = mount + locale + "browse/";
+        const hash = "#icon-accessibility";
+        for (const outcome of ["success", "abort", "corrupt"]) {
+          await page.goto("about:blank");
+          await page.goto(route + "rounded/" + hash);
+          assert(await page.locator(hash + ":focus").count());
+          const keywords = page.locator("article:visible .keywords");
+          assert.equal(
+            await keywords.innerText(),
+            locale
+              ? "キーワード 支援 / 使いやすさ / 配慮"
+              : "Keywords inclusive / assistive / a11y",
+          );
+          if (width === 390) {
+            await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
+            assert(
+              (await page.locator(hash).boundingBox()).y >=
+                (await page.locator("header").boundingBox()).height,
+            );
+          }
+          await page.evaluate(() => scrollTo(0, 80));
+          await family.focus();
+          const start = await page.evaluate(() => [scrollY, history.length]);
+          let swaps = 0;
+          async function check(name, failed = false) {
+            await page.waitForFunction(
+              (n) => window.settled.length === n,
+              ++swaps,
+            );
+            assert.equal(page.url(), route + name + "/" + hash);
+            assert.equal(await family.inputValue(), name);
+            assert(await page.locator("#tools select:focus").count());
+            assert.equal(await page.evaluate(() => scrollY), start[0]);
+            assert.equal(
+              await page.evaluate(() => window.settled.at(-1)),
+              !failed,
+            );
+          }
+          fault = outcome;
+          await page.keyboard.press("ArrowDown");
+          if (outcome !== "success") {
+            await check("rounded", true);
+            assert.equal(await page.evaluate(() => history.length), start[1]);
+            await page.keyboard.press("Tab");
+            assert(await page.locator("[name=mode]:focus").count());
+            await page.keyboard.press("Tab");
+            assert(await page.locator("#error button:focus").count());
+            await page.keyboard.press("Enter");
+          }
+          await check("chisel");
+          await page.keyboard.press("ArrowDown");
+          await check("solid");
+          console.log("Family keyboard", width, locale || "en", outcome);
+        }
+      }
+    }
+    assert.deepEqual(errors, []);
+    await page.close();
+  }
+  await checkFamilyKeyboard();
   await checkFastFailure();
   await checkBackAndOrder();
   await checkExplicitReturn();
@@ -630,6 +743,7 @@ try {
   await p.locator("#row-rocket").click();
   await p.selectOption("#tools select", "folded");
   await p.waitForURL("**/folded/**");
+  await p.waitForSelector("main[data-family=folded]");
   assert.equal(new URL(p.url()).hash, "#icon-rocket");
   await p.goBack();
   await p.waitForSelector("main[data-family=prism]");

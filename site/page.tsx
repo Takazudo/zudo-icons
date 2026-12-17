@@ -30,7 +30,20 @@ export default function Page(data) {
     "credits/": t("Credits", "クレジット"),
   };
   const links = Object.entries(names).map(([href, title]) => (
-    <a href={base + prefix + href}>{title}</a>
+    <a
+      aria-current={
+        (family
+          ? "browse/rounded/"
+          : path.startsWith("guide/")
+            ? "guide/"
+            : path) === href
+          ? "page"
+          : undefined
+      }
+      href={base + prefix + href}
+    >
+      {title}
+    </a>
   ));
   const title = recovery
     ? t("Family not found", "スタイルが見つかりません")
@@ -65,6 +78,8 @@ export default function Page(data) {
         <script src={assets + "theme.js"}></script>
         {!recovery && (
           <>
+            <meta name="zfb-view-transitions-enabled" content="true" />
+            <meta name="zfb-view-transitions-fallback" content="swap" />
             <link rel="stylesheet" href={base + "colors.css"} />
             <script defer src={base + "client.js"}></script>
           </>
@@ -99,19 +114,55 @@ export default function Page(data) {
               </strong>
               <nav>{links.slice(0, 4)}</nav>
               <details class="menu">
-                <summary>{t("Menu", "メニュー")}</summary>
-                {links.slice(0, 4)}
+                <summary aria-label={t("Menu", "メニュー")}>
+                  <span aria-hidden="true">☰</span>
+                </summary>
+                <div class="panel">{links.slice(0, 4)}</div>
               </details>
-              <a id="locale" href={base + other + path}>
-                {locale}
+              <a
+                id="locale"
+                href={base + other + path}
+                hreflang={ja ? "en" : "ja"}
+                lang={ja ? "en" : "ja"}
+                aria-label={ja ? "Switch to English" : "日本語に切り替え"}
+              >
+                <svg
+                  aria-hidden="true"
+                  width="20"
+                  height="20"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                >
+                  <path d="M2 5h13M8 2v3m4 0c-1 5-5 9-10 11m3-8c1 3 3 5 6 7m1 6 5-13 5 13m-8-4h6" />
+                </svg>
+                {ja ? "EN" : "JP"}
               </a>
-              <select id="theme" hidden aria-label={t("Theme", "テーマ")}>
-                <option value="light">{t("Light", "ライト")}</option>
-                <option value="dark">{t("Dark", "ダーク")}</option>
-                <option value="system">{t("System", "システム")}</option>
-              </select>
+              <div class="appearance" hidden>
+                <button
+                  id="theme"
+                  aria-label={t("Theme", "テーマ")}
+                  aria-expanded="false"
+                  aria-controls="schemes"
+                />
+                <div id="schemes" class="panel" hidden>
+                  {[
+                    ["light", "☀", t("Light", "ライト")],
+                    ["dark", "☾", t("Dark", "ダーク")],
+                    ["system", "◐", t("System", "システム")],
+                  ].map(([value, glyph, label]) => (
+                    <button value={value}>
+                      <span aria-hidden="true">{glyph}</span>
+                      {label}
+                    </button>
+                  ))}
+                </div>
+              </div>
             </header>
             <main id="main" tabindex="-1" data-family={family}>
+              <div id="route-error" role="alert"></div>
               <Content {...data} t={t} locale={locale} title={title} />
             </main>
             <footer class="bg-paper">{links.slice(4)}</footer>
@@ -437,7 +488,7 @@ import family from "@takazudo/zudo-icons/styles/rounded/registry"`}</pre>
           </ul>
         </section>
         <section id="details">
-          {rows.map(({ id, leaf, label, prismSlot }) => (
+          {rows.map(({ id, leaf, label, aliases, prismSlot }) => (
             <article class="p-panel">
               <h2 id={"icon-" + id} tabindex="-1">
                 {label}
@@ -445,6 +496,10 @@ import family from "@takazudo/zudo-icons/styles/rounded/registry"`}</pre>
               <a href={"#row-" + id}>{t("Back to results", "一覧に戻る")}</a>
               <div class="sample">{draw(leaf, 96, prismSlot)}</div>
               <code>{id}</code>
+              <p class="keywords">
+                <strong>{t("Keywords", "キーワード")}</strong>{" "}
+                {aliases.join(" / ")}
+              </p>
               <div class="sizes">
                 {[14, 16, 18, 24, 32].map((n) => (
                   <span>
