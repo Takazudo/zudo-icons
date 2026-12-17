@@ -135,6 +135,17 @@ function inspect(snapshot, root, now) {
   assert.equal(artifact.workflow_run.head_branch, "main");
 
   assert.equal(trigger.action, "completed");
+  for (const repository of [
+    trigger.repository,
+    trigger.workflow_run.repository,
+    trigger.workflow_run.head_repository,
+  ]) {
+    assert.equal(repository.id, run.repository.id);
+    assert.equal(repository.full_name, run.repository.full_name);
+  }
+  assert.equal(trigger.workflow_run.path, run.path);
+  assert.equal(trigger.workflow_run.head_commit.id, pin.sha);
+  assert.equal(trigger.workflow_run.head_commit.tree_id, pin.tree);
   for (const field of [
     "id",
     "head_sha",

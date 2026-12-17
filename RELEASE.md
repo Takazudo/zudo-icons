@@ -1,8 +1,7 @@
 # Private seed rehearsal
 
-I03 provides Linux rehearsal only. Stable admission, manual dispatch, tag creation,
-draft creation, registry writes and OIDC are unavailable. No input or environment
-variable enables them. The seed receipt grants no authority for a release.
+I03 provides Linux rehearsal only. The seed receipt grants no release authority.
+The separate 0.1.0 workflow below is automatic and has no manual trigger.
 
 ## Run locally
 
@@ -20,7 +19,7 @@ python3 -B tools/release.py
 
 The existing Icon contracts workflow runs these checks on PRs and main pushes
 with contents read permission. Inspect the successful **Rehearse private seed
-offline** step and the icon-evidence artifact. The PR checkout can be a merge
+offline** step and the legacy-seed artifact. The PR checkout can be a merge
 commit. The receipt records the actual checkout SHA, repository, package,
 version, pinned tarball SHA-256, SHA-512 integrity and hashes of the pack,
 installed imports, browser and npm dry-run reports. The package tests pack twice
@@ -28,7 +27,63 @@ and run consumers outside the checkout. The validator checks all 150 seed cells
 and their JS, declaration and SVG files. Reports alone cannot prove execution,
 independent review or provenance.
 
-## I08 owner-only activation requirements
+## Automatic 0.1.0 path
+
+A successful first push run of Icon contracts on protected main triggers
+publish-icons.yml. PRs only rehearse. No setup record means read-only preparation
+and skipped writes. Do not set the record until these controls are verified.
+
+1. Preserve classic main PR protection, strict icon-contract from app 15368,
+   administrator enforcement and no force pushes or deletion. Create one active
+   repository tag ruleset with update and deletion restrictions, no bypass,
+   no exclusions and exactly refs/tags/v0.1.0 and
+   refs/tags/zudo-icons-attempt/0.1.0/publish. Leave creation possible.
+   Read back the numeric ID and updated_at. The workflow verifies the targets,
+   restrictions and revision. Reader tokens may omit bypass and classic admin
+   details, so verify those with admin access before recording setup.
+2. Verify @takazudo/zudo-icons exists publicly with the expected maintainer,
+   with 0.1.0 unused. No automatic bootstrap, local credential fallback or
+   placeholder. Configure npm trusted publishing for GitHub Actions,
+   Takazudo/zudo-icons, publish-icons.yml, publish permission, no environment.
+   Check the actual connection ID and repository binding immediately before
+   activation. Public registry reads cannot verify trust. Newly configured
+   connections require first use within npm's two-day window.
+3. Record those nonsecret readbacks in repository variable ICONS_010_SETUP
+   before the reviewed main push. Its UTC verified time must be less than an
+   hour old through submission. Fields publisher and contract are lowercase
+   SHA-256 over the exact workflow files. No token belongs here.
+
+```json
+{
+  "repository": "Takazudo/zudo-icons",
+  "package": "@takazudo/zudo-icons",
+  "version": "0.1.0",
+  "workflow": "publish-icons.yml",
+  "publisher": "<sha256>",
+  "contract": "<sha256>",
+  "trustId": "<npm connection ID>",
+  "publish": true,
+  "adminProtection": true,
+  "noBypass": true,
+  "rule": 0,
+  "rulesUpdated": "<updated_at>",
+  "verified": "<UTC ISO timestamp ending in Z>"
+}
+```
+
+Preparation rebuilds in a fresh runner and compares the digest-only stable.json
+from the exact CI artifact, including all four reports. Only JSON is uploaded.
+The claim job alone writes contents. It reserves the version first, creates
+the annotated release tag and bilingual draft and verifies draft readback.
+Only the same run's submit job can consume these outputs. It checks both
+immutable tags, reconstructs the archive without job credentials and submits
+the pinned bytes with OIDC and provenance. Draft visibility requires push
+access, so submit consumes the claim job's verified draft digest. It cannot
+observe later draft edits. No retries, marker removal or automatic finalization.
+On any ambiguity freeze and inspect registry bytes, provenance and installation
+before publishing the GitHub draft. Keep the marker permanently.
+
+## I08 activation requirements
 
 The owner has authorized 0.1.0. A reviewed live implementation remains required.
 Keep every write unavailable if evidence is missing, ambiguous or inaccessible.
@@ -39,8 +94,8 @@ Keep every write unavailable if evidence is missing, ambiguous or inaccessible.
    declarations and SVG parity, the allowlist, exact package repository URL,
    version, bilingual notes and clean installed consumer and pack reports.
 2. Recheck live main, tested SHA and tree, repository ID, workflow path and
-   revision, run ID, first attempt, dispatch event, authorized actor and
-   triggering actor. Verify exact successful executed test and dry-run steps,
+   revision, run ID, first attempt, completed workflow_run event and
+   linked main push. Verify exact successful executed test and dry-run steps,
    a unique immutable artifact and its digest, and every report digest.
    Use those same bytes throughout. Reject stale or substituted evidence.
 3. Standing owner authorization covers the requested 0.1.0 release once all
@@ -126,7 +181,7 @@ Local storage cannot establish global uniqueness or prevent deletion.
       by ID under that run. Verify its archive digest, safe inventory and all inner
       bytes against independently approved pack and report hashes. The offline
       helper compares supplied byte buffers. It cannot prove their origin or ZIP
-      membership. Today's JSON upload lacks the stable pack and nested reports.
+      membership. The JSON upload includes only hashes for the stable pack and nested reports.
       Missing or inaccessible bytes block activation.
 - [ ] Require immutable tag protection and independent readback of the
       [Git ref](https://docs.github.com/en/rest/git/refs) and annotated tag object
@@ -206,7 +261,7 @@ machine identity and content before any transfer.
 
 Run `node --test tools/release-preflight.test.js tools/attempt-ledger.test.js`.
 Direct execution of `node tools/release-preflight.js` must exit nonzero with
-HOLD. No live collector or remote writer exists. Even a complete test snapshot
+HOLD. The offline fixture has no remote writer. Even a complete test snapshot
 returns HOLD with a proposed fixture record. Missing or conflicting evidence
 returns HOLD without a record. Neither result permits a release.
 
