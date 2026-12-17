@@ -209,3 +209,62 @@ obtain current signer status and independently pinned identity, recipients,
 attempt and digests from approved sources, verify a detached signature before
 decryption, and stop on unavailable or revoked trust. Keep all previous
 authorization, private readback and durable attempt requirements.
+
+## Offline preflight and attempt exclusion
+
+Run `node --test tools/release-preflight.test.js tools/attempt-ledger.test.js`.
+Direct execution of `node tools/release-preflight.js` must exit nonzero with
+HOLD. No live collector or remote writer exists. Even a complete test snapshot
+returns HOLD with a proposed fixture record. Missing or conflicting evidence
+returns HOLD without a record. Neither result permits a release.
+
+### Evidence boundary
+
+The caller must supply a trusted clock, fresh challenge, independently
+approved current pins and complete readbacks. Never bootstrap these from
+the input being checked. The tests simulate the following GitHub REST reads
+under the exact repository, using documented response fields.
+
+- Read `branches/main`, `git/commits/{sha}` and both workflow files at that
+  revision. Recheck actual protection, the required check and Actions app.
+  Resolve the current push run for this workflow and SHA independently.
+  Use `actions/runs/{run_id}`, its attempt 1 jobs and artifact metadata.
+  Require successful execution of both test and rehearsal steps. Verify the
+  artifact bytes separately as described above. No archive download or
+  validation of ZIP membership is performed by this snapshot layer.
+- Read the separate approved operation run, production environment and
+  `environments/production/deployment-branch-policies`. Require an exact
+  main branch rule, independent required review and self-review prevention.
+  This narrow model supports one user reviewer. Reject team or ambiguous
+  approvals. Fetch `actions/runs/{run_id}/approvals` on that operation run.
+  Preserve the requested run ID as local context (`approvalRunId`). The
+  returned array alone cannot establish that association.
+- The second Ed25519 policy signature binds the receipt digest, operation,
+  challenge, actor, reviewer, environment, job, issuer and recipient status.
+  Its five-minute maximum lifetime is an offline test policy. The independent
+  authority and its fingerprint must come from outside the snapshot.
+  Status and no-bypass evidence are local signed requirements. Do not infer
+  them from approval history. Require independent non-revocation checks,
+  protected deployments, no administrator bypass and verified operation
+  authorization. Reject expired or unavailable evidence. No operational
+  issuer, environment or deployment configuration is installed here.
+
+### Attempt records
+
+Each fixed package, version and operation has one slot. Canonical UTF-8 JSON
+with a final LF records only public identifiers and a receipt digest. Changing
+run, artifact or source never makes another slot. A local test alone creates
+temporary bare Git repositories and atomically creates refs pointing to blobs
+with an expected zero old object ID. A fresh Git process reads back the bytes.
+Only an explicit successful create and identical readback win the simulation.
+Treat an existing record, timeout, missing acknowledgement, uncertain previous
+attempt or failed readback as a stop. Preserve and reconcile history across
+restarts. Never convert a 404 after uncertainty into a fresh attempt.
+
+Before adoption prove the actual service supports the intended namespace,
+object type, atomic creation and authoritative readback. Local Git semantics
+do not establish hosted support. Provision independently audited, shared
+durable storage with restricted creation, immutable update and deletion
+protection, no force or administrator bypass and independent retention.
+Verify these controls before enabling any workflow. If the provider cannot
+enforce them, keep publication blocked. No ref in this exercise is pushed.

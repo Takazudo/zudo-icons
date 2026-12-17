@@ -35,6 +35,7 @@ jobs:
       - name: Verify offline stable-format rehearsal (no release)
         run: |
           node --test tools/receipt.test.js
+          node --test tools/release-preflight.test.js tools/attempt-ledger.test.js
           python3 -B tools/test_release_admission.py
           python3 -B tools/test_handoff.py
           python3 -B tools/rehearse_release.py --version 0.1.0
