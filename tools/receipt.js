@@ -153,6 +153,17 @@ export function statement(pin, evidence, now) {
   );
 }
 
+// Require one exact Ed25519 SubjectPublicKeyInfo, with no ignored suffix.
+export function canonicalKey(spki, fingerprint) {
+  assert(Buffer.isBuffer(spki));
+  const key = createPublicKey({ key: spki, format: "der", type: "spki" });
+  assert.equal(key.asymmetricKeyType, "ed25519");
+  const encoded = key.export({ type: "spki", format: "der" });
+  assert(encoded.equals(spki), "noncanonical SPKI");
+  assert.equal(hash(encoded), hex(fingerprint));
+  return key;
+}
+
 // Signature and public key travel separately. Pin must come from independent policy.
 export function verifyReceipt(
   pin,
@@ -167,9 +178,7 @@ export function verifyReceipt(
       Buffer.isBuffer(signature) &&
       signature.length === 64,
   );
-  assert(Buffer.isBuffer(spki) && hash(spki) === pin.key);
-  const key = createPublicKey({ key: spki, format: "der", type: "spki" });
-  assert.equal(key.asymmetricKeyType, "ed25519");
+  const key = canonicalKey(spki, pin.key);
   assert(payload.equals(statement(pin, observations, now)));
   assert(verify(null, payload, key, signature));
 }
