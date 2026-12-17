@@ -326,18 +326,29 @@ document.addEventListener("zfb:before-preparation", (event) => {
 
 document.addEventListener("zfb:before-swap", (event) => {
   const doc = event.newDocument;
-  if (doc === document) {
-    const y = scrollY;
-    event.swap = () => {
-      settling = true;
-    };
-    document.addEventListener("zfb:after-swap", () => scrollTo(0, y), {
-      once: true,
-    });
-    return;
-  }
+  const failed = doc === document;
+  const choice = event.sourceElement instanceof HTMLSelectElement;
+  if (failed) event.viewTransition.skipTransition();
   event.swap = () => {
     settling = true;
+    // ZFB settles the fragment after swap(), which can move focus and scroll
+    // to a detail heading. A family choice keeps the user in the toolbar.
+    if (choice || failed) {
+      const y = scrollY;
+      document.addEventListener(
+        "zfb:after-swap",
+        () => {
+          scrollTo(0, y);
+          if (choice) {
+            const select = $("#tools select");
+            select.focus({ preventScroll: true });
+            select.scrollIntoView({ block: "nearest" });
+          }
+        },
+        { once: true },
+      );
+    }
+    if (failed) return;
     bindings?.abort();
     clearTimeout(timer);
     document.title = doc.title;
@@ -366,10 +377,8 @@ document.addEventListener("zfb:before-swap", (event) => {
     measureShell();
     renderedPath = location.pathname;
     const restore = event.navigationType === "traverse";
-    const choice = event.sourceElement instanceof HTMLSelectElement;
     if ($("#tools")) setup(!choice, restore);
-    if (choice) $("#tools select").focus({ preventScroll: true });
-    else if (!location.hash) $("main").focus({ preventScroll: true });
+    if (!choice && !location.hash) $("main").focus({ preventScroll: true });
   };
 });
 

@@ -593,6 +593,94 @@ try {
           assert.equal(p.url(), route + "solid/?q=rocket");
         }
   }
+  async function checkFamilyKeyboard() {
+    const page = await browser.newPage();
+    const errors = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+    await page.addInitScript(() => {
+      window.settled = [];
+      document.addEventListener("zfb:before-swap", ({ viewTransition }) => {
+        const ready = viewTransition.ready.then(
+          () => true,
+          () => false,
+        );
+        viewTransition.finished.then(async () => {
+          window.settled.push(await ready);
+        });
+      });
+    });
+    const family = page.locator("#tools select");
+    for (const [mount, width, height, reducedMotion] of [
+      [base, 390, 844, "no-preference"],
+      [url, 1440, 900, "reduce"],
+    ]) {
+      await page.setViewportSize({ width, height });
+      await page.emulateMedia({ reducedMotion });
+      for (const locale of ["", "ja/"]) {
+        const route = mount + locale + "browse/";
+        const hash = "#icon-accessibility";
+        for (const outcome of ["success", "abort", "corrupt"]) {
+          await page.goto("about:blank");
+          await page.goto(route + "rounded/" + hash);
+          assert(await page.locator(hash + ":focus").count());
+          if (width === 390) {
+            await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
+            assert(
+              (await page.locator(hash).boundingBox()).y >=
+                (await page.locator("header").boundingBox()).height,
+            );
+          }
+          await page.evaluate(() => scrollTo(0, 80));
+          await family.focus();
+          const start = await page.evaluate(() => [scrollY, history.length]);
+          let swaps = 0;
+          async function check(name, failed = false) {
+            await page.waitForFunction(
+              (n) => window.settled.length === n,
+              ++swaps,
+            );
+            assert.equal(page.url(), route + name + "/" + hash);
+            assert.equal(await family.inputValue(), name);
+            assert(await page.locator("#tools select:focus").count());
+            assert.equal(await page.evaluate(() => scrollY), start[0]);
+            assert.equal(
+              await page.evaluate(() => window.settled.at(-1)),
+              !failed,
+            );
+          }
+          if (outcome !== "success")
+            await page.route(
+              route + "chisel/",
+              (r) =>
+                outcome === "abort"
+                  ? r.abort()
+                  : r.fulfill({
+                      contentType: "text/html",
+                      body: "<main>corrupt</main>",
+                    }),
+              { times: 1 },
+            );
+          await page.keyboard.press("ArrowDown");
+          if (outcome !== "success") {
+            await check("rounded", true);
+            assert.equal(await page.evaluate(() => history.length), start[1]);
+            await page.keyboard.press("Tab");
+            assert(await page.locator("[name=mode]:focus").count());
+            await page.keyboard.press("Tab");
+            assert(await page.locator("#error button:focus").count());
+            await page.keyboard.press("Enter");
+          }
+          await check("chisel");
+          await page.keyboard.press("ArrowDown");
+          await check("solid");
+          console.log("Family keyboard", width, locale || "en", outcome);
+        }
+      }
+    }
+    assert.deepEqual(errors, []);
+    await page.close();
+  }
+  await checkFamilyKeyboard();
   await checkFastFailure();
   await checkBackAndOrder();
   await checkExplicitReturn();

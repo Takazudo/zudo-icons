@@ -585,3 +585,8 @@ main[data-family]:not([data-family=""]) {
     margin: 0;
   }
 }
+@media (max-width: 619px) {
+  .enhanced #details .sizes {
+    margin-block: 10px;
+  }
+}
