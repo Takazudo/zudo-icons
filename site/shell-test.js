@@ -5,6 +5,78 @@ export async function checkShell(browser, base) {
   const errors = [];
   page.on("pageerror", (err) => errors.push(err.message));
   page.setDefaultTimeout(10000);
+  await page.goto(base + "guide/");
+  const geometry = () =>
+    page.evaluate(() => {
+      const footer = document.querySelector("footer").getBoundingClientRect();
+      return [
+        footer.height,
+        document.documentElement.scrollHeight -
+          Math.round(scrollY + footer.bottom),
+        document.documentElement.scrollWidth - innerWidth,
+      ];
+    });
+  const direct = {};
+  for (const path of ["ja/guide/", "browse/rounded/", "guide/"]) {
+    await page.goto(base + path);
+    direct[path] = { geometry: await geometry(), title: await page.title() };
+    assert.deepEqual(direct[path].geometry.slice(1), [0, 0]);
+  }
+  assert.equal(await page.locator(".zfb-route-announcer").count(), 0);
+  async function announced(path) {
+    await page.waitForURL(base + path);
+    await page.waitForFunction(
+      (title) =>
+        document.title === title &&
+        document.querySelector(".zfb-route-announcer")?.textContent ===
+          document.title,
+      direct[path].title,
+    );
+    const a = page.locator(".zfb-route-announcer");
+    assert.equal(await a.count(), 1);
+    assert.deepEqual(
+      await a.evaluate((el) => {
+        const style = getComputedStyle(el),
+          box = el.getBoundingClientRect();
+        return [
+          el.ariaLive,
+          el.ariaAtomic,
+          el.ariaHidden,
+          style.position,
+          style.overflow,
+          style.clipPath,
+          style.whiteSpace,
+          box.width,
+          box.height,
+        ];
+      }),
+      [
+        "assertive",
+        "true",
+        null,
+        "absolute",
+        "hidden",
+        "inset(50%)",
+        "nowrap",
+        1,
+        1,
+      ],
+    );
+    await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
+    assert.deepEqual(await geometry(), direct[path].geometry);
+  }
+  for (let i = 0; i < 2; i++) {
+    await page.locator("header nav a").nth(1).click();
+    await announced("browse/rounded/");
+    await page.locator("header nav a").nth(2).click();
+    await announced("guide/");
+  }
+  await page.goBack();
+  await announced("browse/rounded/");
+  await page.goForward();
+  await announced("guide/");
+  await page.locator("#locale").click();
+  await announced("ja/guide/");
   for (const lang of ["", "ja/"]) {
     await page.goto(base + lang + "browse/rounded/#icon-accessibility");
     for (const width of [320, 390, 779, 780, 1023, 1024, 1279, 1280, 1440]) {

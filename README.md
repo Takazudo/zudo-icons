@@ -2,6 +2,8 @@
 
 One subject, ten drawing families. A project can switch family or turn icons off without losing its choices. This repository builds a private preview of `@takazudo/zudo-icons`. The [private I06 candidate](docs/package.md) covers 240 subjects in all ten families, with 2,400 explicit decisions.
 
+AI agents generated Zudo Icons and its icon collection under project direction. Use the [bilingual drawing recipes](site/recipes.json) to design a project-local icon. To contribute to the collection, record the drawing’s origin and follow the [authorship and review requirements](docs/delivery.md#source-of-truth-and-provenance).
+
 Run `python3 -B tools/check.py` with Python 3.10 or newer. For the full **icon-contract** check, use [the pinned build and test commands](docs/package.md). See [the packaged API guide](tools/package/README.md) for static imports and subset selection.
 
 ## Find a subject

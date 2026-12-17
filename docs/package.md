@@ -15,6 +15,8 @@ The build replaces disposable `dist/` after source admission. See [imports and r
 
 ## I06 admission and review
 
+AI agents generated Zudo Icons and its icon collection under project direction. To trace a packaged drawing, look up its family and ID in the selection ledger below, then inspect the corresponding source record. Preserve the [MIT notice](../LICENSE) when redistributing the package or its icons. New drawings require [provenance and rights review](delivery.md#source-of-truth-and-provenance).
+
 [Issue 48](https://github.com/Takazudo/zudo-icons/issues/48) records the full selection against `15d970815745c5f417cd2661851306458f8fb574`. The [selection ledger](../contract/i06/selections.jsonl) is sorted by family and ID. Its digest pins each batch, source and exact source-file SHA-256. The generator enforces the complete Cartesian product and checks these inputs before rendering.
 
 - The original [seed decisions](../contract/promotions.jsonl) remain historical evidence. Retain 142 original cells and all seven [reviewed alternatives](drawing.md) under the repository MIT license. Original family files and the alternatives file are hashed as whole JSONL files. Select by family and ID.

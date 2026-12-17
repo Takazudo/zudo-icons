@@ -1,3 +1,5 @@
+import recipes from "./recipes.js";
+import { highlight } from "./highlight.js";
 import { buildSync } from "esbuild";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
@@ -61,7 +63,23 @@ async function build() {
       variant === "off"
         ? { enabled: false }
         : { enabled: true, family: variant, ids };
-    guides.push({ variant, options, leaves: await resolve(options) });
+    guides.push({
+      variant,
+      prepare: await highlight(
+        "npm ci --ignore-scripts\nnpm run build\nnpm pack ./dist --ignore-scripts\n",
+        "bash",
+      ),
+      install: await highlight(
+        "npm install /path/to/takazudo-zudo-icons-0.0.0-private.0.tgz",
+        "bash",
+      ),
+      resolver: await highlight(
+        'import { resolve } from "@takazudo/zudo-icons/build"\nawait resolve(' +
+          JSON.stringify(options) +
+          ")",
+      ),
+      leaves: await resolve(options),
+    });
   }
   const rocket = guides[0].leaves.find((l) => l.id === "rocket");
   for (const lang of ["en", "ja"]) {
@@ -69,8 +87,20 @@ async function build() {
     const add = (path, data = {}) =>
       route(prefix + path, { lang, path, ...data });
     add("", { rocket });
-    add("guide/appearance/", { rocket });
-    add("api/");
+    add("guide/creating-icons/", { recipes, families });
+    add("guide/appearance/", {
+      rocket,
+      appearance: await highlight(
+        "color: #1359ad /* light */\ncolor: #72dbff /* dark */",
+        "css",
+      ),
+    });
+    add("api/", {
+      api: await highlight(`import {subjects, design} from "@takazudo/zudo-icons/metadata"
+import {isDrawable, isId, isFamily} from "@takazudo/zudo-icons/validate"
+import icon from "@takazudo/zudo-icons/styles/rounded/icons/rocket"
+import family from "@takazudo/zudo-icons/styles/rounded/registry"`),
+    });
     add("license/", { license: readFileSync("LICENSE", "utf8") });
     add("credits/");
     add("recovery/", { recovery: true });
@@ -86,19 +116,28 @@ async function build() {
       add("browse/" + family + "/", {
         family,
         families,
-        rows: rows.map(({ id, label, aliases, category, prismSlot }) => ({
-          id,
-          label: label[lang],
-          aliases: aliases[lang],
-          terms: [
+        rows: await Promise.all(
+          rows.map(async ({ id, label, aliases, category, prismSlot }) => ({
             id,
-            Object.values(label),
-            Object.values(aliases).flat(),
-            category,
-          ],
-          prismSlot,
-          leaf: registry[id],
-        })),
+            label: label[lang],
+            aliases: aliases[lang],
+            terms: [
+              id,
+              Object.values(label),
+              Object.values(aliases).flat(),
+              category,
+            ],
+            prismSlot,
+            leaf: registry[id],
+            snippet: await highlight(
+              'import icon from "@takazudo/zudo-icons/styles/' +
+                family +
+                "/icons/" +
+                id +
+                '"',
+            ),
+          })),
+        ),
       });
     }
   }

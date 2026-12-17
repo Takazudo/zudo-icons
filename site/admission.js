@@ -23,6 +23,7 @@ const pages = [
   "guide/folded/",
   "guide/off/",
   "guide/appearance/",
+  "guide/creating-icons/",
   "license/",
   "credits/",
   "api/",
@@ -40,7 +41,7 @@ const names = [
     ...pages.map((path) => prefix + path + "index.html"),
   ]),
 ].sort();
-assert.equal(new Set(names).size, 44);
+assert.equal(new Set(names).size, 46);
 
 export function inventory(root, packaged = false) {
   const wanted = packaged ? ["_headers", ...names].sort() : names;

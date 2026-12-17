@@ -359,7 +359,7 @@ svg {
   main {
     padding-inline: 20px;
   }
-  nav {
+  header nav {
     display: none;
   }
   .menu {
@@ -602,4 +602,64 @@ main[data-family]:not([data-family=""]) {
 }
 .enhanced #details .sizes {
   margin-block: 6px;
+}
+
+/* Manual router initialization skips ClientRouter's live-region styles. */
+.zfb-route-announcer {
+  position: absolute;
+  left: 0;
+  top: 0;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  overflow: hidden;
+  white-space: nowrap;
+  width: 1px;
+  height: 1px;
+}
+
+.hi-root code {
+  color: var(--zw-color-ink);
+}
+.hi-kw,
+.hi-fn {
+  color: var(--zw-color-accent);
+  font-weight: 600;
+}
+.hi-str,
+.hi-num,
+.hi-bool {
+  color: var(--zw-color-focus);
+}
+.hi-com,
+.hi-var {
+  color: var(--zw-color-secondary);
+}
+.hi-com {
+  font-style: italic;
+}
+@media (forced-colors: active) {
+  .hi-root code,
+  .hi-root span {
+    color: CanvasText;
+  }
+}
+
+.authoring {
+  max-width: 80ch;
+}
+.authoring h2,
+.authoring article {
+  margin-top: 2rem;
+}
+.authoring h3 {
+  margin-top: 0;
+}
+.authoring li {
+  margin-block: 0.75rem;
+}
+.authoring article {
+  scroll-margin-top: calc(var(--bar, 6rem) + 1rem);
+}
+.prompt pre {
+  margin: 0.75rem 0 0;
 }

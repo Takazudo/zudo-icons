@@ -53,7 +53,9 @@ export default function Page(data) {
         ? names["guide/"]
         : path === "guide/appearance/"
           ? t("Appearance", "配色")
-          : names[path];
+          : data.recipes
+            ? t("Creating icons", "アイコンの作り方")
+            : names[path];
   const assets = recovery ? (ja ? "../../../" : "../../") : base;
   return (
     <html lang={lang}>
@@ -180,7 +182,97 @@ function CurrentMark() {
   );
 }
 
+// Only site/highlight.js supplies HTML. Normal JSX escapes the fallback.
+function Code({ block }) {
+  return block.html ? (
+    <div rawHtml={block.html} />
+  ) : (
+    <pre>
+      <code>{block.source}</code>
+    </pre>
+  );
+}
+
+function Authoring({ recipes, families, lang, title, t }) {
+  const guide = recipes[lang];
+  function prompt(text, name) {
+    return (
+      <details class="prompt">
+        <summary>
+          {t("View prompt", "プロンプトを表示")} · {name}
+        </summary>
+        <button hidden data-copy="pre">
+          {t("Copy prompt", "プロンプトをコピー")}
+        </button>
+        <span role="status"></span>
+        <pre>{text}</pre>
+      </details>
+    );
+  }
+  const steps = (items) => (
+    <ol>
+      {items.map((item) => (
+        <li>{item}</li>
+      ))}
+    </ol>
+  );
+  return (
+    <div class="authoring">
+      <h1>{title}</h1>
+      <p>{guide.intro}</p>
+      <nav aria-label={t("Drawing families", "作画スタイル")}>
+        {recipes.families.map(({ id }) => (
+          <a href={"#" + id}>{families[id]}</a>
+        ))}
+      </nav>
+      <h2>{t("Make a project-local icon", "自分のプロジェクトで使う")}</h2>
+      {steps(guide.local)}
+      {prompt(guide.prompt, t("Any family", "全スタイル共通"))}
+      <h2>{t("Inspect the drawing", "作画を確認する")}</h2>
+      {steps(guide.checks)}
+      <h2>{t("Contribute to the collection", "公式コレクションに提案する")}</h2>
+      {steps(guide.official)}
+      <h2>
+        {t("One metronome, ten recipes", "メトロノームで比べる10の作画レシピ")}
+      </h2>
+      <p>{guide.example}</p>
+      {recipes.families.map(({ id, references, ...translations }) => {
+        const rule = translations[lang];
+        return (
+          <article id={id}>
+            <h3>{families[id]}</h3>
+            <p>{rule.construction}</p>
+            <p>
+              <strong>{t("Avoid", "注意点")}</strong> · {rule.avoid}
+            </p>
+            <p>
+              <strong>{t("Small sizes", "小サイズ")}</strong> · {rule.inspect}
+            </p>
+            <p>
+              <strong>{t("Metronome", "メトロノーム")}</strong> ·{" "}
+              {rule.metronome}
+            </p>
+            <div>
+              {t("Source drawings", "作画データ")}{" "}
+              {references.map((ref) => (
+                <a href={ref.url}>{ref.id}</a>
+              ))}
+            </div>
+            {prompt(rule.prompt, families[id])}
+          </article>
+        );
+      })}
+    </div>
+  );
+}
+
 function Content({
+  recipes,
+  prepare,
+  install,
+  resolver,
+  appearance,
+  api,
   lang,
   t,
   locale,
@@ -189,7 +281,6 @@ function Content({
   path,
   variant,
   ids,
-  options,
   leaves,
   family,
   families,
@@ -197,6 +288,20 @@ function Content({
   license,
   base,
 }) {
+  if (recipes) return <Authoring {...{ recipes, families, lang, title, t }} />;
+  const createLink = (
+    <a href={base + (lang === "ja" ? "ja/" : "") + "guide/creating-icons/"}>
+      {t("Creating icons", "アイコンの作り方")}
+    </a>
+  );
+  const authorship = (
+    <p>
+      {t(
+        "AI agents generated Zudo Icons and its icon collection under project direction.",
+        "Zudo Icons とそのアイコンコレクションは、プロジェクトの方針に沿って AI エージェントが生成しました。",
+      )}
+    </p>
+  );
   const launch = t("Getting started", "はじめに");
   const missing = (
     <div class="row">
@@ -244,6 +349,7 @@ function Content({
           </article>
         </div>
         <h2>{t("Using Zudo Icons", "Zudo Icons の使い方")}</h2>
+        {authorship}
         <a href="guide/appearance/">
           {t("Appearance and accessibility", "配色とアクセシビリティ")}
         </a>
@@ -266,27 +372,20 @@ function Content({
             "ローカル確認用です。リポジトリで最初の3行を実行し、別のプロジェクトでアーカイブをインストールします。",
           )}
         </p>
-        <pre>
-          {
-            "npm ci --ignore-scripts\nnpm run build\nnpm pack ./dist --ignore-scripts\n"
-          }
-        </pre>
+        <Code block={prepare} />
         <p>
           {t(
             "In the consuming project, replace /path/to with the checkout directory.",
             "利用するプロジェクトで /path/to をリポジトリの絶対パスに置き換えます。",
           )}
         </p>
-        <pre>npm install /path/to/takazudo-zudo-icons-0.0.0-private.0.tgz</pre>
+        <Code block={install} />
+        {createLink}
         <a href={up + "appearance/"}>
           {t("Appearance and accessibility", "配色とアクセシビリティ")}
         </a>
         <h2>{t("Three leaves, four assignments", "3種類を4か所に表示")}</h2>
-        <pre>
-          {'import { resolve } from "@takazudo/zudo-icons/build"\nawait resolve(' +
-            JSON.stringify(options) +
-            ")"}
-        </pre>
+        <Code block={resolver} />
         <nav class="choices" aria-label={t("Example style", "表示例")}>
           {["rounded", "folded", "off"].map((k) => (
             <a
@@ -350,7 +449,7 @@ function Content({
         <div class="row blue">
           {draw(rocket, 32)} {launch}
         </div>
-        <pre>{"color: #1359ad /* light */\ncolor: #72dbff /* dark */"}</pre>
+        <Code block={appearance} />
         <p>
           {t(
             "External images use their own color. Copy the exported SVG at build time.",
@@ -375,20 +474,19 @@ function Content({
     return (
       <>
         <h1>{title}</h1>
+        {authorship}
         {t(
           "Original drawings by Zudo Icons contributors.",
           "作画は Zudo Icons のコントリビューターによるものです。",
         )}
+        {createLink}
       </>
     );
   if (path === "api/")
     return (
       <>
         <h1>API</h1>
-        <pre>{`import {subjects, design} from "@takazudo/zudo-icons/metadata"
-import {isDrawable, isId, isFamily} from "@takazudo/zudo-icons/validate"
-import icon from "@takazudo/zudo-icons/styles/rounded/icons/rocket"
-import family from "@takazudo/zudo-icons/styles/rounded/registry"`}</pre>
+        <Code block={api} />
         <p>
           {t(
             "Metadata carries labels without artwork. Check family and drawable membership before lookup. All 240 IDs are drawable in each family. A leaf has family, id, viewBox and ordered nodes. A registry maps drawable IDs to leaves for one family. The build-only resolver returns unique sorted leaves and rejects invalid explicit choices.",
@@ -419,6 +517,7 @@ import family from "@takazudo/zudo-icons/styles/rounded/registry"`}</pre>
           "スタイルを切り替えても、アイコンの ID は変わりません。",
         )}
       </p>
+      {createLink}
       <div class="layout">
         <section>
           <div id="plain">
@@ -488,7 +587,7 @@ import family from "@takazudo/zudo-icons/styles/rounded/registry"`}</pre>
           </ul>
         </section>
         <section id="details">
-          {rows.map(({ id, leaf, label, aliases, prismSlot }) => (
+          {rows.map(({ id, leaf, label, aliases, prismSlot, snippet }) => (
             <article class="p-panel">
               <h2 id={"icon-" + id} tabindex="-1">
                 {label}
@@ -520,13 +619,7 @@ import family from "@takazudo/zudo-icons/styles/rounded/registry"`}</pre>
                 <summary>
                   {t("Code and permanent link", "コードと固定リンク")}
                 </summary>
-                <pre>
-                  {'import icon from "@takazudo/zudo-icons/styles/' +
-                    family +
-                    "/icons/" +
-                    id +
-                    '"'}
-                </pre>
+                <Code block={snippet} />
                 <a href={"./#icon-" + id}>{t("Permalink", "固定リンク")}</a>
               </details>
               <a
