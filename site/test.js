@@ -246,6 +246,17 @@ try {
           links,
           subjects.map(({ id }) => "#icon-" + id),
         );
+        const keywords = await plain
+          .locator("#details article .keywords")
+          .allTextContents();
+        assert.deepEqual(
+          keywords,
+          subjects.map(
+            ({ aliases }) =>
+              (lang ? "キーワード " : "Keywords ") +
+              aliases[lang ? "ja" : "en"].join(" / "),
+          ),
+        );
         const destinations = await plain
           .locator("article")
           .evaluateAll((list) =>
@@ -637,6 +648,13 @@ try {
           await page.goto("about:blank");
           await page.goto(route + "rounded/" + hash);
           assert(await page.locator(hash + ":focus").count());
+          const keywords = page.locator("article:visible .keywords");
+          assert.equal(
+            await keywords.innerText(),
+            locale
+              ? "キーワード 支援 / 使いやすさ / 配慮"
+              : "Keywords inclusive / assistive / a11y",
+          );
           if (width === 390) {
             await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
             assert(

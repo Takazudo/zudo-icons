@@ -258,6 +258,14 @@ h2 {
   padding: 16px;
   margin-block: 12px;
 }
+.keywords {
+  margin: 4px 0 0;
+  font-size: max(14px, 0.875rem);
+  line-height: 1.5;
+}
+.keywords strong {
+  color: var(--zw-color-ink);
+}
 .sizes {
   justify-content: space-around;
   margin-block: 18px;
@@ -586,7 +594,14 @@ main[data-family]:not([data-family=""]) {
   }
 }
 @media (max-width: 619px) {
+  .enhanced #details .sample {
+    padding: 8px;
+    margin-block: 6px;
+  }
+  .enhanced #details .row {
+    min-height: 36px;
+  }
   .enhanced #details .sizes {
-    margin-block: 10px;
+    margin-block: 6px;
   }
 }

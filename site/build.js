@@ -89,6 +89,7 @@ async function build() {
         rows: rows.map(({ id, label, aliases, category, prismSlot }) => ({
           id,
           label: label[lang],
+          aliases: aliases[lang],
           terms: [
             id,
             Object.values(label),

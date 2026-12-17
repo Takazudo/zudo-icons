@@ -488,7 +488,7 @@ import family from "@takazudo/zudo-icons/styles/rounded/registry"`}</pre>
           </ul>
         </section>
         <section id="details">
-          {rows.map(({ id, leaf, label, prismSlot }) => (
+          {rows.map(({ id, leaf, label, aliases, prismSlot }) => (
             <article class="p-panel">
               <h2 id={"icon-" + id} tabindex="-1">
                 {label}
@@ -496,6 +496,10 @@ import family from "@takazudo/zudo-icons/styles/rounded/registry"`}</pre>
               <a href={"#row-" + id}>{t("Back to results", "一覧に戻る")}</a>
               <div class="sample">{draw(leaf, 96, prismSlot)}</div>
               <code>{id}</code>
+              <p class="keywords">
+                <strong>{t("Keywords", "キーワード")}</strong>{" "}
+                {aliases.join(" / ")}
+              </p>
               <div class="sizes">
                 {[14, 16, 18, 24, 32].map((n) => (
                   <span>
