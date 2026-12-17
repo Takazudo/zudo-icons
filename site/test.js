@@ -1,3 +1,5 @@
+import { checkAuthoring } from "./authoring-test.js";
+import "./recipe-test.js";
 import { checkHighlight } from "./highlight-test.js";
 import { checkShell } from "./shell-test.js";
 import { checkCatalog } from "./catalog-test.js";
@@ -45,7 +47,7 @@ assert.deepEqual(
   ],
 );
 const pages = publicFiles.filter((f) => f.name.endsWith(".html"));
-assert.equal(pages.length, 38);
+assert.equal(pages.length, 40);
 for (const file of pages) {
   const html = readFileSync(file.parentPath + "/" + file.name, "utf8");
   assert.doesNotMatch(
@@ -235,6 +237,7 @@ try {
   await checkShell(browser, url);
   await checkHighlight(browser, url);
   for (const mount of [base, url]) {
+    await checkAuthoring(browser, mount);
     let total = 0;
     for (const lang of ["", "ja/"])
       for (const fam of Object.keys(design.families)) {

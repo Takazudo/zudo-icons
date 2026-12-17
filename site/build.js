@@ -1,3 +1,4 @@
+import recipes from "./recipes.js";
 import { highlight } from "./highlight.js";
 import { buildSync } from "esbuild";
 import assert from "node:assert/strict";
@@ -86,6 +87,7 @@ async function build() {
     const add = (path, data = {}) =>
       route(prefix + path, { lang, path, ...data });
     add("", { rocket });
+    add("guide/creating-icons/", { recipes, families });
     add("guide/appearance/", {
       rocket,
       appearance: await highlight(

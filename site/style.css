@@ -643,3 +643,23 @@ main[data-family]:not([data-family=""]) {
     color: CanvasText;
   }
 }
+
+.authoring {
+  max-width: 80ch;
+}
+.authoring h2,
+.authoring article {
+  margin-top: 2rem;
+}
+.authoring h3 {
+  margin-top: 0;
+}
+.authoring li {
+  margin-block: 0.75rem;
+}
+.authoring article {
+  scroll-margin-top: calc(var(--bar, 6rem) + 1rem);
+}
+.prompt pre {
+  margin: 0.75rem 0 0;
+}

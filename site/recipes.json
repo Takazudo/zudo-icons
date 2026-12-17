@@ -1,0 +1,218 @@
+{
+  "en": {
+    "intro": "Choose one family and name the feature that must survive at 14 px. Give an agent the subject, where it will appear and what users might confuse it with. Copy a brief into your own tool and replace the bracketed fields.",
+    "local": [
+      "Open two drawings in the chosen family. Compare their painted edges and empty spaces in Browse. Ask for fresh geometry and record the author, origin, tools and permission to use it. Avoid tracing paths, vendor marks and third-party artwork.",
+      "Request one standalone SVG or an equivalent local vector. Inspect it as data before rendering. Allow only svg, g, path, rect and circle with finite geometry and explicit paint. Reject scripts, events, CSS, IDs, URLs, references, external resources, filters, animation, text and foreign content. Check every attribute and path command with a strict allowlist.",
+      "Compare the validated icon beside its references. Keep it in your project assets and import it through your own component. Inline ink can inherit currentColor. An external image needs a resolved foreground. Name the control once and hide decorative artwork from assistive technology. Give informative images a localized accessible name.",
+      "Leave the installed package and its registry intact. A local asset has no official ID."
+    ],
+    "official": [
+      "Search contract/subjects.jsonl for existing IDs, aliases and nearby meanings. Propose a stable lowercase kebab-case ID, category, English and Japanese labels, at least two aliases per language, reciprocal near links, batch and prismSlot (0–5). The current 240 identities are pinned. Agree on a catalog revision with maintainers before expanding it.",
+      "Draw all ten variants independently. Use contract/staged/<id>/<family>.json as the model. Include id, family, author, origin, license (MIT) and nodes. Document modifications and permissions, retain contributor credits and the MIT notice, and request a rights review.",
+      "Follow tools/art.py and docs/delivery.md. Submit structured data only. Use ordered g, path, rect and filled circle nodes, at most 64 nodes, 32 siblings and four group levels. Use allowed transform tuples only. Paths take 1–256 command arrays beginning with a move. Use evenodd on filled paths. A stroked path needs fill none, width 1–4, butt, round or square caps and round or miter joins. Node opacity is 0.2–1. Family weights below are starting points.",
+      "Keep proposals outside the reviewed set. contract/promotions.jsonl records seed choices from contract/originals and candidates. contract/i06/selections.jsonl pins the current sources by hash, including NEW-A for Prism team. Staging alone cannot grant promotion. Require the same IDs in every family and independent review of provenance, code and rendered pixels at the exact commit before updating selections.",
+      "Use the pinned Linux tools in docs/package.md. Run npm ci --ignore-scripts, npm exec -- playwright install chromium --only-shell, npm run build and npm test at the repository root. For a gallery review also run node site/build.js and node site/test.js. These check the admitted catalog. A loose SVG needs its own validation. Record the commit, renderer, measurements, differences and reviewer. Resolve collisions and clipping at source."
+    ],
+    "checks": [
+      "Center the perceived weight on a 24 × 24 grid. Start with about one unit clear around the paint and two between critical features. Include caps, joins and transformed corners in the bounds. The padded raster check requires a clear border at 384 px and no spill at any tested size.",
+      "Compare at actual size at 1× and 2×. At 14 px hide the label and identify the silhouette. At 16 px inspect small openings. At 18 px judge alignment in a 28 px slot. At 24 px inspect joins and seams. At 32 px compare weight with neighbors.",
+      "Test light, dark, monochrome, selected and forced colors. Let the background show through cutouts. Map spot and hue to foreground in mono and retain opacity. Aim for at least 3:1 contrast for essential marks against adjacent colors. If a pale layer disappears, preserve the meaning in the opaque shape or visible text."
+    ],
+    "example": "Imagine a mechanical metronome with a tapered case, a level foot and a tilted pendulum carrying a sliding weight. Compare it with timer and music. This is a drawing exercise only, outside the catalog.",
+    "brief": "Design one original project-local [family] icon for [subject] in [context]. Emphasize [feature]. Distinguish it from [neighbor]. Do not trace the references or register an ID.",
+    "lookup": "Read the [family] recipe. Inspect its two reference drawings under contract/staged/<id>/[family].json in the same repository. Follow the construction, paint and inspection notes for that family.",
+    "output": "Return one standalone SVG with viewBox=\"0 0 24 24\" and a short verification report. Use only finite g, path, rect and filled circle geometry, explicit paint and transparent evenodd cutouts. Use currentColor for monochrome. Exclude scripts, events, CSS, IDs, URLs, references, filters, animation, text and foreign content. Validate elements, attributes and commands before rendering.",
+    "review": "Center the painted mass. Start near 1 unit of margin and 2 units between key features. Include caps and joins. Compare with both references at 14, 16, 18, 24 and 32 px in light, dark, mono and forced colors. Check recognition, clipping, gaps and contrast. Report any untested cases.",
+    "compare": "Inspect these drawings for weight and spacing before drawing."
+  },
+  "ja": {
+    "intro": "まずファミリーをひとつ選び、14pxでも残したい特徴を決めます。何を描くか、どこで使うか、何と見分けたいかをエージェントに伝えましょう。依頼文をお使いのツールに貼り付け、角括弧の中を置き換えてください。",
+    "local": [
+      "選んだファミリーの作例を2点開き、一覧で輪郭と余白を比べます。形は一から描くように依頼し、作者、出典、使用ツール、利用許諾を記録します。既存のパスや他社のロゴ、第三者の作品をなぞらないでください。",
+      "単体のSVGまたは同等のローカル用ベクターデータを1点依頼し、描画前にデータとして検証します。要素は svg、g、path、rect、circle に限り、座標には有限の値を使い、塗りや線を明示します。スクリプト、イベント、CSS、ID、URL、参照、外部リソース、フィルター、アニメーション、文字、外部形式の埋め込みは禁止です。属性とパス命令も許可リストで検査します。",
+      "検証したアイコンを作例と並べて比べ、プロジェクト内に保存して自前のコンポーネントから読み込みます。インラインでは ink に currentColor を使えます。外部画像には前景色を指定します。操作部に名前を一度だけ付け、装飾用の図は読み上げ対象から外します。情報を伝える画像にはその言語で代替テキストを付けます。",
+      "インストール済みのパッケージや登録一覧は変更しません。手元で作ったアイコンに公式IDは付きません。"
+    ],
+    "official": [
+      "contract/subjects.jsonl で既存のID、別名、意味の近い項目を調べます。小文字のケバブケースで固定のIDを決め、カテゴリ、日英の表示名、各言語で2つ以上の別名、相互の near、バッチ、prismSlot（0〜5）を提案します。現行の240件は固定されているので、追加前に管理者とカタログの改訂方針を決めます。",
+      "全10ファミリーをそれぞれ描き起こします。contract/staged/<id>/<family>.json を手本に id、family、author、origin、license（MIT）、nodes を記載します。変更点と許諾を記録し、貢献者の表記とMITの通知を残して権利関係の確認を依頼します。",
+      "tools/art.py と docs/delivery.md に従い、構造化データで提出します。g、path、rect、塗りの circle を描画順に並べ、ノードは全体で64個、同じ親の下で32個、グループは4階層までとします。変換は許可された数値の組だけを使います。パスは移動から始まる1〜256個の命令配列で表し、塗りには evenodd を使います。線のパスは fill を none、線幅を1〜4、線端を butt、round、square のいずれか、結合を round か miter にします。ノードの不透明度は0.2〜1です。各作例の線幅は描き始めるときの目安です。",
+      "提案中の作品は採用済みの組から分けます。contract/promotions.jsonl は contract/originals と候補からの初期選定を記録したものです。現在の採用元は contract/i06/selections.jsonl でハッシュまで固定され、Prism の team には NEW-A が使われています。配置だけでは採用されません。全ファミリーでIDをそろえ、対象コミットの出典、コード、描画結果を別のレビュアーが確認してから選定記録を更新します。",
+      "docs/package.md 指定のLinux環境で、リポジトリ直下から npm ci --ignore-scripts、npm exec -- playwright install chromium --only-shell、npm run build、npm test の順で実行します。サイトも確認する場合は node site/build.js と node site/test.js を実行します。対象は採用済みのカタログです。単体のSVGは別途検証します。コミット、描画環境、計測値、差分、確認者を記録し、重複や見切れは元データで直します。"
+    ],
+    "checks": [
+      "24 × 24のグリッドで見た目の重心を中央に置きます。外周は約1単位、重要な部分の間は約2単位を目安に空けます。線端、結合部、変換後の角まで含めて測ります。余白を加えた画像検査では384pxで外周に透明な余白が必要で、どの検査サイズでもはみ出しは許されません。",
+      "1倍と2倍の環境で実寸を比べます。14pxでは文字を隠して輪郭から意味を読み取り、16pxでは小さな穴を確認します。18pxでは28pxの枠に置いたときの位置、24pxでは線の結合や面の継ぎ目、32pxでは隣のアイコンとの太さの違いを見ます。",
+      "ライト、ダーク、単色、選択状態、強制カラーで確認します。穴は背景が透けるように抜きます。単色では spot と hue を前景色に合わせ、不透明度を保ちます。重要な図形と隣接色のコントラストは3:1以上を確保します。淡い面が消えても不透明な形や表示テキストで意味を伝えられるようにします。"
+    ],
+    "example": "上が細い本体、水平な台座、傾いた振り子と移動式のおもりがある機械式メトロノームを想像してください。timer や music と見分けられる形を考えます。これは練習用の題材で、カタログには含まれません。",
+    "brief": "[context]で使う[subject]を [family] の作風で1点、プロジェクト専用に描き起こしてください。[feature]を強調し、[neighbor]と区別できるようにします。作例のトレースや公式IDの登録はしないでください。",
+    "lookup": "[family] のレシピを読み、同じリポジトリの contract/staged/<id>/[family].json にある作例2点を調べます。そのファミリーの形、配色、検査の指針に従ってください。",
+    "output": "viewBox=\"0 0 24 24\" の単体SVGと短い検証報告を返してください。座標は有限の値とし、g、path、rect、塗りの circle に限ります。塗りと線を明示し、穴は evenodd で透明に抜きます。単色には currentColor を使います。スクリプト、イベント、CSS、ID、URL、参照、フィルター、アニメーション、文字、外部形式の埋め込みは禁止です。描画前に要素、属性、命令を検証します。",
+    "review": "見た目の重心を中央に置き、外周は約1単位、主要な形の間は約2単位空けます。線端や結合部も含めて測ります。14、16、18、24、32pxの実寸で作例2点と比べ、ライト、ダーク、単色、強制カラーでの判別しやすさ、見切れ、隙間、コントラストを確認します。未検証の項目も報告してください。",
+    "compare": "描き始める前に以下の作例で太さと余白を確認してください。"
+  },
+  "families": [
+    {
+      "id": "fine-line",
+      "references": ["timer", "zoom-in"],
+      "en": {
+        "construction": "Build a light, open contour in opaque ink. Start with the 1.55-unit line of timer, straight spines, square caps and miter joins. The plus in zoom-in uses 2.25 for extra emphasis.",
+        "avoid": "Avoid closing thin gaps with extended square ends or sharp projecting corners.",
+        "inspect": "At 14 px, check that the diagonal remains continuous and its tip clears the surrounding contour.",
+        "metronome": "Use one thin diagonal arm. Remove tick marks before reducing the gap beside the arm."
+      },
+      "ja": {
+        "construction": "不透明な ink の細い輪郭で内側を広く取ります。timer の線幅1.55を目安に直線を軸にし、線端は square、結合は miter にします。zoom-in のプラス記号は2.25に太くして強調しています。",
+        "avoid": "角形の線端や鋭く突き出す角で隙間を塞がないようにします。",
+        "inspect": "14pxで斜線が途切れず、先端と輪郭が離れているかを確認します。",
+        "metronome": "振り子は細い斜線1本。隙間を狭める前に目盛りを省く。"
+      }
+    },
+    {
+      "id": "rounded",
+      "references": ["wifi", "music"],
+      "en": {
+        "construction": "Draw smooth arcs and short stems in opaque ink with round caps and joins. Start near 2 units. Compare the 2.3 arcs of wifi with the 2.55 beam and filled note heads of music.",
+        "avoid": "Avoid crowding the ends. Each cap extends half a stroke beyond its endpoint.",
+        "inspect": "At 16 px, look between the curves. The open bands should stay distinct all the way to the tips.",
+        "metronome": "Soften the two shoulders of the case. End the tilted arm in a short rounded weight, clear of the case."
+      },
+      "ja": {
+        "construction": "不透明な ink で滑らかな弧と短い軸を描き、線端と結合を round にします。線幅2前後から始め、wifi の2.3の弧と music の2.55の連桁や塗りの音符を比べます。",
+        "avoid": "線端は線幅の半分だけ先まで伸びるので、端同士を近づけすぎないようにします。",
+        "inspect": "16pxで曲線の間を見て、先端まで隙間が続いているか確認します。",
+        "metronome": "本体の肩を丸める。傾けた棒の先に丸みのある短いおもりを置き、本体から離す。"
+      }
+    },
+    {
+      "id": "chisel",
+      "references": ["timer", "zoom-in"],
+      "en": {
+        "construction": "Cut 45° corners into flat opaque ink. Leave stencil breaks like the gap under the timer button. Use butt caps and miter joins for details, starting at 2.9 as in zoom-in.",
+        "avoid": "Avoid softened tips or a bevel so narrow that it reads as a rounded corner.",
+        "inspect": "At 14 px, count the corners and check that the breaks separate adjacent masses.",
+        "metronome": "Bevel the foot and shoulders. Cut a clear wedge alongside the arm so the silhouette survives at 14 px."
+      },
+      "ja": {
+        "construction": "不透明な ink の平らな面を45度で切ります。timer のボタン下のような切れ目を残します。細部は zoom-in の線幅2.9を目安に、線端は butt、結合は miter にします。",
+        "avoid": "先端を丸めたり、丸い角に見えるほど面取りを細かくしたりしないようにします。",
+        "inspect": "14pxで角を数え、切れ目で隣り合う面が分かれて見えるか確認します。",
+        "metronome": "台座と肩の角を落とす。棒の横をくさび形に抜き、14pxでも輪郭が読めるようにする。"
+      }
+    },
+    {
+      "id": "solid",
+      "references": ["timer", "music"],
+      "en": {
+        "construction": "Join broad, softly rounded shapes in opaque ink. Cut transparent openings through the mass. For short details try the 3.05 round-ended, round-joined stroke in timer. Compare the filled discs in music.",
+        "avoid": "Avoid outlining every part or filling holes with a background color.",
+        "inspect": "At 14 px, check that the opening still shows its direction and adjacent discs remain distinct.",
+        "metronome": "Make the case a single heavy shape. Carve a diagonal opening for the pendulum and preserve its weight."
+      },
+      "ja": {
+        "construction": "不透明な ink で丸みのある大きな面をつなぎ、中を透明に抜きます。短い線は timer の線幅3.05を目安に線端と結合を round にします。music の塗りの円も見比べます。",
+        "avoid": "すべての部品を線で囲んだり、穴を背景色で塗ったりしないようにします。",
+        "inspect": "14pxで抜きの向きが読み取れ、隣り合う円を見分けられるか確認します。",
+        "metronome": "本体を大きなひとつの面にし、振り子の形を斜めに抜く。おもりが潰れないようにする。"
+      }
+    },
+    {
+      "id": "duotone",
+      "references": ["timer", "zoom-in"],
+      "en": {
+        "construction": "Anchor the shape in opaque ink. Add a second plane of the same ink at 20–55% opacity, like the 28% sector in timer or the 22% disc in zoom-in. Start near 2.1 with round caps and joins.",
+        "avoid": "Avoid relying on a pale plane for the only clue to the subject. Keep the center open.",
+        "inspect": "At 14 px, hide the tinted plane. Confirm that the foreground still identifies the object.",
+        "metronome": "Keep the case contour and arm readable without the pale dial plane."
+      },
+      "ja": {
+        "construction": "不透明な ink で主形状を描き、同じ ink の面を不透明度20〜55%で重ねます。timer の扇形は28%、zoom-in の円は22%です。線幅2.1を目安に線端と結合を round にします。",
+        "avoid": "淡い面だけに意味を持たせず、中央に余白を残します。",
+        "inspect": "14pxで淡い面を隠し、前景だけでも何の図か分かるか確認します。",
+        "metronome": "文字盤の淡い面を消しても、本体の輪郭と振り子が読めるようにする。"
+      }
+    },
+    {
+      "id": "folded",
+      "references": ["wifi", "music"],
+      "en": {
+        "construction": "Overlap angled ink planes. Imagine light from the upper left, with denser ink toward the lower right. Compare the 40% triangle in music with the 49% plane in wifi. Try 2.45-unit strokes with butt caps and miter joins.",
+        "avoid": "Avoid a crease parallel to a nearby edge if the two will merge. Leave a channel between folds.",
+        "inspect": "At 18 px, check that the crease explains the fold without splitting the subject into unrelated parts.",
+        "metronome": "Use one angled crease along the case. Leave space between the crease and the swinging arm."
+      },
+      "ja": {
+        "construction": "左上から光が当たり、右下が濃くなるように傾けた ink の面を重ねます。music の不透明度40%の三角形と wifi の49%の面を比べます。線幅2.45を目安に線端は butt、結合は miter にします。",
+        "avoid": "輪郭と重なりそうな平行の折り目は避け、折り目の間に隙間を残します。",
+        "inspect": "18pxで折り目が立体感を伝え、別々の物に見えないか確認します。",
+        "metronome": "本体に斜めの折り目をひとつ入れ、振り子との間に余白を残す。"
+      }
+    },
+    {
+      "id": "pixel",
+      "references": ["wifi", "timer"],
+      "en": {
+        "construction": "Work directly on a 16 × 16 grid with a clear outer row and column on every side. Each cell spans 1.5 viewBox units. Build opaque ink paths from horizontal and vertical runs of whole cells as in wifi and timer.",
+        "avoid": "Avoid diagonal strokes, fractions of a cell, filters and automatic pixelation.",
+        "inspect": "At 1× a cell should cover one device pixel at 16 px and two per side at 32 px. Check the steps again at 14 px.",
+        "metronome": "Step the sloping sides and arm on the cell grid. Leave at least one empty cell between them at 16 px."
+      },
+      "ja": {
+        "construction": "16 × 16のマス目に直接描き、四辺に1マスずつ余白を取ります。1マスは viewBox の1.5単位です。wifi や timer のように整数マスの縦横の並びを不透明な ink で塗ります。",
+        "avoid": "斜線、端数のマス、フィルター、自動のピクセル化は避けます。",
+        "inspect": "1倍の環境で16pxなら1マスが1画素、32pxなら一辺2画素になるか確認します。14pxでも階段状の形を見ます。",
+        "metronome": "本体の傾斜と振り子を階段状にし、16pxで間に最低1マスの空きを残す。"
+      }
+    },
+    {
+      "id": "reverse",
+      "references": ["zoom-in", "timer"],
+      "en": {
+        "construction": "Inset a rounded 21-unit square by 1.5 on each side. Fill with opaque ink and subtract the drawing using evenodd subpaths. Follow the inner islands of zoom-in and timer.",
+        "avoid": "Avoid white patches and overlapping holes that accidentally restore ink.",
+        "inspect": "At 14 px, change the surface color. Every opening should reveal it while the thin bridges stay connected.",
+        "metronome": "Cut out the case outline and pendulum separately. Keep the ink bridge between them intact on both themes."
+      },
+      "ja": {
+        "construction": "四辺から1.5単位内側に一辺21単位の角丸正方形を置きます。不透明な ink で塗り、evenodd のサブパスで図を抜きます。zoom-in と timer の内側に残る面を観察します。",
+        "avoid": "穴を白で塗ったり、抜きを重ねて意図せず塗りが戻ったりしないようにします。",
+        "inspect": "14pxで背景色を変え、穴から背景が透け、細い地がつながっているか確認します。",
+        "metronome": "本体の輪郭と振り子を別々に抜く。間の細い地が明暗どちらでも残るようにする。"
+      }
+    },
+    {
+      "id": "copper",
+      "references": ["timer", "music"],
+      "en": {
+        "construction": "Use opaque ink for the structure and spot for one focal detail. Start near 2.05 with round caps and joins, like the timer rim. Compare its accented hand with the filled accent in music.",
+        "avoid": "Avoid relying on color to separate the accent. Use a distinct shape or a gap.",
+        "inspect": "At 16 px, map spot to ink. Check that the focal detail still reads without the accent color.",
+        "metronome": "Give only the sliding weight the spot role. Distinguish it by shape in monochrome."
+      },
+      "ja": {
+        "construction": "不透明な ink で骨格を描き、注目させたい部分ひとつに spot を使います。timer の外周の線幅2.05を目安に線端と結合を round にします。針の差し色と music の塗りの差し色を比べます。",
+        "avoid": "色だけに頼らず、形の違いや隙間で差し色の部分を区別します。",
+        "inspect": "16pxで spot を ink と同色にしても、注目させたい部分が読み取れるか確認します。",
+        "metronome": "移動するおもりだけに spot を使い、単色でも形で区別できるようにする。"
+      }
+    },
+    {
+      "id": "prism",
+      "references": ["zoom-in", "timer"],
+      "en": {
+        "construction": "Use hue alone from one explicit palette slot for the subject. Offset a translucent shape behind a fully opaque anchor. Compare the 26% disc in zoom-in and 20% disc in timer. Try 2.65-unit lines with round caps and joins.",
+        "avoid": "Avoid multiple hues, gradients and translucent layers that obscure the central opening.",
+        "inspect": "At 14 px, map hue to foreground. Check that the opaque shape alone carries the meaning on both themes.",
+        "metronome": "Keep the arm and base opaque and place a translucent sweep behind the arm. Test the same shapes in mono."
+      },
+      "ja": {
+        "construction": "主題ごとにパレットの番号をひとつ指定し、hue のみを使います。不透明な主形状の背後に半透明の面をずらして置きます。zoom-in の不透明度26%の円と timer の20%の円を比べます。線幅2.65を目安に線端と結合を round にします。",
+        "avoid": "複数の色相やグラデーションは使わず、半透明の面で中央の抜きを塞がないようにします。",
+        "inspect": "14pxで hue を前景色に置き換え、明暗どちらでも不透明な形だけで意味が伝わるか確認します。",
+        "metronome": "棒と台座を不透明にし、棒の背後に半透明の振れ幅を描く。単色でも同じ形を確認する。"
+      }
+    }
+  ]
+}

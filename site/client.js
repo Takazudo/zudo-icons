@@ -168,24 +168,7 @@ function setup(focus = false, restore = false) {
         sourceElement: select,
       });
   };
-  main.onclick = async (e) => {
-    const btn = e.target.closest("[data-copy]");
-    if (btn) {
-      const article = btn.closest("article"),
-        text = article.querySelector(btn.dataset.copy),
-        status = article.querySelector("[role=status]");
-      try {
-        await navigator.clipboard.writeText(text.textContent);
-        status.textContent = T("Copied", "コピーしました");
-      } catch {
-        article.querySelector("details").open = true;
-        text.tabIndex = -1;
-        text.focus();
-        getSelection().selectAllChildren(text);
-        status.textContent = T("Select and copy", "選択してコピー");
-      }
-      return;
-    }
+  main.onclick = (e) => {
     const a = e.target.closest('a[href^="#"]');
     if (!a || e.ctrlKey || e.shiftKey || e.metaKey || e.altKey) return;
     e.preventDefault();
@@ -209,7 +192,7 @@ function setup(focus = false, restore = false) {
   update();
   $("#plain").hidden = true;
   $("#tools").hidden = false;
-  main.querySelectorAll("[data-copy]").forEach((b) => (b.hidden = false));
+
   if (focus) {
     const origin = history.state?.origin;
     const target = document.getElementById(origin || location.hash.slice(1));
@@ -374,6 +357,7 @@ document.addEventListener("zfb:before-swap", (event) => {
       );
     $("footer").replaceWith(next("footer"));
     $("main").replaceWith(next("main"));
+    enableCopy();
     measureShell();
     renderedPath = location.pathname;
     const restore = event.navigationType === "traverse";
@@ -382,7 +366,33 @@ document.addEventListener("zfb:before-swap", (event) => {
   };
 });
 
+function enableCopy() {
+  document
+    .querySelectorAll("main [data-copy]")
+    .forEach((b) => (b.hidden = false));
+}
+document.addEventListener("click", async (e) => {
+  const btn = e.target.closest("[data-copy]");
+  if (btn) {
+    const article = btn.closest(".prompt, article"),
+      text = article.querySelector(btn.dataset.copy),
+      status = article.querySelector("[role=status]");
+    try {
+      await navigator.clipboard.writeText(text.textContent);
+      status.textContent = T("Copied", "コピーしました");
+    } catch {
+      const disclosure = text.closest("details");
+      if (disclosure) disclosure.open = true;
+      text.tabIndex = -1;
+      text.focus();
+      getSelection().selectAllChildren(text);
+      status.textContent = T("Select and copy", "選択してコピー");
+    }
+    return;
+  }
+});
 init();
+enableCopy();
 if ($("#tools")) setup(true);
 addEventListener("popstate", () => {
   if (!settling && location.pathname === renderedPath && $("#tools"))
