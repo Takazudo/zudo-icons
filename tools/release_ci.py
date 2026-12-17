@@ -70,7 +70,7 @@ def archive(raw, meta):
         return z.read("stable.json")
 
 
-def api(path, create=None, binary=False):
+def api(path, create=None, binary=False, *, finalize=False):
     # gh does read-only downloads including GitHub's signed artifact redirect.
     url = "repos/" + REPO + "/" + path
     if create is None:
@@ -87,8 +87,11 @@ def api(path, create=None, binary=False):
         json.dumps(create).encode(),
         {"Authorization": "Bearer " + ENV["GH_TOKEN"], "Content-Type": "application/json"},
     )
+    if finalize:
+        require(path == "releases/" + ENV["DRAFT"] and create == {"draft": False}, "finalization only")
+        req.method = "PATCH"
     with urllib.request.build_opener(NoRedirect).open(req, timeout=30) as res:
-        require(res.status == 201, "create acknowledgement")
+        require(res.status == (200 if finalize else 201), "create acknowledgement")
         return parse(res.read())
 
 
@@ -126,6 +129,7 @@ def event_check(event, run, op, sha, tree, rid, oid, wid):
 
 
 def timestamp(value):
+    require(type(value) is str, "UTC timestamp")
     require(re.fullmatch(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d{3})?Z", value), "timestamp")
     return datetime.datetime.fromisoformat(value.replace("Z", "+00:00")).timestamp()
 
@@ -273,8 +277,28 @@ def registration(package):
     )
 
 
-def ready():
-    setup = parse(ENV["SETUP"])
+def validate_setup(setup, now):
+    require(
+        type(setup) is dict
+        and set(setup)
+        == {
+            "repository",
+            "package",
+            "version",
+            "workflow",
+            "tree",
+            "publisher",
+            "contract",
+            "publish",
+            "adminProtection",
+            "noBypass",
+            "rule",
+            "rulesUpdated",
+            "verified",
+            "npmSettings",
+        },
+        "setup fields",
+    )
     same(
         setup,
         repository=REPO,
@@ -288,17 +312,52 @@ def ready():
         adminProtection=True,
         noBypass=True,
     )
-    require(
-        isinstance(setup["trustId"], str) and re.fullmatch("[A-Za-z0-9_-]+", setup["trustId"]),
-        "npm trust readback",
+    receipt = setup["npmSettings"]
+    expected = dict(
+        schema=1,
+        source="npmjs.com/package-settings",
+        operator="takazudo",
+        account="takazudo",
+        provider="github",
+        package=NAME,
+        repository=REPO,
+        workflow="publish-icons.yml",
+        environment=None,
+        directPublish=True,
+        distTag=False,
+        status="pending-validation",
     )
-    require(time.time() - 3600 < timestamp(setup["verified"]) <= time.time(), "setup expired")
+    require(
+        type(receipt) is dict and set(receipt) == set(expected) | {"observed", "deadline"},
+        "npm receipt fields",
+    )
+    same(receipt, **expected)
+    observed = timestamp(receipt["observed"])
+    verified = timestamp(setup["verified"])
+    deadline = timestamp(receipt["deadline"])
+    require(
+        now - 3600 < observed <= verified <= now < deadline <= observed + 48 * 3600, "setup validity"
+    )
+    require(timestamp(setup["rulesUpdated"]) <= verified, "future rules")
     rule = setup["rule"]
     require(type(rule) is int and rule > 0, "ruleset ID")
+    return rule
+
+
+def canonical(setup):
+    return json.dumps(setup, sort_keys=True, separators=(",", ":"))
+
+
+def ready(published=False):
+    setup = parse(ENV["SETUP"])
+    rule = validate_setup(setup, time.time())
     retention(api(f"rulesets/{rule}"), setup)
-    with urllib.request.urlopen("https://registry.npmjs.org/@takazudo%2fzudo-icons", timeout=20) as r:
-        require(r.status == 200 and not r.url.startswith("http:"), "registry")
-        registration(parse(r.read()))
+    if not published:
+        with urllib.request.urlopen(
+            "https://registry.npmjs.org/@takazudo%2fzudo-icons", timeout=20
+        ) as r:
+            require(r.status == 200 and not r.url.startswith("http:"), "registry")
+            registration(parse(r.read()))
     branch = api("branches/main")
     same(branch, protected=True)
     checks = branch["protection"]["required_status_checks"]
@@ -308,7 +367,13 @@ def ready():
     same(branch["commit"], sha=ENV["GITHUB_SHA"])
 
 
+def tag_message(binding):
+    # Commit the observation without exposing the settings in public tags.
+    return canonical(dict(binding=binding, setupSha256=digest(canonical(parse(ENV["SETUP"])).encode())))
+
+
 def verify_tag(name, oid, message):
+    message = tag_message(message)
     require(re.fullmatch("[a-f0-9]{40}", oid), "tag object")
     ref = api("git/ref/tags/" + name)
     same(ref, ref="refs/tags/" + name)
@@ -320,7 +385,9 @@ def verify_tag(name, oid, message):
 
 
 def create_tag(name, message):
-    obj = api("git/tags", dict(tag=name, message=message, object=ENV["GITHUB_SHA"], type="commit"))
+    obj = api(
+        "git/tags", dict(tag=name, message=tag_message(message), object=ENV["GITHUB_SHA"], type="commit")
+    )
     oid = obj["sha"]
     ref = "refs/tags/" + name
     created = api("git/refs", dict(ref=ref, sha=oid))
@@ -358,6 +425,8 @@ def claim(binding):
     draft_id = result["id"]
     readback = api(f"releases/{draft_id}")
     same(readback, id=draft_id, assets=[], **draft)
+    same(readback, published_at=None)
+    output("revision", revision(readback))
     output("draftproof", draft_digest(binding, draft_id))
     output("marker", marker)
     output("tag", tag)
@@ -418,7 +487,64 @@ def submit(binding):
     )
 
 
+def revision(row):
+    same(row["author"], login="github-actions[bot]", id=41898282)
+    require(timestamp(row["updated_at"]) >= timestamp(row["created_at"]) and row["node_id"], "revision")
+    return digest(json.dumps([row["node_id"], row["created_at"], row["updated_at"]]).encode())
+
+
+def check_release(row, published):
+    same(
+        row,
+        id=int(ENV["DRAFT"]),
+        tag_name=TAG,
+        target_commitish=ENV["GITHUB_SHA"],
+        name=NAME + " " + VERSION,
+        body=NOTES.read_text(),
+        draft=not published,
+        prerelease=False,
+        assets=[],
+    )
+    if published:
+        require(row["published_at"] is not None, "release not published")
+        revision(row)
+    else:
+        same(row, published_at=None)
+        same(ENV, REVISION=revision(row))
+
+
+def finish(binding, mode):
+    from registry_proof import registry, installed
+
+    same(ENV, DRAFT_PROOF=draft_digest(binding, int(ENV["DRAFT"])))
+    raw, result = registry(binding, verify=mode == "verify")
+    if mode == "verify":
+        ENV.pop("GH_TOKEN", None)
+        installed(raw)
+        output("verified", result)
+        return
+    same(ENV, VERIFIED=result)
+    ready(published=True)
+    verify_tag(MARK, ENV["MARKER"], binding)
+    verify_tag(TAG, ENV["TAG_OBJECT"], binding)
+    path = "releases/" + str(int(ENV["DRAFT"]))
+    row = api(path)
+    check_release(row, False)
+    require(api(path + "/assets") == [], "unexpected release assets")
+    same(api(path), **row)
+    # Single PATCH by verified immutable ID. Never retry a lost response.
+    response = api(path, dict(draft=False), finalize=True)
+    for readback in [response, api(path), api("releases/tags/" + TAG)]:
+        same(readback, node_id=row["node_id"])
+        check_release(readback, True)
+
+
 def main(mode):
+    if mode == "receipt":
+        setup = parse(sys.stdin.read())
+        validate_setup(setup, time.time())
+        print(canonical(setup))
+        return
     if mode == "proof":
         with open("evidence/stable.json", "xb") as f:
             f.write(proof())
@@ -427,6 +553,11 @@ def main(mode):
         require(Path("evidence/stable.json").read_bytes() == proof(), "stable proof")
         require(digest(Path("evidence/submit.tgz").read_bytes()) == PIN, "submit rehearsal")
         print("Read-only release parity:", PIN)
+        return
+    if mode == "consumer":
+        from registry_proof import installed
+
+        installed(Path("evidence/submit.tgz").read_bytes())
         return
     if mode == "rebuild":
         rebuild()
@@ -445,6 +576,8 @@ def main(mode):
     same(ENV, BINDING=key)
     if mode == "claim":
         claim(binding)
+    elif mode in ("verify", "finalize"):
+        finish(binding, mode)
     elif mode == "submit":
         submit(binding)
     else:

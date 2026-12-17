@@ -45,12 +45,21 @@ and skipped writes. Do not set the record until these controls are verified.
    with 0.1.0 unused. No automatic bootstrap, local credential fallback or
    placeholder. Configure npm trusted publishing for GitHub Actions,
    Takazudo/zudo-icons, publish-icons.yml, publish permission, no environment.
-   Check the actual connection ID and repository binding immediately before
-   activation. Public registry reads cannot verify trust. Newly configured
-   connections require first use within npm's two-day window.
-3. Record those nonsecret readbacks in repository variable ICONS_010_SETUP
-   before the reviewed main push. Its UTC verified time must be less than an
-   hour old through submission. Fields publisher and contract are lowercase
+   Reopen the authenticated npm package settings. Record the signed-in
+   operator by npm username and the single matching GitHub Actions entry.
+   Require direct publish, no separate dist-tag management, no environment,
+   pending validation and its displayed UTC deadline. Stop on ambiguous or
+   unavailable data. Never infer these fields from public registry metadata.
+   This v1 receipt records an operator observation. npm OIDC authorizes the
+   submission. First successful use validates the connection.
+3. Read these settings immediately before the reviewed merge. Record observed
+   when read, then verified after checking the rules and protection. Both
+   must be less than an hour old at preparation, claim, submission and
+   finalization. The displayed deadline must remain in the future through
+   finalization and be within 48 hours of observation. Preserve the original
+   pending observation even after publication. Allow time for both main CI
+   and all release jobs, including independent verification. Never refresh
+   a running attempt. Fields publisher and contract are lowercase
    SHA-256 over the exact workflow files. Pin tree to the reviewed merge
    tree so unrelated pushes cannot use the setup. No token belongs here.
 
@@ -63,7 +72,22 @@ and skipped writes. Do not set the record until these controls are verified.
   "tree": "<reviewed git tree>",
   "publisher": "<sha256>",
   "contract": "<sha256>",
-  "trustId": "<npm connection ID>",
+  "npmSettings": {
+    "schema": 1,
+    "source": "npmjs.com/package-settings",
+    "operator": "takazudo",
+    "account": "takazudo",
+    "provider": "github",
+    "package": "@takazudo/zudo-icons",
+    "repository": "Takazudo/zudo-icons",
+    "workflow": "publish-icons.yml",
+    "environment": null,
+    "directPublish": true,
+    "distTag": false,
+    "status": "pending-validation",
+    "observed": "<UTC time of authenticated observation>",
+    "deadline": "<pending-validation deadline in UTC>"
+  },
   "publish": true,
   "adminProtection": true,
   "noBypass": true,
@@ -73,17 +97,52 @@ and skipped writes. Do not set the record until these controls are verified.
 }
 ```
 
+The example is a schema template only. Enter actual values for every field,
+using UTC timestamps with seconds and a trailing Z. Keep the input outside
+the checkout. From the clean reviewed tree validate and canonicalize it with
+
+```sh
+python3 -B tools/release_ci.py receipt < /path/to/observed-setup.json
+```
+
+This local command does not authenticate or write settings. Preserve the
+canonical output in the operator record and use that exact JSON for
+ICONS_010_SETUP before the qualifying push. Both annotated tags bind its
+SHA-256 without publishing the observation. Claim, submit and finalize
+check the same binding. The read-only registry verifier needs no setup data.
+
 Preparation rebuilds in a fresh runner and compares the digest-only stable.json
 from the exact CI artifact, including all four reports. Only JSON is uploaded.
-The claim job alone writes contents. It reserves the version first, creates
+The claim job has contents write and no OIDC. It reserves the version first, creates
 the annotated release tag and bilingual draft and verifies draft readback.
-Only the same run's submit job can consume these outputs. It checks both
+Only the same run can consume these outputs. It checks both
 immutable tags, reconstructs the archive without job credentials and submits
 the pinned bytes with OIDC and provenance. Draft visibility requires push
 access, so submit consumes the claim job's verified draft digest. It cannot
-observe later draft edits. No retries, marker removal or automatic finalization.
-On any ambiguity freeze and inspect registry bytes, provenance and installation
-before publishing the GitHub draft. Keep the marker permanently.
+observe later draft edits. A read-only verification job downloads the exact
+registry tarball, checks latest and 0.1.0, compares SHA-512 integrity, SHA-1
+and the pinned SHA-256, and independently rebuilds and installs the bytes.
+The full 2,400-cell consumer, TypeScript and browser checks must pass.
+npm 11.9.0's Sigstore verifier checks the signed SLSA bundle, transparency
+log, issuer and identity. Fulcio extensions and the signed statement must
+match the exact workflow, repository, first invocation, commit and archive.
+
+Only then does a separate contents-write job without OIDC re-fetch registry
+evidence and both annotated tags. It verifies draft ID, node, bot identity,
+revision, exact notes, title, target, flags and empty assets immediately
+before a single PATCH. It checks the result by ID and tag. GitHub offers no
+documented atomic compare-and-publish. Do not edit the draft concurrently.
+On uncertainty stop and reconcile externally. Never rerun, remove markers
+or resubmit. A registry read delay can leave a successful npm publication
+with an unpublished GitHub draft.
+
+For the qualifying push, confirm the approved PR tree still matches the
+proposed merge tree and current main base. Check the retained tag rules and
+npm trust directly. An npm registration stub alone establishes neither trust
+nor stable publication. Never stage 0.1.0. Record the exact workflow hashes,
+tree and current setup readbacks just before the ordinary reviewed merge.
+The first successful main CI completion starts the chain. Setting a variable
+after the event does not replay it. No runtime approval or dispatch is used.
 
 ## I08 activation requirements
 
