@@ -34,7 +34,7 @@ async function repo(t) {
       const rows = await git(
         "for-each-ref",
         "--format=%(refname)",
-        "refs/attempts/",
+        "refs/tags/zudo-icons-attempt/",
       );
       if (!rows.split("\n").includes(name)) return null;
       return git("cat-file", "blob", name);

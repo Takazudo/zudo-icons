@@ -30,7 +30,7 @@ independent review or provenance.
 
 ## I08 owner-only activation requirements
 
-A separate reviewed implementation and explicit owner authorization are required.
+The owner has authorized 0.1.0. A reviewed live implementation remains required.
 Keep every write unavailable if evidence is missing, ambiguous or inaccessible.
 
 1. Require independently reviewed I06 promotion decisions for each of 240 IDs
@@ -43,17 +43,17 @@ Keep every write unavailable if evidence is missing, ambiguous or inaccessible.
    triggering actor. Verify exact successful executed test and dry-run steps,
    a unique immutable artifact and its digest, and every report digest.
    Use those same bytes throughout. Reject stale or substituted evidence.
-3. Before any privileged job, prove production already exists with main-only
-   restrictions, independent required review, no self-review or bypass,
-   immutable tags and protected main. Verify the actual approval for the
-   exact candidate and operation. A typed confirmation proves no review.
+3. Standing owner authorization covers the requested 0.1.0 release once all
+   objective checks pass. No human dispatch, deployment reviewer, manual
+   signature or additional account is required. Keep ordinary protected PRs,
+   strict icon-contract, administrator enforcement and immutable tags.
 4. Separate read-only admission, create-only tag, bilingual draft and reviewed
    publication. Reconcile existing refs and drafts without moving or overwriting
    them. Require a trusted immutable draft-verification receipt tied to the
    draft identity, body, tag, source and artifact. Block if freshness or
-   independent approval cannot be proved. Never give publication contents write.
+   the exact binding cannot be proved. Never give publication contents write.
 5. Verify npm trusted publisher identity for this repository, exact workflow,
-   production environment and publish-only scope. Only publication may request
+   publish-only scope. Only publication may request
    OIDC. No secret fallback or local bootstrap. Owner resolves first-use trust.
 6. Record attempts durably before publishing. On timeout, missing readback or
    unknown outcome, freeze writes and reconcile the original run and registry
@@ -61,7 +61,7 @@ Keep every write unavailable if evidence is missing, ambiguous or inaccessible.
    Verify exact version, latest, repository metadata, downloaded bytes and
    integrity, and cryptographically verify signed provenance subject digest,
    issuer, workflow identity, source repository and SHA. Require a clean
-   install and independent sign-off before finalizing. Block conflicting state.
+   install and verified provenance before finalizing. Block conflicting state.
 
 ## Offline 0.1.0 format rehearsal
 
@@ -115,34 +115,31 @@ Local storage cannot establish global uniqueness or prevent deletion.
 ### Required before any future activation
 
 - [ ] Complete gallery acceptance, rights review, independent code and art
-  review, explicit operator authorization and first-use publisher resolution.
-  Require a separately approved issuer, key fingerprint, rotation and revocation
-  procedure, fresh independent challenge and append-only shared attempt ledger.
+      review, first-use publisher resolution and durable attempt retention.
 - [ ] Independently fetch protected main and its Git commit tree. Check the
-  reviewed workflow bytes at that SHA, repository ID, and successful first
-  push attempt of [the workflow run](https://docs.github.com/en/rest/actions/workflow-runs).
-  Verify executed jobs and steps, including the installed checks and offline
-  dry-run. Separately verify the release operation, exact workflow identity,
-  both actors and actual independent production approval. Never infer approval
-  from successful CI.
+      reviewed workflow bytes at that SHA, repository ID, and successful first
+      push attempt of [the workflow run](https://docs.github.com/en/rest/actions/workflow-runs).
+      Verify executed jobs and steps, including the installed checks and offline
+      dry-run. Separately verify the release operation, exact workflow identity,
+      first attempt and exact triggering CI run.
 - [ ] Resolve a unique unexpired [Actions artifact](https://docs.github.com/en/rest/actions/artifacts)
-  by ID under that run. Verify its archive digest, safe inventory and all inner
-  bytes against independently approved pack and report hashes. The offline
-  helper compares supplied byte buffers. It cannot prove their origin or ZIP
-  membership. Today's JSON upload lacks the stable pack and nested reports.
-  Missing or inaccessible bytes block activation.
+      by ID under that run. Verify its archive digest, safe inventory and all inner
+      bytes against independently approved pack and report hashes. The offline
+      helper compares supplied byte buffers. It cannot prove their origin or ZIP
+      membership. Today's JSON upload lacks the stable pack and nested reports.
+      Missing or inaccessible bytes block activation.
 - [ ] Require immutable tag protection and independent readback of the
-  [Git ref](https://docs.github.com/en/rest/git/refs) and annotated tag object
-  pointing directly to the accepted main SHA. Check the exact
-  [draft by ID](https://docs.github.com/en/rest/releases/releases), title,
-  target SHA, tag, draft flags, empty assets and exact bilingual notes bytes.
-  Recheck immediately before each operation. Never overwrite or retag.
+      [Git ref](https://docs.github.com/en/rest/git/refs) and annotated tag object
+      pointing directly to the accepted main SHA. Check the exact
+      [draft by ID](https://docs.github.com/en/rest/releases/releases), title,
+      target SHA, tag, draft flags, empty assets and exact bilingual notes bytes.
+      Recheck immediately before each operation. Never overwrite or retag.
 - [ ] Persist the attempt before any write. Freeze on timeout, 404 after an
-  attempt, stale evidence, lost state or conflict. Independently reconcile
-  [npm trusted publishing](https://docs.npmjs.com/trusted-publishers/),
-  exact version, latest, downloaded SHA-512 integrity, verified signed
-  provenance and clean public installation before finalization. This receipt
-  cannot stand in for registry provenance or a live approval.
+      attempt, stale evidence, lost state or conflict. Independently reconcile
+      [npm trusted publishing](https://docs.npmjs.com/trusted-publishers/),
+      exact version, latest, downloaded SHA-512 integrity, verified signed
+      provenance and clean public installation before finalization. This receipt
+      cannot stand in for registry provenance or a successful remote operation.
 
 ## Encrypted handoff exercise
 
@@ -172,14 +169,12 @@ handled errors. Use disposable workers and discard interrupted workspaces.
 Keep the established upload limited to top-level JSON. Never upload the
 temporary pack, fixture directory, nested reports or encrypted bundle.
 
-### Separate operator prerequisites
+### Optional encrypted transport
 
-Obtain independent approval for a managed encryption service and a reviewed,
-integrity-pinned toolchain. Enroll distinct reviewer and publisher custodians.
-Verify identity, certificate chain, validity, usage, revocation, rotation and
-separate private key custody out of band. Approve both certificate and SPKI
-pins independently of the sender. Require a signed binding of the exact
-envelope digest, recipients, manifest, source and fresh run to a trusted issuer.
+The two recipient names are test roles only. A private same-run rebuild and
+byte comparison avoids a separate transfer, custodian or signature ceremony.
+If transporting encrypted evidence, verify pinned certificates, validity,
+usage, rotation, revocation, sender identity and the exact envelope binding.
 CMS encryption alone does not authenticate the sender. Require access controls,
 expiry, durable audit and independent download and readback from the approved
 private channel. The local exercise has no remote channel or operational trust.
@@ -204,11 +199,8 @@ digest and MGF1 digest separately for each recipient.
 This simulates the boundary using one machine and the public RFC test key.
 The GitHub review, tag, draft, artifact, challenge, signer status and clock
 are synthetic. The rehearsal reads actual local candidate and workflow bytes.
-No live status or independently trusted custody is inferred. An operator must
-obtain current signer status and independently pinned identity, recipients,
-attempt and digests from approved sources, verify a detached signature before
-decryption, and stop on unavailable or revoked trust. Keep all previous
-authorization, private readback and durable attempt requirements.
+These fixtures confer no live authority. Preserve private handling and verify
+machine identity and content before any transfer.
 
 ## Offline preflight and attempt exclusion
 
@@ -232,34 +224,23 @@ under the exact repository, using documented response fields.
   Require successful execution of both test and rehearsal steps. Verify the
   artifact bytes separately as described above. No archive download or
   validation of ZIP membership is performed by this snapshot layer.
-- Read the separate approved operation run, production environment and
-  `environments/production/deployment-branch-policies`. Require an exact
-  main branch rule, independent required review and self-review prevention.
-  This narrow model supports one user reviewer. Reject team or ambiguous
-  approvals. Fetch `actions/runs/{run_id}/approvals` on that operation run.
-  Preserve the requested run ID as local context (`approvalRunId`). The
-  returned array alone cannot establish that association.
-- The second Ed25519 policy signature binds the receipt digest, operation,
-  challenge, actor, reviewer, environment, job, issuer and recipient status.
-  Its five-minute maximum lifetime is an offline test policy. The independent
-  authority and its fingerprint must come from outside the snapshot.
-  Status and no-bypass evidence are local signed requirements. Do not infer
-  them from approval history. Require independent non-revocation checks,
-  protected deployments, no administrator bypass and verified operation
-  authorization. Reject expired or unavailable evidence. No operational
-  issuer, environment or deployment configuration is installed here.
-
-Supply the original DER SPKI bytes for both the authority (`root.key`) and
-receipt signer. The verifier requires an exact Ed25519 DER round trip and
-compares parsed public keys to enforce distinct roles. Set the maximum run
-age in trusted policy (`root.maxRunAgeSeconds`, measured from creation).
-The test value of 1,800 seconds is illustrative. Pass a trusted integer Unix
-clock in seconds. Accept only UTC timestamps with Z and whole seconds or
-three fractional digits. Use the completed run's `run_started_at` and
-`updated_at` as outer bounds, and require successful, nonoverlapping steps
-in increasing number order within the job. Equal boundaries allow GitHub's
-second-resolution timestamps. Artifact creation must follow rehearsal completion
-within the job and expiration must be strictly later than the trusted clock.
+- Use a completed workflow_run event for the exact main push, preserving
+  draft verification before publication. Require a separate first-attempt
+  operation run on that SHA with pinned workflow bytes and repository ID.
+  Read full classic protection, including strict checks, PR path and disabled
+  force pushes and deletes. Missing protection data blocks admission.
+- Trusted CI observations expire within five minutes. Bind the exact receipt
+  key, issuer and recipient status for the encrypted fixture. No second
+  policy signer is required. The fixture stays offline. For live automation
+  compare reproducible private candidate bytes against the CI digest and
+  revalidate the annotated v0.1.0 tag and draft immediately before publishing.
+  Only the publish job may request OIDC. Use a trusted integer Unix
+  clock in seconds. Accept only UTC timestamps with Z and whole seconds or
+  three fractional digits. Use the completed run's `run_started_at` and
+  `updated_at` as outer bounds, and require successful, nonoverlapping steps
+  in increasing number order within the job. Equal boundaries allow GitHub's
+  second-resolution timestamps. Artifact creation must follow rehearsal completion
+  within the job and expiration must be strictly later than the trusted clock.
 
 ### Attempt records
 
@@ -272,6 +253,11 @@ Only an explicit successful create and identical readback win the simulation.
 Treat an existing record, timeout, missing acknowledgement, uncertain previous
 attempt or failed readback as a stop. Preserve and reconcile history across
 restarts. Never convert a 404 after uncertainty into a fresh attempt.
+
+Reserve refs/tags/zudo-icons-attempt/0.1.0/publish once across all runs.
+Require a successful create-only annotated marker and exact readback in the
+same first attempt before publication. Separate claim write from OIDC.
+The local test uses blobs only. No hosted marker is created here.
 
 Before adoption prove the actual service supports the intended namespace,
 object type, atomic creation and authoritative readback. Local Git semantics
