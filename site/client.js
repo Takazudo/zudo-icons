@@ -1,17 +1,24 @@
+import {
+  init,
+  navigate,
+  syncHistoryEntry,
+} from "@takazudo/zfb-runtime/client-router";
 const $ = (s) => document.querySelector(s),
   html = document.documentElement;
 const T = (en, ja) => (html.lang === "ja" ? ja : en);
 const normalize = (s) =>
   s.normalize("NFKC").toLowerCase().trim().replace(/\s+/g, " ");
-let pending, timer;
-function cancelSwitch() {
-  pending?.abort();
-  pending = null;
-  $("#main").removeAttribute("aria-busy");
+let timer;
+function focusTarget(target, restore = false) {
+  const rail = target.closest("#details");
+  const sticky = rail && getComputedStyle(rail).position === "sticky";
+  if (sticky && !restore) rail.scrollTop = 0;
+  target.focus({ preventScroll: restore || !!sticky });
 }
 let bindings;
-function setup(focus = false) {
-  cancelSwitch();
+function setup(focus = false, restore = false) {
+  clearTimeout(timer);
+  $("#main").classList.add("enhanced");
   const main = $("main"),
     search = $("[type=search]"),
     select = $("#tools select"),
@@ -22,7 +29,7 @@ function setup(focus = false) {
   const items = [...main.querySelectorAll("li")],
     articles = [...main.querySelectorAll("article")];
   const locale = $("#locale"),
-    other = locale.href;
+    other = locale.href.split(/[?#]/)[0];
   const url = new URL(location.href);
   search.value = url.searchParams.get("q") || "";
   if (url.searchParams.get("mono") === "1") mono.checked = true;
@@ -95,7 +102,8 @@ function setup(focus = false) {
     ])
       if (value) current.searchParams.set(key, value);
       else current.searchParams.delete(key);
-    history.replaceState(history.state, "", current);
+    if (current.href !== location.href)
+      syncHistoryEntry(current, { replace: true, state: history.state });
     for (const link of main.querySelectorAll('article a[href^="../"]'))
       link.setAttribute(
         "href",
@@ -144,73 +152,14 @@ function setup(focus = false) {
     search.focus();
   };
   $("fieldset").onchange = () => update(true);
-  select.onchange = async () => {
-    cancelSwitch();
-    const target = select.value;
+  select.onchange = () => {
     const link = [...$("#plain").querySelectorAll("a")].find(
-      (a) => a.getAttribute("href") === "../" + target + "/",
+      (a) => a.getAttribute("href") === "../" + select.value + "/",
     );
-    if (!link) return;
-    const controller = (pending = new AbortController());
-    main.setAttribute("aria-busy", "true");
-    error.textContent =
-      T("Loading ", "読み込み中 ") + select.selectedOptions[0].textContent;
-    try {
-      const res = await fetch(link.href, {
-        signal: controller.signal,
-        redirect: "error",
+    if (link)
+      navigate(link.href + location.search + location.hash, {
+        sourceElement: select,
       });
-      if (!res.ok || res.url !== link.href) throw Error();
-      const bytes = await res.arrayBuffer();
-      const digest = await crypto.subtle.digest("SHA-256", bytes);
-      if (
-        Array.from(new Uint8Array(digest), (b) =>
-          b.toString(16).padStart(2, "0"),
-        ).join("") !== hashes[html.lang + "/" + target]
-      )
-        throw Error();
-      const doc = new DOMParser().parseFromString(
-        new TextDecoder().decode(bytes),
-        "text/html",
-      );
-      const next = doc.querySelector("main");
-      const counterpart = doc.querySelector("#locale")?.getAttribute("href");
-      if (
-        !counterpart ||
-        next?.dataset.family !== target ||
-        doc.documentElement.lang !== html.lang ||
-        !doc.title
-      )
-        throw Error();
-      if (controller.signal.aborted) return;
-      history.pushState(null, "", link.href + location.search + location.hash);
-      document.title = doc.title;
-      $('link[rel="canonical"]').href = doc.querySelector(
-        'link[rel="canonical"]',
-      ).href;
-      locale.href = counterpart;
-      main.replaceWith(next);
-      setup();
-      $("#tools select").focus();
-    } catch {
-      if (controller.signal.aborted) return;
-      cancelSwitch();
-      select.value = main.dataset.family;
-      const retry = document.createElement("button");
-      retry.textContent = T("Retry", "再試行");
-      retry.onclick = () => {
-        select.value = target;
-        select.focus();
-        select.onchange();
-      };
-      const direct = link.cloneNode(true);
-      direct.href += location.search + location.hash;
-      error.replaceChildren(
-        T("Could not load family. ", "読み込めませんでした。"),
-        retry,
-        direct,
-      );
-    }
   };
   main.onclick = async (e) => {
     const btn = e.target.closest("[data-copy]");
@@ -233,10 +182,14 @@ function setup(focus = false) {
     const a = e.target.closest('a[href^="#"]');
     if (!a || e.ctrlKey || e.shiftKey || e.metaKey || e.altKey) return;
     e.preventDefault();
-    if (a.id.startsWith("row-")) history.replaceState({ origin: a.id }, "");
-    history.pushState(null, "", a.hash);
+    if (a.id.startsWith("row-"))
+      syncHistoryEntry(location.href, {
+        replace: true,
+        state: { origin: a.id },
+      });
+    syncHistoryEntry(a.hash);
     update();
-    document.getElementById(a.hash.slice(1)).focus();
+    focusTarget(document.getElementById(a.hash.slice(1)));
   };
   main.onkeydown = (e) => {
     if (
@@ -253,19 +206,154 @@ function setup(focus = false) {
   if (focus) {
     const origin = history.state?.origin;
     const target = document.getElementById(origin || location.hash.slice(1));
-    if (target && !target.closest("[hidden]")) target.focus();
+    if (target && !target.closest("[hidden]")) focusTarget(target, restore);
     else if (origin || location.hash) count.focus();
   }
 }
-if ($("#tools")) {
-  setup(true);
-  window.onpopstate = () => {
-    if (location.pathname.split("/").at(-2) !== $("main").dataset.family) {
-      cancelSwitch();
-      location.reload();
-    } else {
-      $("#locale").href = $("#locale").href.split(/[?#]/)[0];
-      setup(true);
+// Resolve the mount once, before the router changes the document URL.
+const mount = new URL(".", document.currentScript.src);
+const routes = new Map(
+  Object.entries(hashes).map(([path, digest]) => [
+    new URL(path, mount).href,
+    digest,
+  ]),
+);
+let renderedPath = location.pathname;
+const observer = new ResizeObserver(([entry]) => {
+  html.style.setProperty(
+    "--bar",
+    entry.target.getBoundingClientRect().height + "px",
+  );
+});
+observer.observe($("header"));
+
+async function verifiedPage(to, signal) {
+  const url = new URL(to);
+  url.hash = url.search = "";
+  const expected = routes.get(url.href);
+  if (!expected) throw Error("Unknown route");
+  const response = await fetch(url, { signal, redirect: "error" });
+  if (!response.ok || response.url !== url.href)
+    throw Error("Unexpected response");
+  const bytes = await response.arrayBuffer();
+  const digest = await crypto.subtle.digest("SHA-256", bytes);
+  if (
+    Array.from(new Uint8Array(digest), (b) =>
+      b.toString(16).padStart(2, "0"),
+    ).join("") !== expected
+  )
+    throw Error("Stale page");
+  signal.throwIfAborted();
+  return new DOMParser().parseFromString(
+    new TextDecoder().decode(bytes),
+    "text/html",
+  );
+}
+
+function reportFailure(to, source) {
+  const select = $("#tools select");
+  if (select) select.value = $("main").dataset.family;
+  const error = $("#error") || $("#route-error");
+  const retry = document.createElement("button");
+  retry.textContent = T("Retry", "再試行");
+  retry.onclick = () => {
+    source?.focus();
+    navigate(to.href, { sourceElement: source });
+  };
+  const direct = document.createElement("a");
+  direct.href = to.href;
+  direct.dataset.zfbReload = "";
+  direct.textContent = T("Open directly", "直接開く");
+  error.replaceChildren(
+    T("Could not load page. ", "読み込めませんでした。"),
+    retry,
+    direct,
+  );
+  error.scrollIntoView({ block: "nearest" });
+}
+
+// ZFB's default loader can fall back to an unchecked document load.
+// Override it for links, family choices and history traversals alike.
+document.addEventListener("zfb:before-preparation", (event) => {
+  event.loader = async () => {
+    const main = $("main");
+    main.setAttribute("aria-busy", "true");
+    const select = $("#tools select");
+    if (select && event.sourceElement === select)
+      $("#error").textContent =
+        T("Loading ", "読み込み中 ") + select.selectedOptions[0].textContent;
+    try {
+      event.newDocument = await verifiedPage(event.to, event.signal);
+      if (select && event.sourceElement === select) {
+        event.to.search = location.search;
+        event.to.hash = location.hash;
+      }
+    } catch {
+      if (event.signal.aborted) return;
+      const target = event.to;
+      // preventDefault would delegate to a full load. Keep the last good URL
+      // and document instead, with an explicit native escape hatch.
+      event.to = new URL(
+        event.navigationType === "traverse" ? event.from : location.href,
+      );
+      if (event.navigationType === "traverse")
+        syncHistoryEntry(event.to, { replace: true });
+      reportFailure(target, event.sourceElement);
+    } finally {
+      main.removeAttribute("aria-busy");
     }
   };
-}
+});
+
+document.addEventListener("zfb:before-swap", (event) => {
+  const doc = event.newDocument;
+  if (doc === document) {
+    const y = scrollY;
+    event.swap = () => {};
+    document.addEventListener("zfb:after-swap", () => scrollTo(0, y), {
+      once: true,
+    });
+    return;
+  }
+  event.swap = () => {
+    bindings?.abort();
+    clearTimeout(timer);
+    document.title = doc.title;
+    const next = (s) => doc.querySelector(s);
+    if (html.lang !== doc.documentElement.lang) {
+      html.lang = doc.documentElement.lang;
+      observer.disconnect();
+      $("header").replaceWith(next("header"));
+      observer.observe($("header"));
+      $(".skip").replaceWith(next(".skip"));
+    } else {
+      const links = doc.querySelectorAll("header a, header use");
+      document.querySelectorAll("header a, header use").forEach((link, i) => {
+        link.setAttribute("href", links[i].getAttribute("href"));
+        if (links[i].hasAttribute("aria-current"))
+          link.setAttribute("aria-current", "page");
+        else link.removeAttribute("aria-current");
+      });
+    }
+    const assets = doc.querySelectorAll("head link");
+    document
+      .querySelectorAll("head link")
+      .forEach((link, i) =>
+        link.setAttribute("href", assets[i].getAttribute("href")),
+      );
+    $("footer").replaceWith(next("footer"));
+    $("main").replaceWith(next("main"));
+    renderedPath = location.pathname;
+    const restore = event.navigationType === "traverse";
+    const choice = event.sourceElement instanceof HTMLSelectElement;
+    if ($("#tools")) setup(!choice, restore);
+    if (choice) $("#tools select").focus({ preventScroll: true });
+    else if (!location.hash) $("main").focus({ preventScroll: true });
+  };
+});
+
+init();
+if ($("#tools")) setup(true);
+addEventListener("popstate", () => {
+  if (location.pathname === renderedPath && $("#tools")) setup(true, true);
+});

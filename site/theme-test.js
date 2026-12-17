@@ -116,7 +116,21 @@ export async function checkThemes(browser, url) {
   await page.emulateMedia({ colorScheme: "dark" });
   await check("system", "dark");
   await theme.focus();
-  await theme.press("Home");
+  await theme.press("Enter");
+  await page.keyboard.press("Escape");
+  assert(await theme.evaluate((el) => el === document.activeElement));
+  async function choose(value) {
+    await theme.press("Enter");
+    await page.locator('#schemes button[value="' + value + '"]').press("Enter");
+    assert(
+      await theme.evaluate(
+        (el) =>
+          el === document.activeElement &&
+          el.getAttribute("aria-expanded") === "false",
+      ),
+    );
+  }
+  await choose("light");
   assert.deepEqual(
     await theme.evaluate((el) => {
       const style = getComputedStyle(el);
@@ -127,7 +141,7 @@ export async function checkThemes(browser, url) {
   await check("light", "light");
   for (const mode of ["light", "dark"]) {
     const other = mode === "light" ? "dark" : "light";
-    await theme.selectOption(mode);
+    await choose(mode);
     for (const colorScheme of [mode, other]) {
       await page.emulateMedia({ colorScheme });
       await page.evaluate(
@@ -159,13 +173,16 @@ export async function checkThemes(browser, url) {
     await page.waitForURL(
       url + (mode === "light" ? "ja/" : "") + "browse/" + family + "/**",
     );
+    await page.waitForSelector(
+      "html[lang=" + (mode === "light" ? "ja" : "en") + "]",
+    );
     await check(mode, mode);
     assert.equal(
       await theme.getAttribute("aria-label"),
       mode === "light" ? "テーマ" : "Theme",
     );
   }
-  await theme.selectOption("system");
+  await choose("system");
   await check("system", "light");
   await page.reload();
   await check("system", "light");
@@ -182,7 +199,7 @@ export async function checkThemes(browser, url) {
   );
   await page.reload();
   await check("system", "dark");
-  await theme.selectOption("light");
+  await choose("light");
   await check("light", "light");
   assert.deepEqual(errors, []);
   await page.close();

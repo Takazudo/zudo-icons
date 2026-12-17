@@ -16,7 +16,15 @@
     const control = document.getElementById("theme");
     if (control) {
       control.value = preference;
-      control.hidden = false;
+      control.parentElement.hidden = false;
+      for (const option of document.querySelectorAll("#schemes button")) {
+        const active = option.value === preference;
+        option.setAttribute("aria-pressed", String(active));
+        if (active) {
+          control.textContent = option.firstElementChild.textContent;
+          control.title = option.textContent;
+        }
+      }
     }
   }
   restore();
@@ -26,14 +34,45 @@
   addEventListener("pageshow", (e) => {
     if (e.persisted) restore();
   });
-  addEventListener("DOMContentLoaded", () => {
-    paint();
-    document.getElementById("theme")?.addEventListener("change", (e) => {
-      preference = e.target.value;
+  addEventListener("DOMContentLoaded", paint);
+  document.addEventListener("zfb:after-swap", paint);
+  function close(restoreFocus = false) {
+    const button = document.querySelector("#theme");
+    if (!button) return;
+    const panel = document.querySelector("#schemes");
+    const menu = document.querySelector(".menu");
+    if (restoreFocus && !panel.hidden) button.focus();
+    if (restoreFocus && menu.open) menu.querySelector("summary").focus();
+    panel.hidden = true;
+    button.setAttribute("aria-expanded", "false");
+    menu.open = false;
+  }
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") close(true);
+  });
+  document.addEventListener("focusin", (e) => {
+    if (!e.target.closest(".appearance, .menu")) close();
+  });
+  document.addEventListener("click", (e) => {
+    const button = e.target.closest("#theme");
+    const option = e.target.closest("#schemes button");
+    if (button && button.getAttribute("aria-expanded") === "false") {
+      close();
+      button.setAttribute("aria-expanded", "true");
+      document.querySelector("#schemes").hidden = false;
+      document.querySelector("#schemes [aria-pressed=true]").focus();
+      return;
+    }
+    if (option) {
+      preference = option.value;
       paint();
       try {
         localStorage.setItem("theme", preference);
       } catch {}
-    });
+    }
+    if (e.target.closest(".menu summary")) {
+      document.querySelector("#schemes").hidden = true;
+      document.querySelector("#theme").setAttribute("aria-expanded", "false");
+    } else close(!!option);
   });
 })();
