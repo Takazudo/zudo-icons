@@ -116,7 +116,6 @@ def main():
     print('Rehearsal directory:', attempt, flush=True)
     require(sys.argv[1:] == ['--version', VERSION], 'expected --version 0.1.0 only')
     state = source()
-    state['attempt'] = attempt.name
     require(run('npm', '--version') == '11.9.0', 'npm pin')
     require(len(admit(catalog())) == 2400, 'selections')
     notes = Path('notes/0.1.0.md').read_bytes()
@@ -155,7 +154,7 @@ def main():
             data = (evidence / name).read_bytes()
             proofs[name] = digest(data)
             (attempt / name).write_bytes(data)
-        state.update(purpose='offline-rehearsal-only', package=NAME, version=VERSION,
+        state.update(attempt=attempt.name, purpose='offline-rehearsal-only', package=NAME, version=VERSION,
                      notes=digest(notes), reports=proofs,
                      **{k: v for k, v in report.items() if k != 'files'})
         receipt = attempt / 'receipt.json'
