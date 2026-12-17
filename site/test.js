@@ -609,6 +609,20 @@ try {
         });
       });
     });
+    // Keep interception enabled between cases so cached successful responses
+    // cannot replace the one failing response under test.
+    let fault;
+    await page.route("**/browse/chisel/", (request) => {
+      const mode = fault;
+      fault = null;
+      if (mode === "abort") return request.abort();
+      if (mode === "corrupt")
+        return request.fulfill({
+          contentType: "text/html",
+          body: "<main>corrupt</main>",
+        });
+      return request.continue();
+    });
     const family = page.locator("#tools select");
     for (const [mount, width, height, reducedMotion] of [
       [base, 390, 844, "no-preference"],
@@ -648,18 +662,7 @@ try {
               !failed,
             );
           }
-          if (outcome !== "success")
-            await page.route(
-              route + "chisel/",
-              (r) =>
-                outcome === "abort"
-                  ? r.abort()
-                  : r.fulfill({
-                      contentType: "text/html",
-                      body: "<main>corrupt</main>",
-                    }),
-              { times: 1 },
-            );
+          fault = outcome;
           await page.keyboard.press("ArrowDown");
           if (outcome !== "success") {
             await check("rounded", true);
