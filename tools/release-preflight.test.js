@@ -79,7 +79,10 @@ function sample() {
     },
     trigger: {
       action: "completed",
-      workflow_run: { ...run },
+      workflow_run: structuredClone({
+        ...run,
+        head_commit: { id: pin.sha, tree_id: pin.tree },
+      }),
       repository: run.repository,
     },
     job: {
@@ -159,6 +162,10 @@ for (const [path, value] of Object.entries({
   "protection.required_pull_request_reviews": null,
   trigger: null,
   "trigger.action": "requested",
+  "trigger.workflow_run.head_repository.id": 4,
+  "trigger.workflow_run.repository.full_name": "other/repo",
+  "trigger.workflow_run.head_commit.tree_id": "bad",
+  "trigger.workflow_run.path": "other",
   "trigger.workflow_run.id": 42,
   "trigger.workflow_run.conclusion": "failure",
   "trigger.workflow_run.run_attempt": 2,
