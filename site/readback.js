@@ -68,9 +68,11 @@ export async function readback(base, receipt) {
       path,
     );
   }
+  let successful = 0;
   for (const name of Object.keys(receipt.files)) {
     if (name === "_headers" || name.endsWith("404.html")) continue;
     await check("/" + name.replace(/index\.html$/, ""), name, 200);
+    successful++;
   }
   for (const prefix of ["", "ja/"]) {
     for (const path of [
@@ -82,7 +84,9 @@ export async function readback(base, receipt) {
     }
   }
   console.log(
-    "Read back 42 successful paths and six localized 404 responses",
+    "Read back " +
+      successful +
+      " successful paths and six localized 404 responses",
     receipt.commit,
   );
 }

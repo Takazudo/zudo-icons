@@ -8,6 +8,7 @@ on:
       - "tools/generate.py"
       - "tools/consumer/render.js"
       - ".github/workflows/site.yml"
+      - ".github/workflows/main-deploy.yml"
 
 permissions:
   contents: read
@@ -41,6 +42,9 @@ jobs:
       - run: node site/test.js
       - run: node site/admission.js
       - run: node site/admission-test.js
+      - run: node site/deploy-test.js
+      - run: npm exec --yes --package=cf@1.1.0 -- cf --version
+      - run: node site/deploy.js --dry-run
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
           name: static-site-${{ github.event.pull_request.head.sha }}
