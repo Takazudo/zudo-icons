@@ -13,7 +13,7 @@ The generated documents contain one family and repeat closed SVG projections at 
 
 The script starts a temporary loopback server and records synthetic screenshots under `evidence/`. Run the existing packed consumer suite separately for disabled and sparse graph and transfer evidence. CI covers the package suite. The site workflow runs the static build and browser checks for site-related pull requests. Review rendered pages with real screen readers and system high contrast settings before sign-off. No publishing step is included.
 
-Use http://127.0.0.1:4173/ or http://127.0.0.1:4173/demo/ for the local preview. The preview serves the localized 404 document at unknown family paths with a trailing slash and redirects the slashless form first. A static host needs equivalent missing-route handling for the English and Japanese trees. No host configuration is included.
+Use http://127.0.0.1:4173/ or http://127.0.0.1:4173/demo/ for the local preview. The preview serves the localized 404 document at unknown family paths with a trailing slash and redirects the slashless form first. A static host needs equivalent missing-route handling for the English and Japanese trees. For the separate root-hosted bundle, see [asset admission and operator checks](hosting.md).
 
 The build pins the exact HTML bytes for each language and family in the generated client. Serve those documents and the client together without HTML rewriting. On loopback or HTTPS the enhanced switch checks SHA-256 before parsing. Mismatches leave the current selection intact and expose retry and a native link. The digest is a consistency check within a trusted build. Native links also work without Web Crypto.
 
