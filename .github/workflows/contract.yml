@@ -36,6 +36,7 @@ jobs:
         run: |
           node --test tools/receipt.test.js
           python3 -B tools/test_release_admission.py
+          python3 -B tools/test_handoff.py
           python3 -B tools/rehearse_release.py --version 0.1.0
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
