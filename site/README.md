@@ -30,3 +30,5 @@ The blocking same-origin `theme.js` reads the existing `theme` preference before
 Both `/guide/creating-icons/` and `/ja/guide/creating-icons/` use [the bilingual recipes](recipes.json). Edit the source rules once. [The prompt builder](recipes.js) adds the selected family and reference URLs. Run `node site/recipe-test.js` to check the references against reviewed artwork.
 
 Code examples use the pinned ZFB Markdown highlighter in the Node build only. Use bash, javascript or css and pass the result to the Code component. Diagnostics fall back to escaped text. The browser receives ordinary HTML with token classes and the same external stylesheets. Prompts remain selectable prose in native disclosures.
+
+The homepage renders the curated Apricot mosaic and its initial comparisons from canonical leaves. Changing subjects or preview styles requests one digest-checked JSON resource containing the ten drawings of that subject. Browse keeps its single-family document model. Category, query, mode and selection travel with the family and language links. The selected detail sits after its grid row through 920 CSS pixels.

@@ -21,7 +21,8 @@ async function palette(page, mode) {
       "p4",
       "p5",
     ];
-    return Object.fromEntries(
+    const ctx = document.createElement("canvas").getContext("2d");
+    const values = Object.fromEntries(
       names.map((name) => [
         name,
         root
@@ -37,6 +38,17 @@ async function palette(page, mode) {
           .toLowerCase(),
       ]),
     );
+    for (const [key, value] of Object.entries(values)) {
+      if (!value.startsWith("oklch")) continue;
+      ctx.fillStyle = value;
+      ctx.fillRect(0, 0, 1, 1);
+      values[key] =
+        "#" +
+        Array.from(ctx.getImageData(0, 0, 1, 1).data.slice(0, 3), (v) =>
+          v.toString(16).padStart(2, "0"),
+        ).join("");
+    }
+    return values;
   });
   function luminance(hex) {
     if (hex === "white") hex = "#ffffff";
@@ -166,7 +178,7 @@ export async function checkThemes(browser, url) {
     );
     await check(mode, mode);
     const family = mode === "light" ? "copper" : "prism";
-    await page.selectOption("#tools select", family);
+    await page.selectOption("#family-filter", family);
     await page.waitForSelector("main[data-family=" + family + "]");
     await check(mode, mode);
     await page.locator("#locale").click();

@@ -1,3 +1,4 @@
+import { checkShowcase } from "./showcase-test.js";
 import { checkAuthoring } from "./authoring-test.js";
 import "./recipe-test.js";
 import { checkHighlight } from "./highlight-test.js";
@@ -38,13 +39,14 @@ assert.deepEqual(
     .map((f) => f.name)
     .sort(),
   [
+    ...subjects.map(({ id }) => id + ".json"),
     "brand.svg",
     "client.js",
     "colors.css",
     "rocket.svg",
     "style.css",
     "theme.js",
-  ],
+  ].sort(),
 );
 const pages = publicFiles.filter((f) => f.name.endsWith(".html"));
 assert.equal(pages.length, 40);
@@ -234,6 +236,7 @@ try {
   }
   await checkGuideAndRecovery();
   await checkThemes(browser, url);
+  await checkShowcase(browser, url);
   await checkShell(browser, url);
   await checkHighlight(browser, url);
   for (const mount of [base, url]) {
@@ -346,11 +349,13 @@ try {
         "search-privacy",
       );
       const note = p.locator("#search-privacy");
+      await p.locator("#privacy summary").click();
       assert(await note.isVisible());
       assert.match(
         await note.innerText(),
         lang ? /通信しません.*URL.*ログ/ : /no requests.*URL.*logs/,
       );
+      await p.locator("#privacy summary").click();
       const requests = paths.length;
       await search.fill(query);
       await p.waitForFunction(
@@ -484,7 +489,6 @@ try {
     await p.goto(start + "#icon-rocket");
     await p.locator("input[type=search]").fill("start");
     await p.locator("#mono").check();
-    await p.locator("article:visible summary").last().click();
     await p.locator('article:visible a[href^="../folded/"]').click();
     await p.waitForURL(url + "browse/folded/" + suffix);
     await p.waitForSelector("main[data-family=folded]");
@@ -512,7 +516,7 @@ try {
         document.title,
         document.querySelector("#locale").href,
         document.querySelector("article:not([hidden])").outerHTML,
-        document.querySelector("#tools select").value,
+        document.querySelector("#family-filter").value,
       ]);
     const before = await snapshot();
     for (const marker of [
@@ -535,7 +539,7 @@ try {
         },
         { times: 1 },
       );
-      await p.selectOption("#tools select", "solid");
+      await p.selectOption("#family-filter", "solid");
       await p.waitForSelector("#error button");
       assert.deepEqual(await snapshot(), before);
     }
@@ -570,7 +574,7 @@ try {
             const input = document.querySelector("input[type=search]");
             input.value = "rocket";
             input.dispatchEvent(new Event("input", { bubbles: true }));
-            const select = document.querySelector("#tools select");
+            const select = document.querySelector("#family-filter");
             select.focus();
             select.value = "solid";
             select.dispatchEvent(new Event("change", { bubbles: true }));
@@ -582,8 +586,8 @@ try {
             (text) => document.querySelector("#count").textContent === text,
             expected,
           );
-          assert.equal(await p.locator("li:visible").count(), 1);
-          assert.equal(await p.inputValue("#tools select"), "prism");
+          assert.equal(await p.locator("li[data-terms]:visible").count(), 1);
+          assert.equal(await p.inputValue("#family-filter"), "prism");
           assert.deepEqual(
             await p.evaluate(() => [
               location.href,
@@ -592,7 +596,7 @@ try {
             ]),
             previous,
           );
-          assert(await p.locator("#tools select:focus").count());
+          assert(await p.locator("#family-filter:focus").count());
           console.log(new URL(route).pathname, failure, expected);
           if (failure === "corrupt")
             await p.screenshot({
@@ -639,7 +643,7 @@ try {
         });
       return request.continue();
     });
-    const family = page.locator("#tools select");
+    const family = page.locator("#family-filter");
     for (const [mount, width, height, reducedMotion] of [
       [base, 390, 844, "no-preference"],
       [url, 1440, 900, "reduce"],
@@ -678,7 +682,7 @@ try {
             );
             assert.equal(page.url(), route + name + "/" + hash);
             assert.equal(await family.inputValue(), name);
-            assert(await page.locator("#tools select:focus").count());
+            assert(await page.locator("#family-filter:focus").count());
             assert.equal(await page.evaluate(() => scrollY), start[0]);
             assert.equal(
               await page.evaluate(() => window.settled.at(-1)),
@@ -728,10 +732,10 @@ try {
   const input = p.locator("input[type=search]");
   await input.dispatchEvent("compositionstart");
   await input.fill("はじめ");
-  assert.equal(await p.locator("li:visible").count(), 240);
+  assert.equal(await p.locator("li[data-terms]:visible").count(), 240);
   await input.dispatchEvent("compositionend");
   await input.fill("はじめに");
-  assert.equal(await p.locator("li:visible").count(), 1);
+  assert.equal(await p.locator("li[data-terms]:visible").count(), 1);
   await p.locator("#row-rocket").press("Enter");
   await p.evaluate(() =>
     Object.defineProperty(navigator, "clipboard", {
@@ -746,25 +750,25 @@ try {
   await p.locator("article:visible a").first().press("Enter");
   assert.equal(await p.evaluate(() => document.activeElement.id), "row-rocket");
   await p.locator("#row-rocket").click();
-  await p.selectOption("#tools select", "folded");
+  await p.selectOption("#family-filter", "folded");
   await p.waitForURL("**/folded/**");
   await p.waitForSelector("main[data-family=folded]");
   assert.equal(new URL(p.url()).hash, "#icon-rocket");
   await p.goBack();
   await p.waitForSelector("main[data-family=prism]");
   await p.route("**/chisel/**", (r) => r.abort());
-  await p.selectOption("#tools select", "chisel");
+  await p.selectOption("#family-filter", "chisel");
   await p.waitForSelector("#error button");
-  assert.equal(await p.inputValue("#tools select"), "prism");
+  assert.equal(await p.inputValue("#family-filter"), "prism");
   await p.route("**/pixel/**", async (r) => {
     await new Promise((a) => setTimeout(a, 300));
     await r.continue().catch(() => {});
   });
-  await p.selectOption("#tools select", "pixel");
-  await p.selectOption("#tools select", "copper");
+  await p.selectOption("#family-filter", "pixel");
+  await p.selectOption("#family-filter", "copper");
   await p.waitForSelector("main[data-family=copper]");
   await p.waitForTimeout(400);
-  assert.equal(await p.inputValue("#tools select"), "copper");
+  assert.equal(await p.inputValue("#family-filter"), "copper");
   await p.emulateMedia({ forcedColors: "active" });
   for (const family of ["prism", "copper"]) {
     await p.goto(base + "browse/" + family + "/");

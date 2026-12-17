@@ -29,6 +29,7 @@ export async function readback(base, receipt, { signal } = {}) {
     ".css": "text/css",
     ".js": "text/javascript",
     ".svg": "image/svg+xml",
+    ".json": "application/json",
   };
   async function check(path, name, status) {
     const response = await fetch(base + path, {

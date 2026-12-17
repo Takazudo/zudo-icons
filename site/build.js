@@ -1,3 +1,4 @@
+import { tiles, features } from "./showcase.js";
 import recipes from "./recipes.js";
 import { highlight } from "./highlight.js";
 import { buildSync } from "esbuild";
@@ -81,12 +82,43 @@ async function build() {
       leaves: await resolve(options),
     });
   }
+  const homeArt = {};
+  const comparisons = {};
+  mkdirSync(out + "compare", { recursive: true });
+  for (const { id, prismSlot } of rows) {
+    const drawings = {};
+    for (const family of Object.keys(families)) {
+      const leaf = (
+        await import("../dist/styles/" + family + "/icons/" + id + ".js")
+      ).default;
+      drawings[family] = leaf;
+      if (
+        id === "rocket" ||
+        features[family].examples.includes(id) ||
+        tiles.some((tile) => tile.id === id && tile.family === family)
+      )
+        homeArt[family + "/" + id] = leaf;
+    }
+    const bytes = JSON.stringify({ prismSlot, drawings });
+    writeFileSync(out + "compare/" + id + ".json", bytes);
+    comparisons[id] = createHash("sha256").update(bytes).digest("hex");
+  }
   const rocket = guides[0].leaves.find((l) => l.id === "rocket");
   for (const lang of ["en", "ja"]) {
     const prefix = lang === "ja" ? "ja/" : "";
     const add = (path, data = {}) =>
       route(prefix + path, { lang, path, ...data });
-    add("", { rocket });
+    add("", {
+      homeArt,
+      tiles,
+      features,
+      families,
+      subjects: rows.map(({ id, label, prismSlot }) => ({
+        id,
+        label: label[lang],
+        prismSlot,
+      })),
+    });
     add("guide/creating-icons/", { recipes, families });
     add("guide/appearance/", {
       rocket,
@@ -197,7 +229,10 @@ import family from "@takazudo/zudo-icons/styles/rounded/registry"`),
       write: false,
       format: "iife",
       minify: true,
-      define: { hashes: JSON.stringify(hashes) },
+      define: {
+        comparisons: JSON.stringify(comparisons),
+        hashes: JSON.stringify(hashes),
+      },
     }).outputFiles[0].contents,
   );
 }

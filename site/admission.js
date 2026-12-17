@@ -9,6 +9,7 @@ import {
   readdirSync,
   writeFileSync,
 } from "node:fs";
+import { subjects } from "../dist/metadata.js";
 const families =
   "fine-line rounded chisel solid duotone folded pixel reverse copper prism".split(
     " ",
@@ -30,6 +31,7 @@ const pages = [
   ...families.map((f) => "browse/" + f + "/"),
 ];
 const names = [
+  ...subjects.map(({ id }) => "compare/" + id + ".json"),
   "brand.svg",
   "rocket.svg",
   "style.css",
@@ -41,7 +43,7 @@ const names = [
     ...pages.map((path) => prefix + path + "index.html"),
   ]),
 ].sort();
-assert.equal(new Set(names).size, 46);
+assert.equal(new Set(names).size, 286);
 
 export function inventory(root, packaged = false) {
   const wanted = packaged ? ["_headers", ...names].sort() : names;

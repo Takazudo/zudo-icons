@@ -55,6 +55,7 @@ const types = {
   ".html": "text/html; charset=utf-8",
   ".css": "text/css",
   ".svg": "image/svg+xml",
+  ".json": "application/json",
   ".js": "text/javascript",
 };
 // Model force-trailing-slash and nearest 404.html on loopback only.
@@ -155,7 +156,7 @@ try {
         await app.evaluate(() => document.activeElement.id),
         "icon-team",
       );
-      await app.selectOption("#tools select", "folded");
+      await app.selectOption("#family-filter", "folded");
       await app.waitForURL(base + prefix + "browse/folded/#icon-team");
       await app.waitForSelector("main[data-family=folded]");
       assert.equal(

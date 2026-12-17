@@ -36,9 +36,12 @@ export const preview = (hits = []) =>
     }
     res.writeHead(200, {
       "Content-Type":
-        { js: "text/javascript", css: "text/css", svg: "image/svg+xml" }[
-          file.split(".").pop()
-        ] || "text/html; charset=utf-8",
+        {
+          json: "application/json",
+          js: "text/javascript",
+          css: "text/css",
+          svg: "image/svg+xml",
+        }[file.split(".").pop()] || "text/html; charset=utf-8",
       "Cache-Control": "max-age=600",
     });
     res.end(readFileSync(file));
