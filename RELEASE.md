@@ -183,3 +183,29 @@ envelope digest, recipients, manifest, source and fresh run to a trusted issuer.
 CMS encryption alone does not authenticate the sender. Require access controls,
 expiry, durable audit and independent download and readback from the approved
 private channel. The local exercise has no remote channel or operational trust.
+
+### Signed envelope boundary (fixtures only)
+
+The v2 offline draft review statement binds the SHA-256 of the **exact DER**
+and canonical manifest alongside the stable package digest and integrity,
+reports, notes, source and workflow. Reviewer and publisher certificate and
+SPKI hashes are ordered by role. Refuse v1 signatures, swapped roles, reused
+fingerprints and any signer status other than explicitly active. Each fresh
+encryption uses randomness and needs its own signature.
+
+The offline rehearsal signs a detached statement after sealing. Before each
+decryption, a fresh Node process reconstructs the statement from the expected
+files and observed envelope. Only the fixture signature crosses back over
+the local pipe. The inner receipt stays unsigned and cannot refer to the
+outer envelope. Both recovered bundles must match the expected bytes.
+Run the receipt and handoff tests above. The provider test checks the OAEP
+digest and MGF1 digest separately for each recipient.
+
+This simulates the boundary using one machine and the public RFC test key.
+The GitHub review, tag, draft, artifact, challenge, signer status and clock
+are synthetic. The rehearsal reads actual local candidate and workflow bytes.
+No live status or independently trusted custody is inferred. An operator must
+obtain current signer status and independently pinned identity, recipients,
+attempt and digests from approved sources, verify a detached signature before
+decryption, and stop on unavailable or revoked trust. Keep all previous
+authorization, private readback and durable attempt requirements.
