@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { sign } from "node:crypto";
+import { createHash, sign } from "node:crypto";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -162,3 +162,14 @@ for (const i of [0, 1]) {
     assert.throws(() => statement(pin, evidence, 125));
   });
 }
+test("reject noncanonical SPKI with fully aligned fixture pin and signature", () => {
+  const [pin, evidence] = observations();
+  const padded = Buffer.concat([spki, Buffer.of(0)]);
+  pin.key = createHash("sha256").update(padded).digest("hex");
+  const payload = statement(pin, evidence, 125);
+  const signature = sign(null, payload, fixtureKey());
+  assert.throws(
+    () => verifyReceipt(pin, evidence, 125, payload, signature, padded),
+    /noncanonical SPKI/,
+  );
+});
