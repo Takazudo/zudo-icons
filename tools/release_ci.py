@@ -70,7 +70,7 @@ def archive(raw, meta):
         return z.read("stable.json")
 
 
-def api(path, create=None, binary=False):
+def api(path, create=None, binary=False, *, finalize=False):
     # gh does read-only downloads including GitHub's signed artifact redirect.
     url = "repos/" + REPO + "/" + path
     if create is None:
@@ -87,8 +87,11 @@ def api(path, create=None, binary=False):
         json.dumps(create).encode(),
         {"Authorization": "Bearer " + ENV["GH_TOKEN"], "Content-Type": "application/json"},
     )
+    if finalize:
+        require(path == "releases/" + ENV["DRAFT"] and create == {"draft": False}, "finalization only")
+        req.method = "PATCH"
     with urllib.request.build_opener(NoRedirect).open(req, timeout=30) as res:
-        require(res.status == 201, "create acknowledgement")
+        require(res.status == (200 if finalize else 201), "create acknowledgement")
         return parse(res.read())
 
 
@@ -273,7 +276,7 @@ def registration(package):
     )
 
 
-def ready():
+def ready(published=False):
     setup = parse(ENV["SETUP"])
     same(
         setup,
@@ -296,9 +299,12 @@ def ready():
     rule = setup["rule"]
     require(type(rule) is int and rule > 0, "ruleset ID")
     retention(api(f"rulesets/{rule}"), setup)
-    with urllib.request.urlopen("https://registry.npmjs.org/@takazudo%2fzudo-icons", timeout=20) as r:
-        require(r.status == 200 and not r.url.startswith("http:"), "registry")
-        registration(parse(r.read()))
+    if not published:
+        with urllib.request.urlopen(
+            "https://registry.npmjs.org/@takazudo%2fzudo-icons", timeout=20
+        ) as r:
+            require(r.status == 200 and not r.url.startswith("http:"), "registry")
+            registration(parse(r.read()))
     branch = api("branches/main")
     same(branch, protected=True)
     checks = branch["protection"]["required_status_checks"]
@@ -358,6 +364,8 @@ def claim(binding):
     draft_id = result["id"]
     readback = api(f"releases/{draft_id}")
     same(readback, id=draft_id, assets=[], **draft)
+    same(readback, published_at=None)
+    output("revision", revision(readback))
     output("draftproof", draft_digest(binding, draft_id))
     output("marker", marker)
     output("tag", tag)
@@ -418,6 +426,58 @@ def submit(binding):
     )
 
 
+def revision(row):
+    same(row["author"], login="github-actions[bot]", id=41898282)
+    require(timestamp(row["updated_at"]) >= timestamp(row["created_at"]) and row["node_id"], "revision")
+    return digest(json.dumps([row["node_id"], row["created_at"], row["updated_at"]]).encode())
+
+
+def check_release(row, published):
+    same(
+        row,
+        id=int(ENV["DRAFT"]),
+        tag_name=TAG,
+        target_commitish=ENV["GITHUB_SHA"],
+        name=NAME + " " + VERSION,
+        body=NOTES.read_text(),
+        draft=not published,
+        prerelease=False,
+        assets=[],
+    )
+    if published:
+        require(row["published_at"] is not None, "release not published")
+        revision(row)
+    else:
+        same(row, published_at=None)
+        same(ENV, REVISION=revision(row))
+
+
+def finish(binding, mode):
+    from registry_proof import registry, installed
+
+    same(ENV, DRAFT_PROOF=draft_digest(binding, int(ENV["DRAFT"])))
+    raw, result = registry(binding, verify=mode == "verify")
+    if mode == "verify":
+        ENV.pop("GH_TOKEN", None)
+        installed(raw)
+        output("verified", result)
+        return
+    same(ENV, VERIFIED=result)
+    ready(published=True)
+    verify_tag(MARK, ENV["MARKER"], binding)
+    verify_tag(TAG, ENV["TAG_OBJECT"], binding)
+    path = "releases/" + str(int(ENV["DRAFT"]))
+    row = api(path)
+    check_release(row, False)
+    require(api(path + "/assets") == [], "unexpected release assets")
+    same(api(path), **row)
+    # Single PATCH by verified immutable ID. Never retry a lost response.
+    response = api(path, dict(draft=False), finalize=True)
+    for readback in [response, api(path), api("releases/tags/" + TAG)]:
+        same(readback, node_id=row["node_id"])
+        check_release(readback, True)
+
+
 def main(mode):
     if mode == "proof":
         with open("evidence/stable.json", "xb") as f:
@@ -427,6 +487,11 @@ def main(mode):
         require(Path("evidence/stable.json").read_bytes() == proof(), "stable proof")
         require(digest(Path("evidence/submit.tgz").read_bytes()) == PIN, "submit rehearsal")
         print("Read-only release parity:", PIN)
+        return
+    if mode == "consumer":
+        from registry_proof import installed
+
+        installed(Path("evidence/submit.tgz").read_bytes())
         return
     if mode == "rebuild":
         rebuild()
@@ -445,6 +510,8 @@ def main(mode):
     same(ENV, BINDING=key)
     if mode == "claim":
         claim(binding)
+    elif mode in ("verify", "finalize"):
+        finish(binding, mode)
     elif mode == "submit":
         submit(binding)
     else:

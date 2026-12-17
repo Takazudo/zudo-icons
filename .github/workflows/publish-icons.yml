@@ -69,6 +69,7 @@ jobs:
       marker: ${{ steps.gate.outputs.marker }}
       tag: ${{ steps.gate.outputs.tag }}
       draft: ${{ steps.gate.outputs.draft }}
+      revision: ${{ steps.gate.outputs.revision }}
       draftproof: ${{ steps.gate.outputs.draftproof }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
@@ -125,3 +126,68 @@ jobs:
           TAG_OBJECT: ${{ needs.claim.outputs.tag }}
           DRAFT: ${{ needs.claim.outputs.draft }}
           DRAFT_PROOF: ${{ needs.claim.outputs.draftproof }}
+
+  verify:
+    needs: [prepare, claim, submit]
+    if: github.run_attempt == '1' && needs.submit.result == 'success'
+    permissions:
+      actions: read
+      contents: read
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    outputs:
+      verified: ${{ steps.gate.outputs.verified }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version-file: .node-version
+          package-manager-cache: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version-file: .python-version
+      - run: npm install --global --ignore-scripts npm@11.9.0
+      - run: npm ci --ignore-scripts
+      - run: npm exec -- playwright install chromium --only-shell
+      - run: python3 -B tools/release_ci.py verify
+        id: gate
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BINDING: ${{ needs.prepare.outputs.binding }}
+          MARKER: ${{ needs.claim.outputs.marker }}
+          TAG_OBJECT: ${{ needs.claim.outputs.tag }}
+          DRAFT: ${{ needs.claim.outputs.draft }}
+          DRAFT_PROOF: ${{ needs.claim.outputs.draftproof }}
+
+  finalize:
+    needs: [prepare, claim, submit, verify]
+    if: github.run_attempt == '1' && needs.verify.result == 'success' && needs.verify.outputs.verified != ''
+    permissions:
+      actions: read
+      contents: write
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version-file: .node-version
+          package-manager-cache: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version-file: .python-version
+      - run: python3 -B tools/release_ci.py finalize
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SETUP: ${{ vars.ICONS_010_SETUP }}
+          BINDING: ${{ needs.prepare.outputs.binding }}
+          MARKER: ${{ needs.claim.outputs.marker }}
+          TAG_OBJECT: ${{ needs.claim.outputs.tag }}
+          DRAFT: ${{ needs.claim.outputs.draft }}
+          DRAFT_PROOF: ${{ needs.claim.outputs.draftproof }}
+          REVISION: ${{ needs.claim.outputs.revision }}
+          VERIFIED: ${{ needs.verify.outputs.verified }}

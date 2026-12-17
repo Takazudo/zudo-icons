@@ -75,15 +75,36 @@ and skipped writes. Do not set the record until these controls are verified.
 
 Preparation rebuilds in a fresh runner and compares the digest-only stable.json
 from the exact CI artifact, including all four reports. Only JSON is uploaded.
-The claim job alone writes contents. It reserves the version first, creates
+The claim job has contents write and no OIDC. It reserves the version first, creates
 the annotated release tag and bilingual draft and verifies draft readback.
-Only the same run's submit job can consume these outputs. It checks both
+Only the same run can consume these outputs. It checks both
 immutable tags, reconstructs the archive without job credentials and submits
 the pinned bytes with OIDC and provenance. Draft visibility requires push
 access, so submit consumes the claim job's verified draft digest. It cannot
-observe later draft edits. No retries, marker removal or automatic finalization.
-On any ambiguity freeze and inspect registry bytes, provenance and installation
-before publishing the GitHub draft. Keep the marker permanently.
+observe later draft edits. A read-only verification job downloads the exact
+registry tarball, checks latest and 0.1.0, compares SHA-512 integrity, SHA-1
+and the pinned SHA-256, and independently rebuilds and installs the bytes.
+The full 2,400-cell consumer, TypeScript and browser checks must pass.
+npm 11.9.0's Sigstore verifier checks the signed SLSA bundle, transparency
+log, issuer and identity. Fulcio extensions and the signed statement must
+match the exact workflow, repository, first invocation, commit and archive.
+
+Only then does a separate contents-write job without OIDC re-fetch registry
+evidence and both annotated tags. It verifies draft ID, node, bot identity,
+revision, exact notes, title, target, flags and empty assets immediately
+before a single PATCH. It checks the result by ID and tag. GitHub offers no
+documented atomic compare-and-publish. Do not edit the draft concurrently.
+On uncertainty stop and reconcile externally. Never rerun, remove markers
+or resubmit. A registry read delay can leave a successful npm publication
+with an unpublished GitHub draft.
+
+For the qualifying push, confirm the approved PR tree still matches the
+proposed merge tree and current main base. Check the retained tag rules and
+npm trust directly. An npm registration stub alone establishes neither trust
+nor stable publication. Never stage 0.1.0. Record the exact workflow hashes,
+tree and current setup readbacks just before the ordinary reviewed merge.
+The first successful main CI completion starts the chain. Setting a variable
+after the event does not replay it. No runtime approval or dispatch is used.
 
 ## I08 activation requirements
 

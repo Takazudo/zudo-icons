@@ -1,4 +1,6 @@
+import base64
 import copy
+import registry_proof as proof
 import io
 import json
 import unittest
@@ -134,7 +136,16 @@ class LiveBoundary(unittest.TestCase):
                     )
                     return drafts["git/ref/" + ref[5:]]
                 if path == "releases":
-                    drafts["releases/77"] = dict(create, id=77, assets=[])
+                    drafts["releases/77"] = dict(
+                        create,
+                        id=77,
+                        assets=[],
+                        author=dict(login="github-actions[bot]", id=41898282),
+                        node_id="node",
+                        created_at="2026-01-01T00:00:00Z",
+                        updated_at="2026-01-01T00:00:00Z",
+                        published_at=None,
+                    )
                     return dict(id=77)
                 return drafts[path]
 
@@ -189,6 +200,102 @@ class LiveBoundary(unittest.TestCase):
         ]:
             with self.assertRaises(ValueError):
                 c.retention(dict(rule, **bad), setup)
+
+    def test_metadata(self):
+        import hashlib
+
+        raw = b"0" * 593223
+        dist = dict(
+            tarball=proof.TARBALL,
+            integrity="sha512-" + base64.b64encode(hashlib.sha512(raw).digest()).decode(),
+            shasum=hashlib.sha1(raw).hexdigest(),
+            attestations=dict(url=proof.ATTEST, provenance=dict(predicateType=proof.SLSA)),
+        )
+        version = dict(name=c.NAME, version=c.VERSION, dist=dist)
+        pkg = dict(name=c.NAME, versions={c.VERSION: version})
+        pkg["dist-tags"] = dict(latest=c.VERSION)
+        with patch.object(c, "PIN", c.digest(raw)):
+            proof.metadata(pkg, raw)
+            for field in dist:
+                altered = copy.deepcopy(pkg)
+                altered["versions"][c.VERSION]["dist"][field] = {}
+                with self.assertRaises((ValueError, KeyError)):
+                    proof.metadata(altered, raw)
+            with self.assertRaises(ValueError):
+                proof.metadata(pkg, raw[::-1][:-1] + b"x")
+            pkg["dist-tags"]["latest"] = "0.0.0-stage"
+            with self.assertRaises(ValueError):
+                proof.metadata(pkg, raw)
+
+    def test_invocation(self):
+        statement, extensions = proof.claims("source", "42", "archive")
+        payload = base64.b64encode(json.dumps(statement).encode()).decode()
+        bundle = dict(dsseEnvelope=dict(payloadType="application/vnd.in-toto+json", payload=payload))
+        self.assertTrue(extensions[21].endswith("/42/attempts/1"))
+        for args in [("other", "42", "archive"), ("source", "43", "archive"), ("source", "42", "other")]:
+            with self.assertRaises(ValueError):
+                proof.provenance(bundle, *args)
+        with patch.object(c.subprocess, "run", side_effect=c.subprocess.CalledProcessError(1, "node")):
+            with self.assertRaises(c.subprocess.CalledProcessError):
+                proof.provenance(bundle, "source", "42", "archive")
+
+    def test_finalization(self):
+        row = dict(
+            id=55,
+            tag_name=c.TAG,
+            target_commitish="sha",
+            name=c.NAME + " " + c.VERSION,
+            body=c.NOTES.read_text(),
+            draft=True,
+            prerelease=False,
+            assets=[],
+            author=dict(id=41898282, login="github-actions[bot]"),
+            node_id="node",
+            created_at="2026-01-01T00:00:00Z",
+            updated_at="2026-01-01T00:00:00Z",
+            published_at=None,
+        )
+        live = dict(row, draft=False, published_at="2026-01-01T00:01:00Z")
+        env = dict(
+            GITHUB_SHA="sha",
+            DRAFT="55",
+            DRAFT_PROOF=c.draft_digest("exact", 55),
+            MARKER="m",
+            TAG_OBJECT="t",
+            VERIFIED="verified",
+            REVISION=c.revision(row),
+        )
+        with (
+            patch.dict(c.ENV, env),
+            patch.object(c, "ready"),
+            patch.object(c, "verify_tag"),
+            patch.object(proof, "registry", return_value=(b"", "verified")),
+        ):
+            for change in [
+                dict(id=56),
+                dict(body="edit"),
+                dict(target_commitish="other"),
+                dict(node_id="other"),
+                dict(updated_at=live["published_at"]),
+                dict(assets=[1]),
+                dict(tag_name="other"),
+                dict(draft=False),
+            ]:
+                with (
+                    patch.object(c, "api", return_value=dict(row, **change)) as api,
+                    self.assertRaises(ValueError),
+                ):
+                    c.finish("exact", "finalize")
+                self.assertEqual(api.call_count, 1)
+            with (
+                patch.object(c, "api", side_effect=[row, [], row, TimeoutError]) as api,
+                self.assertRaises(TimeoutError),
+            ):
+                c.finish("exact", "finalize")
+            self.assertEqual(api.call_count, 4)
+            with patch.object(c, "api", side_effect=[row, [], row, live, live, live]) as api:
+                c.finish("exact", "finalize")
+            self.assertEqual(sum(bool(x.kwargs.get("finalize")) for x in api.call_args_list), 1)
 
     def test_archive(self):
         buf = io.BytesIO()
