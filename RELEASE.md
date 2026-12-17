@@ -45,12 +45,21 @@ and skipped writes. Do not set the record until these controls are verified.
    with 0.1.0 unused. No automatic bootstrap, local credential fallback or
    placeholder. Configure npm trusted publishing for GitHub Actions,
    Takazudo/zudo-icons, publish-icons.yml, publish permission, no environment.
-   Check the actual connection ID and repository binding immediately before
-   activation. Public registry reads cannot verify trust. Newly configured
-   connections require first use within npm's two-day window.
-3. Record those nonsecret readbacks in repository variable ICONS_010_SETUP
-   before the reviewed main push. Its UTC verified time must be less than an
-   hour old through submission. Fields publisher and contract are lowercase
+   Reopen the authenticated npm package settings. Record the signed-in
+   operator by npm username and the single matching GitHub Actions entry.
+   Require direct publish, no separate dist-tag management, no environment,
+   pending validation and its displayed UTC deadline. Stop on ambiguous or
+   unavailable data. Never infer these fields from public registry metadata.
+   This v1 receipt records an operator observation. npm OIDC authorizes the
+   submission. First successful use validates the connection.
+3. Read these settings immediately before the reviewed merge. Record observed
+   when read, then verified after checking the rules and protection. Both
+   must be less than an hour old at preparation, claim, submission and
+   finalization. The displayed deadline must remain in the future through
+   finalization and be within 48 hours of observation. Preserve the original
+   pending observation even after publication. Allow time for both main CI
+   and all release jobs, including independent verification. Never refresh
+   a running attempt. Fields publisher and contract are lowercase
    SHA-256 over the exact workflow files. Pin tree to the reviewed merge
    tree so unrelated pushes cannot use the setup. No token belongs here.
 
@@ -63,7 +72,22 @@ and skipped writes. Do not set the record until these controls are verified.
   "tree": "<reviewed git tree>",
   "publisher": "<sha256>",
   "contract": "<sha256>",
-  "trustId": "<npm connection ID>",
+  "npmSettings": {
+    "schema": 1,
+    "source": "npmjs.com/package-settings",
+    "operator": "takazudo",
+    "account": "takazudo",
+    "provider": "github",
+    "package": "@takazudo/zudo-icons",
+    "repository": "Takazudo/zudo-icons",
+    "workflow": "publish-icons.yml",
+    "environment": null,
+    "directPublish": true,
+    "distTag": false,
+    "status": "pending-validation",
+    "observed": "<UTC time of authenticated observation>",
+    "deadline": "<pending-validation deadline in UTC>"
+  },
   "publish": true,
   "adminProtection": true,
   "noBypass": true,
@@ -72,6 +96,20 @@ and skipped writes. Do not set the record until these controls are verified.
   "verified": "<UTC ISO timestamp ending in Z>"
 }
 ```
+
+The example is a schema template only. Enter actual values for every field,
+using UTC timestamps with seconds and a trailing Z. Keep the input outside
+the checkout. From the clean reviewed tree validate and canonicalize it with
+
+```sh
+python3 -B tools/release_ci.py receipt < /path/to/observed-setup.json
+```
+
+This local command does not authenticate or write settings. Preserve the
+canonical output in the operator record and use that exact JSON for
+ICONS_010_SETUP before the qualifying push. Both annotated tags bind its
+SHA-256 without publishing the observation. Claim, submit and finalize
+check the same binding. The read-only registry verifier needs no setup data.
 
 Preparation rebuilds in a fresh runner and compares the digest-only stable.json
 from the exact CI artifact, including all four reports. Only JSON is uploaded.

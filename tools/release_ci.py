@@ -129,6 +129,7 @@ def event_check(event, run, op, sha, tree, rid, oid, wid):
 
 
 def timestamp(value):
+    require(type(value) is str, "UTC timestamp")
     require(re.fullmatch(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d{3})?Z", value), "timestamp")
     return datetime.datetime.fromisoformat(value.replace("Z", "+00:00")).timestamp()
 
@@ -276,8 +277,28 @@ def registration(package):
     )
 
 
-def ready(published=False):
-    setup = parse(ENV["SETUP"])
+def validate_setup(setup, now):
+    require(
+        type(setup) is dict
+        and set(setup)
+        == {
+            "repository",
+            "package",
+            "version",
+            "workflow",
+            "tree",
+            "publisher",
+            "contract",
+            "publish",
+            "adminProtection",
+            "noBypass",
+            "rule",
+            "rulesUpdated",
+            "verified",
+            "npmSettings",
+        },
+        "setup fields",
+    )
     same(
         setup,
         repository=REPO,
@@ -291,13 +312,45 @@ def ready(published=False):
         adminProtection=True,
         noBypass=True,
     )
-    require(
-        isinstance(setup["trustId"], str) and re.fullmatch("[A-Za-z0-9_-]+", setup["trustId"]),
-        "npm trust readback",
+    receipt = setup["npmSettings"]
+    expected = dict(
+        schema=1,
+        source="npmjs.com/package-settings",
+        operator="takazudo",
+        account="takazudo",
+        provider="github",
+        package=NAME,
+        repository=REPO,
+        workflow="publish-icons.yml",
+        environment=None,
+        directPublish=True,
+        distTag=False,
+        status="pending-validation",
     )
-    require(time.time() - 3600 < timestamp(setup["verified"]) <= time.time(), "setup expired")
+    require(
+        type(receipt) is dict and set(receipt) == set(expected) | {"observed", "deadline"},
+        "npm receipt fields",
+    )
+    same(receipt, **expected)
+    observed = timestamp(receipt["observed"])
+    verified = timestamp(setup["verified"])
+    deadline = timestamp(receipt["deadline"])
+    require(
+        now - 3600 < observed <= verified <= now < deadline <= observed + 48 * 3600, "setup validity"
+    )
+    require(timestamp(setup["rulesUpdated"]) <= verified, "future rules")
     rule = setup["rule"]
     require(type(rule) is int and rule > 0, "ruleset ID")
+    return rule
+
+
+def canonical(setup):
+    return json.dumps(setup, sort_keys=True, separators=(",", ":"))
+
+
+def ready(published=False):
+    setup = parse(ENV["SETUP"])
+    rule = validate_setup(setup, time.time())
     retention(api(f"rulesets/{rule}"), setup)
     if not published:
         with urllib.request.urlopen(
@@ -314,7 +367,13 @@ def ready(published=False):
     same(branch["commit"], sha=ENV["GITHUB_SHA"])
 
 
+def tag_message(binding):
+    # Commit the observation without exposing the settings in public tags.
+    return canonical(dict(binding=binding, setupSha256=digest(canonical(parse(ENV["SETUP"])).encode())))
+
+
 def verify_tag(name, oid, message):
+    message = tag_message(message)
     require(re.fullmatch("[a-f0-9]{40}", oid), "tag object")
     ref = api("git/ref/tags/" + name)
     same(ref, ref="refs/tags/" + name)
@@ -326,7 +385,9 @@ def verify_tag(name, oid, message):
 
 
 def create_tag(name, message):
-    obj = api("git/tags", dict(tag=name, message=message, object=ENV["GITHUB_SHA"], type="commit"))
+    obj = api(
+        "git/tags", dict(tag=name, message=tag_message(message), object=ENV["GITHUB_SHA"], type="commit")
+    )
     oid = obj["sha"]
     ref = "refs/tags/" + name
     created = api("git/refs", dict(ref=ref, sha=oid))
@@ -479,6 +540,11 @@ def finish(binding, mode):
 
 
 def main(mode):
+    if mode == "receipt":
+        setup = parse(sys.stdin.read())
+        validate_setup(setup, time.time())
+        print(canonical(setup))
+        return
     if mode == "proof":
         with open("evidence/stable.json", "xb") as f:
             f.write(proof())

@@ -60,7 +60,7 @@ class LiveBoundary(unittest.TestCase):
 
     def test_no_retry(self):
         with (
-            patch.dict(c.ENV, {"GITHUB_SHA": "a" * 40}),
+            patch.dict(c.ENV, {"GITHUB_SHA": "a" * 40, "SETUP": "{}"}),
             patch.object(c, "ready"),
             patch.object(c, "api", side_effect=[[], [], [], {"sha": "a" * 40}, TimeoutError]) as gh,
         ):
@@ -80,16 +80,66 @@ class LiveBoundary(unittest.TestCase):
             adminProtection=True,
             noBypass=True,
             tree="tree",
-            trustId="trust-1",
+            npmSettings=dict(
+                schema=1,
+                source="npmjs.com/package-settings",
+                operator="takazudo",
+                account="takazudo",
+                provider="github",
+                package=c.NAME,
+                repository=c.REPO,
+                workflow="publish-icons.yml",
+                environment=None,
+                directPublish=True,
+                distTag=False,
+                status="pending-validation",
+                observed="2026-01-01T00:00:00Z",
+                deadline="2026-01-02T00:00:00Z",
+            ),
             verified="2026-01-01T00:00:00Z",
             rule=123,
-            rulesUpdated="revision",
+            rulesUpdated="2025-12-01T00:00:00Z",
         )
         with (
             patch.object(c, "source", return_value={"tree": "tree"}),
             patch.object(c.time, "time", return_value=c.timestamp(setup["verified"]) + 1),
             patch.object(c, "api") as gh,
         ):
+            now = c.time.time()
+            self.assertEqual(c.validate_setup(setup, now), 123)
+            receipt = setup["npmSettings"]
+            for field in receipt:
+                missing = receipt.copy()
+                del missing[field]
+                for bad in [missing, dict(receipt, **{field: "other"})]:
+                    with self.subTest(field=field), self.assertRaises(ValueError):
+                        c.validate_setup(dict(setup, npmSettings=bad), now)
+            for change in [
+                dict(schema=True),
+                dict(environment=""),
+                dict(directPublish=1),
+                dict(distTag=True),
+                dict(stage=True),
+                dict(status="active"),
+                dict(observed="2025-12-31T23:00:01Z"),
+                dict(observed="2026-01-01T00:00:02Z"),
+                dict(deadline=setup["verified"]),
+                dict(deadline="2026-01-03T00:00:01Z"),
+                dict(deadline=None),
+            ]:
+                with self.subTest(change=change), self.assertRaises(ValueError):
+                    c.validate_setup(dict(setup, npmSettings=dict(receipt, **change)), now)
+            for bad in [
+                dict(setup, trustId="old"),
+                dict(setup, verified="2026-01-01T00:00:02Z"),
+                dict(setup, npmSettings=None),
+            ]:
+                with self.assertRaises(ValueError):
+                    c.validate_setup(bad, now)
+            with self.assertRaises(ValueError):
+                c.validate_setup(setup, now + 3599)
+            with self.assertRaises(ValueError):
+                c.parse('{"schema":1,"schema":1}')
             for field in setup:
                 bad = dict(setup)
                 del bad[field]
@@ -111,7 +161,7 @@ class LiveBoundary(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as d:
             output = c.Path(d) / "out"
-            env = dict(GITHUB_SHA="a" * 40, GITHUB_OUTPUT=str(output))
+            env = dict(GITHUB_SHA="a" * 40, GITHUB_OUTPUT=str(output), SETUP="{}")
             tags = {}
             drafts = {}
 
@@ -155,6 +205,8 @@ class LiveBoundary(unittest.TestCase):
                 patch.object(c, "ready"),
             ):
                 c.claim("exact")
+                with patch.dict(c.ENV, {"SETUP": '{"changed":true}'}), self.assertRaises(ValueError):
+                    c.verify_tag(c.MARK, "1" * 40, "exact")
                 self.assertIn("draftproof=" + c.draft_digest("exact", 77), output.read_text())
                 with self.assertRaises(ValueError):
                     c.verify_tag(c.MARK, "1" * 40, "other")
