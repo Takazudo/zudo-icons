@@ -143,3 +143,43 @@ Local storage cannot establish global uniqueness or prevent deletion.
   exact version, latest, downloaded SHA-512 integrity, verified signed
   provenance and clean public installation before finalization. This receipt
   cannot stand in for registry provenance or a live approval.
+
+## Encrypted handoff exercise
+
+Run `python3 -B tools/test_handoff.py` and the full offline format rehearsal
+above. Linux fixtures require matching CLI and library version strings for
+`/usr/bin/openssl` (Ubuntu 24.04 3.0.13 or Debian 13 3.5.7). Revalidate new
+versions explicitly. This checks versions and exercised behavior, not binary
+provenance or distribution security patch levels.
+
+Before recording success the rehearsal packages the exact temporary
+candidate.tgz, four reports, pending receipt.json and notes/0.1.0.md.
+The eighth entry, manifest.json, lists the seven inputs with byte lengths,
+SHA-256 hashes and role-bound certificate and public key fingerprints.
+The ZIP is stored without compression, with fixed names, timestamps and order.
+Only the exact locally reconstructed encoding is accepted. No untrusted paths
+are extracted. The 16 MiB total input cap is specific to this exercise.
+
+[OpenSSL CMS](https://docs.openssl.org/3.0/man1/openssl-cms/) encrypts in
+binary DER AuthEnvelopedData form with AES-256-GCM and RSA-OAEP using SHA-256
+and MGF1-SHA256. The two fixture roles independently decrypt the same DER.
+The whole-envelope digest also covers recipient metadata. The rehearsal
+compares that digest locally and discards all output on provider error.
+It authorizes no transfer. Fresh short-lived self-signed fixture certificates
+and private keys exist only under a private temporary directory. The ZIP and
+ciphertext stay in memory. Temporary files are removed on normal exit or
+handled errors. Use disposable workers and discard interrupted workspaces.
+Keep the established upload limited to top-level JSON. Never upload the
+temporary pack, fixture directory, nested reports or encrypted bundle.
+
+### Separate operator prerequisites
+
+Obtain independent approval for a managed encryption service and a reviewed,
+integrity-pinned toolchain. Enroll distinct reviewer and publisher custodians.
+Verify identity, certificate chain, validity, usage, revocation, rotation and
+separate private key custody out of band. Approve both certificate and SPKI
+pins independently of the sender. Require a signed binding of the exact
+envelope digest, recipients, manifest, source and fresh run to a trusted issuer.
+CMS encryption alone does not authenticate the sender. Require access controls,
+expiry, durable audit and independent download and readback from the approved
+private channel. The local exercise has no remote channel or operational trust.
