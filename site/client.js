@@ -122,16 +122,18 @@ function setup(focus = false, restore = false) {
           ? T("Search reset", "検索をリセットしました")
           : "";
     clearTimeout(timer);
-    timer = setTimeout(
-      () =>
-        (count.textContent = results.length
-          ? T(
-              results.length + " of " + items.length + " icons",
-              "全" + items.length + "件中 " + results.length + "件",
-            )
-          : T("No matches", "該当するアイコンがありません")),
-      200,
-    );
+    // Reserve the result count before ZFB restores the history entry's scroll.
+    // Only debounce live announcements while the user edits the filter.
+    const announce = () => {
+      count.textContent = results.length
+        ? T(
+            results.length + " of " + items.length + " icons",
+            "全" + items.length + "件中 " + results.length + "件",
+          )
+        : T("No matches", "該当するアイコンがありません");
+    };
+    if (edit) timer = setTimeout(announce, 200);
+    else announce();
   }
   let composing = false;
   bindings?.abort();

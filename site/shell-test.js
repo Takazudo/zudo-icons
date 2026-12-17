@@ -55,6 +55,16 @@ export async function checkShell(browser, base) {
     await page.locator("#row-rocket").click();
     assert.equal(await page.evaluate(() => scrollY), before);
     assert(await page.locator("#icon-rocket:focus").count());
+    // Use the visible sticky link without Playwright auto-scrolling it.
+    const api = await page.locator("header nav a").last().boundingBox();
+    await page.mouse.click(api.x + api.width / 2, api.y + api.height / 2);
+    await page.waitForSelector('header nav a[aria-current][href$="api/"]');
+    await page.goBack();
+    await page.waitForSelector("#icon-rocket:focus");
+    await page.waitForFunction(
+      () => document.querySelector("#count")?.textContent,
+    );
+    assert.equal(await page.evaluate(() => scrollY), before);
     await page.keyboard.press("Escape");
     assert(await page.locator("#row-rocket:focus").count());
   }
