@@ -9,7 +9,7 @@ npm run build
 npm test
 ```
 
-The build replaces disposable `dist/` after source admission. See [imports and rendering](../tools/package/README.md) and [the three example renderers](../tools/consumer/render.js). The build resolver is asynchronous and for build tools only. It imports literal leaves and returns serializable values in ASCII order. Registries are opt-in. No root entry, CSS, JSX runtime or runtime npm dependency ships.
+The build replaces disposable `dist/` after source admission. See [imports and rendering](../tools/package/README.md) and [the three example renderers](../tools/consumer/render.js). Use `@takazudo/zudo-icons/build` from a Node ESM build step (TypeScript `NodeNext`). Its `node` export condition covers both the declarations and the asynchronous resolver. A browser bundle must reject the import even for an empty selection because the resolver can load every promoted cell. Pass only the selected data or explicit leaf imports to the browser. It imports literal leaves and returns serializable values in ASCII order. Registries are opt-in. No root entry, CSS, JSX runtime or runtime npm dependency ships.
 
 ## Promotion requires an explicit decision for every cell
 
@@ -25,7 +25,7 @@ Submit label corrections for serial integration. The integration owner alone upd
 
 ## Independent inventories make drift visible
 
-The suite regenerates twice from clean output, checks exact tar paths, modes, bytes and hashes, and compares both archives with [the reviewed digest](../contract/seed.sha256). On intentional changes inspect the inventory and review the cause before changing the pin. The baseline has 480 files, 313 exported paths, 57,670 packed bytes and 346,220 installed file bytes excluding filesystem overhead. The npm pack format preserves file permissions, so generated files use 0644.
+The suite regenerates twice from clean output, checks exact tar paths, modes, bytes and hashes, and compares both archives with [the reviewed digest](../contract/seed.sha256). On intentional changes inspect the inventory and review the cause before changing the pin. The baseline has 480 files, 313 exported paths, 57,681 packed bytes and 346,248 installed file bytes excluding filesystem overhead. The npm pack format preserves file permissions, so generated files use 0644.
 
 The consumer runs outside the checkout with an offline lockfile install and the actual tarball. TypeScript checks every leaf plus invalid imports. Node compares the source, registry, resolver and installed vectors. Both Preact and zudo-react SSR rasterizations match standalone SVG at 96 px. Chromium checks two hydrated roots, DOM rendering, keyboard focus, forced monochrome, external images, CSP and cold and warm loads. A stable display name preserves zudo-react island identity after minification.
 

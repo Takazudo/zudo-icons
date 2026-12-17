@@ -84,6 +84,8 @@ def compile_package():
     module('validate', ''.join(f'export const is{name} = value => {compact(values)}.includes(value);\n'
                                for name, values in groups.items()), declarations(groups))
     module('build', (TEMPLATES / 'build.js').read_text(), (TEMPLATES / 'build.d.ts').read_text())
+    # Only Node build tools should resolve the graph of all promoted leaves.
+    exports['./build'] = {'node': exports['./build']}
     loaders = ['export const loaders = {']
     for family in sorted(FAMILIES):
         loaders.append(f'  "{family}": {{')

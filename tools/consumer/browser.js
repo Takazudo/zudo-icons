@@ -258,6 +258,24 @@ async function fixture(name, config, ids = []) {
   console.log(name, cold);
 }
 try {
+  // The installed resolver must fail at the browser import, before loaders enter the graph.
+  await assert.rejects(
+    build({
+      stdin: {
+        contents:
+          'import { resolve } from "@takazudo/zudo-icons/build"; export { resolve };',
+        resolveDir: process.cwd(),
+      },
+      platform: "browser",
+      format: "esm",
+      bundle: true,
+      write: false,
+      logLevel: "silent",
+    }),
+    ({ errors }) =>
+      errors?.length === 1 &&
+      errors[0].text === 'Could not resolve "@takazudo/zudo-icons/build"',
+  );
   for (const subpath of ["metadata", "validate"]) {
     report[subpath] = await bundle(
       subpath,
