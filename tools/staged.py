@@ -1,7 +1,8 @@
 """Local-only batch intake. Never edits the promotion ledger or generated package."""
 import argparse
 
-from generate import CONTRACT, FAMILIES, audit, catalog, load_art, promote, read_json, svg, validate
+from check import FAMILIES, read_json
+from art import validate
 
 
 def inspect(directory, subjects, batch, promoted):
@@ -24,17 +25,14 @@ def inspect(directory, subjects, batch, promoted):
 
 
 if __name__ == '__main__':
+    from generate import admit, audit, catalog, svg
     parser = argparse.ArgumentParser()
     parser.add_argument('batch', choices=[f'{n:02}' for n in range(1, 16)])
     parser.add_argument('ids', nargs='*')
     args = parser.parse_args()
     subjects = catalog()
-    seeds = load_art(CONTRACT, FAMILIES, subjects, read_json)
-    rows = map(read_json, (CONTRACT / 'promotions.jsonl').read_bytes().splitlines())
-    cells = promote(rows, subjects, *seeds)
-    owned = [k for k, row in subjects.items() if row['batch'] == args.batch]
-    for key in args.ids or owned:
-        assert key in owned, key
-        inspect(CONTRACT / 'staged' / key, subjects, args.batch, cells)
+    cells = admit(subjects)
+    for key in args.ids:
+        assert subjects[key]['batch'] == args.batch
     audit({f'{f}/{k}': svg(nodes) for (f, k), nodes in cells.items()})
-    print(len(cells) - 150, 'staged cells checked against 150 promoted seeds')
+    print('Checked the entire catalog including batch', args.batch)

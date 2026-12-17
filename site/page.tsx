@@ -218,7 +218,7 @@ function Content({
             "利用するプロジェクトで /path/to をリポジトリの絶対パスに置き換えます。",
           )}
         </p>
-        <pre>npm install /path/to/takazudo-zudo-icons-0.0.0-seed.0.tgz</pre>
+        <pre>npm install /path/to/takazudo-zudo-icons-0.0.0-private.0.tgz</pre>
         <a href={up + "appearance/"}>
           {t("Appearance and accessibility", "配色とアクセシビリティ")}
         </a>
@@ -332,8 +332,8 @@ import icon from "@takazudo/zudo-icons/styles/rounded/icons/rocket"
 import family from "@takazudo/zudo-icons/styles/rounded/registry"`}</pre>
         <p>
           {t(
-            "Metadata carries labels without artwork. Check family and drawable membership before lookup. isId also accepts reserved IDs. A leaf has family, id, viewBox and ordered nodes. A registry maps drawable IDs to leaves for one family. The build-only resolver returns unique sorted leaves and rejects invalid explicit choices.",
-            "メタデータには図形がありません。参照前にスタイルと描画可能な ID を確認します。isId は予約済み ID も受け付けます。各データは family、id、viewBox、順序付き nodes を持ちます。レジストリは1スタイル分の ID と図形を対応付けます。ビルド専用の resolve は重複を除いて並べ、不正な指定を拒否します。",
+            "Metadata carries labels without artwork. Check family and drawable membership before lookup. All 240 IDs are drawable in each family. A leaf has family, id, viewBox and ordered nodes. A registry maps drawable IDs to leaves for one family. The build-only resolver returns unique sorted leaves and rejects invalid explicit choices.",
+            "メタデータには図形がありません。参照前にスタイルと描画可能な ID を確認します。全スタイルで240件の ID を描画できます。各データは family、id、viewBox、順序付き nodes を持ちます。レジストリは1スタイル分の ID と図形を対応付けます。ビルド専用の resolve は重複を除いて並べ、不正な指定を拒否します。",
           )}
         </p>
       </>

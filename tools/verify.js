@@ -18,7 +18,11 @@ const run = (command, args) =>
     env: { ...process.env, NODE_PATH: "" },
   });
 try {
-  for (const name of ["package.json", "package-lock.json", "evidence/seed.tgz"])
+  for (const name of [
+    "package.json",
+    "package-lock.json",
+    "evidence/candidate.tgz",
+  ])
     cpSync(name, join(cwd, name.split("/").at(-1)));
   cpSync("tools/consumer", cwd, { recursive: true });
   const rows = (name) =>
@@ -26,13 +30,20 @@ try {
       .trim()
       .split("\n")
       .map(JSON.parse);
-  const choices = rows("promotions");
+  const choices = rows("i06/selections");
+  assert.equal(choices.length, 2400);
   const candidates = rows("candidates");
   const expected = choices.map(({ id, family, source }) => {
+    const read = (path) => JSON.parse(readFileSync("contract/" + path, "utf8"));
     const row =
-      source === "original"
-        ? rows("originals/" + family).find((r) => r.id === id)
-        : candidates.find((r) => r.id === id && r.family === family);
+      source === "staged"
+        ? read("staged/" + id + "/" + family + ".json")
+        : source === "NEW-A"
+          ? read("i06/NEW-A.json")
+          : source === "original"
+            ? rows("originals/" + family).find((r) => r.id === id)
+            : candidates.find((r) => r.id === id && r.family === family);
+    assert.equal(row.id, id);
     return { family, id, nodes: row.nodes, viewBox: [0, 0, 24, 24] };
   });
   writeFileSync(
@@ -49,8 +60,17 @@ try {
     "--ignore-scripts",
     "--no-save",
     "--no-audit",
-    "./seed.tgz",
+    "./candidate.tgz",
   ]);
+  // Compare the installed bytes too, independently of import resolution.
+  const inventory = JSON.parse(readFileSync("evidence/pack.json", "utf8"));
+  for (const file of Object.keys(inventory.files)) {
+    assert.deepEqual(
+      readFileSync(join(cwd, "node_modules/@takazudo/zudo-icons", file)),
+      readFileSync(join("dist", file)),
+      file,
+    );
+  }
   run("node", ["checks.js"]);
   // Prove every declaration binds the same literal family and ID as its source.
   const samples = expected.map(

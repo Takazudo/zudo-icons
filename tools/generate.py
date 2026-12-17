@@ -1,4 +1,5 @@
 """Compile only reviewed cells. The workbench and package have separate roots."""
+import hashlib
 import json
 import shutil
 import subprocess
@@ -34,6 +35,64 @@ def promote(rows, subjects, originals, candidates):
     return chosen
 
 
+I06 = CONTRACT / 'i06'
+LEDGER = 'be40a007937c34b45378a896a5ba8e87d3095fa74826ec14ea3a10f6f89f4bc4'
+
+
+def digest(path):
+    assert path.is_file() and not path.is_symlink(), path
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def decisions(rows, subjects):
+    pairs = [(f, k) for f in sorted(FAMILIES) for k in subjects]
+    assert len(rows) == len(pairs) == 2400
+    for row, (family, key) in zip(rows, pairs):
+        assert set(row) == {'family', 'id', 'batch', 'source', 'sha256'}
+        assert (row['family'], row['id'], row['batch']) == (family, key, subjects[key]['batch'])
+        assert row['source'] in ('original', 'candidate', 'staged', 'NEW-A')
+    # Bind the exact reviewed choices, including their source byte hashes.
+    assert hashlib.sha256(''.join(compact(r) + '\n' for r in rows).encode()).hexdigest() == LEDGER
+
+
+def admit(subjects):
+    from staged import inspect
+    rows = list(map(read_json, (I06 / 'selections.jsonl').read_bytes().splitlines()))
+    decisions(rows, subjects)
+    receipt = I06 / 'receipt.json'
+    assert digest(receipt) == '3da3556277356ba1a81a04354b0eb5996c2267c7ea30d5e8099bee9d4c421f2f'
+    proof = read_json(receipt.read_bytes())
+    for name, sha in proof['contractSHA256'].items():
+        if name.startswith('contract/'):
+            assert digest(ROOT / name) == sha
+    seeds = list(map(read_json, (CONTRACT / 'promotions.jsonl').read_bytes().splitlines()))
+    cells = promote(seeds, subjects, *load_art(CONTRACT, FAMILIES, subjects, read_json))
+    staged = CONTRACT / 'staged'
+    assert {p.name for p in staged.iterdir()} == {k for k in subjects if subjects[k]['batch'] != '00'}
+    for key, subject in subjects.items():
+        if subject['batch'] != '00':
+            inspect(staged / key, subjects, subject['batch'], cells)
+    for row in rows:
+        family, key, source = row['family'], row['id'], row['source']
+        if source == 'NEW-A':
+            path = I06 / 'NEW-A.json'
+            assert (family, key) == ('prism', 'team')
+            assert digest(path) == proof['sourceSHA256']['NEW-A.json']
+            study = read_json(path.read_bytes())
+            assert (study['family'], study['id'], study['license']) == (family, key, 'MIT')
+            validate(study['nodes'], family)
+            cells[family, key] = study['nodes']
+        elif source == 'staged':
+            path = staged / key / (family + '.json')
+        elif source == 'candidate':
+            path = CONTRACT / 'candidates.jsonl'
+        else:
+            path = CONTRACT / 'originals' / (family + '.jsonl')
+        assert digest(path) == row['sha256'], path
+    assert len(cells) == 2400
+    return cells
+
+
 def svg(nodes):
     root = ET.Element('svg', xmlns='http://www.w3.org/2000/svg', viewBox='0 0 24 24', fill='none')
     colors = dict.fromkeys(('spot', 'ink', 'hue'), 'currentColor')
@@ -61,9 +120,7 @@ def declarations(groups):
 
 def compile_package():
     subjects, config = catalog(), design()
-    sources = load_art(CONTRACT, FAMILIES, subjects, read_json)
-    rows = map(read_json, (CONTRACT / 'promotions.jsonl').read_bytes().splitlines())
-    cells = promote(rows, subjects, *sources)
+    cells = admit(subjects)
     images = {f'{f}/{k}': svg(nodes) for (f, k), nodes in cells.items()}
     try:
         audit(images)
@@ -111,7 +168,7 @@ def compile_package():
     files['loaders.js'] = '\n'.join(loaders) + '\n};\n'
     files['LICENSE'] = (ROOT / 'LICENSE').read_text()
     files['README.md'] = (TEMPLATES / 'README.md').read_text()
-    manifest = dict(name='@takazudo/zudo-icons', version='0.0.0-seed.0', private=True,
+    manifest = dict(name='@takazudo/zudo-icons', version='0.0.0-private.0', private=True,
                     type='module', license='MIT', sideEffects=False,
                     files=sorted(files), exports=dict(sorted(exports.items())))
     files['package.json'] = json.dumps(manifest, indent=2) + '\n'

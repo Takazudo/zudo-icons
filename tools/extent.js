@@ -45,10 +45,7 @@ for (const size of [14, 16, 18, 24, 32, 384]) {
     );
     const hash = createHash("sha256").update(pixels).digest("hex");
     const prior = masks.get(hash);
-    assert(
-      !prior || (prior === "duotone/team" && key === "prism/team"),
-      `duplicate ${prior} ${key} at ${size}`,
-    );
+    assert(!prior, `duplicate ${prior} ${key} at ${size}`);
     masks.set(hash, key);
   }
 }

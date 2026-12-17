@@ -6,7 +6,7 @@ variable enables them. The seed receipt grants no authority for a release.
 
 ## Run locally
 
-Use a clean checkout with the root Node and Python version pins and npm 11.9.0.
+For this historical rehearsal only, use a separate clean checkout of `15d970815745c5f417cd2661851306458f8fb574`. The current [full catalog checks](docs/package.md) produce a private candidate that cannot serve as a seed receipt. Use the historical checkout with the root Node and Python version pins and npm 11.9.0.
 Codex `$l-make-release` and Claude `/l-make-release` follow these same steps.
 
 ```sh
