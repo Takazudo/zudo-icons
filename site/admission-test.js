@@ -41,6 +41,7 @@ const types = {
   ".js": "text/javascript",
 };
 // Model force-trailing-slash and nearest 404.html on loopback only.
+let cacheOverride;
 const server = createServer((req, res) => {
   const path = new URL(req.url, "http://localhost").pathname;
   const name = path.slice(1) + (path.endsWith("/") ? "index.html" : "");
@@ -49,6 +50,9 @@ const server = createServer((req, res) => {
     ? name
     : (path.startsWith("/ja/") ? "ja/" : "") + "404.html";
   for (const [key, value] of headers) res.setHeader(key, value);
+  if (cacheOverride === null) res.removeHeader("Cache-Control");
+  else if (cacheOverride !== undefined)
+    res.setHeader("Cache-Control", cacheOverride);
   res.writeHead(found ? 200 : 404, { "content-type": types[extname(file)] });
   res.end(asset(file));
 });
@@ -57,6 +61,27 @@ await once(server, "listening");
 const base = "http://127.0.0.1:" + server.address().port;
 try {
   await readback(base, receipt);
+  const policy = "public, max-age=0, must-revalidate, no-transform";
+  for (cacheOverride of [
+    "public, max-age=31536000, must-revalidate",
+    null,
+    "public, max-age=0, must-revalidate",
+    "public, max-age=31536000, must-revalidate, no-transform",
+    "public, must-revalidate, no-transform",
+    "max-age=0, must-revalidate, no-transform",
+    "public, max-age=0, x-must-revalidate, no-transform",
+    [policy, "max-age=31536000"],
+    policy + ", max-age=0",
+    policy + ", s-maxage=60",
+    policy + ", stale-while-revalidate=60",
+    policy + ", immutable",
+    policy + ", private",
+  ]) {
+    await assert.rejects(readback(base, receipt), /Cache-Control/);
+  }
+  cacheOverride = "No-Transform, MUST-REVALIDATE,	Public,MAX-AGE=0";
+  await readback(base, receipt);
+  cacheOverride = undefined;
   const changed = structuredClone(receipt);
   changed.files["api/index.html"].sha256 = "0".repeat(64);
   await assert.rejects(readback(base, changed), /\/api\//);

@@ -38,10 +38,16 @@ export async function readback(base, receipt) {
       "default-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'",
       path,
     );
-    assert.match(
-      response.headers.get("cache-control") || "",
-      /must-revalidate/,
-      path,
+    // Only the four shipped directives are allowed. Keep duplicates visible
+    // even when Fetch combines multiple Cache-Control fields into one list.
+    const directives = (response.headers.get("cache-control") ?? "")
+      .split(",")
+      .map((item) => item.trim().toLowerCase())
+      .sort();
+    assert.deepEqual(
+      directives,
+      ["max-age=0", "must-revalidate", "no-transform", "public"],
+      `Cache-Control mismatch at ${path}: ${directives.join(", ")}`,
     );
     assert.equal(
       response.headers.get("x-content-type-options"),
