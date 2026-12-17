@@ -62,3 +62,32 @@ Keep every write unavailable if evidence is missing, ambiguous or inaccessible.
    integrity, and cryptographically verify signed provenance subject digest,
    issuer, workflow identity, source repository and SHA. Require a clean
    install and independent sign-off before finalizing. Block conflicting state.
+
+## Offline 0.1.0 format rehearsal
+
+Use a clean current checkout with the pinned Linux tools. Run the following
+after npm ci and Chromium setup. Keep the same npm cache for the offline install.
+
+```sh
+npm test
+python3 -B tools/test_release_admission.py
+python3 -B tools/rehearse_release.py --version 0.1.0
+```
+
+This preserves the default private archive. Two fresh temporary packs differ
+from the pinned I06 contents only in README.md and package.json. Verify the
+public-format digest, all paths, npm offline dry-run and installed consumers.
+The temporary packs are deleted. Review notes/0.1.0.md and the local reports
+under the printed `evidence/rehearsal/attempt-*/` directory. Accept only
+a successful exit and a receipt.json whose attempt matches that directory.
+Never use an older receipt or a top-level receipt. Failed attempts leave no
+success receipt in their directory. Earlier reports remain untouched.
+The read-only icon-contract job runs this same sequence without uploading
+the nested rehearsal reports. Compare its source tree and
+report hashes with an independent clean run. These unsigned local results
+grant no release authority. The simulated recovery classifications always
+require independent registry inspection after any attempted publication.
+
+The workbench uses Preact 10.27.3 for [GHSA-36hm-qxxp-pg3m](https://github.com/advisories/GHSA-36hm-qxxp-pg3m).
+The historical seed checkout retains its original dependency graph. Keep that
+job isolated and read-only. Recheck the active lock with npm audit.
