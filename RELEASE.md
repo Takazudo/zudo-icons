@@ -249,6 +249,18 @@ under the exact repository, using documented response fields.
   authorization. Reject expired or unavailable evidence. No operational
   issuer, environment or deployment configuration is installed here.
 
+Supply the original DER SPKI bytes for both the authority (`root.key`) and
+receipt signer. The verifier requires an exact Ed25519 DER round trip and
+compares parsed public keys to enforce distinct roles. Set the maximum run
+age in trusted policy (`root.maxRunAgeSeconds`, measured from creation).
+The test value of 1,800 seconds is illustrative. Pass a trusted integer Unix
+clock in seconds. Accept only UTC timestamps with Z and whole seconds or
+three fractional digits. Use the completed run's `run_started_at` and
+`updated_at` as outer bounds, and require successful, nonoverlapping steps
+in increasing number order within the job. Equal boundaries allow GitHub's
+second-resolution timestamps. Artifact creation must follow rehearsal completion
+within the job and expiration must be strictly later than the trusted clock.
+
 ### Attempt records
 
 Each fixed package, version and operation has one slot. Canonical UTF-8 JSON

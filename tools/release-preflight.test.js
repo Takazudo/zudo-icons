@@ -8,6 +8,7 @@ import { policyBytes, preflight } from "./release-preflight.js";
 const hash = (b) => createHash("sha256").update(b).digest("hex");
 // Ephemeral test authority separate from the RFC receipt vector.
 const { privateKey, publicKey } = generateKeyPairSync("ed25519");
+const now = Date.parse("2026-06-12T12:00:00Z") / 1000;
 function sample() {
   const [pin, evidence] = observations();
   const { run, artifact } = evidence;
@@ -18,17 +19,24 @@ function sample() {
     },
   };
   run.head_repository = run.repository;
+  run.created_at = "2026-06-12T11:40:00Z";
+  run.run_started_at = "2026-06-12T11:40:03Z";
+  run.updated_at = "2026-06-12T11:55:00Z";
+  evidence.issued = now - 40;
+  evidence.expires = now + 120;
   Object.assign(artifact.workflow_run, {
     repository_id: run.repository.id,
     head_repository_id: run.repository.id,
     head_branch: "main",
   });
   artifact.size_in_bytes = evidence.archive.length;
-  artifact.expires_at = new Date(300000).toISOString();
-  const payload = statement(pin, evidence, 125);
+  artifact.created_at = "2026-06-12T11:53:30.123Z";
+  artifact.expires_at = "2026-06-19T11:53:30Z";
+  const payload = statement(pin, evidence, now);
   const operationBytes = Buffer.from("synthetic workflow only");
   const root = {
-    key: publicKey,
+    key: publicKey.export({ format: "der", type: "spki" }),
+    maxRunAgeSeconds: 1800,
     fingerprint: hash(publicKey.export({ format: "der", type: "spki" })),
     challenge: pin.nonce,
     currentRunId: run.id,
@@ -42,8 +50,8 @@ function sample() {
   const success = {
     status: "completed",
     conclusion: "success",
-    started_at: new Date(20000).toISOString(),
-    completed_at: new Date(30000).toISOString(),
+    started_at: "2026-06-12T11:40:05Z",
+    completed_at: "2026-06-12T11:54:00Z",
   };
   const env = { id: 8, name: "production" };
   const snapshot = {
@@ -54,8 +62,8 @@ function sample() {
     signature: sign(null, payload, fixtureKey()),
     operationBytes,
     policy: {
-      issued: 100,
-      expires: 160,
+      issued: now - 30,
+      expires: now + 60,
       challenge: root.challenge,
       actor: 4,
       reviewer: 5,
@@ -76,11 +84,19 @@ function sample() {
       head_sha: pin.sha,
       run_attempt: 1,
       steps: [
-        { ...success, name: "Run npm test", number: 1 },
+        {
+          ...success,
+          name: "Run npm test",
+          started_at: "2026-06-12T11:41:00Z",
+          completed_at: "2026-06-12T11:46:00Z",
+          number: 7,
+        },
         {
           ...success,
           name: "Verify offline stable-format rehearsal (no release)",
-          number: 2,
+          started_at: "2026-06-12T11:46:00Z",
+          completed_at: "2026-06-12T11:53:29Z",
+          number: 8,
         },
       ],
     },
@@ -121,7 +137,7 @@ function sample() {
 }
 
 test("even complete fixtures hold, with a canonical nonsecret slot", () => {
-  const result = preflight(...sample(), 125);
+  const result = preflight(...sample(), now);
   assert.equal(result.decision, "HOLD");
   assert.equal(
     result.fixture.ref,
@@ -174,7 +190,7 @@ for (const [path, value] of Object.entries({
     const parts = path.split("."),
       field = parts.pop();
     parts.reduce((o, k) => o[k], s)[field] = value;
-    assert.equal(preflight(s, root, 125).fixture, null);
+    assert.equal(preflight(s, root, now).fixture, null);
   });
 }
 for (const field of [
@@ -187,12 +203,12 @@ for (const field of [
     const [s, root] = sample();
     s.policy[field] = field === "noBypass" ? false : "revoked";
     s.policySignature = sign(null, policyBytes(s), privateKey);
-    assert.equal(preflight(s, root, 125).fixture, null);
+    assert.equal(preflight(s, root, now).fixture, null);
   });
 }
 test("reject stale authority, challenge, run and main pins", () => {
   const [s, root] = sample();
-  assert.equal(preflight(s, root, 160).fixture, null);
+  assert.equal(preflight(s, root, now + 60).fixture, null);
   for (const field of [
     "fingerprint",
     "challenge",
@@ -201,5 +217,70 @@ test("reject stale authority, challenge, run and main pins", () => {
     "mainTree",
     "contractDigest",
   ])
-    assert.equal(preflight(s, { ...root, [field]: null }, 125).fixture, null);
+    assert.equal(preflight(s, { ...root, [field]: null }, now).fixture, null);
+});
+
+test("even correctly signed same-key policy is rejected", () => {
+  const [s, root] = sample();
+  root.key = Buffer.from(spki);
+  root.fingerprint = hash(root.key);
+  s.policySignature = sign(null, policyBytes(s), fixtureKey());
+  assert.equal(preflight(s, root, now).fixture, null);
+});
+test("authority rejects trailing DER even when fingerprint matches", () => {
+  const [s, root] = sample();
+  root.key = Buffer.concat([root.key, Buffer.of(0)]);
+  root.fingerprint = hash(root.key);
+  assert.equal(preflight(s, root, now).fixture, null);
+});
+for (const [path, value] of [
+  ["job.started_at", "2026"],
+  ["job.completed_at", "2026-06-12T12:00:01Z"],
+  ["job.steps.1.completed_at", "2026-06-12T12:00:01Z"],
+  ["evidence.artifact.created_at", "2026-06-12T11:54:01Z"],
+  ["evidence.run.created_at", "2026-06-12T11:29:59Z"],
+  ["job.started_at", "June 12 2026 11:40:05 UTC"],
+  ["job.started_at", "2026-06-12T11:40:05+00:00"],
+  ["job.started_at", "2026-06-12T11:40:05.0001Z"],
+  ["evidence.artifact.expires_at", "2027"],
+  ["evidence.artifact.expires_at", "2027-02-29T00:00:00Z"],
+  ["evidence.artifact.expires_at", "2026-06-12T12:00:00Z"],
+  ["evidence.artifact.created_at", "2026-06-12T11:44:00Z"],
+  ["evidence.run.created_at", "2026-06-12T11:41:00Z"],
+  ["evidence.run.updated_at", "2026-06-12T12:00:01Z"],
+  ["evidence.run.updated_at", "2026-06-12T11:53:59Z"],
+  ["evidence.run.run_started_at", "2026-06-12T11:40:06Z"],
+  ["job.steps.0.started_at", "2026-06-12T11:40:04Z"],
+  ["job.steps.0.completed_at", "2026-06-12T11:40:59Z"],
+  ["job.steps.1.started_at", "2026-06-12T11:45:59Z"],
+  ["job.steps.1.completed_at", "2026-06-12T11:54:01Z"],
+  ["job.steps.1.number", 7],
+  ["job.steps.1.number", 6],
+]) {
+  test("reject chronology " + path + " " + value, () => {
+    const [s, root] = sample();
+    const parts = path.split("."),
+      field = parts.pop();
+    parts.reduce((v, k) => v[k], s)[field] = value;
+    assert.equal(preflight(s, root, now).fixture, null);
+  });
+}
+test("reject duplicate number outside required steps", () => {
+  const [s, root] = sample();
+  s.job.steps.push({
+    ...s.job.steps[1],
+    name: "cleanup",
+    started_at: s.job.steps[1].completed_at,
+  });
+  assert.equal(preflight(s, root, now).fixture, null);
+});
+test("require trusted clock and freshness bound", () => {
+  const [s, root] = sample();
+  for (const clock of [undefined, NaN, now + 0.25, now - 31, now + 60])
+    assert.equal(preflight(s, root, clock).fixture, null);
+  for (const age of [undefined, 1199])
+    assert.equal(
+      preflight(s, { ...root, maxRunAgeSeconds: age }, now).fixture,
+      null,
+    );
 });

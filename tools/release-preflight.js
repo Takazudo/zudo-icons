@@ -1,7 +1,7 @@
 // Read-only snapshot checks. No API client, built-in authority or write path.
 import assert from "node:assert/strict";
 import { createHash, verify } from "node:crypto";
-import { verifyReceipt } from "./receipt.js";
+import { canonicalKey, verifyReceipt } from "./receipt.js";
 import { attempt } from "./attempt-ledger.js";
 
 const hash = (b) => createHash("sha256").update(b).digest("hex");
@@ -13,10 +13,55 @@ function only(rows) {
   assert(Array.isArray(rows) && rows.length === 1);
   return rows[0];
 }
-function completed(item) {
+// GitHub emits UTC seconds or milliseconds. Reject normalization and truncation.
+function utc(value) {
+  assert(
+    typeof value === "string" &&
+      /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{3})?Z$/.test(value),
+  );
+  const time = Date.parse(value);
+  assert.equal(
+    new Date(time).toISOString(),
+    value.length === 20 ? value.slice(0, -1) + ".000Z" : value,
+  );
+  return time;
+}
+function completed(item, lower, upper) {
   assert.equal(item.status, "completed");
   assert.equal(item.conclusion, "success");
-  assert(Date.parse(item.started_at) <= Date.parse(item.completed_at));
+  const start = utc(item.started_at),
+    end = utc(item.completed_at);
+  assert(lower <= start && start <= end && end <= upper);
+  return end;
+}
+
+function chronology(run, job, artifact, now, maxAgeSeconds) {
+  const clock = id(now) * 1000;
+  assert(Number.isSafeInteger(clock));
+  const created = utc(run.created_at),
+    start = utc(run.run_started_at),
+    end = utc(run.updated_at);
+  assert(created <= start && start <= end && end <= clock);
+  const ageLimit = id(maxAgeSeconds) * 1000;
+  assert(Number.isSafeInteger(ageLimit) && clock - created <= ageLimit);
+  const jobEnd = completed(job, start, end);
+  let last = utc(job.started_at),
+    number = 0;
+  for (const step of job.steps) {
+    assert(id(step.number) > number);
+    number = step.number;
+    last = completed(step, last, jobEnd);
+  }
+  const check = only(job.steps.filter((s) => s.name === "Run npm test"));
+  const rehearsal = only(
+    job.steps.filter(
+      (s) => s.name === "Verify offline stable-format rehearsal (no release)",
+    ),
+  );
+  assert(check.number < rehearsal.number);
+  const uploaded = utc(artifact.created_at);
+  assert(utc(rehearsal.completed_at) <= uploaded && uploaded <= jobEnd);
+  assert(utc(artifact.expires_at) > clock);
 }
 
 // Separate, short-lived operator assertion. These are local policy fields,
@@ -78,12 +123,10 @@ function inspect(snapshot, root, now) {
     approvals,
   } = snapshot;
   // An independent verifier supplies the trust anchor and fresh challenge.
-  assert.equal(root.key.type, "public");
-  assert.equal(root.key.asymmetricKeyType, "ed25519");
-  const fingerprint = hash(root.key.export({ type: "spki", format: "der" }));
-  assert.equal(fingerprint, root.fingerprint);
-  assert.notEqual(fingerprint, pin.key);
-  assert(verify(null, policyBytes(snapshot), root.key, policySignature));
+  const authority = canonicalKey(root.key, root.fingerprint);
+  const signer = canonicalKey(spki, pin.key);
+  assert(!authority.equals(signer), "independent authority required");
+  assert(verify(null, policyBytes(snapshot), authority, policySignature));
   assert(
     id(policy.issued) <= id(now) &&
       now < id(policy.expires) &&
@@ -116,15 +159,10 @@ function inspect(snapshot, root, now) {
   assert.equal(job.run_id, run.id);
   assert.equal(job.head_sha, run.head_sha);
   assert.equal(job.run_attempt, 1);
-  completed(job);
-  const steps = [
-    "Run npm test",
-    "Verify offline stable-format rehearsal (no release)",
-  ].map((name) => only(job.steps.filter((s) => s.name === name)));
-  steps.forEach(completed);
-  assert(id(steps[0].number) < id(steps[1].number));
+  chronology(run, job, artifact, now, root.maxRunAgeSeconds);
+  assert(utc(job.completed_at) <= evidence.issued * 1000);
+  assert(evidence.issued <= policy.issued);
   assert.equal(artifact.size_in_bytes, evidence.archive.length);
-  assert(Date.parse(artifact.expires_at) > now * 1000);
   assert.equal(artifact.workflow_run.repository_id, run.repository.id);
   assert.equal(artifact.workflow_run.head_repository_id, run.repository.id);
   assert.equal(artifact.workflow_run.head_branch, "main");
