@@ -1,3 +1,4 @@
+import io
 import os
 import tempfile
 import unittest
@@ -20,6 +21,33 @@ class Recovery(unittest.TestCase):
                 os.chdir(original)
         finally:
             os.chdir(original)
+
+    def test_protected_operator_readback(self):
+        private = b"synthetic-private-archive"
+        with (
+            patch.object(r, "SETUP_HASH", r.digest(private)),
+            patch.object(r.sys, "stdin") as stdin,
+            patch.object(r.sys, "stdout", new_callable=io.StringIO) as output,
+            patch.object(
+                r.subprocess, "check_output", return_value=b'{"login":"Takazudo","id":128233}'
+            ) as account,
+            patch.object(r.c, "source", return_value=dict(commit="new", tree="tree")),
+            patch.object(r, "check_context"),
+            patch.object(r.c, "api", return_value=dict(updated_at="time")) as api,
+            patch.object(r, "protections") as policies,
+            patch.object(r, "draft"),
+        ):
+            stdin.buffer.read.return_value = b"substituted"
+            with self.assertRaises(ValueError):
+                r.evidence(5, 6)
+            account.assert_not_called()
+            stdin.buffer.read.return_value = private + b"\n"
+            r.evidence(5, 6)
+            account.assert_called_once_with(["gh", "api", "user"], timeout=30)
+            api.assert_called_once_with("rulesets/6")
+            policies.assert_called_once_with(6, "time", True)
+            self.assertNotIn(private.decode(), output.getvalue())
+            self.assertEqual(r.parse(output.getvalue())["originalSetup"], r.digest(private))
 
     def test_authority(self):
         r.fresh(1, 2, 3)

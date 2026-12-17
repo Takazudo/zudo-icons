@@ -125,7 +125,7 @@ def evidence(ci, rule):
     # Read only the archived canonical bytes. No replay of the expired setup.
     raw = sys.stdin.buffer.read()
     require(digest(raw.removesuffix(b"\n")) == SETUP_HASH, "archive digest")
-    same(c.api("user"), login="Takazudo", id=128233)
+    same(parse(subprocess.check_output(["gh", "api", "user"], timeout=30)), login="Takazudo", id=128233)
     src = c.source()
     check_context(src["commit"], src["tree"], ci)
     revision = c.api(f"rulesets/{rule}")["updated_at"]
