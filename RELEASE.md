@@ -382,3 +382,50 @@ durable storage with restricted creation, immutable update and deletion
 protection, no force or administrator bypass and independent retention.
 Verify these controls before enabling any workflow. If the provider cannot
 enforce them, keep publication blocked. No ref in this exercise is pushed.
+
+## GitHub-only reconciliation for draft 486305941
+
+This exception covers the successful original npm submission in run
+50047227668, attempt 1. Verification returned 404 before propagation and
+finalization was skipped. The original setup expired on 2026-12-17 at
+12:36:05 UTC. Never renew it, rerun publication or change either original
+tag. The existing release validator remains unchanged.
+
+1. Preserve the original canonical setup bytes privately after authenticated
+   archival. Verify their SHA-256 against both immutable tag messages before
+   retiring the expired ICONS_010_SETUP variable. Never put these bytes into
+   recovery inputs, logs or the repository. An absent archive blocks recovery.
+2. Leave ruleset 29795651 intact. Before recovery the operator must establish
+   separate active repository tag retention for exactly
+   `refs/tags/zudo-icons-attempt/0.1.0/finalize`, restricting updates and
+   deletion with no exclusions or bypasses. Creation remains possible.
+3. After ordinary protected PR integration and successful first push CI,
+   use a clean checkout of that main commit. The authenticated Takazudo
+   operator runs the read-only evidence command below with the current
+   numeric Icon contracts run ID and new numeric retention rule ID.
+
+```sh
+python3 -B tools/recover_010.py evidence "$CI_ID" "$RULE_ID" < "$PRIVATE_ARCHIVE"
+```
+
+4. Use only its nonsecret JSON output as the evidence input of
+   recover-010.yml on main, once. This is technical execution under the
+   standing release authorization. The operator's authenticated dispatch
+   attests the archive check and admin-only classic protection and bypass
+   readbacks. Hosted tokens cannot independently see all admin fields.
+   Both jobs verify the sender and triggering account, first attempt,
+   current protected SHA, tree, CI jobs, visible checks, exact rules and
+   revisions, and observation age under one hour. Stop on any drift.
+5. Admission reads the historical CI artifact, exact original run and
+   immutable tags and verifies the signed public registry package. It
+   installs using the original commit and lockfile in a separate checkout.
+   PR rehearsal exercises those public checks with read permissions only.
+   Draft access requires push rights, so the operator and isolated finalizer
+   check the private draft. No job receives OIDC or npm credentials.
+6. The finalizer alone may create the dedicated annotated exclusion marker,
+   verify it, repeat live checks and PATCH only draft 486305941 once.
+   Preserve that marker forever. Confirm the public response by ID and tag.
+   Never edit concurrently. GitHub has no atomic compare-and-publish.
+   Existing marker, timeout, uncertain response or failure after reservation
+   freezes writes. Reconcile externally without retrying or deleting anything.
+   An expired or inaccessible historical artifact also blocks admission.
