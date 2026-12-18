@@ -124,7 +124,7 @@ export async function checkRouter(browser, base) {
   }
   const p = await browser.newPage();
   await p.goto(base + "browse/prism/");
-  // Hold a valid response until a different route has committed.
+  // Release the first request only once the family request has started.
   let release;
   const held = new Promise((resolve) => (release = resolve));
   await p.route(
@@ -155,6 +155,28 @@ export async function checkRouter(browser, base) {
     new URL(p.url()).pathname,
     new URL(base + "browse/prism/").pathname,
   );
+  const deep = base + "browse/prism/?icon=rocket#icon-rocket";
+  await p.goto(deep);
+  await p.locator(".nav a").nth(1).click();
+  await p.waitForSelector(".reader");
+  let stale = 0;
+  await p.route(
+    base + "browse/prism/",
+    (r) => {
+      stale++;
+      return r.fulfill({ contentType: "text/html", body: "stale" });
+    },
+    { times: 2 },
+  );
+  const reload = p.waitForRequest(
+    (r) => r.isNavigationRequest() && r.url() === deep.split("#")[0],
+    { timeout: 10000 },
+  );
+  await p.goBack();
+  await reload;
+  await p.waitForSelector("#icon-rocket:visible");
+  assert.equal(p.url(), deep);
+  assert.equal(stale, 1);
   await p.close();
   const plain = await browser.newPage({ javaScriptEnabled: false });
   await plain.goto(base);

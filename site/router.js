@@ -48,6 +48,17 @@ document.addEventListener("zfb:before-preparation", (event) => {
       signal.throwIfAborted();
     } catch (error) {
       if (familySignal) throw error;
+      if (event.signal.aborted) return;
+      // Back has already moved the address bar. Assigning the same fragment
+      // again would trigger another traversal instead of a document request.
+      if (
+        event.navigationType === "traverse" &&
+        event.to.href === location.href
+      ) {
+        event.newDocument = document;
+        location.reload();
+        return;
+      }
       // The runtime delegates failed preparation to a full document load.
       event.preventDefault();
     }
