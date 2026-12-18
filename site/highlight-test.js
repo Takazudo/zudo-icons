@@ -26,10 +26,9 @@ for (const family of ["rounded", "folded", "off"]) {
   ];
 }
 
-function luminance(rgb) {
-  const channels = rgb.match(/^rgb\((\d+), (\d+), (\d+)\)$/);
-  assert(channels, "Expected an opaque color: " + rgb);
-  return channels.slice(1).reduce((sum, channel, index) => {
+function luminance(channels) {
+  assert.equal(channels[3], 255, "Expected opaque sRGB pixels: " + channels);
+  return channels.slice(0, 3).reduce((sum, channel, index) => {
     const x = Number(channel) / 255;
     return (
       sum +
@@ -40,18 +39,31 @@ function luminance(rgb) {
 }
 
 async function palette(page, forced = false) {
-  const colors = await page.locator("pre.hi-root").evaluateAll((blocks) =>
-    blocks.map((block) => ({
-      background: getComputedStyle(block).backgroundColor,
+  const colors = await page.locator("pre.hi-root").evaluateAll((blocks) => {
+    const ctx = document
+      .createElement("canvas")
+      .getContext("2d", { colorSpace: "srgb" });
+    function sample(color) {
+      // Computed CSS serializes fractional alpha explicitly, even when an
+      // 8-bit canvas would round a nearly opaque pixel up to 255.
+      if (color.includes("/") || color.startsWith("rgba("))
+        throw Error("Expected an opaque color: " + color);
+      ctx.clearRect(0, 0, 1, 1);
+      ctx.fillStyle = color;
+      ctx.fillRect(0, 0, 1, 1);
+      return Array.from(ctx.getImageData(0, 0, 1, 1).data);
+    }
+    return blocks.map((block) => ({
+      background: sample(getComputedStyle(block).backgroundColor),
       foreground: [
         ...new Set(
           [...block.querySelectorAll("code, span")].map(
-            (element) => getComputedStyle(element).color,
+            (el) => getComputedStyle(el).color,
           ),
         ),
-      ],
-    })),
-  );
+      ].map(sample),
+    }));
+  });
   assert(colors.length);
   for (const { background, foreground } of colors) {
     const bg = luminance(background);

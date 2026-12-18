@@ -745,6 +745,7 @@ main[data-family]:not([data-family=""]) {
   --drawing: #354831;
 }
 .tone-4 {
+  --dark-tile: var(--tile);
   --tile: #c67748;
   --drawing: #fff4dc;
 }
@@ -779,7 +780,11 @@ main:has(.showcase) {
   );
   background: light-dark(
     var(--tile),
-    color-mix(in oklab, var(--drawing) 43%, #211e1b)
+    color-mix(
+      in oklab,
+      var(--dark-tile, var(--drawing)) 43%,
+      oklch(0.185 0.005 65)
+    )
   );
 }
 .tile {
