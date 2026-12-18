@@ -26,7 +26,11 @@ function finish(request = loading) {
 function start(event, path, signal) {
   finish();
   if (path === undefined) return;
-  const preview = api.previewFor?.(path, event.to);
+  const preview = api.previewFor?.(
+    path,
+    event.to,
+    event.navigationType === "traverse",
+  );
   const indicator = document.createElement("div");
   indicator.className = preview ? "preview-loader" : "route-loader";
   indicator.setAttribute("role", "status");

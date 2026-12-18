@@ -43,7 +43,9 @@ export async function checkLoading(browser, base) {
       await p.addInitScript(
         () => delete Document.prototype.startViewTransition,
       );
-    await p.goto(gallery + "prism/?icon=rocket#icon-rocket");
+    await p.goto(
+      gallery + "prism/?icon=rocket" + (prefix ? "" : "#icon-rocket"),
+    );
     await style("solid").waitFor();
     await p.evaluate(() => {
       const dialog = document.querySelector("#gallery-detail");

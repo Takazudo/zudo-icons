@@ -40,14 +40,21 @@ function initGallery({
     };
   });
   let selected;
-  window.r04.previewFor = (path, target) => {
+  window.r04.previewFor = (path, target, traverse) => {
+    // A direct ?icon= link can open the detail without a fragment. Only
+    // retain it on traversal if the destination entry also had a modal.
+    const subject = target.hash
+      ? target.hash.slice(1)
+      : traverse && history.state?.galleryOpen
+        ? "icon-" + target.searchParams.get("icon")
+        : null;
     const prefix = html.lang === "ja" ? "ja/" : "";
     if (
       !dialog.open ||
       !narrow.matches ||
       !selected ||
       !path.startsWith(prefix + "browse/") ||
-      target.hash !== "#icon-" + selected.id ||
+      subject !== "icon-" + selected.id ||
       target.searchParams.has("compare") ||
       document.querySelector("#quick[open]")
     )
