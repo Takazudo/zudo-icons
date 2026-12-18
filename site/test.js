@@ -401,6 +401,9 @@ try {
         query,
       );
       await p.keyboard.press("Escape");
+      // Escape closes the native dialog before its close event is delivered.
+      // Finish the focus handoff before starting another keyboard action.
+      await p.locator('#locale[aria-expanded="false"]:focus').waitFor();
       const row = list.getByRole("link", { name, exact: true });
       await row.press("Enter");
       await checkCurrent(list, name, "true");
@@ -838,6 +841,9 @@ try {
       await p.keyboard.press("Escape");
       await p.locator("#quick").waitFor({ state: "hidden" });
       await p.locator("#gallery-detail[open]:focus-within").waitFor();
+      await p.waitForFunction(
+        () => !new URL(location.href).searchParams.has("compare"),
+      );
       await p.keyboard.press("Escape");
       await p.locator("#row-brush:focus").waitFor();
       assert.equal(await p.locator("dialog[open]").count(), 0);
