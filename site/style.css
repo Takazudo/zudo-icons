@@ -2528,11 +2528,19 @@ textarea::placeholder {
 }
 /* Only live incoming text paints. Never blend two readable pages. */
 @keyframes route-arrive {
-  from { opacity: 0.92; }
+  /* Keep a visible first frame without an outgoing page beneath it. */
+  from {
+    opacity: 0.2;
+    transform: translateY(-0.75rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 @media (prefers-reduced-motion: no-preference) {
   .route-arrive {
-    animation: route-arrive 140ms ease-out;
+    animation: route-arrive 300ms ease-out;
   }
 }
 

@@ -107,7 +107,29 @@ export async function checkPaint(browser, base) {
       ['a[href$="/guide/using-icons/"]:visible', "guide/using-icons/"],
     ]) {
       await p.evaluate(() => (window.frame = null));
+      // Exercise a slow sidebar request after a fast header navigation.
+      const slow = path === "guide/using-icons/";
+      let release;
+      if (slow) {
+        const held = new Promise((resolve) => (release = resolve));
+        await p.route(
+          base + path,
+          async (route) => {
+            await held;
+            await route.fallback();
+          },
+          { times: 1 },
+        );
+      }
       await p.locator(selector).first().press("Enter");
+      if (slow) {
+        await p.waitForFunction(
+          () =>
+            getComputedStyle(document.querySelector(".route-loader"))
+              .opacity === "1",
+        );
+        release();
+      }
       await p.waitForURL(base + path);
       await p.waitForFunction(() => window.frame);
       assert.equal(await p.evaluate(() => paints.at(-1)), "AbortError", path);
@@ -127,14 +149,23 @@ export async function checkPaint(browser, base) {
         window.frame = { animation };
       });
       const frames = [];
-      for (const t of [0, 16.67, 33.33, 50, 66.67]) {
+      const times = [0, 16.67, 33.33, 50, 66.67, 150, 250, 300];
+      const positions = [];
+      for (const t of times) {
         for (const page of [p, reference]) {
-          const opacity = await page.evaluate(async (time) => {
+          const sample = await page.evaluate(async (time) => {
             frame.animation.currentTime = time;
             await new Promise(requestAnimationFrame);
-            return +getComputedStyle(frame.animation.effect.target).opacity;
+            return {
+              y: document.querySelector("main h1").getBoundingClientRect().y,
+              overlay: getComputedStyle(document.querySelector(".route-loader"))
+                .opacity,
+              opacity: +getComputedStyle(frame.animation.effect.target).opacity,
+            };
           }, t);
-          assert(opacity >= 0.9 && opacity <= 1);
+          assert.equal(sample.overlay, "0");
+          assert(sample.opacity >= 0.15 && sample.opacity <= 1);
+          if (page === p) positions.push(sample.y);
           frames.push(
             (await page.locator("main h1").first().screenshot()).toString(
               "base64",
@@ -143,7 +174,7 @@ export async function checkPaint(browser, base) {
         }
       }
       await p.evaluate(() => frame.animation.finish());
-      const ghostPixels = await p.evaluate(async (frames) => {
+      const { ghostPixels, peaks } = await p.evaluate(async (frames) => {
         const samples = [];
         for (const png of frames) {
           const bitmap = await createImageBitmap(
@@ -154,19 +185,46 @@ export async function checkPaint(browser, base) {
           ctx.drawImage(bitmap, 0, 0);
           samples.push(ctx.getImageData(0, 0, width, height).data);
         }
-        return samples
+        const peaks = [];
+        const ghostPixels = samples
           .filter((_, i) => i % 2 === 0)
           .map((frame, index) => {
             const final = samples[index * 2 + 1];
             if (frame.length !== final.length)
               throw Error("Heading dimensions changed");
-            let count = 0;
-            for (let i = 0; i < final.length; i += 4)
+            let count = 0,
+              peak = 0;
+            for (let i = 0; i < final.length; i += 4) {
               if (final[i] < 65 && frame[i] > 125) count++;
+              peak = Math.max(peak, frame[i]);
+            }
+            peaks.push(peak);
             return count;
           });
+        return { ghostPixels, peaks };
       }, frames);
-      assert.deepEqual(ghostPixels, [0, 0, 0, 0, 0], path);
+      assert.deepEqual(
+        ghostPixels,
+        times.map(() => 0),
+        path,
+      );
+      // A barely visible 92–100% fade passes the overlap check. Require
+      // actual sRGB text contrast growth and zudo-doc's 12px ease-out.
+      assert(
+        peaks[0] > 40 &&
+          peaks[4] > peaks[0] + 35 &&
+          peaks[5] > peaks[4] + 25 &&
+          peaks[7] > peaks[0] + 120,
+        path + " " + peaks,
+      );
+      assert(
+        Math.abs(positions[7] - positions[0] - 12) < 0.5,
+        path + " " + positions,
+      );
+      assert(
+        positions[5] - positions[0] > 7 && positions[5] - positions[0] < 9,
+      );
+      assert(positions[6] < positions[7]);
       if (path === "guide/appearance/") {
         assert.equal(await p.locator("#theme").count(), 1);
         assert(
