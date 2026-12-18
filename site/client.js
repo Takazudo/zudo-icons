@@ -1,3 +1,4 @@
+import { icon, dom } from "../tools/consumer/render.js";
 import {
   init,
   navigate,
@@ -22,12 +23,13 @@ function setup(focus = false, restore = false) {
   $("#main").classList.add("enhanced");
   const main = $("main"),
     search = $("[type=search]"),
-    select = $("#tools select"),
+    select = $("#family-filter"),
+    categoryFilter = $("#category"),
     mono = $("#mono"),
     count = $("#count"),
     error = $("#error"),
     clear = $("#clear");
-  const items = [...main.querySelectorAll("li")],
+  const items = [...main.querySelectorAll("li[data-terms]")],
     articles = [...main.querySelectorAll("article")];
   const locale = $("#locale"),
     other = locale.href.split(/[?#]/)[0];
@@ -36,12 +38,17 @@ function setup(focus = false, restore = false) {
   if (url.searchParams.get("mono") === "1") mono.checked = true;
   else $("[name=mode]").checked = true;
   select.value = main.dataset.family;
+  categoryFilter.value = url.searchParams.get("category") || "";
   const entries = items.map((item) => {
     const [id, labels, aliases, category] = JSON.parse(item.dataset.terms);
+    const categoryName =
+      [...categoryFilter.options].find((o) => o.value === category)?.dataset
+        .ja || "";
     const terms = [id, ...labels, ...aliases].map(normalize);
     return {
       id,
       item,
+      category,
       rank: (q) =>
         !q
           ? 0
@@ -55,7 +62,7 @@ function setup(focus = false, restore = false) {
                   ? 4
                   : terms.some((t) => t.includes(q))
                     ? 5
-                    : category.includes(q)
+                    : [category, categoryName].some((term) => term.includes(q))
                       ? 6
                       : 7,
     };
@@ -68,18 +75,27 @@ function setup(focus = false, restore = false) {
       current = new URL(location.href);
     let selected = entries.find((e) => e.id === id),
       reset = false;
-    if (selected && selected.rank(q) === 7) {
+    if (
+      selected &&
+      (selected.rank(q) === 7 ||
+        (categoryFilter.value && selected.category !== categoryFilter.value))
+    ) {
       if (edit) {
         selected = null;
         current.hash = "";
       } else {
         search.value = "";
+        categoryFilter.value = "";
         reset = true;
       }
     }
     const query = normalize(search.value);
     const results = entries
-      .filter((e) => e.rank(query) < 7)
+      .filter(
+        (e) =>
+          e.rank(query) < 7 &&
+          (!categoryFilter.value || categoryFilter.value === e.category),
+      )
       .sort(
         (a, b) =>
           a.rank(query) - b.rank(query) ||
@@ -93,16 +109,20 @@ function setup(focus = false, restore = false) {
     }
     // Moving a focused row even to its existing position can reset scroll.
     const list = $("ul");
-    const visible = [...list.children].filter((item) => !item.hidden);
+    const visible = [...list.children].filter(
+      (item) => item.hasAttribute("data-terms") && !item.hidden,
+    );
     if (results.some((e, i) => visible[i] !== e.item))
       for (const e of results) list.append(e.item);
     articles.forEach(
       (a) => (a.hidden = a.querySelector("h2").id !== "icon-" + selected?.id),
     );
-    clear.hidden = !search.value;
+    placeInspector(selected, results);
+    clear.hidden = !search.value && !categoryFilter.value;
     main.classList.toggle("mono", mono.checked);
     for (const [key, value] of [
       ["q", search.value],
+      ["category", categoryFilter.value],
       ["mono", mono.checked ? "1" : ""],
     ])
       if (value) current.searchParams.set(key, value);
@@ -135,10 +155,40 @@ function setup(focus = false, restore = false) {
     if (edit) timer = setTimeout(announce, 200);
     else announce();
   }
+  const rail = $("#details"),
+    layout = $(".layout"),
+    grid = layout.querySelector("ul");
+  const inline =
+    main.querySelector(".inline-detail") || document.createElement("li");
+  inline.className = "inline-detail";
+  inline.setAttribute("role", "presentation");
+  let position;
+  function placeInspector(selected, results) {
+    position = () => {
+      if (!selected || !matchMedia("(max-width:920px)").matches) {
+        if (rail.parentNode !== layout) layout.append(rail);
+        inline.remove();
+        return;
+      }
+      const columns =
+        getComputedStyle(grid).gridTemplateColumns.split(" ").length;
+      const index = results.indexOf(selected);
+      const end =
+        Math.min(results.length, Math.ceil((index + 1) / columns) * columns) -
+        1;
+      if (end < 0) return;
+      const last = results[end].item;
+      if (last.nextElementSibling !== inline) last.after(inline);
+      if (rail.parentNode !== inline) inline.append(rail);
+    };
+    position();
+  }
   let composing = false;
   bindings?.abort();
   bindings = new AbortController();
   const { signal } = bindings;
+  window.addEventListener("resize", () => position?.(), { signal });
+  categoryFilter.onchange = () => update(true);
   search.addEventListener("compositionstart", () => (composing = true), {
     signal,
   });
@@ -154,6 +204,7 @@ function setup(focus = false, restore = false) {
     if (!composing && !e.isComposing) update(true);
   };
   clear.onclick = () => {
+    categoryFilter.value = "";
     search.value = "";
     update(true);
     search.focus();
@@ -192,6 +243,8 @@ function setup(focus = false, restore = false) {
   update();
   $("#plain").hidden = true;
   $("#tools").hidden = false;
+  $("#privacy").hidden = false;
+  measureShell();
 
   if (focus) {
     const origin = history.state?.origin;
@@ -218,21 +271,26 @@ document.addEventListener("zfb:after-swap", () => {
 const observer = new ResizeObserver((entries) => {
   for (const { target } of entries)
     html.style.setProperty(
-      target.matches("header") ? "--bar" : "--footer",
+      target.matches("header")
+        ? "--bar"
+        : target.id === "tools"
+          ? "--tools-height"
+          : "--footer",
       target.getBoundingClientRect().height + "px",
     );
 });
 function measureShell() {
   observer.disconnect();
+  if ($("#tools")) observer.observe($("#tools"));
   observer.observe($("header"));
   observer.observe($("footer"));
 }
 measureShell();
 
-async function verifiedPage(to, signal) {
+async function verifiedBytes(to, expected, signal) {
   const url = new URL(to);
   url.hash = url.search = "";
-  const expected = routes.get(url.href);
+
   if (!expected) throw Error("Unknown route");
   const response = await fetch(url, { signal, redirect: "error" });
   if (!response.ok || response.url !== url.href)
@@ -246,14 +304,19 @@ async function verifiedPage(to, signal) {
   )
     throw Error("Stale page");
   signal.throwIfAborted();
+  return new TextDecoder().decode(bytes);
+}
+async function verifiedPage(to, signal) {
+  const url = new URL(to);
+  url.hash = url.search = "";
   return new DOMParser().parseFromString(
-    new TextDecoder().decode(bytes),
+    await verifiedBytes(url, routes.get(url.href), signal),
     "text/html",
   );
 }
 
 function reportFailure(to, source) {
-  const select = $("#tools select");
+  const select = $("#family-filter");
   if (select) select.value = $("main").dataset.family;
   const error = $("#error") || $("#route-error");
   const retry = document.createElement("button");
@@ -280,7 +343,7 @@ document.addEventListener("zfb:before-preparation", (event) => {
   event.loader = async () => {
     const main = $("main");
     main.setAttribute("aria-busy", "true");
-    const select = $("#tools select");
+    const select = $("#family-filter");
     if (select && event.sourceElement === select)
       $("#error").textContent =
         T("Loading ", "読み込み中 ") + select.selectedOptions[0].textContent;
@@ -323,7 +386,7 @@ document.addEventListener("zfb:before-swap", (event) => {
         () => {
           scrollTo(0, y);
           if (choice) {
-            const select = $("#tools select");
+            const select = $("#family-filter");
             select.focus({ preventScroll: true });
             select.scrollIntoView({ block: "nearest" });
           }
@@ -358,6 +421,7 @@ document.addEventListener("zfb:before-swap", (event) => {
     $("footer").replaceWith(next("footer"));
     $("main").replaceWith(next("main"));
     enableCopy();
+    setupShowcase();
     measureShell();
     renderedPath = location.pathname;
     const restore = event.navigationType === "traverse";
@@ -393,8 +457,139 @@ document.addEventListener("click", async (e) => {
 });
 init();
 enableCopy();
+setupShowcase();
 if ($("#tools")) setup(true);
 addEventListener("popstate", () => {
   if (!settling && location.pathname === renderedPath && $("#tools"))
     setup(true, true);
 });
+
+function setupShowcase() {
+  const home = $(".showcase");
+  if (!home) return;
+  const subject = $("#subject"),
+    dialog = $("#quick"),
+    style = dialog.querySelector("select");
+  const options = new Map(
+    [...subject.options].map((o) => [o.value, o.textContent]),
+  );
+  let request, active, opener;
+  const status = $("#comparison-status");
+  async function drawings(id) {
+    request?.abort();
+    request = new AbortController();
+    if (!Object.hasOwn(comparisons, id)) throw Error("Unknown subject");
+    return JSON.parse(
+      await verifiedBytes(
+        new URL("compare/" + id + ".json", mount),
+        comparisons[id],
+        request.signal,
+      ),
+    );
+  }
+  function drawing(asset, family, size) {
+    const svg = icon(
+      dom,
+      asset.drawings[family],
+      family === "prism"
+        ? "var(--p" + asset.prismSlot + ",currentColor)"
+        : "var(--spot,currentColor)",
+    );
+    svg.setAttribute("width", size);
+    svg.setAttribute("height", size);
+    return svg;
+  }
+  function present(id, family, svg) {
+    style.value = family;
+    $("#preview-name").textContent = options.get(id);
+    dialog.querySelector("code").textContent = id;
+    dialog.querySelector(".primary").href = "browse/" + family + "/#icon-" + id;
+    dialog.querySelector(".sample").replaceChildren(sizeCopy(svg, 112));
+    dialog.querySelector(".sizes").replaceChildren(
+      ...[14, 16, 18, 24, 32].map((n) => {
+        const label = document.createElement("span");
+        label.append(sizeCopy(svg, n), String(n));
+        return label;
+      }),
+    );
+    dialog.querySelector("[role=status]").textContent = "";
+  }
+  function sizeCopy(svg, n) {
+    const copy = svg.cloneNode(true);
+    copy.setAttribute("width", n);
+    copy.setAttribute("height", n);
+    return copy;
+  }
+  home.addEventListener(
+    "click",
+    (e) => {
+      const a = e.target.closest("a[data-preview]");
+      if (!a || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+      e.preventDefault();
+      opener = a;
+      active = a.dataset.preview;
+      present(active, a.dataset.style, a.querySelector("svg"));
+      dialog.showModal();
+    },
+    true,
+  );
+  dialog.onclose = () => {
+    request?.abort();
+    opener?.focus({ preventScroll: true });
+  };
+  style.onchange = async () => {
+    const selected = style.value;
+    try {
+      const asset = await drawings(active);
+      present(active, selected, drawing(asset, selected, 112));
+    } catch (error) {
+      if (error.name !== "AbortError") {
+        style.value = dialog
+          .querySelector(".primary")
+          .getAttribute("href")
+          .split("/")[1];
+        dialog.querySelector("[role=status]").textContent = T(
+          "Could not load this style. Try again.",
+          "読み込めませんでした。もう一度お試しください。",
+        );
+      }
+    }
+  };
+  subject.onchange = async () => {
+    const id = subject.value;
+    try {
+      const asset = await drawings(id);
+      for (const a of home.querySelectorAll(".comparison a")) {
+        const f = a.dataset.style;
+        a.querySelector("svg").replaceWith(drawing(asset, f, 48));
+        a.dataset.preview = id;
+        a.href = "browse/" + f + "/#icon-" + id;
+        a.setAttribute("aria-label", options.get(id) + " · " + a.textContent);
+      }
+      status.textContent = "";
+    } catch (error) {
+      if (error.name !== "AbortError") {
+        subject.value = home.querySelector(".comparison a").dataset.preview;
+        status.textContent = T(
+          "Could not load this subject. Try again.",
+          "読み込めませんでした。もう一度お試しください。",
+        );
+      }
+    }
+  };
+  $("#subject-label").hidden = false;
+  const shuffle = $("#shuffle");
+  shuffle.hidden = false;
+  shuffle.onclick = () => {
+    const tiles = [...home.querySelectorAll(".tile")];
+    const shift = 1 + Math.floor(Math.random() * (tiles.length - 1));
+    const snapshot = tiles.map((a) => a.cloneNode(true));
+    tiles.forEach((a, i) => {
+      const source = snapshot[(i + shift) % tiles.length];
+      for (const attr of ["data-preview", "data-style", "href", "aria-label"])
+        a.setAttribute(attr, source.getAttribute(attr));
+      for (const svg of a.querySelectorAll("svg"))
+        svg.replaceWith(source.querySelector("svg").cloneNode(true));
+    });
+  };
+}

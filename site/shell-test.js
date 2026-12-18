@@ -95,11 +95,14 @@ export async function checkShell(browser, base) {
         await page.keyboard.press("Escape");
         assert(await page.locator(".menu summary:focus").count());
       }
-      if (width < 1024) {
-        assert((await box("#details")).y > (await box("ul")).height);
+      if (width <= 920) {
+        assert(await page.locator("ul .inline-detail #details").count());
+        assert(
+          (await box("#details")).y >= (await box("#row-accessibility")).y,
+        );
         continue;
       }
-      assert.equal((await box("#tools")).y, (await box("#details")).y);
+      assert((await box("#tools")).y <= (await box("#details")).y);
       for (const y of [1050, 3000, 100000, 1050]) {
         await page.evaluate((y) => scrollTo(0, y), y);
         const header = await box("header"),
@@ -113,7 +116,6 @@ export async function checkShell(browser, base) {
         assert((await box("#icon-accessibility")).y > header.height);
       }
       if (width === 1024) {
-        await page.locator("article:visible summary").last().click();
         const last = page.locator("article:visible a").last();
         await last.focus();
         assert((await box("article:visible a:focus")).y < height);
@@ -180,7 +182,7 @@ export async function checkShell(browser, base) {
           .locator("header nav a")
           .first()
           .evaluate((a) => a.href),
-        base,
+        base + "#styles",
       );
       assert.equal(
         await p

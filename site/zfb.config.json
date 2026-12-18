@@ -5,13 +5,13 @@
     "reset": "none",
     "tokens": {
       "colors": {
-        "canvas": "#f2f3f2",
+        "canvas": "oklch(.965 .004 65)",
         "paper": "#ffffff",
-        "ink": "#232b31",
-        "secondary": "#4c565e",
+        "ink": "#3d352e",
+        "secondary": "#605952",
         "edge": "#69747b",
-        "line": "#d3d9d9",
-        "accent": "#884019",
+        "line": "#dad5ce",
+        "accent": "oklch(.470 .120 56)",
         "selected": "#f6e9dd",
         "focus": "#1359ad"
       },

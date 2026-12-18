@@ -102,24 +102,37 @@ export default function Page(data) {
             </a>
             <header class="bg-paper gap-cluster">
               <strong class="text-lead">
-                <svg
-                  aria-hidden="true"
-                  focusable="false"
-                  viewBox="0 0 100 100"
-                  width="32"
-                  height="32"
-                  fill="currentColor"
-                >
-                  <use href={base + "brand.svg#mark"} />
-                </svg>
-                Zudo Icons
+                <a href={base + prefix} class="brand-home">
+                  <svg
+                    aria-hidden="true"
+                    focusable="false"
+                    viewBox="0 0 100 100"
+                    width="32"
+                    height="32"
+                    fill="currentColor"
+                  >
+                    <use href={base + "brand.svg#mark"} />
+                  </svg>
+                  Zudo Icons
+                </a>
               </strong>
-              <nav>{links.slice(0, 4)}</nav>
+              <nav>
+                <a href={base + prefix + "#styles"}>
+                  {t("Styles", "スタイル")}
+                </a>
+                {links.slice(1, 4)}
+              </nav>
               <details class="menu">
                 <summary aria-label={t("Menu", "メニュー")}>
                   <span aria-hidden="true">☰</span>
                 </summary>
-                <div class="panel">{links.slice(0, 4)}</div>
+                <div class="panel">
+                  <a href={base + prefix + "#styles"}>
+                    {t("Styles", "スタイル")}
+                  </a>
+                  {links.slice(1, 4)}
+                  <a href="https://github.com/Takazudo/zudo-icons">GitHub</a>
+                </div>
               </details>
               <a
                 id="locale"
@@ -141,6 +154,12 @@ export default function Page(data) {
                   <path d="M2 5h13M8 2v3m4 0c-1 5-5 9-10 11m3-8c1 3 3 5 6 7m1 6 5-13 5 13m-8-4h6" />
                 </svg>
                 {ja ? "EN" : "JP"}
+              </a>
+              <a
+                class="repository"
+                href="https://github.com/Takazudo/zudo-icons"
+              >
+                GitHub
               </a>
               <div class="appearance" hidden>
                 <button
@@ -167,7 +186,20 @@ export default function Page(data) {
               <div id="route-error" role="alert"></div>
               <Content {...data} t={t} locale={locale} title={title} />
             </main>
-            <footer class="bg-paper">{links.slice(4)}</footer>
+            <footer class="bg-paper">
+              <strong>Zudo Icons</strong>
+              {links.slice(2)}
+              <a href={base + prefix + "guide/creating-icons/"}>
+                {t("Creating icons", "アイコンの作り方")}
+              </a>
+              <a href="https://x.com/Takazudo">@Takazudo</a>
+              <small>
+                {t(
+                  "AI agents generated Zudo Icons and its icon collection under project direction.",
+                  "Zudo Icons とそのアイコンコレクションは、プロジェクトの方針に沿って AI エージェントが生成しました。",
+                )}
+              </small>
+            </footer>
           </>
         )}
       </body>
@@ -266,7 +298,29 @@ function Authoring({ recipes, families, lang, title, t }) {
   );
 }
 
+const categoryLabels = {
+  actions: "操作",
+  collaboration: "コラボレーション",
+  design: "デザイン",
+  directions: "方向",
+  engineering: "開発",
+  everyday: "暮らし",
+  graphics: "グラフィック",
+  infrastructure: "インフラ",
+  learning: "学習",
+  media: "メディア",
+  navigation: "ナビゲーション",
+  onboarding: "導入",
+  planning: "計画",
+  publishing: "出版",
+  workspace: "ワークスペース",
+  writing: "執筆",
+};
 function Content({
+  homeArt,
+  tiles,
+  features,
+  subjects,
   recipes,
   prepare,
   install,
@@ -309,51 +363,11 @@ function Content({
       {t("Archive · Unassigned", "アーカイブ · 未割り当て")}
     </div>
   );
-  const demo = (leaf, label, slot = 0) => (
-    <>
-      {[18, 14].map((n) => (
-        <div class="row">
-          <span>{draw(leaf, n, slot)}</span>
-          {label}
-          <small>{n} px</small>
-        </div>
-      ))}
-      {missing}
-    </>
-  );
   if (!path)
     return (
-      <>
-        <div class="hero">
-          <section>
-            <code>@takazudo/zudo-icons</code>
-            <h1>
-              {t("One ID.", "ひとつの ID。")}
-              <br />
-              {t("Ten families.", "10 のスタイル。")}
-            </h1>
-            <p>
-              {t(
-                "Choose a subject once. Change its style without changing its meaning.",
-                "アイコンの意味はそのままに、見た目だけを切り替えられます。",
-              )}
-            </p>
-            <a class="primary" href="browse/rounded/">
-              {t("Browse icons", "一覧を見る")}
-            </a>{" "}
-            <a href="guide/">{t("Get started", "使い方")}</a>
-          </section>
-          <article class="p-panel">
-            Rounded · rocket<div class="sample">{draw(rocket, 144)}</div>
-            {demo(rocket, launch)}
-          </article>
-        </div>
-        <h2>{t("Using Zudo Icons", "Zudo Icons の使い方")}</h2>
-        {authorship}
-        <a href="guide/appearance/">
-          {t("Appearance and accessibility", "配色とアクセシビリティ")}
-        </a>
-      </>
+      <Showcase
+        {...{ homeArt, tiles, features, subjects, families, lang, t }}
+      />
     );
   if (variant) {
     const up = variant === "rounded" ? "./" : "../";
@@ -510,65 +524,75 @@ function Content({
     ));
   return (
     <>
-      <h1>{t("Browse icons", "アイコン一覧")}</h1>
-      <p>
+      <div class="catalog-heading">
+        <h1>{t("Browse icons", "アイコン一覧")}</h1>
+        {createLink}
+      </div>
+      <div id="plain">
         {t(
-          "Switch families and keep the same subject IDs.",
-          "スタイルを切り替えても、アイコンの ID は変わりません。",
+          "Use browser Find for names or IDs.",
+          "ブラウザー内検索で名前や ID を探せます。",
         )}
-      </p>
-      {createLink}
+        <h2>{families[family]}</h2>
+        {familyLinks()}
+      </div>
+      <div id="tools" hidden>
+        <label>
+          <span class="filter-label">{t("Search", "検索")}</span>
+          <input
+            type="search"
+            aria-describedby="search-privacy"
+            placeholder={t("Name, ID or keyword", "名前、ID、キーワード")}
+          />
+        </label>
+        <label>
+          <span class="filter-label">{t("Family", "スタイル")}</span>
+          <select id="family-filter">
+            {keys.map((k) => (
+              <option value={k} selected={k === family}>
+                {families[k]}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label>
+          <span class="filter-label">{t("Category", "カテゴリー")}</span>
+          <select id="category">
+            <option value="">{t("All categories", "すべて")}</option>
+            {[...new Set(rows.map((row) => row.terms[3]))].sort().map((key) => (
+              <option value={key} data-ja={categoryLabels[key]}>
+                {t(key, categoryLabels[key])}
+              </option>
+            ))}
+          </select>
+        </label>
+        <fieldset>
+          <legend>{t("Appearance", "配色")}</legend>
+          <label>
+            <input name="mode" type="radio" checked />
+            {t("Color", "カラー")}
+          </label>
+          <label>
+            <input name="mode" type="radio" id="mono" />
+            {t("Mono", "単色")}
+          </label>
+        </fieldset>
+      </div>
+      <details id="privacy" hidden>
+        <summary>{t("Search privacy", "検索とプライバシー")}</summary>
+        <small id="search-privacy">
+          {t(
+            "Filtering sends no requests. Search terms appear in the URL and may reach this site’s server logs when you navigate.",
+            "絞り込み自体は通信しません。検索語はURLに表示され、サイト内の移動時にサーバーのログに残ることがあります。",
+          )}
+        </small>
+      </details>
       <div class="layout">
         <section>
-          <div id="plain">
-            {t(
-              "Use browser Find for names or IDs.",
-              "ブラウザー内検索で名前や ID を探せます。",
-            )}
-            <h2>{families[family]}</h2>
-            {familyLinks()}
-          </div>
-          <div id="tools" hidden>
-            <label>
-              {t("Search", "検索")}
-              <input
-                type="search"
-                aria-describedby="search-privacy"
-                placeholder={t("Name, ID or keyword", "名前、ID、キーワード")}
-              />
-            </label>
-            <label>
-              {t("Family", "スタイル")}
-              <select>
-                {keys.map((k) => (
-                  <option value={k} selected={k === family}>
-                    {families[k]}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <fieldset>
-              <legend>{t("Appearance", "配色")}</legend>
-              <label>
-                <input name="mode" type="radio" checked />
-                {t("Color", "カラー")}
-              </label>
-              <label>
-                <input name="mode" type="radio" id="mono" />
-                {t("Mono", "単色")}
-              </label>
-            </fieldset>
-            <small id="search-privacy">
-              {t(
-                "Filtering sends no requests. Search terms appear in the URL and may reach this site’s server logs when you navigate.",
-                "絞り込み自体は通信しません。検索語はURLに表示され、サイト内の移動時にサーバーのログに残ることがあります。",
-              )}
-            </small>
-          </div>
           <p role="status" id="count" tabindex="-1"></p>
           <div id="error" role="alert"></div>
           <button hidden id="clear">
-            {t("Clear search", "検索をクリア")}
+            {t("Clear filters", "絞り込みを解除")}
           </button>
           <ul
             role="list"
@@ -587,61 +611,192 @@ function Content({
           </ul>
         </section>
         <section id="details">
-          {rows.map(({ id, leaf, label, aliases, prismSlot, snippet }) => (
-            <article class="p-panel">
-              <h2 id={"icon-" + id} tabindex="-1">
-                {label}
-              </h2>
-              <a href={"#row-" + id}>{t("Back to results", "一覧に戻る")}</a>
-              <div class="sample">{draw(leaf, 96, prismSlot)}</div>
-              <code>{id}</code>
-              <p class="keywords">
-                <strong>{t("Keywords", "キーワード")}</strong>{" "}
-                {aliases.join(" / ")}
-              </p>
-              <div class="sizes">
-                {[14, 16, 18, 24, 32].map((n) => (
-                  <span>
-                    {draw(leaf, n, prismSlot)}
-                    {n}
-                  </span>
-                ))}
-              </div>
-              {demo(leaf, label, prismSlot)}
-              <button hidden data-copy="code">
-                {t("Copy ID", "ID をコピー")}
-              </button>
-              <button hidden data-copy="pre">
-                {t("Copy import", "import をコピー")}
-              </button>
-              <span role="status"></span>
-              <details>
-                <summary>
-                  {t("Code and permanent link", "コードと固定リンク")}
-                </summary>
-                <Code block={snippet} />
-                <a href={"./#icon-" + id}>{t("Permalink", "固定リンク")}</a>
-              </details>
-              <a
-                href={
-                  base +
-                  (lang === "ja" ? "" : "ja/") +
-                  "browse/" +
-                  family +
-                  "/#icon-" +
-                  id
-                }
-              >
-                {locale}
-              </a>
-              <details>
-                <summary>{t("Switch family", "スタイルを変更")}</summary>
-                {familyLinks(id)}
-              </details>
-            </article>
-          ))}
+          {rows.map(
+            ({ id, leaf, label, aliases, terms, prismSlot, snippet }) => (
+              <article class="p-panel">
+                <h2 id={"icon-" + id} tabindex="-1">
+                  {label}
+                </h2>
+                <a href={"#row-" + id}>{t("Back to results", "一覧に戻る")}</a>
+                <div class="sample">{draw(leaf, 96, prismSlot)}</div>
+                <code>{id}</code>
+                <p>{t(terms[3], categoryLabels[terms[3]])}</p>
+                <p class="keywords">
+                  <strong>{t("Keywords", "キーワード")}</strong>{" "}
+                  {aliases.join(" / ")}
+                </p>
+                <div class="sizes">
+                  {[14, 16, 18, 24, 32].map((n) => (
+                    <span>
+                      {draw(leaf, n, prismSlot)}
+                      {n}
+                    </span>
+                  ))}
+                </div>
+
+                <button hidden data-copy="code">
+                  {t("Copy ID", "ID をコピー")}
+                </button>
+                <button hidden data-copy="pre">
+                  {t("Copy import", "import をコピー")}
+                </button>
+                <span role="status"></span>
+                <details>
+                  <summary>
+                    {t("Code and permanent link", "コードと固定リンク")}
+                  </summary>
+                  <Code block={snippet} />
+                  <a href={"./#icon-" + id}>{t("Permalink", "固定リンク")}</a>
+                </details>
+                <a
+                  href={
+                    base +
+                    (lang === "ja" ? "" : "ja/") +
+                    "browse/" +
+                    family +
+                    "/#icon-" +
+                    id
+                  }
+                >
+                  {locale}
+                </a>
+                <details open>
+                  <summary>{t("Switch family", "スタイルを変更")}</summary>
+                  {familyLinks(id)}
+                </details>
+              </article>
+            ),
+          )}
         </section>
       </div>
     </>
+  );
+}
+function Showcase({ homeArt, tiles, features, subjects, families, lang, t }) {
+  const byId = new Map(subjects.map((row) => [row.id, row]));
+  function example(id, family, className = "", repeat = 1, caption = false) {
+    const row = byId.get(id);
+    const art = draw(homeArt[family + "/" + id], 48, row.prismSlot);
+    return (
+      <a
+        class={className}
+        data-preview={id}
+        data-style={family}
+        href={"browse/" + family + "/#icon-" + id}
+        aria-label={row.label + " · " + families[family]}
+      >
+        {repeat === 1 ? (
+          art
+        ) : (
+          <span class="motif">{Array.from({ length: repeat }, () => art)}</span>
+        )}
+        {caption && <span>{families[family]}</span>}
+      </a>
+    );
+  }
+  return (
+    <div class="showcase">
+      <section class="mosaic">
+        {tiles.map(({ id, family, tone, repeat }) =>
+          example(id, family, "tile tone-" + tone, repeat),
+        )}
+        <div class="introduction">
+          <h1>
+            {t("One icon.", "ひとつのID。")}
+            <br />
+            {t("Ten styles.", "10のスタイル。")}
+          </h1>
+          <p>
+            {t(
+              "240 icons, each drawn in ten distinct styles.",
+              "240種類のアイコンを、それぞれ10のスタイルで。",
+            )}
+          </p>
+          <div>
+            <a class="primary" href="browse/rounded/">
+              {t("Browse icons", "一覧を見る")}
+            </a>{" "}
+            <button id="shuffle" hidden>
+              {t("Shuffle", "シャッフル")}
+            </button>
+          </div>
+        </div>
+      </section>
+      <section class="collection">
+        <h2>{t("One ID, ten drawings", "同じIDで見比べる")}</h2>
+        <p>
+          {t(
+            "Choose a subject to see how its shape changes. Its ID stays the same across all ten styles.",
+            "アイコンを選ぶと、同じIDに対応する10通りの絵を見比べられます。",
+          )}
+        </p>
+        <label hidden id="subject-label">
+          {t("Subject", "アイコンの種類")}{" "}
+          <select id="subject">
+            {subjects.map(({ id, label }) => (
+              <option selected={id === "rocket"} value={id}>
+                {label}
+              </option>
+            ))}
+          </select>
+        </label>
+        <div class="comparison">
+          {Object.keys(features).map((family) =>
+            example("rocket", family, "", 1, true),
+          )}
+        </div>
+        <p role="status" id="comparison-status"></p>
+      </section>
+      <section id="styles" class="collection">
+        <h2>{t("Meet the styles", "10のスタイル")}</h2>
+        <p>
+          {t(
+            "Each family covers all 240 icons. Switch families without changing your semantic assignments.",
+            "各スタイルには全240種類のアイコンがあります。IDを保ったままスタイルを切り替えられます。",
+          )}
+        </p>
+        <div class="families">
+          {Object.entries(features).map(([family, feature], i) => (
+            <article>
+              <div class={"examples tone-" + [6, 7, 0, 2, 5, 4, 1, 3, 0, 2][i]}>
+                {feature.examples.map((id) => example(id, family))}
+              </div>
+              <div>
+                <h3>{families[family]}</h3>
+                <p>{feature.description[lang === "ja" ? 1 : 0]}</p>
+                <a href={"browse/" + family + "/"}>
+                  {t("Browse ", "") + families[family] + t("", "の一覧を見る")}
+                </a>
+              </div>
+            </article>
+          ))}
+        </div>
+        <a href="guide/appearance/">
+          {t("Appearance and accessibility", "配色とアクセシビリティ")}
+        </a>
+      </section>
+      <dialog id="quick" aria-labelledby="preview-name">
+        <article>
+          <form method="dialog">
+            <button>{t("Close", "閉じる")}</button>
+          </form>
+          <h2 id="preview-name"></h2>
+          <code></code>
+          <div class="sample"></div>
+          <div class="sizes"></div>
+          <label>
+            {t("Style", "スタイル")}{" "}
+            <select>
+              {Object.keys(features).map((f) => (
+                <option value={f}>{families[f]}</option>
+              ))}
+            </select>
+          </label>
+          <button data-copy="code">{t("Copy ID", "ID をコピー")}</button>
+          <a class="primary">{t("View in Browse", "一覧で見る")}</a>
+          <span role="status"></span>
+        </article>
+      </dialog>
+    </div>
   );
 }
