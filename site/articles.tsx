@@ -864,7 +864,7 @@ function Articles(data) {
           {index}
         </details>
         <div class="crumb">
-          <a href={root + (project ? "" : "guide/")}>
+          <a class="textlink" href={root + (project ? "" : "guide/")}>
             {project ? "zudo-icons" : group}
           </a>
           {glyph("chevron-right", 13)}
