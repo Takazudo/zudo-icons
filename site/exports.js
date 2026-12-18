@@ -112,19 +112,23 @@ function controls(resource, family, id, compact = false) {
   fallback.setAttribute("aria-label", manual);
   const text = (format) => snippet(resource, family, id, format);
   let timer;
-  let manualFormat;
+  let manualFormat,
+    revision = 0;
   function updateFallback() {
     if (!fallback.hidden) fallback.value = text(manualFormat);
   }
   async function write(format) {
+    const current = ++revision;
     const value = text(format);
     clearTimeout(timer);
     fallback.hidden = true;
     try {
       await navigator.clipboard.writeText(value);
+      if (current !== revision) return;
       status.textContent = t("Copied " + format, format + " をコピーしました");
       timer = setTimeout(() => (status.textContent = ""), 2200);
     } catch {
+      if (current !== revision) return;
       status.textContent = manual;
       manualFormat = format;
       fallback.value = value;
@@ -230,6 +234,16 @@ function controls(resource, family, id, compact = false) {
     for (const format of formats)
       select.append(button("", format, () => choose(format)));
     choose("SVG");
+    // A retained detail keeps its open disclosure and selected format.
+    box.updateDrawing = (nextResource, nextFamily) => {
+      revision++;
+      clearTimeout(timer);
+      resource = nextResource;
+      family = nextFamily;
+      status.textContent = "";
+      renderCode();
+      updateFallback();
+    };
     refresh.set(box, () => {
       renderCode();
       updateFallback();

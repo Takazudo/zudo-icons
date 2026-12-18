@@ -10,15 +10,69 @@ let lifetime, swapped, renderedPath;
 for (const link of document.head.querySelectorAll("link:not([rel=canonical])"))
   link.href = link.href;
 
-function mount() {
+// A single request owns the feedback. Superseded loaders must never clear
+// the feedback that belongs to their successor.
+let loading;
+function finish(request = loading) {
+  if (!request || request !== loading) return;
+  clearTimeout(request.timer);
+  request.indicator.remove();
+  request.host?.removeEventListener("close", request.move);
+  request.preview?.article
+    .querySelector(".inspectArt")
+    .removeAttribute("aria-busy");
+  loading = undefined;
+}
+function start(event, path, signal) {
+  finish();
+  if (path === undefined) return;
+  const preview = api.previewFor?.(
+    path,
+    event.to,
+    event.navigationType === "traverse",
+  );
+  const indicator = document.createElement("div");
+  indicator.className = preview ? "preview-loader" : "route-loader";
+  indicator.setAttribute("role", "status");
+  indicator.setAttribute(
+    "aria-label",
+    document.documentElement.lang === "ja" ? "読み込み中" : "Loading",
+  );
+  const request = { preview, indicator };
+  loading = request;
+  if (preview) {
+    preview.article
+      .querySelector(".inspectArt")
+      .setAttribute("aria-busy", "true");
+    preview.article.querySelector(".stamp").append(indicator);
+  } else {
+    request.timer = setTimeout(() => {
+      request.host = document.querySelector("dialog[open]");
+      request.move = () => document.body.append(indicator);
+      request.host?.addEventListener("close", request.move, { once: true });
+      (request.host || document.body).append(indicator);
+    }, 120);
+  }
+  signal.addEventListener("abort", () => finish(request), { once: true });
+  return request;
+}
+document.addEventListener("zfb:navigation-aborted", () => {
+  finish();
+});
+addEventListener("pagehide", () => finish());
+const previews = new WeakMap();
+
+function mount(event, retained, dismissed) {
   renderedPath = location.pathname;
   lifetime = new AbortController();
   api.signal = lifetime.signal;
   api.initShell(api.signal);
   api.initHome(api.signal);
   api.initGallery({
-    toolbar: swapped?.info?.toolbar,
-    traverse: swapped?.navigationType === "traverse",
+    retained,
+    dismissed,
+    toolbar: event?.info?.toolbar,
+    traverse: event?.navigationType === "traverse",
   });
   api.initArticles(api.signal);
   api.restoreComparison();
@@ -39,14 +93,19 @@ document.addEventListener("zfb:before-preparation", (event) => {
     };
     return;
   }
+  const signal = familySignal
+    ? AbortSignal.any([familySignal, event.signal])
+    : event.signal;
+  const request = start(event, api.routePath(event.to), signal);
   event.loader = async () => {
     try {
-      const signal = familySignal
-        ? AbortSignal.any([familySignal, event.signal])
-        : event.signal;
       event.newDocument = await api.verifiedPage(event.to, signal);
       signal.throwIfAborted();
+      if (request?.preview) previews.set(event.newDocument, request.preview);
+      // Remove the scrim before ZFB captures the outgoing frame.
+      else finish(request);
     } catch (error) {
+      finish(request);
       if (familySignal) throw error;
       if (event.signal.aborted) return;
       // Back has already moved the address bar. Assigning the same fragment
@@ -66,9 +125,14 @@ document.addEventListener("zfb:before-preparation", (event) => {
 });
 
 document.addEventListener("zfb:before-swap", (event) => {
+  const preview = previews.get(event.newDocument);
+  if (preview) event.viewTransition.skipTransition();
+  // Escape can land between ZFB's early history write and the swap callback.
+  // Keep that dismissal even if the destination is already committed.
+  const dismissed = preview && !preview.dialog.open;
+  if (dismissed) event.to.hash = "";
   event.swap = () => {
     if (event.newDocument === document) return;
-    lifetime.abort();
     const page = event.newDocument;
     document.documentElement.lang = page.documentElement.lang;
     document.title = page.title;
@@ -77,20 +141,28 @@ document.addEventListener("zfb:before-swap", (event) => {
     document.head.querySelectorAll(metadata).forEach((node) => node.remove());
     document.head.append(...page.head.querySelectorAll(metadata));
     Object.assign(document.body.dataset, page.body.dataset);
+    lifetime.abort();
     document
       .querySelector("header")
       .replaceChildren(...page.querySelector("header").childNodes);
-    for (const selector of ["a.skip", "main", "footer"])
+    const scroll = scrollY;
+    const retained = preview?.dialog.open ? preview.commit(page) : undefined;
+    if (!retained)
+      document.querySelector("main").replaceWith(page.querySelector("main"));
+    for (const selector of ["a.skip", "footer"])
       document
         .querySelector(selector)
         .replaceWith(page.querySelector(selector));
-    swapped = event;
+    swapped = { event, retained, scroll, dismissed };
   };
 });
 document.addEventListener("zfb:after-swap", () => {
   if (!swapped) return;
-  const { info, to } = swapped;
-  mount();
+  const { event, retained, scroll } = swapped;
+  const { info, to } = event;
+  finish();
+  mount(event, retained, swapped.dismissed);
+  if (retained) scrollTo(0, scroll);
   swapped = undefined;
   if (info?.toolbar) scrollTo(0, info.scrollY);
   if (document.activeElement === document.body) {
