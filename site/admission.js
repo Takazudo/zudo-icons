@@ -15,7 +15,8 @@ const families =
     " ",
   );
 
-export const origin = "https://zudo-icons.zudolab.dev";
+import { imagePath, imageDigest, origin } from "./social.js";
+export { origin };
 export const folder = "evidence/i07";
 export const hash = (bytes) => createHash("sha256").update(bytes).digest("hex");
 const pages = [
@@ -34,6 +35,7 @@ const pages = [
 ];
 const names = [
   ...subjects.map(({ id }) => "compare/" + id + ".json"),
+  imagePath,
   "brand.svg",
   "fonts/jost/jost-variable.woff2",
   "fonts/jost/OFL.txt",
@@ -48,7 +50,7 @@ const names = [
     ...pages.map((path) => prefix + path + "index.html"),
   ]),
 ].sort();
-assert.equal(new Set(names).size, 293);
+assert.equal(new Set(names).size, 294);
 
 export function inventory(root, packaged = false) {
   const wanted = packaged ? ["_headers", ...names].sort() : names;
@@ -75,6 +77,7 @@ export function inventory(root, packaged = false) {
   return Object.fromEntries(
     files.map((name) => {
       const bytes = readFileSync(root + "/" + name);
+      if (name === imagePath) assert.equal(hash(bytes), imageDigest);
       assert(bytes.length && bytes.length <= 25 * 1024 * 1024, name);
       return [name, { bytes: bytes.length, sha256: hash(bytes) }];
     }),
@@ -105,7 +108,8 @@ function prepare() {
         // Static Assets may serve this document at any depth or without a slash.
         assert(
           html.includes('name="robots" content="noindex"') &&
-            !html.includes('rel="canonical"'),
+            !html.includes('rel="canonical"') &&
+            !/property="og:|name="twitter:/.test(html),
         );
         const recovery = html
           .replaceAll(ja ? "../../../" : "../../", "/")
@@ -117,6 +121,15 @@ function prepare() {
         data = Buffer.from(recovery);
       } else {
         const canonical = origin + "/" + name.slice(0, -"index.html".length);
+        for (const tag of ['property="og:image"', 'name="twitter:image"'])
+          assert(
+            html.includes(tag + ' content="' + origin + "/" + imagePath + '"'),
+            name,
+          );
+        assert(
+          html.includes('property="og:url" content="' + canonical + '"'),
+          name,
+        );
         assert.equal(html.split('rel="canonical"').length, 2, name);
         assert(html.includes('rel="canonical" href="' + canonical + '"'), name);
       }

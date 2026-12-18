@@ -45,6 +45,11 @@ for (const other of [
   await assert.rejects(readback(other, receipt), /canonical gallery origin/);
 }
 const asset = (name) => readFileSync(folder + "/assets/" + name);
+const card = "og/fb7c0fb912208d22ecf1.jpg";
+assert.deepEqual(receipt.files[card], {
+  bytes: 39746,
+  sha256: "fb7c0fb912208d22ecf102153e6e34cb0fb0f2d5e39cf70259f6ab5df5967dbb",
+});
 const provenance = JSON.parse(asset("fonts/jost/PROVENANCE.json"));
 assert.equal(provenance.license, "OFL-1.1");
 assert.equal(provenance.licenseFile, "OFL.txt");
@@ -70,6 +75,7 @@ const types = {
   ".css": "text/css",
   ".svg": "image/svg+xml",
   ".json": "application/json",
+  ".jpg": "image/jpeg",
   ".woff2": "font/woff2",
   ".txt": "text/plain",
   ".js": "text/javascript",
@@ -113,6 +119,9 @@ try {
   wrongFontType = true;
   await assert.rejects(readback(base, receipt), /jost-variable\.woff2/);
   wrongFontType = false;
+  types[".jpg"] = "application/octet-stream";
+  await assert.rejects(readback(base, receipt), /fb7c0fb912208d22ecf1/);
+  types[".jpg"] = "image/jpeg";
   const policy = "public, max-age=0, must-revalidate, no-transform";
   for (cacheOverride of [
     "public, max-age=31536000, must-revalidate",

@@ -34,3 +34,7 @@ Both `/guide/creating-icons/` and `/ja/guide/creating-icons/` use [the bilingual
 Code examples use the pinned ZFB Markdown highlighter in the Node build only. Use bash, javascript or css and pass the result to the Code component. Diagnostics fall back to escaped text. The browser receives ordinary HTML with token classes and the same external stylesheets. Prompts remain selectable prose in native disclosures.
 
 The homepage renders the curated Apricot mosaic and its initial comparisons from canonical leaves. Changing subjects or preview styles requests one digest-checked JSON resource containing the ten drawings of that subject. Gallery keeps its single-family document model. Category, query, mode and selection travel with the family and language links. At 920 CSS pixels and below the selected detail opens in a modal dialog.
+
+## Social cards
+
+The build emits localized Open Graph and Twitter metadata in each public document. Both image fields use the same approved 1200 × 630 progressive JPEG. The image name uses the first 20 characters of its SHA-256. Keep its bytes unchanged. Run `node site/social-test.js` against the static build to check the original HTML, image response and both mounts without site scripts. Error documents stay noindex and omit social metadata.

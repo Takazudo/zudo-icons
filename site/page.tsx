@@ -25,6 +25,8 @@ export default function Page(data) {
     "": "zudo-icons",
     "browse/fine-line/": t("Gallery", "ギャラリー"),
     "guide/": t("Getting started", "はじめに"),
+    "guide/folded/": t("Getting started · Folded", "はじめに · Folded"),
+    "guide/off/": t("Getting started · Icons off", "はじめに · アイコンなし"),
     "guide/using-icons/": t("Using icons", "アイコンを使う"),
     "guide/appearance/": t("Color & accessibility", "色とアクセシビリティ"),
     "guide/creating-icons/": t("Make your own icon", "自分のアイコンを作る"),
@@ -38,6 +40,8 @@ export default function Page(data) {
     : family
       ? names["browse/fine-line/"] + " · " + data.families[family]
       : names[path] || names["guide/"];
+  const fullTitle = title + (!path ? "" : " · zudo-icons");
+  const { social } = data;
   const choose = t("Choose a language", "言語を選択");
   const props = { ...data, t, locale, title };
   const assets = recovery ? (ja ? "../../../" : "../../") : base;
@@ -46,14 +50,35 @@ export default function Page(data) {
       <head>
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width,initial-scale=1" />
-        <title>{title + (!path ? "" : " · zudo-icons")}</title>
+        <title>{fullTitle}</title>
         {recovery ? (
           <meta name="robots" content="noindex" />
         ) : (
-          <link
-            rel="canonical"
-            href={"https://zudo-icons.zudolab.dev/" + prefix + path}
-          />
+          <>
+            <link rel="canonical" href={social.canonical} />
+            <meta name="description" content={social.description} />
+            <meta property="og:type" content="website" />
+            <meta property="og:site_name" content="zudo-icons" />
+            <meta property="og:title" content={fullTitle} />
+            <meta property="og:description" content={social.description} />
+            <meta property="og:url" content={social.canonical} />
+            <meta property="og:locale" content={ja ? "ja_JP" : "en_US"} />
+            <meta
+              property="og:locale:alternate"
+              content={ja ? "en_US" : "ja_JP"}
+            />
+            <meta property="og:image" content={social.image} />
+            <meta property="og:image:type" content="image/jpeg" />
+            <meta property="og:image:width" content="1200" />
+            <meta property="og:image:height" content="630" />
+            <meta property="og:image:alt" content={social.alt} />
+            <meta name="twitter:card" content="summary_large_image" />
+            <meta name="twitter:title" content={fullTitle} />
+            <meta name="twitter:description" content={social.description} />
+            <meta name="twitter:image" content={social.image} />
+            <meta name="twitter:image:alt" content={social.alt} />
+            <meta name="twitter:creator" content="@Takazudo" />
+          </>
         )}
         <link
           rel="icon"

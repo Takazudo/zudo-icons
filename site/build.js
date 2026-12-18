@@ -1,3 +1,4 @@
+import { social, imagePath, imageDigest } from "./social.js";
 import { tiles, features } from "./showcase.js";
 import recipes from "./recipes.js";
 import { highlight } from "./highlight.js";
@@ -50,7 +51,13 @@ async function build() {
     );
     writeFileSync(
       dir + "data.json",
-      JSON.stringify({ ...props, base: base || "./" }),
+      JSON.stringify({
+        ...props,
+        social: props.recovery
+          ? undefined
+          : social(props.lang, props.path, props.families[props.family]),
+        base: base || "./",
+      }),
     );
     routes.push({
       path,
@@ -271,6 +278,11 @@ import family from "@takazudo/zudo-icons/styles/rounded/registry"`),
     out + "colors.css",
     `html{${accents("light")}}html[data-theme=dark]{${accents("dark")}}@media(prefers-color-scheme:dark){html:not([data-theme]){${accents("dark")}}}`,
   );
+  const jpeg = readFileSync("site/" + imagePath);
+  assert.equal(jpeg.length, 39746);
+  assert.equal(createHash("sha256").update(jpeg).digest("hex"), imageDigest);
+  mkdirSync(out + "og", { recursive: true });
+  writeFileSync(out + imagePath, jpeg);
   mkdirSync(out + "fonts/jost", { recursive: true });
   for (const name of ["jost-variable.woff2", "PROVENANCE.json", "OFL.txt"])
     copyFileSync("site/fonts/jost/" + name, out + "fonts/jost/" + name);

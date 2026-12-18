@@ -116,6 +116,14 @@ async function navigate(
   document.querySelector("main").replaceWith(main);
   document.body.dataset.family = main.dataset.family;
   document.title = page.title;
+  for (const meta of page.head.querySelectorAll(
+    'meta[property],meta[name="description"],meta[name^="twitter:"]',
+  )) {
+    const key = meta.hasAttribute("property") ? "property" : "name";
+    document.head.querySelector(
+      "meta[" + key + '="' + meta.getAttribute(key) + '"]',
+    ).content = meta.content;
+  }
   for (const selector of [
     'link[rel="canonical"]',
     "#locale",

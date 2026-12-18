@@ -30,6 +30,7 @@ export async function readback(base, receipt, { signal } = {}) {
     ".js": "text/javascript",
     ".svg": "image/svg+xml",
     ".json": "application/json",
+    ".jpg": "image/jpeg",
     ".woff2": "font/woff2",
     ".txt": "text/plain",
   };

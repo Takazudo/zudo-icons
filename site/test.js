@@ -1,3 +1,4 @@
+import "./social-test.js";
 import "./exports-test.js";
 import { checkShowcase } from "./showcase-test.js";
 import { checkAuthoring } from "./authoring-test.js";
@@ -44,6 +45,7 @@ assert.deepEqual(
     "OFL.txt",
     "PROVENANCE.json",
     "jost-variable.woff2",
+    "fb7c0fb912208d22ecf1.jpg",
     "brand.svg",
     "client.js",
     "colors.css",
@@ -549,6 +551,14 @@ try {
       assert(await p.locator("#icon-rocket").isVisible());
     };
     await checkSelection("en");
+    assert.equal(
+      await p.locator('meta[property="og:url"]').getAttribute("content"),
+      "https://zudo-icons.zudolab.dev/browse/folded/",
+    );
+    assert.equal(
+      await p.locator('meta[name="twitter:title"]').getAttribute("content"),
+      await p.title(),
+    );
     await p.locator("#icon-rocket:focus").waitFor();
     assert.equal(
       await p.locator('link[rel="canonical"]').getAttribute("href"),
