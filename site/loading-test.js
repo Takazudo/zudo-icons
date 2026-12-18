@@ -37,7 +37,7 @@ export async function checkLoading(browser, base) {
     const style = (name) =>
       detail.locator(".families [data-style=" + name + "]");
     const loader = detail.locator(".preview-loader");
-    const global = p.locator(".route-loader");
+    const global = p.locator(".route-loader[data-visible]");
     const label = prefix ? "読み込み中" : "Loading";
     if (base.endsWith("/demo/"))
       await p.addInitScript(
@@ -56,6 +56,7 @@ export async function checkLoading(browser, base) {
         changes: 0,
         shows: 0,
         animations: [],
+        overlay: document.querySelector(".route-loader"),
         captures: [],
       };
       new MutationObserver(() => probe.changes++).observe(dialog, {
@@ -77,7 +78,9 @@ export async function checkLoading(browser, base) {
         );
       });
       document.addEventListener("zfb:after-preparation", () =>
-        probe.captures.push(!!document.querySelector(".route-loader")),
+        probe.captures.push(
+          !!document.querySelector(".route-loader[data-visible]"),
+        ),
       );
     });
     const box = await detail.boundingBox();
@@ -171,6 +174,36 @@ export async function checkLoading(browser, base) {
     await loader.waitFor({ state: "detached" });
     closing.release();
     await p.waitForSelector("#row-rocket:focus");
+    // Force a paint after verification, before ZFB can start capture.
+    await p.evaluate(() => {
+      document.addEventListener(
+        "zfb:before-preparation",
+        (event) => {
+          const load = event.loader;
+          event.loader = async () => {
+            await load();
+            await new Promise((resolve) => (probe.resume = resolve));
+          };
+        },
+        { once: true },
+      );
+      document.addEventListener(
+        "zfb:before-swap",
+        (event) => {
+          if (!document.startViewTransition) return;
+          probe.layers = event.viewTransition.ready.then(() =>
+            ["old(zfb-loading)", "new(zfb-loading)", "old(nav)"].map(
+              (side) =>
+                getComputedStyle(
+                  document.documentElement,
+                  "::view-transition-" + side,
+                ).display,
+            ),
+          );
+        },
+        { once: true },
+      );
+    });
     const guide = await hold(p, site + "guide/");
     await p.locator(".nav a").nth(1).press("Enter");
     await global.waitFor();
@@ -189,10 +222,46 @@ export async function checkLoading(browser, base) {
     });
     assert.equal(await detail.isVisible(), false);
     assert.equal(await loader.count(), 0);
+    await p.waitForFunction(
+      () => getComputedStyle(probe.overlay).opacity === "1",
+    );
+    const patch = () =>
+      p.screenshot({ clip: { x: 4, y: 4, width: 8, height: 8 } });
+    const pending = await patch();
     guide.release();
+    await p.waitForFunction(() => !!probe.resume);
+    assert.deepEqual(await patch(), pending);
+    assert(
+      await global.evaluate(
+        (el) =>
+          el === probe.overlay &&
+          getComputedStyle(el).viewTransitionName === "zfb-loading",
+      ),
+    );
+    await p.evaluate(() => probe.resume());
     await p.waitForSelector(".reader");
     assert.equal(await global.count(), 0);
-    assert(await p.evaluate(() => probe.captures.every((value) => !value)));
+    assert(
+      await p.evaluate(
+        () =>
+          probe.captures.at(-1) === true &&
+          probe.captures.slice(0, -1).every((value) => !value),
+      ),
+    );
+    assert(
+      await p.evaluate(
+        () =>
+          probe.overlay.isConnected &&
+          getComputedStyle(probe.overlay).opacity === "0" &&
+          !document.querySelector("[data-nav-pending]"),
+      ),
+    );
+    if (!base.endsWith("/demo/") && !prefix)
+      assert.deepEqual(await p.evaluate(() => probe.layers), [
+        "none",
+        "none",
+        "block",
+      ]);
     assert.equal(await p.evaluate(() => probe.shows), 0);
     // A fragment supersedes an outstanding page load without another overlay.
     const failed = await hold(p, site);
@@ -243,7 +312,9 @@ export async function checkLoading(browser, base) {
     await p.evaluate(() => window.resumeSwap());
     await p.waitForSelector("main[data-family=solid] #row-rocket:focus");
     assert.equal(
-      await p.locator("dialog[open],.preview-loader,.route-loader").count(),
+      await p
+        .locator("dialog[open],.preview-loader,.route-loader[data-visible]")
+        .count(),
       0,
     );
     assert.equal(new URL(p.url()).hash, "");

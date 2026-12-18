@@ -2550,9 +2550,8 @@ textarea::placeholder {
     animation: none;
     mix-blend-mode: normal;
   }
-  ::view-transition-old(nav) {
-    display: none;
-  }
+  /* Keep the old opaque header behind the new one. WebKit can paint
+     the outgoing snapshot before the incoming surface is available. */
   :root:active-view-transition #main {
     view-transition-name: content;
   }
@@ -2572,8 +2571,25 @@ textarea::placeholder {
   pointer-events: none;
 }
 .route-loader {
-  background: rgb(0 0 0 / 55%);
+  background: rgb(0 0 0 / 60%);
   color: white;
+  opacity: 0;
+  view-transition-name: zfb-loading;
+}
+.route-loader[data-visible] {
+  opacity: 1;
+  transition: opacity 150ms ease-out;
+}
+a[data-nav-pending],
+button[data-nav-pending] {
+  text-decoration: underline;
+}
+::view-transition-group(zfb-loading) {
+  animation: none;
+}
+::view-transition-old(zfb-loading),
+::view-transition-new(zfb-loading) {
+  display: none;
 }
 #gallery-detail .stamp {
   position: relative;
@@ -2605,7 +2621,7 @@ textarea::placeholder {
   from { opacity: 0; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .route-loader::before,
+  .route-loader[data-visible]::before,
   .preview-loader::before {
     animation: loading-spin 750ms linear infinite;
   }
