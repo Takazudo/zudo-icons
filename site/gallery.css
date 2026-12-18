@@ -1,0 +1,131 @@
+#gallery [hidden],
+#gallery .item:not(.chosen) .mark,
+#gallery .ready .native,
+#details .dismiss,
+#gallery-detail .enlarge {
+  display: none;
+}
+#gallery .results {
+  padding: 1px 0 0 1px;
+  margin: 0;
+  list-style: none;
+}
+.results > li {
+  display: grid;
+  min-width: 0;
+}
+.results > li > .item {
+  margin: -1px 0 0 -1px;
+}
+.results > li > .item:not(.chosen):not(:hover) {
+  background: var(--bg);
+}
+.results > li > .item:hover {
+  z-index: 1;
+}
+.results > li > .item.chosen,
+.results > li > .item:focus-visible {
+  z-index: 2;
+  outline-offset: -4px;
+}
+.results .mark {
+  width: 18px;
+  height: 18px;
+  justify-content: center;
+  font: bold 12px/1 system-ui;
+}
+#gallery .catalog:has(.results[hidden]),
+#gallery:not(.interactive) .catalog {
+  grid-template-columns: 1fr;
+}
+#gallery .catalog > *,
+#gallery article {
+  min-width: 0;
+}
+#gallery article h2 {
+  scroll-margin-top: calc(var(--bar) + 24px);
+  overflow-wrap: anywhere;
+}
+#gallery article h2:focus-visible {
+  outline-offset: 0;
+}
+#gallery .keywords {
+  margin-top: 16px;
+}
+#gallery .ready .keywords strong {
+  display: none;
+}
+#gallery .style-links:not(.families) {
+  margin-top: 12px;
+}
+#gallery .style-links:not(.families) a,
+#gallery .back,
+#plain a,
+#gallery .native a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+#gallery .families a {
+  width: 100%;
+  min-height: 44px;
+  border-radius: var(--radius-sm);
+}
+#gallery .ready .back:not(:focus) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+#gallery-detail .dismiss {
+  font-size: 1.5rem;
+  line-height: 1;
+}
+#gallery:not(.interactive) article {
+  padding: 20px 0;
+  border-top: 1px solid var(--edge);
+}
+#gallery:not(.interactive) .inspectArt {
+  max-width: 360px;
+}
+#gallery .sample {
+  color: var(--ink);
+}
+#gallery #privacy {
+  margin: 0 0 24px;
+  color: var(--sub);
+}
+#gallery #privacy small {
+  max-width: 66ch;
+  display: block;
+}
+@media (max-width: 355px) {
+  #gallery .inspectArt {
+    gap: 8px;
+  }
+  #gallery .sizes {
+    min-width: 136px;
+  }
+  #gallery .compare-styles {
+    white-space: normal;
+  }
+}
+@media (forced-colors: active) {
+  #gallery .chosen,
+  #gallery [aria-pressed="true"] {
+    outline: 2px solid Highlight;
+    outline-offset: -3px;
+  }
+  #gallery .item:focus-visible {
+    outline: 3px dashed CanvasText;
+    outline-offset: -6px;
+  }
+}
+#gallery #error:not(:empty) {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+  padding: 12px 0;
+}

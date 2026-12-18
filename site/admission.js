@@ -20,7 +20,9 @@ export const folder = "evidence/i07";
 export const hash = (bytes) => createHash("sha256").update(bytes).digest("hex");
 const pages = [
   "",
+  "concept/",
   "guide/",
+  "guide/using-icons/",
   "guide/folded/",
   "guide/off/",
   "guide/appearance/",
@@ -33,6 +35,9 @@ const pages = [
 const names = [
   ...subjects.map(({ id }) => "compare/" + id + ".json"),
   "brand.svg",
+  "fonts/jost/jost-variable.woff2",
+  "fonts/jost/OFL.txt",
+  "fonts/jost/PROVENANCE.json",
   "rocket.svg",
   "style.css",
   "colors.css",
@@ -43,7 +48,7 @@ const names = [
     ...pages.map((path) => prefix + path + "index.html"),
   ]),
 ].sort();
-assert.equal(new Set(names).size, 286);
+assert.equal(new Set(names).size, 293);
 
 export function inventory(root, packaged = false) {
   const wanted = packaged ? ["_headers", ...names].sort() : names;

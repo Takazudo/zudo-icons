@@ -1,0 +1,101 @@
+.reader .hi-root code {
+  color: var(--ink);
+}
+.reader :is(.hi-kw, .hi-fn, .hi-com, .hi-var) {
+  color: var(--keyword);
+}
+.reader :is(.hi-str, .hi-num, .hi-bool) {
+  color: var(--literal);
+}
+.reader .hi-com {
+  font-style: italic;
+}
+@media (forced-colors: active) {
+  .reader pre code,
+  .reader pre code span {
+    color: CanvasText;
+  }
+}
+.reader .listing > .spread {
+  flex-wrap: wrap;
+}
+.reader .listing [role="status"] {
+  margin-left: auto;
+}
+.reader .artStrip a {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 14px 0 10px;
+  min-width: 0;
+  border-radius: var(--radius-sm);
+  font-size: 0.9rem;
+  font-weight: 550;
+}
+.reader .artStrip a:focus-visible {
+  outline-offset: -2px;
+}
+.reader .artStrip a:hover {
+  background: var(--wash);
+  color: var(--accent);
+}
+.reader .lab a code {
+  color: var(--sub);
+  background: transparent;
+  font-size: 0.84rem;
+  line-height: 1.3;
+  padding: 0;
+}
+@media (max-width: 420px) {
+  .reader .artStrip a > svg {
+    width: 28px;
+    height: 28px;
+  }
+}
+@media (max-width: 390px) {
+  .reader .artStrip:has(a:nth-child(5)) a code {
+    display: none;
+  }
+}
+.reader .lab .choices.seg {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+}
+.reader .choices.seg a {
+  font-weight: 600;
+  padding: 8px;
+  font-size: 0.875rem;
+  border-radius: var(--radius-sm);
+}
+.reader .choices.seg a[aria-current] {
+  background: var(--ink);
+  color: var(--bg);
+}
+.reader .rail {
+  padding-left: 28px;
+}
+.reader .tree summary {
+  cursor: pointer;
+}
+.reader .advanced > div,
+.reader .advanced ol {
+  margin-top: 24px;
+  scroll-margin-top: calc(var(--bar) + 12px);
+}
+.reader .prompt pre,
+.reader .manual {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.reader .advanced li {
+  margin-block: 8px;
+}
+.reader .terms p {
+  white-space: pre-line;
+}
+/* The syntax highlighter's line spans are text runs, not toolbar rows. */
+.hi-root .line {display:inline;}

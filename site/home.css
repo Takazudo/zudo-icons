@@ -1,0 +1,40 @@
+.home-links {
+  padding-bottom: 42px;
+}
+.tile svg {
+  --spot: currentColor;
+  --p0: currentColor;
+  --p1: currentColor;
+  --p2: currentColor;
+  --p3: currentColor;
+  --p4: currentColor;
+  --p5: currentColor;
+}
+.swatch .swatch-link {
+  height: 68px;
+  width: 23%;
+  display: grid;
+  place-items: center;
+}
+.swatch-link:hover {
+  outline: 2px solid;
+  border-radius: var(--radius-sm);
+}
+.field > .selectBox svg {
+  color: var(--ink);
+}
+#quick .square {
+  flex: none;
+}
+#quick .choice {
+  scroll-margin-top: 8rem;
+}
+@media (forced-colors: active) {
+  #quick [aria-pressed="true"] {
+    outline: 2px solid Highlight;
+    outline-offset: -3px;
+  }
+}
+.introduction [role="status"]:empty {
+  display: none;
+}
