@@ -2428,9 +2428,6 @@ html.mono {
   --p4: currentColor;
   --p5: currentColor;
 }
-html:has(dialog[open]) {
-  overflow: hidden;
-}
 .skip {
   position: fixed;
   top: 0;
@@ -2505,4 +2502,22 @@ nav.outline:not(:focus-visible) {
     min-height: 52px;
   }
 }
-input::placeholder, textarea::placeholder { color: var(--sub); opacity: 1; }
+input::placeholder,
+textarea::placeholder {
+  color: var(--sub);
+  opacity: 1;
+}
+/* Keep the utility group aligned with a 44px theme hit target. */
+.tools.line {
+  gap: 6px;
+}
+@media (max-width: 920px) {
+  .tools.line {
+    gap: 4px;
+  }
+}
+@media (max-width: 355px) {
+  .tools.line {
+    gap: 0;
+  }
+}

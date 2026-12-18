@@ -191,5 +191,7 @@ languages.addEventListener("click", (event) => {
 });
 languages.addEventListener("close", () => {
   trigger.setAttribute("aria-expanded", "false");
-  trigger.focus({ preventScroll: true });
+  // A delayed close event must not steal focus from the next interaction.
+  if (document.activeElement === document.body)
+    trigger.focus({ preventScroll: true });
 });
