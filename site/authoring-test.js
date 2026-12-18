@@ -116,6 +116,7 @@ export async function checkAuthoring(browser, mount) {
     await page.waitForURL(
       mount + (prefix ? "" : "ja/") + route + "?recipe=prism",
     );
+    await page.waitForSelector("html[lang=" + (prefix ? "en" : "ja") + "]");
     assert.equal(await select.inputValue(), "prism");
     assert.equal(await idea.inputValue(), custom);
     await page.locator("[data-reset-idea]").click();

@@ -9,7 +9,7 @@ node site/test.js
 
 The build writes static pages into ignored `evidence/site/`. For manual inspection run `node site/preview.js`. Try `/ja/browse/folded/#icon-rocket` with scripting disabled. The named links in each detail keep the current ID across languages and families. With scripting, search both languages, change family, follow browser history and deny clipboard permission. Filtering sends no request. The URL includes the search query and selected fragment. Same-origin navigation may send the query to the server, where it can appear in logs.
 
-Each Gallery document contains one family. The style switcher verifies the requested document before native navigation. Use only generated documents on this origin. No runtime package or styleguide dependency is required. Regenerate after changes to the catalog. Tests compare both localized static projections with the 2,400 standalone assets and visit 4,800 script-free fragment destinations per mount.
+Each Gallery document contains one family. The style switcher verifies the requested document before swapping content. Use only generated documents on this origin. No runtime package or styleguide dependency is required. Regenerate after changes to the catalog. Tests compare both localized static projections with the 2,400 standalone assets and visit 4,800 script-free fragment destinations per mount.
 
 The script starts a temporary loopback server and records synthetic screenshots under `evidence/`. Run the existing packed consumer suite separately for disabled and sparse graph and transfer evidence. CI covers the package suite. The site workflow runs the static build and browser checks for site-related pull requests. Review rendered pages with real screen readers and system high contrast settings before sign-off. No publishing step is included.
 
@@ -38,3 +38,9 @@ The homepage renders the curated Apricot mosaic and its initial comparisons from
 ## Social cards
 
 The build emits localized Open Graph and Twitter metadata in each public document. Both image fields use the same approved 1200 × 630 progressive JPEG. The image name uses the first 20 characters of its SHA-256. Keep its bytes unchanged. Run `node site/social-test.js` against the static build to check the original HTML, image response and both mounts without site scripts. Error documents stay noindex and omit social metadata.
+
+## Content transitions
+
+The same external client activates ZFB 9.1.0 on the 42 rendered routes. The head declares the router metadata directly so announcer styling stays in the external stylesheet under CSP. The loader verifies the query-free URL and SHA-256 against the build map before parsing. It never prefetches. Family controls handle verification failure in place with Retry and a native link. Other failed loads and unlisted destinations use browser navigation. Recovery documents have no router.
+
+ZFB owns route history. Gallery selections and comparison parameters use syncHistoryEntry, with local restoration for same-gallery traversal. Shared assets and the header element stay mounted while the destination supplies localized controls, metadata and content. Only main animates. Reduced motion and missing View Transitions use an instant swap.

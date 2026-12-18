@@ -1,4 +1,4 @@
-(() => {
+window.r04.initArticles = (signal) => {
   const reader = document.querySelector(".reader");
   if (!reader) return;
   const find = (selector) => reader.querySelector(selector);
@@ -21,8 +21,8 @@
       else link.removeAttribute("aria-current");
     }
   }
-  window.addEventListener("scroll", updateOutline, { passive: true });
-  window.addEventListener("resize", updateOutline);
+  window.addEventListener("scroll", updateOutline, { passive: true, signal });
+  window.addEventListener("resize", updateOutline, { signal });
   updateOutline();
 
   async function copy(text, status, fallback) {
@@ -54,7 +54,7 @@
   function update(key, value) {
     const url = new URL(location.href);
     url.searchParams.set(key, value);
-    history.replaceState(history.state, "", url);
+    window.r04.syncHistoryEntry(url, { replace: true, state: history.state });
   }
   const idea = find("#idea");
   if (idea) {
@@ -172,8 +172,10 @@
         .catch(() => {
           /* Keep the static examples. */
         });
-      document.addEventListener("modechange", choose);
-      new MutationObserver(choose).observe(root, {
+      document.addEventListener("modechange", choose, { signal });
+      const observer = new MutationObserver(choose);
+      signal.addEventListener("abort", () => observer.disconnect());
+      observer.observe(root, {
         attributes: true,
         attributeFilter: ["data-theme"],
       });
@@ -229,7 +231,7 @@
         update("mono", mono ? "1" : "0");
         document.dispatchEvent(new Event("modechange"));
       });
-    document.addEventListener("modechange", sync);
+    document.addEventListener("modechange", sync, { signal });
     sync();
   }
-})();
+};

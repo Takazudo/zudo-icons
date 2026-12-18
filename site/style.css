@@ -2521,3 +2521,28 @@ textarea::placeholder {
     gap: 0;
   }
 }
+
+/* The persistent polite status region announces the destination. */
+.zfb-route-announcer {
+  display: none;
+}
+::view-transition-group(*),
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+}
+::view-transition-old(root) {
+  display: none;
+}
+::view-transition-new(root) {
+  mix-blend-mode: normal;
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root:active-view-transition #main {
+    view-transition-name: content;
+  }
+  ::view-transition-old(content),
+  ::view-transition-new(content) {
+    animation-duration: 140ms;
+  }
+}

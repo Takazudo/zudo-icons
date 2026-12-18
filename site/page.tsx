@@ -90,6 +90,10 @@ export default function Page(data) {
         {!recovery && (
           <>
             <link rel="stylesheet" href={base + "colors.css"} />
+            {/* ClientRouter head contract, with announcer CSS in style.css for CSP. */}
+            <meta name="zfb-view-transitions-enabled" content="true" />
+            <meta name="zfb-view-transitions-fallback" content="swap" />
+            <meta name="zfb-prefetch-disabled" content="true" />
             <script defer src={base + "client.js"}></script>
           </>
         )}

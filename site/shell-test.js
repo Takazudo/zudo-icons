@@ -1,7 +1,6 @@
 import assert from "node:assert/strict";
 
-// Each chapter is a real document. Check the browser's native navigation and
-// history rather than waiting for an announcement from the retired swap router.
+// ZFB commits the history entry before the transition callback swaps the DOM.
 export async function checkShell(browser, base) {
   const page = await browser.newPage();
   const errors = [];
@@ -10,6 +9,13 @@ export async function checkShell(browser, base) {
   const link = page.locator("#locale");
   async function checkRoute(path) {
     await page.waitForURL(base + path);
+    await page
+      .locator(
+        'link[rel=canonical][href="https://zudo-icons.zudolab.dev/' +
+          path +
+          '"]',
+      )
+      .waitFor({ state: "attached" });
     assert.equal(
       await page.locator("link[rel=canonical]").getAttribute("href"),
       "https://zudo-icons.zudolab.dev/" + path,
@@ -80,6 +86,9 @@ export async function checkShell(browser, base) {
       );
       await next.press("Enter");
       await page.waitForURL(target.href);
+      await page.waitForSelector(
+        "html[lang=" + (lang === "en" ? "ja" : "en") + "]",
+      );
     }
     await page.goto(base + "browse/fine-line/");
     await page.locator("#row-rocket").press("Enter");
@@ -102,7 +111,5 @@ export async function checkShell(browser, base) {
   }
   assert.deepEqual(errors, []);
   await page.close();
-  console.log(
-    "Native history, responsive navigation, keyboard and focus passed",
-  );
+  console.log("ZFB history, responsive navigation, keyboard and focus passed");
 }

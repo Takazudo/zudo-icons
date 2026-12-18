@@ -4,8 +4,6 @@ function initGallery({ toolbar = false, traverse = false } = {}) {
   bindings = new AbortController();
   const { signal } = bindings;
   const path = location.pathname;
-  let committed = location.href,
-    committedState = history.state;
   const root = document.querySelector("#gallery");
   if (!root) return;
   const { family } = root.dataset;
@@ -56,17 +54,14 @@ function initGallery({ toolbar = false, traverse = false } = {}) {
       url.href !== location.href ||
       history.state?.galleryOpen !== galleryOpen
     )
-      history[push ? "pushState" : "replaceState"](
-        { ...history.state, galleryOpen },
-        "",
-        url,
-      );
+      window.r04.syncHistoryEntry(url, {
+        replace: !push,
+        state: { ...history.state, galleryOpen },
+      });
     for (const link of selected?.article.querySelectorAll("[data-style]") ||
       []) {
       link.search = url.search;
     }
-    committed = location.href;
-    committedState = history.state;
     for (const link of document.querySelectorAll("#locale,[data-locale]")) {
       link.search = url.search;
       link.hash = url.hash;
@@ -166,7 +161,7 @@ function initGallery({ toolbar = false, traverse = false } = {}) {
       }
     } else if (focus) link.focus();
   }
-  function switchFamily(target, trigger, traversal = false) {
+  function switchFamily(target, trigger) {
     const status = find("#error");
     if (dialog.open) dialog.firstElementChild.prepend(status);
     else find("#tools").after(status);
@@ -174,7 +169,6 @@ function initGallery({ toolbar = false, traverse = false } = {}) {
     window.r04.navigate(
       target,
       () => {
-        if (traversal) history.replaceState(committedState, "", committed);
         styles.value = family;
         const retry = document.createElement("button");
         retry.className = "btn";
@@ -182,6 +176,7 @@ function initGallery({ toolbar = false, traverse = false } = {}) {
         retry.onclick = () => switchFamily(target, trigger);
         const direct = document.createElement("a");
         direct.href = target.href;
+        direct.dataset.zfbReload = "";
         direct.className = "textlink";
         direct.textContent = t("Open page directly", "直接ページを開く");
         status.replaceChildren(
@@ -191,7 +186,7 @@ function initGallery({ toolbar = false, traverse = false } = {}) {
         );
         trigger.focus({ preventScroll: true });
       },
-      { traverse: traversal, toolbar: trigger === styles },
+      { toolbar: trigger === styles },
     );
   }
   root.addEventListener("click", (event) => {
@@ -258,11 +253,7 @@ function initGallery({ toolbar = false, traverse = false } = {}) {
     sync(push, filter && wanted !== next);
   }
   function restore(event) {
-    if (path !== location.pathname) {
-      if (event?.type === "popstate")
-        switchFamily(new URL(location.href), styles, true);
-      return;
-    }
+    if (path !== location.pathname) return;
     const params = new URLSearchParams(location.search);
     search.value = params.get("q") || "";
     category.value = params.get("category") || "";
@@ -369,4 +360,3 @@ function initGallery({ toolbar = false, traverse = false } = {}) {
   }
 }
 window.r04.initGallery = initGallery;
-initGallery();
