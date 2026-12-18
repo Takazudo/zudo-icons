@@ -35,6 +35,7 @@
     if (e.persisted) restore();
   });
   addEventListener("DOMContentLoaded", paint);
+  document.addEventListener("zfb:after-swap", paint);
   function close(restoreFocus = false) {
     const button = document.querySelector("#theme");
     if (!button) return;

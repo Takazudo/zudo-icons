@@ -5,8 +5,8 @@ import download from "../dist/styles/rounded/icons/download.js";
 import link from "../dist/styles/rounded/icons/link.js";
 
 const root = document.documentElement;
-const ja = root.lang === "ja";
-const t = (en, jp) => (ja ? jp : en);
+const ja = () => root.lang === "ja";
+const t = (en, jp) => (ja() ? jp : en);
 const mono = () => root.classList.contains("mono");
 const formats = ["SVG", "JSX", "TSX", "Import"];
 
@@ -62,7 +62,7 @@ export function ${name}(props: SVGProps<SVGSVGElement>) {
 
 function gallery(family, id) {
   const base = new URL(document.body.dataset.base, location.href);
-  const url = new URL((ja ? "ja/" : "") + "browse/" + family + "/", base);
+  const url = new URL((ja() ? "ja/" : "") + "browse/" + family + "/", base);
   url.searchParams.set("icon", id);
   if (document.body.dataset.family) {
     const current = new URL(location.href);

@@ -293,7 +293,7 @@ import family from "@takazudo/zudo-icons/styles/rounded/registry"`),
     out + "client.js",
     buildSync({
       stdin: {
-        contents: ["client", "exports", "home", "gallery", "articles"]
+        contents: ["client", "exports", "home", "gallery", "articles", "router"]
           .map((name) => 'import "./' + name + '.js";')
           .join("\n"),
         resolveDir: absolute("site"),

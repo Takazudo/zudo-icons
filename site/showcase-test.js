@@ -67,7 +67,9 @@ export async function checkShowcase(browser, mount) {
     await rocket.click();
     await quick.locator("a.btn").click();
     await page.waitForURL(base + "browse/solid/?icon=rocket#icon-rocket");
+    await page.waitForSelector("main[data-family=solid]");
     await page.goBack();
+    await subject.waitFor();
     if (await quick.isVisible()) {
       await page.keyboard.press("Escape");
       await quick.waitFor({ state: "hidden" });

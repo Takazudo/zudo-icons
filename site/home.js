@@ -1,7 +1,7 @@
 import closeIcon from "../dist/styles/rounded/icons/close.js";
 import checkIcon from "../dist/styles/rounded/icons/check.js";
 
-(() => {
+window.r04.initHome = (signal) => {
   const api = window.r04;
   const { subjects, families, categoryLabels } = api;
   const byId = new Map(subjects.map((row) => [row.id, row]));
@@ -25,7 +25,7 @@ import checkIcon from "../dist/styles/rounded/icons/check.js";
       if (value) url.searchParams.set(key, value);
       else url.searchParams.delete(key);
     }
-    history.replaceState(history.state, "", url);
+    window.r04.syncHistoryEntry(url, { replace: true, state: history.state });
   }
 
   function element(tag, className, ...children) {
@@ -89,7 +89,7 @@ import checkIcon from "../dist/styles/rounded/icons/check.js";
       dialog.close();
   });
   dialog.addEventListener("close", () => {
-    if (dialog.open) return;
+    if (signal.aborted || dialog.open) return;
     revision++;
     params({ compare: null, style: null });
     body.replaceChildren();
@@ -185,23 +185,27 @@ import checkIcon from "../dist/styles/rounded/icons/check.js";
       drawComparison(resource, id, family);
   };
 
-  document.addEventListener("click", (event) => {
-    const target = event.target.closest("[data-compare]");
-    if (
-      !target ||
-      event.defaultPrevented ||
-      event.button !== 0 ||
-      event.ctrlKey ||
-      event.metaKey ||
-      event.shiftKey ||
-      event.altKey
-    )
-      return;
-    const { compare, style } = target.dataset;
-    if (!byId.has(compare) || !Object.hasOwn(families, style)) return;
-    event.preventDefault();
-    api.compare(compare, style, target);
-  });
+  document.body.addEventListener(
+    "click",
+    (event) => {
+      const target = event.target.closest("[data-compare]");
+      if (
+        !target ||
+        event.defaultPrevented ||
+        event.button !== 0 ||
+        event.ctrlKey ||
+        event.metaKey ||
+        event.shiftKey ||
+        event.altKey
+      )
+        return;
+      const { compare, style } = target.dataset;
+      if (!byId.has(compare) || !Object.hasOwn(families, style)) return;
+      event.preventDefault();
+      api.compare(compare, style, target);
+    },
+    { signal },
+  );
 
   function updateLink(link, id, resource) {
     const family = link.dataset.style;
@@ -302,9 +306,11 @@ import checkIcon from "../dist/styles/rounded/icons/check.js";
         subject,
     );
   }
-  document.addEventListener("DOMContentLoaded", restoreComparison, {
-    once: true,
+  signal.addEventListener("abort", () => {
+    revision++;
+    dialog.remove();
   });
+  api.restoreComparison = restoreComparison;
   // A cold fragment navigation can focus the underlying #icon-* after the
   // native dialog opens. Restore focus only when it escaped the active modal.
   addEventListener(
@@ -314,7 +320,15 @@ import checkIcon from "../dist/styles/rounded/icons/check.js";
         if (dialog.open && !dialog.contains(document.activeElement))
           close.focus({ preventScroll: true });
       }),
-    { once: true },
+    { once: true, signal },
   );
-  addEventListener("popstate", () => requestAnimationFrame(restoreComparison));
-})();
+  const path = location.pathname;
+  addEventListener(
+    "popstate",
+    () =>
+      requestAnimationFrame(() => {
+        if (!signal.aborted && path === location.pathname) restoreComparison();
+      }),
+    { signal },
+  );
+};

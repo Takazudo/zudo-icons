@@ -2521,3 +2521,43 @@ textarea::placeholder {
     gap: 0;
   }
 }
+
+/* The persistent polite status region announces the destination. */
+.zfb-route-announcer {
+  display: none;
+}
+::view-transition-group(*),
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+}
+::view-transition-old(root) {
+  display: none;
+}
+::view-transition-new(root) {
+  mix-blend-mode: normal;
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* Keep scrolled content behind the sticky header during capture. */
+  :root:active-view-transition body > header {
+    view-transition-name: nav;
+  }
+  ::view-transition-group(nav) {
+    z-index: 10;
+  }
+  ::view-transition-old(nav),
+  ::view-transition-new(nav) {
+    animation: none;
+    mix-blend-mode: normal;
+  }
+  ::view-transition-old(nav) {
+    display: none;
+  }
+  :root:active-view-transition #main {
+    view-transition-name: content;
+  }
+  ::view-transition-old(content),
+  ::view-transition-new(content) {
+    animation-duration: 140ms;
+  }
+}
