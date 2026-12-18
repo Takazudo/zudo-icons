@@ -7,7 +7,7 @@ on:
 
 permissions: {}
 concurrency:
-  group: icons-010
+  group: icons-release
   cancel-in-progress: false
 
 env:
@@ -50,12 +50,12 @@ jobs:
       - run: npm ci --ignore-scripts
       - run: npm exec -- playwright install chromium --only-shell
       - run: npm test
-      - run: python3 -B tools/rehearse_release.py --version 0.1.0
-      - run: python3 -B tools/release_ci.py prepare
+      - run: python3 -B tools/rehearse_release.py --active
+      - run: python3 -B tools/icons_release.py prepare
         id: gate
         env:
           GH_TOKEN: ${{ github.token }}
-          SETUP: ${{ vars.ICONS_010_SETUP }}
+          SETUP: ${{ vars.ICONS_RELEASE_SETUP }}
 
   claim:
     needs: prepare
@@ -82,11 +82,11 @@ jobs:
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version-file: .python-version
-      - run: python3 -B tools/release_ci.py claim
+      - run: python3 -B tools/icons_release.py claim
         id: gate
         env:
           GH_TOKEN: ${{ github.token }}
-          SETUP: ${{ vars.ICONS_010_SETUP }}
+          SETUP: ${{ vars.ICONS_RELEASE_SETUP }}
           BINDING: ${{ needs.prepare.outputs.binding }}
 
   submit:
@@ -115,12 +115,12 @@ jobs:
         run: |
           env -i PATH="$PATH" HOME="$HOME" npm install --global --ignore-scripts npm@11.9.0
           env -i PATH="$PATH" HOME="$HOME" npm ci --ignore-scripts
-          env -i PATH="$PATH" HOME="$HOME" python3 -B tools/release_ci.py rebuild
-      - run: python3 -B tools/release_ci.py submit
+          env -i PATH="$PATH" HOME="$HOME" python3 -B tools/icons_release.py rebuild
+      - run: python3 -B tools/icons_release.py submit
         id: gate
         env:
           GH_TOKEN: ${{ github.token }}
-          SETUP: ${{ vars.ICONS_010_SETUP }}
+          SETUP: ${{ vars.ICONS_RELEASE_SETUP }}
           BINDING: ${{ needs.prepare.outputs.binding }}
           MARKER: ${{ needs.claim.outputs.marker }}
           TAG_OBJECT: ${{ needs.claim.outputs.tag }}
@@ -151,7 +151,7 @@ jobs:
       - run: npm install --global --ignore-scripts npm@11.9.0
       - run: npm ci --ignore-scripts
       - run: npm exec -- playwright install chromium --only-shell
-      - run: python3 -B tools/release_ci.py verify
+      - run: python3 -B tools/icons_release.py verify
         id: gate
         env:
           GH_TOKEN: ${{ github.token }}
@@ -180,10 +180,10 @@ jobs:
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version-file: .python-version
-      - run: python3 -B tools/release_ci.py finalize
+      - run: python3 -B tools/icons_release.py finalize
         env:
           GH_TOKEN: ${{ github.token }}
-          SETUP: ${{ vars.ICONS_010_SETUP }}
+          SETUP: ${{ vars.ICONS_RELEASE_SETUP }}
           BINDING: ${{ needs.prepare.outputs.binding }}
           MARKER: ${{ needs.claim.outputs.marker }}
           TAG_OBJECT: ${{ needs.claim.outputs.tag }}

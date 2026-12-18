@@ -13,7 +13,10 @@ import tarfile
 from handoff import rehearse
 from release import NAME, digest, inventory, parse, require
 from generate import admit, catalog
+import release_spec as spec
 
+# Frozen 0.1.0 pins. release_ci.py and registry_proof.py stay byte-identical
+# to the published 0.1.0 verifier, so they keep importing these names.
 BASE = '87a251b2c847eb583075235ac65161bca93d8c803dfe551470f647bc9ebbce2d'
 PIN = '81c2ba3b734fe3df4af3cf8c8486ef120b09cb3405d882ae46e88deb06c3c5f6'
 VERSION = '0.1.0'
@@ -48,8 +51,10 @@ def source():
     return dict(commit=run('git', 'rev-parse', 'HEAD'), tree=run('git', 'rev-parse', 'HEAD^{tree}'))
 
 
-def stable(root, private):
-    require(digest(private.read_bytes()) == BASE, "private baseline")
+def stable(root, private, release=None):
+    version = VERSION if release is None else release.version
+    base = BASE if release is None else release.candidate
+    require(digest(private.read_bytes()) == base, "private baseline")
     dist = root / 'dist'
     with tarfile.open(private) as archive:
         for member in archive:
@@ -59,7 +64,7 @@ def stable(root, private):
             if name == 'package.json':
                 manifest = parse(raw)
                 require(manifest.pop('private') is True, 'private baseline')
-                manifest.update(version=VERSION, repository=dict(type='git', url=URL),
+                manifest.update(version=version, repository=dict(type='git', url=URL),
                                 publishConfig=dict(access='public'))
                 raw = (json.dumps(manifest, indent=2) + '\n').encode()
             elif name == 'README.md':
@@ -75,11 +80,11 @@ def stable(root, private):
     return path
 
 
-def validate_dry(dry, raw, files, modes, sri):
-    expected = dict(id=f'{NAME}@{VERSION}', name=NAME, version=VERSION,
+def validate_dry(dry, raw, files, modes, sri, version=VERSION):
+    expected = dict(id=f'{NAME}@{version}', name=NAME, version=version,
                     size=len(raw), unpackedSize=sum(v['bytes'] for v in files.values()),
                     shasum=hashlib.sha1(raw).hexdigest(), integrity=sri,
-                    filename=f'{NAME[1:].replace("/", "-")}-{VERSION}.tgz',
+                    filename=f'{NAME[1:].replace("/", "-")}-{version}.tgz',
                     entryCount=len(files), bundled=[],
                     files=[dict(path=k, size=files[k]['bytes'], mode=modes[k])
                            for k in sorted(files)])
@@ -91,15 +96,20 @@ def validate_dry(dry, raw, files, modes, sri):
             'dry-run drift')
 
 
-def check(path, baseline, dry):
+def check(path, baseline, dry, release=None):
+    release = release or spec.load(VERSION)
     raw = path.read_bytes()
-    require(digest(raw) == PIN, 'unexpected stable digest ' + digest(raw))
+    if release.prepared:
+        require(digest(raw) == release.sha256, 'unexpected stable digest ' + digest(raw))
     files, pkg = inventory(path)
-    require(len(files) == 7230 and len(pkg['exports']) == 4813 and
+    if release.prepared:
+        require(len(files) == release.files and len(pkg['exports']) == release.exports,
+                'inventory drift')
+    require(
             set(files) == set(baseline) == set(pkg['files']) | {'package.json'} and
             {k for k in files if files[k] != baseline[k]} == {'package.json', 'README.md'},
             'inventory drift')
-    require(pkg['name'] == NAME and pkg['version'] == VERSION and 'private' not in pkg
+    require(pkg['name'] == NAME and pkg['version'] == release.version and 'private' not in pkg
             and pkg['repository'] == dict(type='git', url=URL)
             and pkg['publishConfig'] == {'access': 'public'}, 'metadata')
     sri = 'sha512-' + base64.b64encode(hashlib.sha512(raw).digest()).decode()
@@ -107,37 +117,65 @@ def check(path, baseline, dry):
     with tarfile.open(path) as archive:
         modes = {m.name.removeprefix('package/'): m.mode for m in archive}
     require(set(modes) == set(files) and set(modes.values()) == {0o644}, 'archive modes')
-    validate_dry(dry, raw, files, modes, sri)
-    return dict(files=files, sha256=PIN, integrity=sri, packed=len(raw), installed=total)
+    validate_dry(dry, raw, files, modes, sri, release.version)
+    report = dict(files=files, sha256=digest(raw), integrity=sri, packed=len(raw), installed=total)
+    if release.prepared:
+        require(dict(sha256=release.sha256, integrity=release.integrity, packed=release.packed,
+                     installed=release.installed) ==
+                {k: report[k] for k in ('sha256', 'integrity', 'packed', 'installed')},
+                'manifest drift')
+    return report
+
+
+def request(argv):
+    """--active (CI), --version X (prepared X only) or --prepare X (new manifest)."""
+    current = spec.target()
+    if argv == ['--active']:
+        return current, False
+    require(len(argv) == 2 and argv[0] in ('--version', '--prepare'), 'expected --active, '
+            '--version <prepared version> or --prepare <new version>')
+    if argv[0] == '--version':
+        require(current.prepared and argv[1] == current.version,
+                'expected --version ' + (current.version if current.prepared else '<prepared>'))
+        return current, False
+    version, latest = argv[1], spec.active()
+    require(spec.core(version) > spec.core(latest.version), 'version must follow ' + latest.version)
+    require(not (spec.ROOT / (version + '.json')).exists(), 'manifest exists')
+    require(not current.prepared, 'this catalog is already prepared as ' + current.version)
+    notes = Path('notes/' + version + '.md')
+    require(notes.is_file(), 'commit ' + str(notes) + ' first')
+    manifest = dict(latest.manifest, version=version, previous=latest.version, notes=str(notes),
+                    notesSha256=digest(notes.read_bytes()), candidate=current.candidate)
+    release = spec.Release(manifest, b'', prepared=False)
+    return release, True
 
 
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     attempt = Path(tempfile.mkdtemp(prefix='attempt-', dir=OUT))
     print('Rehearsal directory:', attempt, flush=True)
-    require(sys.argv[1:] == ['--version', VERSION], 'expected --version 0.1.0 only')
+    release, prepare = request(sys.argv[1:])
     state = source()
     require(run('npm', '--version') == '11.9.0', 'npm pin')
     require(len(admit(catalog())) == 2400, 'selections')
-    notes = Path('notes/0.1.0.md').read_bytes()
-    require(digest(notes) == 'b4faf9fc027d9435a5e716d0dd2703c75a708d9307844dc35c029ab447d61af1', 'notes drift')
+    notes = release.notes.read_bytes()
+    require(digest(notes) == release.manifest['notesSha256'], 'notes drift')
     private = Path('evidence/candidate.tgz')
-    require(digest(private.read_bytes()) == BASE, 'run npm test first')
+    require(digest(private.read_bytes()) == release.candidate, 'run npm test first')
     baseline, _ = inventory(private)
     with tempfile.TemporaryDirectory() as first, tempfile.TemporaryDirectory() as second:
         root = Path(first)
-        path = stable(root, private)
-        require(path.read_bytes() == stable(Path(second), private).read_bytes(), 'pack drift')
-        require(digest(path.read_bytes()) == PIN, 'unexpected stable digest ' + digest(path.read_bytes()))
+        path = stable(root, private, release)
+        require(path.read_bytes() == stable(Path(second), private, release).read_bytes(), 'pack drift')
         evidence = root / 'evidence'
         evidence.mkdir()
         path.rename(evidence / 'candidate.tgz')
         dry = run('npm', 'publish', './evidence/candidate.tgz', '--offline', '--ignore-scripts',
                   '--dry-run', '--tag', 'latest', '--access', 'public', '--json', cwd=root)
-        report = check(evidence / 'candidate.tgz', baseline, parse(dry))
+        report = check(evidence / 'candidate.tgz', baseline, parse(dry), release)
         for altered in (dict(parse(dry), integrity='invalid'), dict(parse(dry), files=[])):
             try:
-                check(evidence / 'candidate.tgz', baseline, altered)
+                check(evidence / 'candidate.tgz', baseline, altered, release)
             except ValueError as error:
                 require(str(error) == 'dry-run drift', 'unexpected rejection')
             else:
@@ -155,7 +193,8 @@ def main():
             data = (evidence / name).read_bytes()
             proofs[name] = digest(data)
             (attempt / name).write_bytes(data)
-        state.update(attempt=attempt.name, purpose='offline-rehearsal-only', package=NAME, version=VERSION,
+        state.update(attempt=attempt.name, purpose='offline-rehearsal-only', package=NAME,
+                     version=release.version, prepared=release.prepared,
                      notes=digest(notes), reports=proofs,
                      **{k: v for k, v in report.items() if k != 'files'})
         receipt = attempt / 'receipt.json'
@@ -163,6 +202,15 @@ def main():
         rehearse((evidence / 'candidate.tgz').read_bytes(), notes,
                  {name: (attempt / name).read_bytes() for name in proofs}, state, raw)
         require(source()['commit'] == state['commit'], 'source changed during handoff')
+        if prepare:
+            _, pkg = inventory(evidence / 'candidate.tgz')
+            manifest = dict(release.manifest, sha256=report['sha256'], integrity=report['integrity'],
+                            packed=report['packed'], installed=report['installed'],
+                            files=len(report['files']), exports=len(pkg['exports']))
+            target = spec.ROOT / (release.version + '.json')
+            with open(target, 'xb') as f:
+                f.write(spec.manifest_bytes(manifest))
+            print('Prepared', target, '- review and commit it with', release.notes)
         receipt.write_bytes(raw)
         print(receipt.read_text())
 

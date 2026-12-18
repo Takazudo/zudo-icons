@@ -1,0 +1,395 @@
+"""Offline checks of the version-aware release protocol. No network, tags or publication."""
+
+import base64
+import copy
+import hashlib
+import json
+import os
+from pathlib import Path
+import tempfile
+import unittest
+from unittest.mock import patch
+
+import icons_registry as registry
+import icons_release as r
+import registry_proof
+import rehearse_release
+import release_ci
+import release_spec as spec
+
+HERE = Path.cwd()
+NOTES = "# @takazudo/zudo-icons 0.2.0\n\n## English\n\nFixture.\n\n## 日本語\n\nフィクスチャ。\n"
+
+
+def manifest(version="0.2.0", previous="0.1.0", **change):
+    raw = NOTES.replace("0.2.0", version).encode()
+    row = dict(
+        schema=1,
+        package=spec.NAME,
+        version=version,
+        previous=previous,
+        notes="notes/" + version + ".md",
+        notesSha256=hashlib.sha256(raw).hexdigest(),
+        candidate="c" * 64,
+        sha256="d" * 64,
+        integrity="sha512-" + base64.b64encode(b"x" * 64).decode(),
+        packed=1000,
+        installed=4000,
+        files=7230,
+        exports=4813,
+    )
+    row.update(change)
+    return row
+
+
+def hypothetical(tmp, **change):
+    row = manifest(**change)
+    notes = Path(tmp) / Path(row["notes"]).name
+    notes.write_text(NOTES.replace("0.2.0", row["version"]))
+    release = spec.Release(row, spec.manifest_bytes(row))
+    release.notes = notes
+    return release
+
+
+class Manifests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        os.chdir(self.tmp.name)
+        (Path("notes")).mkdir()
+        (Path("contract/releases")).mkdir(parents=True)
+        for version in ("0.1.0", "0.2.0"):
+            Path("notes/" + version + ".md").write_text(NOTES.replace("0.2.0", version))
+
+    def tearDown(self):
+        os.chdir(HERE)
+        self.tmp.cleanup()
+
+    def write(self, row, name=None):
+        Path("contract/releases/" + (name or row["version"] + ".json")).write_bytes(spec.manifest_bytes(row))
+
+    def test_chain_and_target(self):
+        self.write(manifest("0.1.0", None, candidate="a" * 64))
+        self.assertEqual(spec.active().version, "0.1.0")
+        self.write(manifest())
+        latest = spec.active()
+        self.assertEqual((latest.version, latest.tag, latest.mark), ("0.2.0", "v0.2.0", "zudo-icons-attempt/0.2.0/publish"))
+        self.assertTrue(spec.target(pin="c" * 64).prepared)
+        moved = spec.target(pin="e" * 64)
+        self.assertFalse(moved.prepared)
+        self.assertEqual((moved.version, moved.tag, moved.sha256), (spec.REHEARSAL, None, None))
+        self.assertEqual(spec.load("0.1.0").candidate, "a" * 64)
+
+    def test_rejections(self):
+        self.write(manifest("0.1.0", None))
+        good = manifest()
+        for bad in [
+            dict(good, previous=None),
+            dict(good, previous="0.0.9"),
+            dict(good, version="0.2"),
+            dict(good, version="v0.2.0"),
+            dict(good, version="0.2.0-rc.1"),
+            dict(good, notesSha256="0" * 64),
+            dict(good, notes="notes/other.md"),
+            dict(good, package="other"),
+            dict(good, schema=2),
+            dict(good, packed=True),
+            dict(good, sha256="D" * 64),
+            dict(good, integrity="sha512-short"),
+            dict(good, extra=1),
+        ]:
+            path = Path("contract/releases/0.2.0.json")
+            path.write_bytes(spec.manifest_bytes(bad))
+            with self.subTest(bad=bad), self.assertRaises((ValueError, KeyError, TypeError)):
+                spec.manifests()
+        Path("contract/releases/0.2.0.json").write_text(json.dumps(good))
+        with self.assertRaisesRegex(ValueError, "canonical"):
+            spec.manifests()
+        Path("contract/releases/0.2.0.json").unlink()
+        self.write(good, "0.3.0.json")
+        with self.assertRaisesRegex(ValueError, "manifest name"):
+            spec.manifests()
+
+
+class FirstRelease(unittest.TestCase):
+    def test_frozen_pins(self):
+        first = spec.load("0.1.0")
+        self.assertEqual(first.previous, None)
+        self.assertEqual(
+            (first.version, first.candidate, first.sha256, first.packed),
+            (rehearse_release.VERSION, rehearse_release.BASE, rehearse_release.PIN, 593223),
+        )
+        self.assertEqual((first.tag, first.mark), (release_ci.TAG, release_ci.MARK))
+        self.assertEqual(first.notes, release_ci.NOTES)
+        self.assertEqual(registry.tarball("0.1.0"), registry_proof.TARBALL)
+        self.assertEqual(registry.attest("0.1.0"), registry_proof.ATTEST)
+        statement, extensions = registry.claims("s", "1", "a", "0.1.0")
+        self.assertEqual((statement, extensions), registry_proof.claims("s", "1", "a"))
+
+    def test_published_first_release_holds(self):
+        first = spec.load("0.1.0")
+        package = dict(versions={"0.1.0": dict(dist=dict(integrity=first.integrity))})
+        with (
+            patch.object(r, "package_document", return_value=package),
+            patch.object(r, "inspect") as inspect,
+            patch.object(r, "output") as out,
+        ):
+            r.prepare(first)
+        inspect.assert_not_called()
+        out.assert_not_called()
+
+
+class Protocol(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.release = hypothetical(self.tmp.name)
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def package(self, **change):
+        pkg = dict(
+            name=spec.NAME,
+            maintainers=[dict(name="takazudo")],
+            versions={"0.0.0-stage": {}, "0.1.0": dict(dist=dict(integrity="sha512-old"))},
+            time={"created": "x", "modified": "x", "0.0.0-stage": "x", "0.1.0": "x"},
+        )
+        pkg["dist-tags"] = dict(latest="0.1.0")
+        pkg.update(change)
+        return pkg
+
+    def test_registration(self):
+        r.registration(self.package(), self.release)
+        bad = [
+            self.package(versions={**self.package()["versions"], "0.2.0": {}}),
+            self.package(time={**self.package()["time"], "0.2.0": "unpublished"}),
+            self.package(**{"dist-tags": dict(latest="0.2.0")}),
+            self.package(**{"dist-tags": dict(latest="0.0.0-stage")}),
+            self.package(versions={**self.package()["versions"], "0.3.0": {}}),
+            self.package(maintainers=[dict(name="other")]),
+        ]
+        for pkg in bad:
+            with self.subTest(pkg=pkg), self.assertRaises(ValueError):
+                r.registration(pkg, self.release)
+
+    def test_published(self):
+        self.assertFalse(r.published(self.package(), self.release))
+        same = self.package(versions={"0.2.0": dict(dist=dict(integrity=self.release.integrity))})
+        self.assertTrue(r.published(same, self.release))
+        for pkg in [
+            self.package(versions={"0.2.0": dict(dist=dict(integrity="sha512-other"))}),
+            self.package(time={"0.2.0": "removed"}),
+        ]:
+            with self.assertRaises(ValueError):
+                r.published(pkg, self.release)
+
+    def test_prepare_holds(self):
+        unprepared = spec.Release(dict(self.release.manifest, version=spec.REHEARSAL), b"", prepared=False)
+        with patch.object(r, "package_document") as doc, patch.object(r, "output") as out:
+            r.prepare(unprepared)
+        doc.assert_not_called()
+        out.assert_not_called()
+        with self.assertRaises(ValueError):
+            r.validate_setup({}, 0, unprepared)
+        with (
+            patch.object(r, "package_document", return_value=self.package()),
+            patch.object(r, "inspect", return_value=(b"data", "binding")),
+            patch.object(r, "proof", return_value=b"data"),
+            patch.object(r, "output") as out,
+            patch.dict(r.ENV, {"SETUP": ""}),
+        ):
+            r.prepare(self.release)
+        out.assert_called_once_with("binding", r.digest(b"binding"))
+
+    def setup(self):
+        return dict(
+            repository=r.REPO,
+            package=spec.NAME,
+            version="0.2.0",
+            manifest=self.release.digest,
+            workflow="publish-icons.yml",
+            tree="tree",
+            publisher=r.digest(Path(r.FLOW).read_bytes()),
+            contract=r.digest(Path(r.CI).read_bytes()),
+            publish=True,
+            adminProtection=True,
+            noBypass=True,
+            rule=42,
+            rulesUpdated="2026-12-01T00:00:00Z",
+            verified="2026-12-20T00:00:00Z",
+            npmSettings=dict(r.NPM, observed="2026-12-20T00:00:00Z"),
+        )
+
+    def test_setup(self):
+        setup = self.setup()
+        now = r.timestamp(setup["verified"]) + 1
+        with patch.object(r, "source", return_value={"tree": "tree"}):
+            self.assertEqual(r.validate_setup(setup, now, self.release), 42)
+            changes = [
+                dict(version="0.1.0"),
+                dict(manifest="0" * 64),
+                dict(tree="other"),
+                dict(publisher="0" * 64),
+                dict(workflow="recover-010.yml"),
+                dict(publish=False),
+                dict(rule=0),
+                dict(rulesUpdated="2026-12-21T00:00:00Z"),
+                dict(extra=True),
+                dict(npmSettings=dict(setup["npmSettings"], schema=1)),
+                dict(npmSettings=dict(setup["npmSettings"], environment="release")),
+                dict(npmSettings=dict(setup["npmSettings"], status="pending-validation")),
+                dict(npmSettings=dict(setup["npmSettings"], observed="2026-12-20T00:00:01Z")),
+            ]
+            for change in changes:
+                with self.subTest(change=change), self.assertRaises((ValueError, KeyError)):
+                    r.validate_setup(dict(setup, **change), now, self.release)
+            for field in setup:
+                bad = dict(setup)
+                del bad[field]
+                with self.subTest(missing=field), self.assertRaises(ValueError):
+                    r.validate_setup(bad, now, self.release)
+            with self.assertRaisesRegex(ValueError, "setup validity"):
+                r.validate_setup(setup, now + 3600, self.release)
+
+    def test_rule(self):
+        rule = dict(
+            id=1,
+            target="tag",
+            enforcement="active",
+            source=r.REPO,
+            updated_at="t",
+            source_type="Repository",
+            conditions=dict(ref_name=dict(exclude=[], include=list(reversed(r.PATTERNS)))),
+            rules=[dict(type="update"), dict(type="deletion")],
+        )
+        setup = dict(rule=1, rulesUpdated="t")
+        r.retention(rule, setup)
+        legacy = dict(ref_name=dict(exclude=[], include=["refs/tags/v0.1.0", "refs/tags/" + release_ci.MARK]))
+        for bad in [
+            dict(conditions=legacy),
+            dict(bypass_actors=[1]),
+            dict(enforcement="evaluate"),
+            dict(rules=[dict(type="deletion")]),
+            dict(updated_at="other"),
+        ]:
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                r.retention(dict(rule, **bad), setup)
+
+    def test_duplicate_refused_before_write(self):
+        for existing in ([[1], []], [[], [1]], [[], [], [dict(tag_name="v0.2.0")]]):
+            with patch.object(r, "api", side_effect=existing) as gh, self.assertRaises(ValueError):
+                r.claim("binding", self.release)
+            self.assertTrue(all(len(call.args) == 1 for call in gh.call_args_list))
+
+    def test_claim_readback_and_submit_binding(self):
+        output = Path(self.tmp.name) / "out"
+        tags, rows = {}, {}
+
+        def fake(path, create=None):
+            if path.startswith("git/matching-refs/") or path == "releases?per_page=100":
+                return []
+            if path == "git/tags":
+                oid = str(len(tags) + 1) * 40
+                tags[oid] = dict(tag=create["tag"], message=create["message"], sha=oid,
+                                 object=dict(type="commit", sha=create["object"]))
+                return dict(sha=oid)
+            if path.startswith("git/tags/"):
+                return tags[path.split("/")[-1]]
+            if path == "git/refs":
+                rows["git/ref/" + create["ref"][5:]] = dict(ref=create["ref"], object=dict(type="tag", sha=create["sha"]))
+                return rows["git/ref/" + create["ref"][5:]]
+            if path == "releases":
+                rows["releases/77"] = dict(create, id=77, assets=[], node_id="node", published_at=None,
+                                           author=dict(login="github-actions[bot]", id=41898282),
+                                           created_at="2026-01-01T00:00:00Z", updated_at="2026-01-01T00:00:00Z")
+                return dict(id=77)
+            return rows[path]
+
+        env = dict(GITHUB_SHA="a" * 40, GITHUB_OUTPUT=str(output), SETUP="{}")
+        with patch.dict(r.ENV, env), patch.object(r, "api", side_effect=fake), patch.object(r, "ready"):
+            r.claim("exact", self.release)
+            self.assertEqual(sorted(t["tag"] for t in tags.values()), ["v0.2.0", "zudo-icons-attempt/0.2.0/publish"])
+            self.assertEqual(rows["releases/77"]["name"], "@takazudo/zudo-icons 0.2.0")
+            self.assertIn("draftproof=" + r.draft_digest("exact", 77, self.release), output.read_text())
+            with self.assertRaises(ValueError):
+                r.verify_tag(self.release.mark, "1" * 40, "other")
+            with (
+                patch.dict(r.ENV, dict(MARKER="1" * 40, TAG_OBJECT="2" * 40, DRAFT="77", DRAFT_PROOF="other")),
+                patch.object(r.subprocess, "run") as run,
+            ):
+                with self.assertRaises(ValueError):
+                    r.submit("exact", self.release)
+                run.assert_not_called()
+
+    def test_single_finalization(self):
+        row = dict(id=55, tag_name="v0.2.0", target_commitish="sha", name="@takazudo/zudo-icons 0.2.0",
+                   body=self.release.notes.read_text(), draft=True, prerelease=False, assets=[],
+                   author=dict(id=41898282, login="github-actions[bot]"), node_id="node",
+                   created_at="2026-01-01T00:00:00Z", updated_at="2026-01-01T00:00:00Z", published_at=None)
+        live = dict(row, draft=False, published_at="2026-01-01T00:01:00Z")
+        env = dict(GITHUB_SHA="sha", DRAFT="55", DRAFT_PROOF=r.draft_digest("exact", 55, self.release),
+                   MARKER="m", TAG_OBJECT="t", VERIFIED="verified", REVISION=release_ci.revision(row))
+        with (
+            patch.dict(r.ENV, env),
+            patch.object(r, "ready"),
+            patch.object(r, "verify_tag"),
+            patch.object(registry, "registry", return_value=(b"", "verified")),
+        ):
+            for change in [dict(body="edit"), dict(tag_name="v0.1.0"), dict(draft=False), dict(name="other")]:
+                with patch.object(r, "api", return_value=dict(row, **change)) as gh, self.assertRaises(ValueError):
+                    r.finish("exact", "finalize", self.release)
+                self.assertEqual(gh.call_count, 1)
+            with patch.object(r, "api", side_effect=[row, [], row, TimeoutError]) as gh, self.assertRaises(TimeoutError):
+                r.finish("exact", "finalize", self.release)
+            with patch.object(r, "api", side_effect=[row, [], row, live, live, live]) as gh:
+                r.finish("exact", "finalize", self.release)
+            self.assertEqual(sum(bool(x.kwargs.get("finalize")) for x in gh.call_args_list), 1)
+
+    def test_registry_metadata(self):
+        raw = b"0" * 1000
+        sha = hashlib.sha512(raw).digest()
+        release = hypothetical(self.tmp.name, sha256=r.digest(raw),
+                               integrity="sha512-" + base64.b64encode(sha).decode())
+        dist = dict(tarball=registry.tarball("0.2.0"), integrity=release.integrity,
+                    shasum=hashlib.sha1(raw).hexdigest(),
+                    attestations=dict(url=registry.attest("0.2.0"), provenance=dict(predicateType=registry.SLSA)))
+        pkg = dict(name=spec.NAME, versions={"0.2.0": dict(name=spec.NAME, version="0.2.0", dist=dist)})
+        pkg["dist-tags"] = dict(latest="0.2.0")
+        self.assertEqual(registry.metadata(pkg, raw, release), sha.hex())
+        for field in dist:
+            altered = copy.deepcopy(pkg)
+            altered["versions"]["0.2.0"]["dist"][field] = {}
+            with self.assertRaises((ValueError, KeyError)):
+                registry.metadata(altered, raw, release)
+        with self.assertRaises(ValueError):
+            registry.metadata(dict(pkg, **{"dist-tags": dict(latest="0.1.0")}), raw, release)
+        statement, extensions = registry.claims("source", "42", "archive", "0.2.0")
+        self.assertEqual(statement["subject"][0]["name"], "pkg:npm/%40takazudo/zudo-icons@0.2.0")
+        payload = base64.b64encode(json.dumps(statement).encode()).decode()
+        bundle = dict(dsseEnvelope=dict(payloadType="application/vnd.in-toto+json", payload=payload))
+        for args in [("source", "42", "archive", "0.1.0"), ("source", "43", "archive", "0.2.0")]:
+            with self.assertRaises(ValueError):
+                registry.provenance(bundle, *args)
+
+
+class Preparation(unittest.TestCase):
+    def test_request(self):
+        first = spec.load("0.1.0")
+        with patch.object(spec, "target", return_value=first):
+            self.assertEqual(rehearse_release.request(["--active"]), (first, False))
+            self.assertEqual(rehearse_release.request(["--version", "0.1.0"]), (first, False))
+            for argv in (["--version", "0.2.0"], ["--prepare", "0.2.0"], ["--prepare", "0.0.9"], [], ["--publish"]):
+                with self.subTest(argv=argv), self.assertRaises(ValueError):
+                    rehearse_release.request(argv)
+        moved = spec.target(pin="e" * 64)
+        with patch.object(spec, "target", return_value=moved):
+            with self.assertRaisesRegex(ValueError, "expected --version <prepared>"):
+                rehearse_release.request(["--version", "0.1.0"])
+            for version in ("0.1.0", "0.0.1", "1.0", "0.2.0-rc.1"):
+                with self.subTest(version=version), self.assertRaises(ValueError):
+                    rehearse_release.request(["--prepare", version])
+            with self.assertRaisesRegex(ValueError, "commit notes/9.9.9.md first"):
+                rehearse_release.request(["--prepare", "9.9.9"])
+
+
+if __name__ == "__main__":
+    unittest.main()

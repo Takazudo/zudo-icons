@@ -1,0 +1,539 @@
+"""Version-aware release protocol. Only claim and submit perform remote writes.
+
+The release is whichever reviewed manifest in contract/releases/ pins this
+tree's private candidate (release_spec.target). Version-independent helpers
+come from the frozen 0.1.0 protocol in release_ci.py, which stays
+byte-identical so recover_010.py can keep verifying the first release.
+"""
+
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+import sys
+import tempfile
+import time
+import urllib.request
+
+import release_ci as c
+import release_spec as spec
+from release import digest, parse, require
+from rehearse_release import NAME, stable, source
+from release_ci import REPO, RID, FLOW, CI, REPORTS, same, output, archive, event_check, timestamp, canonical
+
+ENV = os.environ
+REGISTRY = "https://registry.npmjs.org/@takazudo%2fzudo-icons"
+# One standing tag ruleset retains every release tag and attempt marker.
+PATTERNS = ["refs/tags/v*", "refs/tags/zudo-icons-attempt/**/*"]
+NPM = dict(
+    schema=2,
+    source="npmjs.com/package-settings",
+    operator="takazudo",
+    account="takazudo",
+    provider="github",
+    package=NAME,
+    repository=REPO,
+    workflow="publish-icons.yml",
+    environment=None,
+    directPublish=True,
+    distTag=False,
+)
+SETUP = {
+    "repository",
+    "package",
+    "version",
+    "manifest",
+    "workflow",
+    "tree",
+    "publisher",
+    "contract",
+    "publish",
+    "adminProtection",
+    "noBypass",
+    "rule",
+    "rulesUpdated",
+    "verified",
+    "npmSettings",
+}
+
+
+def api(*args, **kwargs):
+    return c.api(*args, **kwargs)
+
+
+def receipt_path():
+    (path,) = Path("evidence/rehearsal").glob("attempt-*/receipt.json")
+    return path
+
+
+def proof(release):
+    path = receipt_path()
+    state = parse(path.read_bytes())
+    same(
+        state,
+        **source(),
+        attempt=path.parent.name,
+        package=NAME,
+        version=release.version,
+        prepared=release.prepared,
+        purpose="offline-rehearsal-only",
+        notes=digest(release.notes.read_bytes()),
+    )
+    if release.prepared:
+        same(
+            state,
+            sha256=release.sha256,
+            integrity=release.integrity,
+            packed=release.packed,
+            installed=release.installed,
+        )
+    require(state["reports"] == {n: digest((path.parent / n).read_bytes()) for n in REPORTS}, "reports")
+    del state["attempt"]
+    state["workflow"] = digest(Path(CI).read_bytes())
+    state["publisher"] = digest(Path(FLOW).read_bytes())
+    state["manifest"] = release.digest
+    return json.dumps(state, sort_keys=True).encode()
+
+
+def inspect(release):
+    """Bind this operation to the exact successful main push CI run and artifact."""
+    same(
+        ENV,
+        GITHUB_REPOSITORY=REPO,
+        GITHUB_REPOSITORY_ID=str(RID),
+        GITHUB_RUN_ATTEMPT="1",
+        GITHUB_REF="refs/heads/main",
+        GITHUB_EVENT_NAME="workflow_run",
+        GITHUB_WORKFLOW_REF=REPO + "/" + FLOW + "@refs/heads/main",
+    )
+    sha = ENV["GITHUB_SHA"]
+    tree = source()["tree"]
+    same(source(), commit=sha)
+    same(ENV, GITHUB_WORKFLOW_SHA=sha)
+    event = parse(Path(ENV["GITHUB_EVENT_PATH"]).read_bytes())
+    rid, oid = int(ENV["UPSTREAM"]), int(ENV["GITHUB_RUN_ID"])
+    run = api(f"actions/runs/{rid}")
+    op = api(f"actions/runs/{oid}")
+    wf = api("actions/workflows/publish-icons.yml")
+    same(wf, path=FLOW, state="active")
+    event_check(event, run, op, sha, tree, rid, oid, wf["id"])
+    same(api("git/commits/" + sha)["tree"], sha=tree)
+    now = time.time()
+    require(
+        now - 5400
+        <= timestamp(run["created_at"])
+        <= timestamp(run["updated_at"])
+        <= timestamp(op["created_at"])
+        <= now,
+        "stale run",
+    )
+    jobs = api(f"actions/runs/{rid}/attempts/1/jobs")
+    same(jobs, total_count=2)
+    require(sorted(j["name"] for j in jobs["jobs"]) == ["icon-contract", "legacy-seed"], "jobs")
+    for job in jobs["jobs"]:
+        same(job, run_id=rid, run_attempt=1, head_sha=sha, status="completed", conclusion="success")
+        last = timestamp(job["started_at"])
+        require(
+            timestamp(run["run_started_at"])
+            <= last
+            <= timestamp(job["completed_at"])
+            <= timestamp(run["updated_at"]),
+            "job interval",
+        )
+        number = 0
+        for step in job["steps"]:
+            same(step, status="completed", conclusion="success")
+            require(
+                number < step["number"]
+                and last
+                <= timestamp(step["started_at"])
+                <= timestamp(step["completed_at"])
+                <= timestamp(job["completed_at"]),
+                "execution",
+            )
+            last, number = timestamp(step["completed_at"]), step["number"]
+        require(number > 0, "empty execution")
+        if job["name"] == "icon-contract":
+            names = [s["name"] for s in job["steps"]]
+            a, b = "Run npm test", "Verify offline stable-format rehearsal (no release)"
+            contract_end = timestamp(job["completed_at"])
+            require(names.count(a) == names.count(b) == 1 and names.index(a) < names.index(b), "checks")
+            rehearsal_end = timestamp(job["steps"][names.index(b)]["completed_at"])
+    artifacts = api(f"actions/runs/{rid}/artifacts")
+    same(artifacts, total_count=2)
+    (meta,) = [m for m in artifacts["artifacts"] if m["name"] == "icon-evidence-" + sha]
+    same(
+        meta["workflow_run"],
+        id=rid,
+        repository_id=RID,
+        head_repository_id=RID,
+        head_sha=sha,
+        head_branch="main",
+    )
+    require(rehearsal_end <= timestamp(meta["created_at"]) <= contract_end, "artifact creation")
+    require(timestamp(meta["expires_at"]) > now and 0 < meta["size_in_bytes"] < 8000000, "artifact")
+    aid = meta["id"]
+    data = archive(api(f"actions/artifacts/{aid}/zip", binary=True), meta)
+    same(
+        parse(data),
+        commit=sha,
+        tree=tree,
+        publisher=digest(Path(FLOW).read_bytes()),
+        workflow=digest(Path(CI).read_bytes()),
+        manifest=release.digest,
+        sha256=release.sha256,
+        packed=release.packed,
+        notes=digest(release.notes.read_bytes()),
+        package=NAME,
+        version=release.version,
+        prepared=True,
+    )
+    binding = dict(
+        source=sha,
+        tree=tree,
+        ci=rid,
+        run=oid,
+        artifact=aid,
+        archive=meta["digest"],
+        proof=digest(data),
+        manifest=release.digest,
+        sha256=release.sha256,
+        package=NAME,
+        version=release.version,
+    )
+    return data, canonical(binding)
+
+
+def retention(rule, setup):
+    same(
+        rule,
+        id=setup["rule"],
+        target="tag",
+        enforcement="active",
+        source=REPO,
+        updated_at=setup["rulesUpdated"],
+        source_type="Repository",
+    )
+    patterns = rule["conditions"]["ref_name"]
+    same(patterns, exclude=[])
+    require(sorted(patterns["include"]) == sorted(PATTERNS), "tag patterns")
+    # Reader tokens can lack the bypass list. Pin the admin-inspected revision.
+    require(
+        rule.get("bypass_actors", []) == []
+        and {r["type"] for r in rule["rules"]} == {"deletion", "update"},
+        "tag retention",
+    )
+
+
+def versions(package):
+    return set(package.get("versions", {})) | (set(package.get("time", {})) - {"created", "modified"})
+
+
+def published(package, release):
+    """True only when the registry holds exactly the reviewed bytes for this version."""
+    if release.version not in versions(package):
+        return False
+    row = package.get("versions", {}).get(release.version)
+    require(row and row["dist"]["integrity"] == release.integrity, "conflicting registry version")
+    return True
+
+
+def registration(package, release):
+    same(package, name=NAME)
+    require(any(m["name"] == "takazudo" for m in package["maintainers"]), "scope maintainer")
+    seen = versions(package)
+    require(
+        isinstance(package["versions"], dict)
+        and release.version not in seen
+        and release.version not in package["dist-tags"].values(),
+        "already used",
+    )
+    require(all(spec.loose(v) < spec.core(release.version) for v in seen), "version order")
+    if release.previous is not None:
+        require(package["dist-tags"].get("latest") == release.previous, "latest predecessor")
+        require(release.previous in package["versions"], "missing predecessor")
+
+
+def validate_setup(setup, now, release):
+    require(type(setup) is dict and set(setup) == SETUP, "setup fields")
+    require(release.prepared, "unprepared release")
+    same(
+        setup,
+        repository=REPO,
+        package=NAME,
+        version=release.version,
+        manifest=release.digest,
+        workflow="publish-icons.yml",
+        tree=source()["tree"],
+        publisher=digest(Path(FLOW).read_bytes()),
+        contract=digest(Path(CI).read_bytes()),
+        publish=True,
+        adminProtection=True,
+        noBypass=True,
+    )
+    receipt = setup["npmSettings"]
+    require(type(receipt) is dict and set(receipt) == set(NPM) | {"observed"}, "npm receipt fields")
+    same(receipt, **NPM)
+    observed = timestamp(receipt["observed"])
+    verified = timestamp(setup["verified"])
+    require(now - 3600 < observed <= verified <= now, "setup validity")
+    require(timestamp(setup["rulesUpdated"]) <= verified, "future rules")
+    rule = setup["rule"]
+    require(type(rule) is int and rule > 0, "ruleset ID")
+    return rule
+
+
+def package_document():
+    with urllib.request.urlopen(REGISTRY, timeout=20) as r:
+        require(r.status == 200 and not r.url.startswith("http:"), "registry")
+        return parse(r.read())
+
+
+def ready(release, after=False):
+    setup = parse(ENV["SETUP"])
+    rule = validate_setup(setup, time.time(), release)
+    retention(api(f"rulesets/{rule}"), setup)
+    if not after:
+        registration(package_document(), release)
+    branch = api("branches/main")
+    same(branch, protected=True)
+    checks = branch["protection"]["required_status_checks"]
+    same(checks, enforcement_level="everyone")
+    (check,) = [x for x in checks["checks"] if x["context"] == "icon-contract"]
+    same(check, app_id=15368)
+    same(branch["commit"], sha=ENV["GITHUB_SHA"])
+
+
+def tag_message(binding):
+    # Commit the observation without exposing the settings in public tags.
+    return canonical(dict(binding=binding, setupSha256=digest(canonical(parse(ENV["SETUP"])).encode())))
+
+
+def verify_tag(name, oid, binding):
+    message = tag_message(binding)
+    require(re.fullmatch("[a-f0-9]{40}", oid), "tag object")
+    ref = api("git/ref/tags/" + name)
+    same(ref, ref="refs/tags/" + name)
+    same(ref["object"], type="tag", sha=oid)
+    tag = api("git/tags/" + oid)
+    same(tag, sha=oid, tag=name)
+    require(tag["message"] in (message, message + "\n"), "tag message")
+    same(tag["object"], type="commit", sha=ENV["GITHUB_SHA"])
+
+
+def create_tag(name, binding):
+    obj = api(
+        "git/tags", dict(tag=name, message=tag_message(binding), object=ENV["GITHUB_SHA"], type="commit")
+    )
+    oid = obj["sha"]
+    ref = "refs/tags/" + name
+    created = api("git/refs", dict(ref=ref, sha=oid))
+    same(created, ref=ref)
+    same(created["object"], sha=oid, type="tag")
+    verify_tag(name, oid, binding)
+    return oid
+
+
+def draft_digest(binding, draft_id, release):
+    return digest(
+        json.dumps(
+            [binding, draft_id, release.tag, release.title, release.notes.read_text(), True, False, []]
+        ).encode()
+    )
+
+
+def claim(binding, release):
+    # Existing marker, tag or release for this version refuses before any write.
+    for name in [release.mark, release.tag]:
+        require(api("git/matching-refs/tags/" + name) == [], "existing tag")
+    releases = api("releases?per_page=100")
+    require(len(releases) < 100 and all(x["tag_name"] != release.tag for x in releases), "existing release")
+    ready(release)
+    marker = create_tag(release.mark, binding)
+    tag = create_tag(release.tag, binding)
+    draft = dict(
+        tag_name=release.tag,
+        target_commitish=ENV["GITHUB_SHA"],
+        name=release.title,
+        body=release.notes.read_text(),
+        draft=True,
+        prerelease=False,
+    )
+    result = api("releases", draft)
+    draft_id = result["id"]
+    readback = api(f"releases/{draft_id}")
+    same(readback, id=draft_id, assets=[], **draft)
+    same(readback, published_at=None)
+    output("revision", c.revision(readback))
+    output("draftproof", draft_digest(binding, draft_id, release))
+    output("marker", marker)
+    output("tag", tag)
+    output("draft", str(draft_id))
+
+
+def rebuild(release):
+    # Run only the fixed pack chain without GitHub or OIDC environment variables.
+    from test_package import pack
+
+    private = Path("evidence/candidate.tgz")
+    private.parent.mkdir(exist_ok=True)
+    private.write_bytes(pack()[0])
+    with tempfile.TemporaryDirectory() as tmp:
+        raw = stable(Path(tmp), private, release).read_bytes()
+        if release.prepared:
+            require(len(raw) == release.packed and digest(raw) == release.sha256, "submit pack")
+        with open("evidence/submit.tgz", "xb") as f:
+            f.write(raw)
+
+
+def submit(binding, release):
+    verify_tag(release.mark, ENV["MARKER"], binding)
+    verify_tag(release.tag, ENV["TAG_OBJECT"], binding)
+    draft_id = int(ENV["DRAFT"])
+    # Draft visibility requires push access. Consume the verified readback
+    # directly from the successful same-run job without granting writes here.
+    same(ENV, DRAFT_PROOF=draft_digest(binding, draft_id, release))
+    ready(release)
+    path = Path("evidence/submit.tgz")
+    require(digest(path.read_bytes()) == release.sha256, "submission digest")
+    env = {
+        k: v
+        for k, v in ENV.items()
+        if k.startswith(("GITHUB_", "ACTIONS_ID_TOKEN_"))
+        or k in ("PATH", "HOME", "CI", "RUNNER_ENVIRONMENT", "RUNNER_OS")
+    }
+    env.update(
+        NPM_CONFIG_USERCONFIG="/dev/null",
+        NPM_CONFIG_GLOBALCONFIG="/dev/null.disabled",
+        NPM_CONFIG_FETCH_RETRIES="0",
+    )
+    require(subprocess.check_output(["npm", "--version"], env=env).strip() == b"11.9.0", "npm version")
+    subprocess.run(
+        [
+            "npm",
+            "publish",
+            str(path.resolve()),
+            "--ignore-scripts",
+            "--access",
+            "public",
+            "--tag",
+            "latest",
+            "--provenance",
+            "--registry=https://registry.npmjs.org/",
+        ],
+        env=env,
+        check=True,
+    )
+
+
+def check_release(row, published_, release):
+    same(
+        row,
+        id=int(ENV["DRAFT"]),
+        tag_name=release.tag,
+        target_commitish=ENV["GITHUB_SHA"],
+        name=release.title,
+        body=release.notes.read_text(),
+        draft=not published_,
+        prerelease=False,
+        assets=[],
+    )
+    if published_:
+        require(row["published_at"] is not None, "release not published")
+        c.revision(row)
+    else:
+        same(row, published_at=None)
+        same(ENV, REVISION=c.revision(row))
+
+
+def finish(binding, mode, release):
+    import icons_registry as registry
+
+    same(ENV, DRAFT_PROOF=draft_digest(binding, int(ENV["DRAFT"]), release))
+    raw, result = registry.registry(binding, release, verify=mode == "verify")
+    if mode == "verify":
+        ENV.pop("GH_TOKEN", None)
+        registry.installed(raw, release)
+        output("verified", result)
+        return
+    same(ENV, VERIFIED=result)
+    ready(release, after=True)
+    verify_tag(release.mark, ENV["MARKER"], binding)
+    verify_tag(release.tag, ENV["TAG_OBJECT"], binding)
+    path = "releases/" + str(int(ENV["DRAFT"]))
+    row = api(path)
+    check_release(row, False, release)
+    require(api(path + "/assets") == [], "unexpected release assets")
+    same(api(path), **row)
+    # Single PATCH by verified immutable ID. Never retry a lost response.
+    response = api(path, dict(draft=False), finalize=True)
+    for readback in [response, api(path), api("releases/tags/" + release.tag)]:
+        same(readback, node_id=row["node_id"])
+        check_release(readback, True, release)
+
+
+def prepare(release):
+    if not release.prepared:
+        print("HOLD: no reviewed manifest pins this catalog; see RELEASE.md")
+        return
+    if published(package_document(), release):
+        print("HOLD: " + release.title + " is already published with the reviewed bytes")
+        return
+    data, binding = inspect(release)
+    require(data == proof(release), "independent reports")
+    output("binding", digest(binding.encode()))
+    if ENV.get("SETUP"):
+        ready(release)
+        output("ready", "1")
+    else:
+        print("HOLD: setup absent")
+
+
+def main(mode):
+    release = spec.target()
+    if mode == "status":
+        print(json.dumps(dict(version=release.version, prepared=release.prepared,
+                              tag=release.tag, marker=release.mark), sort_keys=True))
+        return
+    if mode == "receipt":
+        setup = parse(sys.stdin.read())
+        validate_setup(setup, time.time(), release)
+        print(canonical(setup))
+        return
+    if mode == "proof":
+        with open("evidence/stable.json", "xb") as f:
+            f.write(proof(release))
+        return
+    if mode == "compare":
+        stable_proof = Path("evidence/stable.json").read_bytes()
+        require(stable_proof == proof(release), "stable proof")
+        require(digest(Path("evidence/submit.tgz").read_bytes()) == parse(stable_proof)["sha256"], "submit rehearsal")
+        print("Read-only release parity:", release.version, parse(stable_proof)["sha256"])
+        return
+    if mode == "consumer":
+        from icons_registry import installed
+
+        installed(Path("evidence/submit.tgz").read_bytes(), release)
+        return
+    if mode == "rebuild":
+        rebuild(release)
+        return
+    if mode == "prepare":
+        prepare(release)
+        return
+    require(release.prepared, "unprepared release")
+    data, binding = inspect(release)
+    same(ENV, BINDING=digest(binding.encode()))
+    if mode == "claim":
+        claim(binding, release)
+    elif mode in ("verify", "finalize"):
+        finish(binding, mode, release)
+    elif mode == "submit":
+        submit(binding, release)
+    else:
+        raise ValueError("operation")
+
+
+if __name__ == "__main__":
+    main(sys.argv[1])
