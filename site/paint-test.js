@@ -66,10 +66,12 @@ export async function checkPaint(browser, base) {
       await p.close();
     }
   }
-  const p = await browser.newPage({
+  const desktop = {
     viewport: { width: 1440, height: 900 },
     colorScheme: "dark",
-  });
+  };
+  const reference = await browser.newPage(desktop);
+  const p = await browser.newPage(desktop);
   try {
     await p.goto(base + "browse/fine-line/");
     await p.evaluate(() => {
@@ -110,22 +112,37 @@ export async function checkPaint(browser, base) {
       await p.waitForFunction(() => window.frame);
       assert.equal(await p.evaluate(() => paints.at(-1)), "AbortError", path);
       assert(await p.evaluate(() => frame.removed));
-      // Sample the painted heading at 60 Hz, then compare with the
-      // settled destination. A second page of text leaves bright pixels
-      // in places where the destination has a dark background.
-      const title = p.locator("main h1").first();
+      // Match compositing and glyph rasterization against an independent
+      // direct load with no outgoing document. Compare every sampled frame.
+      await reference.goto(base + path);
+      await reference.evaluate(async () => {
+        await document.fonts.ready;
+        const target =
+          document.querySelector(".reader") || document.querySelector("main");
+        target.classList.add("route-arrive");
+        const animation = target
+          .getAnimations()
+          .find((a) => a.animationName === "route-arrive");
+        animation.pause();
+        window.frame = { animation };
+      });
       const frames = [];
       for (const t of [0, 16.67, 33.33, 50, 66.67]) {
-        const opacity = await p.evaluate(async (time) => {
-          frame.animation.currentTime = time;
-          await new Promise(requestAnimationFrame);
-          return +getComputedStyle(frame.animation.effect.target).opacity;
-        }, t);
-        assert(opacity >= 0.9 && opacity <= 1);
-        frames.push((await title.screenshot()).toString("base64"));
+        for (const page of [p, reference]) {
+          const opacity = await page.evaluate(async (time) => {
+            frame.animation.currentTime = time;
+            await new Promise(requestAnimationFrame);
+            return +getComputedStyle(frame.animation.effect.target).opacity;
+          }, t);
+          assert(opacity >= 0.9 && opacity <= 1);
+          frames.push(
+            (await page.locator("main h1").first().screenshot()).toString(
+              "base64",
+            ),
+          );
+        }
       }
       await p.evaluate(() => frame.animation.finish());
-      frames.push((await title.screenshot()).toString("base64"));
       const ghostPixels = await p.evaluate(async (frames) => {
         const samples = [];
         for (const png of frames) {
@@ -137,13 +154,17 @@ export async function checkPaint(browser, base) {
           ctx.drawImage(bitmap, 0, 0);
           samples.push(ctx.getImageData(0, 0, width, height).data);
         }
-        const final = samples.pop();
-        return samples.map((frame) => {
-          let count = 0;
-          for (let i = 0; i < final.length; i += 4)
-            if (final[i] < 65 && frame[i] > 125) count++;
-          return count;
-        });
+        return samples
+          .filter((_, i) => i % 2 === 0)
+          .map((frame, index) => {
+            const final = samples[index * 2 + 1];
+            if (frame.length !== final.length)
+              throw Error("Heading dimensions changed");
+            let count = 0;
+            for (let i = 0; i < final.length; i += 4)
+              if (final[i] < 65 && frame[i] > 125) count++;
+            return count;
+          });
       }, frames);
       assert.deepEqual(ghostPixels, [0, 0, 0, 0, 0], path);
       if (path === "guide/appearance/") {
@@ -158,6 +179,7 @@ export async function checkPaint(browser, base) {
       }
     }
   } finally {
+    await reference.close();
     await p.close();
   }
 }
