@@ -68,6 +68,13 @@ import checkIcon from "../dist/styles/rounded/icons/check.js";
   );
   const body = element("div", "modalBody");
   dialog.append(head, body);
+  // Dialogs restored on load share a native close group. Dismiss only the top one.
+  dialog.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && !event.isComposing) {
+      event.preventDefault();
+      dialog.close();
+    }
+  });
   let opener,
     revision = 0;
   dialog.addEventListener("click", (event) => {
