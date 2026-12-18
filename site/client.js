@@ -153,43 +153,60 @@ function initShell(signal) {
   trigger.setAttribute("aria-expanded", "false");
   trigger.setAttribute("aria-haspopup", "dialog");
   trigger.setAttribute("aria-controls", "languages");
-  trigger.addEventListener("keydown", (event) => {
-    if (event.key === " ") {
+  // Local Gallery commits keep the header mounted across lifetimes.
+  trigger.addEventListener(
+    "keydown",
+    (event) => {
+      if (event.key === " ") {
+        event.preventDefault();
+        trigger.click();
+      }
+    },
+    { signal },
+  );
+  trigger.addEventListener(
+    "click",
+    (event) => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
+        return;
       event.preventDefault();
-      trigger.click();
-    }
-  });
-  trigger.addEventListener("click", (event) => {
-    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
-      return;
-    event.preventDefault();
-    for (const link of languages.querySelectorAll("[data-locale]")) {
-      link.search = location.search;
-      link.hash = location.hash;
-    }
-    trigger.setAttribute("aria-expanded", "true");
-    languages.showModal();
-    languages.querySelector("[aria-current]").focus();
-  });
-  languages.addEventListener("click", (event) => {
-    if (event.target.closest("[aria-current],button")) {
-      event.preventDefault();
-      languages.close();
-    } else if (event.target === languages) {
-      const box = languages.getBoundingClientRect();
-      if (
-        event.clientX < box.left ||
-        event.clientX > box.right ||
-        event.clientY < box.top ||
-        event.clientY > box.bottom
-      )
+      for (const link of languages.querySelectorAll("[data-locale]")) {
+        link.search = location.search;
+        link.hash = location.hash;
+      }
+      trigger.setAttribute("aria-expanded", "true");
+      languages.showModal();
+      languages.querySelector("[aria-current]").focus();
+    },
+    { signal },
+  );
+  languages.addEventListener(
+    "click",
+    (event) => {
+      if (event.target.closest("[aria-current],button")) {
+        event.preventDefault();
         languages.close();
-    }
-  });
-  languages.addEventListener("close", () => {
-    trigger.setAttribute("aria-expanded", "false");
-    // A delayed close event must not steal focus from the next interaction.
-    if (!signal.aborted && document.activeElement === document.body)
-      trigger.focus({ preventScroll: true });
-  });
+      } else if (event.target === languages) {
+        const box = languages.getBoundingClientRect();
+        if (
+          event.clientX < box.left ||
+          event.clientX > box.right ||
+          event.clientY < box.top ||
+          event.clientY > box.bottom
+        )
+          languages.close();
+      }
+    },
+    { signal },
+  );
+  languages.addEventListener(
+    "close",
+    () => {
+      trigger.setAttribute("aria-expanded", "false");
+      // A delayed close event must not steal focus from the next interaction.
+      if (!signal.aborted && document.activeElement === document.body)
+        trigger.focus({ preventScroll: true });
+    },
+    { signal },
+  );
 }

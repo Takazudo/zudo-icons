@@ -34,18 +34,19 @@ function finish(request = loading) {
     if (overlay.parentNode !== document.body) document.body.append(overlay);
   }
   request.host?.removeEventListener("close", request.move);
-  request.preview?.article
-    .querySelector(".inspectArt")
-    .removeAttribute("aria-busy");
+  request.preview?.busy.removeAttribute("aria-busy");
   loading = undefined;
 }
 function start(event, path, signal) {
   finish();
   if (path === undefined) return;
+  // Only the Gallery's own family controls, or traversal between its
+  // entries, are local. Header and native links remain page navigation.
   const preview = api.previewFor?.(
     path,
     event.to,
     event.navigationType === "traverse",
+    !!event.info?.familySignal,
   );
   const indicator = preview ? document.createElement("div") : overlay;
   indicator.className = preview ? "preview-loader" : "route-loader";
@@ -57,10 +58,8 @@ function start(event, path, signal) {
   const request = { preview, indicator };
   loading = request;
   if (preview) {
-    preview.article
-      .querySelector(".inspectArt")
-      .setAttribute("aria-busy", "true");
-    preview.article.querySelector(".stamp").append(indicator);
+    preview.busy.setAttribute("aria-busy", "true");
+    preview.stage.append(indicator);
   } else {
     // A modal lives in the browser top layer, above any body z-index.
     request.host = document.querySelector("dialog[open]");
@@ -153,7 +152,7 @@ document.addEventListener("zfb:before-swap", (event) => {
   event.viewTransition.skipTransition();
   // Escape can land between ZFB's early history write and the swap callback.
   // Keep that dismissal even if the destination is already committed.
-  const dismissed = preview && !preview.dialog.open;
+  const dismissed = preview?.kind === "dialog" && !preview.live();
   if (dismissed) event.to.hash = "";
   event.swap = () => {
     if (event.newDocument === document) return;
@@ -172,22 +171,35 @@ document.addEventListener("zfb:before-swap", (event) => {
       page.querySelector("header .brand").getAttribute("href"),
       event.to,
     ).href;
-    for (const selector of ["header .nav", "header .tools"])
-      document
-        .querySelector(selector)
-        .replaceWith(page.querySelector(selector));
     const scroll = scrollY;
-    const retained = preview?.dialog.open ? preview.commit(page) : undefined;
-    if (!retained) {
+    const retained = preview?.live() ? preview.commit(page) : undefined;
+    if (retained) {
+      // A family document differs outside Gallery only in its language links.
+      // Sibling family paths share a depth, so relative hrefs stay valid.
+      for (const link of document.querySelectorAll("#locale,[data-locale]"))
+        link.setAttribute(
+          "href",
+          page
+            .querySelector(
+              link.id
+                ? "#locale"
+                : '[data-locale="' + link.dataset.locale + '"]',
+            )
+            .getAttribute("href"),
+        );
+    } else {
       const main = page.querySelector("main");
       if (document.startViewTransition && !preview)
         (main.querySelector(".reader") || main).classList.add("route-arrive");
-      document.querySelector("main").replaceWith(main);
+      for (const selector of ["header .nav", "header .tools", "main"])
+        document
+          .querySelector(selector)
+          .replaceWith(page.querySelector(selector));
+      for (const selector of ["a.skip", "footer"])
+        document
+          .querySelector(selector)
+          .replaceWith(page.querySelector(selector));
     }
-    for (const selector of ["a.skip", "footer"])
-      document
-        .querySelector(selector)
-        .replaceWith(page.querySelector(selector));
     swapped = { event, retained, scroll, dismissed, request };
   };
 });
@@ -197,6 +209,8 @@ document.addEventListener("zfb:after-swap", () => {
   const { info, to } = event;
   if (swapped.request) finish(swapped.request);
   mount(event, retained, swapped.dismissed);
+  // ZFB scrolls a new document to its top or fragment. A local commit keeps
+  // the reader where they were.
   if (retained) scrollTo(0, scroll);
   swapped = undefined;
   if (info?.toolbar) scrollTo(0, info.scrollY);

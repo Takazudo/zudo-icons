@@ -1,5 +1,6 @@
 import { checkPaint } from "./paint-test.js";
 import { checkLoading } from "./loading-test.js";
+import { checkLocalSwitch } from "./local-switch-test.js";
 import { checkRouter } from "./router-test.js";
 import "./social-test.js";
 import "./exports-test.js";
@@ -261,6 +262,7 @@ try {
   for (const mount of [base, url]) await checkLogo(browser, mount);
   for (const mount of [base, url]) await checkRouter(browser, mount);
   for (const mount of [base, url]) await checkLoading(browser, mount);
+  for (const mount of [base, url]) await checkLocalSwitch(browser, mount);
   await checkPaint(browser, base);
   await checkHighlight(browser, url);
   for (const mount of [base, url]) {
@@ -566,7 +568,10 @@ try {
       await p.locator('meta[name="twitter:title"]').getAttribute("content"),
       await p.title(),
     );
-    await p.locator("#icon-rocket:focus").waitFor();
+    // A local family change keeps focus on the activated style control.
+    await p
+      .locator("article:visible .style-links [data-style=folded]:focus")
+      .waitFor();
     assert.equal(
       await p.locator('link[rel="canonical"]').getAttribute("href"),
       "https://zudo-icons.zudolab.dev/browse/folded/",

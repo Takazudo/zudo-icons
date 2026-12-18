@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 
 // Resolve held requests explicitly. Never race the spinner against a sleep.
-async function hold(page, url) {
+export async function hold(page, url) {
   let release, started;
   const pending = new Promise((resolve) => (release = resolve));
   const seen = new Promise((resolve) => (started = resolve));
