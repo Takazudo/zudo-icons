@@ -250,13 +250,13 @@ def registration(package, release, consumed=lambda version: False):
         "already used",
     )
     require(all(spec.loose(v) < spec.core(release.version) for v in seen), "version order")
-    # A repack of bytes already on npm is never a new release.
-    require(
-        all(row.get("dist", {}).get("integrity") != release.integrity for row in package["versions"].values()),
-        "bytes already published",
-    )
     published_ = predecessor(package, release, consumed)
     require(package["dist-tags"].get("latest") == published_, "latest predecessor")
+    # The packed version differs per release, so compare the private catalog:
+    # a catalog already published under an ancestor is never a new release.
+    if published_ is not None:
+        chain = {r.version: r for r in spec.manifests()}
+        require(chain[published_].candidate != release.candidate, "catalog already published as " + published_)
 
 
 def predecessor(package, release, consumed):

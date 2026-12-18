@@ -205,9 +205,24 @@ class Protocol(unittest.TestCase):
                                consumed=lambda v: True)
 
     def test_repack_refused(self):
-        pkg = self.package(versions={"0.1.0": dict(dist=dict(integrity=self.release.integrity))})
-        with self.assertRaisesRegex(ValueError, "bytes already published"):
-            r.registration(pkg, self.release)
+        first = spec.load("0.1.0")
+        # --prepare 0.1.1 --consumed 0.1.0 on the 0.1.0 catalog, with 0.1.0 published.
+        repack = hypothetical(self.tmp.name, version="0.1.1", candidate=first.candidate)
+        with patch.object(spec, "manifests", return_value=[first, repack]):
+            with self.assertRaisesRegex(ValueError, "catalog already published as 0.1.0"):
+                r.registration(self.package(), repack, consumed=lambda v: True)
+        # A consumed 0.2.0 shares its catalog with 0.2.1; the published ancestor 0.1.0 does not.
+        consumed = hypothetical(self.tmp.name)
+        retry = hypothetical(self.tmp.name, version="0.2.1", previous="0.2.0")
+        self.assertEqual(consumed.candidate, retry.candidate)
+        with patch.object(spec, "manifests", return_value=[first, consumed, retry]):
+            r.registration(self.package(), retry, consumed=lambda v: v == "0.2.0")
+            with self.assertRaisesRegex(ValueError, "catalog already published as 0.2.0"):
+                r.registration(
+                    self.package(versions={**self.package()["versions"], "0.2.0": {}},
+                                 **{"dist-tags": dict(latest="0.2.0")}),
+                    retry,
+                )
 
     def test_published(self):
         self.assertFalse(r.published(self.package(), self.release))
