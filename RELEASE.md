@@ -176,7 +176,8 @@ publication did not happen.
   cannot check publication. At publication, registration requires every
   skipped ancestor to be absent from npm and to carry its attempt marker,
   requires `latest` to equal the newest published ancestor, and refuses
-  bytes whose integrity matches any published version.
+  a manifest whose private `candidate` equals that ancestor's, so a
+  published catalog is never repacked under a new version.
 - **Submit or verify uncertain.** Freeze. Registry propagation can delay
   readback, and a 404 alone never proves absence. Inspect the original run
   and the registry independently. If npm holds exactly the manifest bytes
