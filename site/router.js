@@ -12,11 +12,21 @@ for (const link of document.head.querySelectorAll("link:not([rel=canonical])"))
 
 // A single request owns the feedback. Superseded loaders must never clear
 // the feedback that belongs to their successor.
+const overlay = document.createElement("div");
+overlay.className = "route-loader";
+overlay.setAttribute("role", "status");
+overlay.setAttribute("aria-hidden", "true");
+document.body.append(overlay);
 let loading;
 function finish(request = loading) {
   if (!request || request !== loading) return;
-  clearTimeout(request.timer);
-  request.indicator.remove();
+  if (request.preview) request.indicator.remove();
+  else {
+    overlay.removeAttribute("data-visible");
+    overlay.setAttribute("aria-hidden", "true");
+    request.source?.removeAttribute("data-nav-pending");
+    if (overlay.parentNode !== document.body) document.body.append(overlay);
+  }
   request.host?.removeEventListener("close", request.move);
   request.preview?.article
     .querySelector(".inspectArt")
@@ -31,7 +41,7 @@ function start(event, path, signal) {
     event.to,
     event.navigationType === "traverse",
   );
-  const indicator = document.createElement("div");
+  const indicator = preview ? document.createElement("div") : overlay;
   indicator.className = preview ? "preview-loader" : "route-loader";
   indicator.setAttribute("role", "status");
   indicator.setAttribute(
@@ -46,12 +56,17 @@ function start(event, path, signal) {
       .setAttribute("aria-busy", "true");
     preview.article.querySelector(".stamp").append(indicator);
   } else {
-    request.timer = setTimeout(() => {
-      request.host = document.querySelector("dialog[open]");
-      request.move = () => document.body.append(indicator);
-      request.host?.addEventListener("close", request.move, { once: true });
-      (request.host || document.body).append(indicator);
-    }, 120);
+    // A modal lives in the browser top layer, above any body z-index.
+    request.host = document.querySelector("dialog[open]");
+    if (request.host) {
+      request.move = () => document.body.append(overlay);
+      request.host.addEventListener("close", request.move, { once: true });
+      request.host.append(overlay);
+    }
+    request.source = event.sourceElement;
+    request.source?.setAttribute("data-nav-pending", "");
+    overlay.setAttribute("data-visible", "");
+    overlay.setAttribute("aria-hidden", "false");
   }
   signal.addEventListener("abort", () => finish(request), { once: true });
   return request;
@@ -102,8 +117,8 @@ document.addEventListener("zfb:before-preparation", (event) => {
       event.newDocument = await api.verifiedPage(event.to, signal);
       signal.throwIfAborted();
       if (request?.preview) previews.set(event.newDocument, request.preview);
-      // Remove the scrim before ZFB captures the outgoing frame.
-      else finish(request);
+      // Verification can finish a paint before capture. Keep the named
+      // overlay live until after-swap, outside both content snapshots.
     } catch (error) {
       finish(request);
       if (familySignal) throw error;
@@ -125,6 +140,7 @@ document.addEventListener("zfb:before-preparation", (event) => {
 });
 
 document.addEventListener("zfb:before-swap", (event) => {
+  const request = loading;
   const preview = previews.get(event.newDocument);
   if (preview) event.viewTransition.skipTransition();
   // Escape can land between ZFB's early history write and the swap callback.
@@ -153,14 +169,14 @@ document.addEventListener("zfb:before-swap", (event) => {
       document
         .querySelector(selector)
         .replaceWith(page.querySelector(selector));
-    swapped = { event, retained, scroll, dismissed };
+    swapped = { event, retained, scroll, dismissed, request };
   };
 });
 document.addEventListener("zfb:after-swap", () => {
   if (!swapped) return;
   const { event, retained, scroll } = swapped;
   const { info, to } = event;
-  finish();
+  if (swapped.request) finish(swapped.request);
   mount(event, retained, swapped.dismissed);
   if (retained) scrollTo(0, scroll);
   swapped = undefined;
