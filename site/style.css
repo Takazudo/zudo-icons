@@ -2450,7 +2450,7 @@ html.mono {
 .appearance {
   position: relative;
 }
-#theme {
+#theme-toggle {
   width: 44px;
   height: 44px;
   font-size: 20px;
@@ -2526,38 +2526,13 @@ textarea::placeholder {
 .zfb-route-announcer {
   display: none;
 }
-::view-transition-group(*),
-::view-transition-old(root),
-::view-transition-new(root) {
-  animation: none;
-}
-::view-transition-old(root) {
-  display: none;
-}
-::view-transition-new(root) {
-  mix-blend-mode: normal;
+/* Only live incoming text paints. Never blend two readable pages. */
+@keyframes route-arrive {
+  from { opacity: 0.92; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  /* Keep scrolled content behind the sticky header during capture. */
-  :root:active-view-transition body > header {
-    view-transition-name: nav;
-  }
-  ::view-transition-group(nav) {
-    z-index: 10;
-  }
-  ::view-transition-old(nav),
-  ::view-transition-new(nav) {
-    animation: none;
-    mix-blend-mode: normal;
-  }
-  /* Keep the old opaque header behind the new one. WebKit can paint
-     the outgoing snapshot before the incoming surface is available. */
-  :root:active-view-transition #main {
-    view-transition-name: content;
-  }
-  ::view-transition-old(content),
-  ::view-transition-new(content) {
-    animation-duration: 140ms;
+  .route-arrive {
+    animation: route-arrive 140ms ease-out;
   }
 }
 
@@ -2578,7 +2553,13 @@ textarea::placeholder {
 }
 .route-loader[data-visible] {
   opacity: 1;
-  transition: opacity 150ms ease-out;
+  /* A warm route can commit before the first visible frame. */
+  transition: opacity 150ms ease-out 100ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  .route-loader[data-visible] {
+    transition: opacity 0s 100ms !important;
+  }
 }
 a[data-nav-pending],
 button[data-nav-pending] {
@@ -2607,12 +2588,21 @@ button[data-nav-pending] {
   width: 32px;
   height: 32px;
   border: 3px solid currentColor;
-  border-right-color: transparent;
+  /* A transparent border becomes solid in Windows contrast themes. */
+  clip-path: polygon(0 0, 100% 0, 50% 50%, 100% 100%, 0 100%);
   border-radius: 50%;
 }
 .preview-loader::before {
   width: 22px;
   height: 22px;
+}
+@media (forced-colors: active) {
+  .route-loader,
+  .preview-loader {
+    forced-color-adjust: none;
+    color: CanvasText;
+    background: color-mix(in srgb, Canvas 90%, transparent);
+  }
 }
 @keyframes loading-spin {
   to { transform: rotate(1turn); }
@@ -2623,6 +2613,7 @@ button[data-nav-pending] {
 @media (prefers-reduced-motion: no-preference) {
   .route-loader[data-visible]::before,
   .preview-loader::before {
+    will-change: transform;
     animation: loading-spin 750ms linear infinite;
   }
   .preview-arrive {

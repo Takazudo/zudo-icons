@@ -23,17 +23,16 @@ export async function checkRouter(browser, base) {
     await p.evaluate(() => {
       window.shell = document.querySelector("header");
       window.framesSeen = [];
-      document.addEventListener("zfb:before-swap", (e) => {
-        e.viewTransition.ready
-          .then(() =>
-            framesSeen.push(
-              document
-                .getAnimations()
-                .map((a) => a.effect.pseudoElement)
-                .filter(Boolean),
-            ),
-          )
-          .catch(() => {});
+      document.addEventListener("zfb:after-swap", () => {
+        framesSeen.push(
+          document
+            .getAnimations()
+            .map((a) => [
+              a.animationName,
+              a.effect.target.matches("main, .reader"),
+              a.effect.pseudoElement,
+            ]),
+        );
       });
     });
     async function destination(path) {
@@ -76,13 +75,10 @@ export async function checkRouter(browser, base) {
     await destination("guide/");
     await p.waitForFunction(() => framesSeen.length);
     const layers = await p.evaluate(() => framesSeen[0]);
-    if (mode === "motion") {
-      assert(layers.length > 0);
-      assert(
-        layers.every((name) => name.endsWith("(content)")),
-        JSON.stringify(layers),
-      );
-    } else assert.deepEqual(layers, []);
+    assert.deepEqual(
+      layers,
+      mode === "motion" ? [["route-arrive", true, null]] : [],
+    );
     assert.equal(await p.evaluate(() => document.activeElement.id), "main");
     await p
       .locator('main a[href$="/using-icons/"]:visible')
@@ -113,9 +109,9 @@ export async function checkRouter(browser, base) {
     assert.equal(await p.inputValue("#search"), "はじめに");
     assert.equal(new URL(p.url()).hash, "#icon-rocket");
     assert(!requests.some((url) => new URL(url).searchParams.has("q")));
-    await p.locator("#theme").press("Enter");
+    await p.locator("#theme-toggle").press("Enter");
     assert.equal(
-      await p.locator("#theme").getAttribute("aria-expanded"),
+      await p.locator("#theme-toggle").getAttribute("aria-expanded"),
       "true",
     );
     await p.keyboard.press("Escape");

@@ -1,3 +1,4 @@
+import { checkPaint } from "./paint-test.js";
 import { checkLoading } from "./loading-test.js";
 import { checkRouter } from "./router-test.js";
 import "./social-test.js";
@@ -259,6 +260,7 @@ try {
   await checkShell(browser, url);
   for (const mount of [base, url]) await checkRouter(browser, mount);
   for (const mount of [base, url]) await checkLoading(browser, mount);
+  await checkPaint(browser, base);
   await checkHighlight(browser, url);
   for (const mount of [base, url]) {
     await checkAuthoring(browser, mount);

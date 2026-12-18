@@ -55,7 +55,7 @@ export async function checkAuthoring(browser, mount) {
     const custom = "Test <svg> & 日本語";
     await idea.fill(custom);
     await page.locator(".notes summary").press("Enter");
-    await page.locator("#theme").click();
+    await page.locator("#theme-toggle").click();
     await page.locator('#schemes button[value="dark"]').click();
     for (const family of recipes.families) {
       await select.selectOption(family.id);

@@ -106,11 +106,11 @@ export async function checkThemes(browser, url) {
   page.on("console", (m) => {
     if (m.type() === "error") errors.push(m.text());
   });
-  const theme = page.locator("#theme");
+  const theme = page.locator("#theme-toggle");
   async function check(pref, mode) {
     await page.waitForFunction(
       ([pref, mode]) =>
-        document.querySelector("#theme").value === pref &&
+        document.querySelector("#theme-toggle").value === pref &&
         document.documentElement.dataset.theme === mode &&
         getComputedStyle(document.documentElement).colorScheme === mode,
       [pref, mode],
@@ -222,7 +222,7 @@ export async function checkThemes(browser, url) {
   await page.close();
   const plain = await browser.newPage({ javaScriptEnabled: false });
   await plain.goto(url + "ja/browse/prism/");
-  assert(await plain.locator("#theme").isHidden());
+  assert(await plain.locator("#theme-toggle").isHidden());
   for (const colorScheme of ["light", "dark"]) {
     await plain.emulateMedia({ colorScheme });
     await palette(plain, colorScheme);

@@ -191,7 +191,7 @@ export default function Page(data) {
                   <div class="appearance" hidden>
                     <button
                       class="square"
-                      id="theme"
+                      id="theme-toggle"
                       aria-label={t("Theme", "テーマ")}
                       aria-expanded="false"
                       aria-controls="schemes"
