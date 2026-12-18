@@ -75,7 +75,7 @@ def encode(value):
 
 
 def inventory(files, pins):
-    require(set(files) == {*REPORTS, 'candidate.tgz', 'receipt.json', 'notes/0.1.0.md'},
+    require(set(files) == {*REPORTS, 'candidate.tgz', 'receipt.json', 'notes.md'},
             'file set')
     require(all(type(data) is bytes and 0 < len(data) <= LIMIT for data in files.values())
             and sum(map(len, files.values())) <= LIMIT, 'size')
@@ -110,7 +110,7 @@ def bind_fixture(cipher, files, pins, state, signature=None):
 
     request = dict(commit=state['commit'], tree=state['tree'], recipients=pins,
                    envelope=b64(cipher), manifest=b64(inventory(files, pins)),
-                   notes=b64(files['notes/0.1.0.md']), pack=b64(files['candidate.tgz']),
+                   notes=b64(files['notes.md']), pack=b64(files['candidate.tgz']),
                    reports={k: b64(files[k]) for k in REPORTS})
     if signature is None:
         request.update(operation='sign-fixture')
@@ -130,7 +130,7 @@ def rehearse(pack, notes, reports, state, receipt):
             and set(reports) == set(REPORTS)
             and {k: digest(v) for k, v in reports.items()} == state['reports'],
             'stale handoff inputs')
-    files = dict(reports, **{'candidate.tgz': pack, 'notes/0.1.0.md': notes,
+    files = dict(reports, **{'candidate.tgz': pack, 'notes.md': notes,
                             'receipt.json': receipt})
     version = provider()
     with tempfile.TemporaryDirectory() as tmp:

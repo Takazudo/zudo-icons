@@ -38,12 +38,13 @@ jobs:
           node --test tools/release-preflight.test.js tools/attempt-ledger.test.js
           python3 -B tools/test_release_admission.py
           python3 -B tools/test_handoff.py
-          python3 -B tools/rehearse_release.py --version 0.1.0
-          python3 -B tools/release_ci.py proof
+          python3 -B tools/rehearse_release.py --active
+          python3 -B tools/icons_release.py proof
           python3 -B tools/test_release_ci.py
-          env -i PATH="$PATH" HOME="$HOME" python3 -B tools/release_ci.py rebuild
-          python3 -B tools/release_ci.py compare
-          python3 -B tools/release_ci.py consumer
+          python3 -B tools/test_icons_release.py
+          env -i PATH="$PATH" HOME="$HOME" python3 -B tools/icons_release.py rebuild
+          python3 -B tools/icons_release.py compare
+          python3 -B tools/icons_release.py consumer
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
           name: icon-evidence-${{ github.event.pull_request.head.sha || github.sha }}

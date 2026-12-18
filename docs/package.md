@@ -1,6 +1,6 @@
 # The private candidate contains 240 drawable IDs in every family
 
-Use Linux x64, Node 24.19.0, npm 11.9.0 and Python 3.12.14. The root and the generated package are private. The candidate uses the local fixture identifier `0.0.0-private.0`. Start in a clean checkout with a writable npm cache.
+Use Linux x64, Node 24.19.0, npm 11.9.0 and Python 3.12.14. The root and the generated package are private. The candidate uses the local fixture identifier `0.0.0-private.0`. A release rewrites only its `package.json` and `README.md` into the public package pinned by a reviewed manifest; see [RELEASE.md](../RELEASE.md). Start in a clean checkout with a writable npm cache.
 
 ```sh
 npm ci --ignore-scripts

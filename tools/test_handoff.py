@@ -19,7 +19,7 @@ class Handoff(unittest.TestCase):
         cls.certs = {r: v[0] for r, v in cls.pairs.items()}
         cls.pins = {r: h.identity(v) for r, v in cls.certs.items()}
         cls.files = {name: name.encode() for name in
-                     (*h.REPORTS, 'receipt.json', 'candidate.tgz', 'notes/0.1.0.md')}
+                     (*h.REPORTS, 'receipt.json', 'candidate.tgz', 'notes.md')}
         cls.manifest = h.inventory(cls.files, cls.pins)
         cls.clear = h.archive(cls.files, cls.manifest)
         cls.cipher = h.seal(cls.clear, cls.certs, cls.pins)

@@ -1,6 +1,6 @@
 # Zudo Icons
 
-One subject, ten drawing families. A project can switch family or turn icons off without losing its choices. This repository builds a private preview of `@takazudo/zudo-icons`. The [private I06 candidate](docs/package.md) covers 240 subjects in all ten families, with 2,400 explicit decisions.
+One subject, ten drawing families. A project can switch family or turn icons off without losing its choices. This repository builds and releases [`@takazudo/zudo-icons`](https://www.npmjs.com/package/@takazudo/zudo-icons). The [I06 catalog](docs/package.md) covers 240 subjects in all ten families, with 2,400 explicit decisions. Every release follows [the version-aware procedure](RELEASE.md).
 
 AI agents generated Zudo Icons and its icon collection under project direction. Use the [bilingual drawing recipes](site/recipes.json) to design a project-local icon. To contribute to the collection, record the drawing’s origin and follow the [authorship and review requirements](docs/delivery.md#source-of-truth-and-provenance).
 
