@@ -2538,6 +2538,21 @@ textarea::placeholder {
   mix-blend-mode: normal;
 }
 @media (prefers-reduced-motion: no-preference) {
+  /* Keep scrolled content behind the sticky header during capture. */
+  :root:active-view-transition body > header {
+    view-transition-name: nav;
+  }
+  ::view-transition-group(nav) {
+    z-index: 10;
+  }
+  ::view-transition-old(nav),
+  ::view-transition-new(nav) {
+    animation: none;
+    mix-blend-mode: normal;
+  }
+  ::view-transition-old(nav) {
+    display: none;
+  }
   :root:active-view-transition #main {
     view-transition-name: content;
   }

@@ -123,7 +123,7 @@ export async function checkRouter(browser, base) {
     await p.close();
   }
   const p = await browser.newPage();
-  await p.goto(base);
+  await p.goto(base + "browse/prism/");
   // Hold a valid response until a different route has committed.
   let release;
   const held = new Promise((resolve) => (release = resolve));
@@ -139,14 +139,22 @@ export async function checkRouter(browser, base) {
     p.waitForRequest(base + "guide/"),
     p.locator(".nav a").nth(1).click(),
   ]);
-  await p.locator(".nav a").last().click();
-  await p.waitForSelector('link[rel=canonical][href$="/concept/"]', {
-    state: "attached",
-  });
-  release();
-  await p.locator(".brand").click();
-  await p.waitForFunction(() => document.title === "zudo-icons");
-  assert.equal(p.url(), base);
+  await p.route(
+    base + "browse/solid/",
+    async (r) => {
+      release();
+      await r.continue();
+    },
+    { times: 1 },
+  );
+  await p.selectOption("#family-filter", "solid");
+  await p.waitForSelector("main[data-family=solid]");
+  await p.goBack();
+  await p.waitForSelector("main[data-family=prism]");
+  assert.equal(
+    new URL(p.url()).pathname,
+    new URL(base + "browse/prism/").pathname,
+  );
   await p.close();
   const plain = await browser.newPage({ javaScriptEnabled: false });
   await plain.goto(base);
