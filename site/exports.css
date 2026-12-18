@@ -1,0 +1,32 @@
+html.mono svg {
+  --spot: currentColor;
+  --p0: currentColor;
+  --p1: currentColor;
+  --p2: currentColor;
+  --p3: currentColor;
+  --p4: currentColor;
+  --p5: currentColor;
+}
+.exports .manual-copy {
+  display: block;
+  width: 100%;
+  min-height: 7rem;
+  padding: 10px;
+  background: var(--code);
+  color: var(--ink);
+  border: 1px solid var(--edge);
+}
+.exports .manual-copy[hidden] {
+  display: none;
+}
+.export-status:not(:empty) {
+  color: var(--accent);
+  margin-top: 10px;
+  font-size: 0.9rem;
+}
+.exports .minor b.plain {
+  color: var(--ink);
+}
+.exports pre {
+  user-select: text;
+}

@@ -21,7 +21,7 @@
         const active = option.value === preference;
         option.setAttribute("aria-pressed", String(active));
         if (active) {
-          control.textContent = option.firstElementChild.textContent;
+          control.replaceChildren(option.firstElementChild.cloneNode(true));
           control.title = option.textContent;
         }
       }
@@ -40,12 +40,9 @@
     const button = document.querySelector("#theme");
     if (!button) return;
     const panel = document.querySelector("#schemes");
-    const menu = document.querySelector(".menu");
     if (restoreFocus && !panel.hidden) button.focus();
-    if (restoreFocus && menu.open) menu.querySelector("summary").focus();
     panel.hidden = true;
     button.setAttribute("aria-expanded", "false");
-    menu.open = false;
   }
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") close(true);
@@ -62,7 +59,7 @@
     }
   });
   document.addEventListener("focusin", (e) => {
-    if (!e.target.closest(".appearance, .menu")) close();
+    if (!e.target.closest(".appearance")) close();
   });
   document.addEventListener("click", (e) => {
     const button = e.target.closest("#theme");
@@ -81,9 +78,6 @@
         localStorage.setItem("theme", preference);
       } catch {}
     }
-    if (e.target.closest(".menu summary")) {
-      document.querySelector("#schemes").hidden = true;
-      document.querySelector("#theme").setAttribute("aria-expanded", "false");
-    } else close(!!option);
+    close(!!option);
   });
 })();

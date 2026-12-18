@@ -146,14 +146,14 @@ export async function checkHighlight(browser, base) {
     await block.locator(".hi-str").textContent(),
     source.slice(source.indexOf('"')),
   );
-  const button = article.locator("[data-copy=pre]");
-  const status = article.locator("[role=status]");
+  const button = article.locator('[data-act="copy:Import"]:visible').first();
+  const status = article.locator(".export-status");
   await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
   await button.click();
   await status.filter({ hasText: "Copied" }).waitFor();
   assert.equal(
     await page.evaluate(() => navigator.clipboard.readText()),
-    source,
+    source + ";",
   );
   await page.evaluate(() => {
     Object.defineProperty(navigator, "clipboard", {
@@ -164,8 +164,11 @@ export async function checkHighlight(browser, base) {
     });
   });
   await button.click();
-  await block.waitFor();
-  assert.equal(await status.textContent(), "Select and copy");
-  assert.equal(await page.evaluate(() => getSelection().toString()), source);
+  await article.locator(".manual-copy").waitFor();
+  assert.equal(await status.textContent(), "Copy the selected text manually.");
+  assert.equal(
+    await page.evaluate(() => getSelection().toString()),
+    source + ";",
+  );
   await page.close();
 }
