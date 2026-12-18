@@ -7,7 +7,7 @@ import { checkShowcase } from "./showcase-test.js";
 import { checkAuthoring } from "./authoring-test.js";
 import "./recipe-test.js";
 import { checkHighlight } from "./highlight-test.js";
-import { checkShell } from "./shell-test.js";
+import { checkShell, checkLogo } from "./shell-test.js";
 import { checkCatalog } from "./catalog-test.js";
 import { checkThemes } from "./theme-test.js";
 import { createHash } from "node:crypto";
@@ -258,6 +258,7 @@ try {
   await checkThemes(browser, url);
   await checkShowcase(browser, url);
   await checkShell(browser, url);
+  for (const mount of [base, url]) await checkLogo(browser, mount);
   for (const mount of [base, url]) await checkRouter(browser, mount);
   for (const mount of [base, url]) await checkLoading(browser, mount);
   await checkPaint(browser, base);

@@ -2569,7 +2569,7 @@ textarea::placeholder {
     transition: opacity 0s 100ms !important;
   }
 }
-a[data-nav-pending],
+a[data-nav-pending]:not(.brand),
 button[data-nav-pending] {
   text-decoration: underline;
 }

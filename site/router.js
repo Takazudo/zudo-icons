@@ -9,6 +9,12 @@ let lifetime, swapped, renderedPath;
 // Resolve shared assets once, before history changes the document base.
 for (const link of document.head.querySelectorAll("link:not([rel=canonical])"))
   link.href = link.href;
+const brand = document.querySelector("header .brand");
+const mark = brand.querySelector("use");
+mark.setAttribute(
+  "href",
+  new URL(mark.getAttribute("href"), document.baseURI).href,
+);
 
 // A single request owns the feedback. Superseded loaders must never clear
 // the feedback that belongs to their successor.
@@ -160,9 +166,16 @@ document.addEventListener("zfb:before-swap", (event) => {
     document.head.append(...page.head.querySelectorAll(metadata));
     Object.assign(document.body.dataset, page.body.dataset);
     lifetime.abort();
-    document
-      .querySelector("header")
-      .replaceChildren(...page.querySelector("header").childNodes);
+    // Reattaching the external SVG can leave WebKit with an empty mark
+    // until it fetches the artwork again. Keep its entire subtree in place.
+    brand.href = new URL(
+      page.querySelector("header .brand").getAttribute("href"),
+      event.to,
+    ).href;
+    for (const selector of ["header .nav", "header .tools"])
+      document
+        .querySelector(selector)
+        .replaceWith(page.querySelector(selector));
     const scroll = scrollY;
     const retained = preview?.dialog.open ? preview.commit(page) : undefined;
     if (!retained) {
@@ -187,7 +200,10 @@ document.addEventListener("zfb:after-swap", () => {
   if (retained) scrollTo(0, scroll);
   swapped = undefined;
   if (info?.toolbar) scrollTo(0, info.scrollY);
-  if (document.activeElement === document.body) {
+  if (
+    document.activeElement === document.body ||
+    document.activeElement === brand
+  ) {
     const fragment = document.getElementById(to.hash.slice(1));
     (fragment || document.querySelector("main")).focus({ preventScroll: true });
   }

@@ -51,7 +51,17 @@ export async function checkShell(browser, base) {
   for (const width of [1440, 1280, 921, 920, 761, 760, 390, 320]) {
     await page.setViewportSize({ width, height: width === 320 ? 740 : 844 });
     await page.goto(base + "guide/creating-icons/?recipe=rounded#idea");
+    const mark = await page.locator(".brand use").elementHandle();
     for (const lang of ["en", "ja"]) {
+      assert(
+        await mark.evaluate(
+          (el) => el === document.querySelector(".brand use"),
+        ),
+      );
+      assert.equal(
+        await page.locator(".brand").evaluate((el) => el.href),
+        base + (lang === "ja" ? "ja/" : ""),
+      );
       assert.equal(await page.locator("html").getAttribute("lang"), lang);
       assert(await page.locator(".nav").isVisible());
       assert.equal(
@@ -112,4 +122,66 @@ export async function checkShell(browser, base) {
   assert.deepEqual(errors, []);
   await page.close();
   console.log("ZFB history, responsive navigation, keyboard and focus passed");
+}
+
+// A mounted header alone does not keep an external SVG use painted in
+// WebKit. Simulate an unavailable repeat fetch after the first good paint.
+export async function checkLogo(browser, base) {
+  const page = await browser.newPage({
+    viewport: { width: 390, height: 844 },
+    colorScheme: "dark",
+    hasTouch: true,
+  });
+  try {
+    await page.goto(base + "concept/");
+    await page.evaluate(async () => {
+      await document.fonts.ready;
+      const link = document.querySelector(".brand");
+      const mark = link.querySelector("use");
+      window.logoFrames = [];
+      for (const phase of ["zfb:before-swap", "zfb:after-swap"])
+        document.addEventListener(phase, () => {
+          const current = document.querySelector(".brand use");
+          logoFrames.push([
+            current === mark && link.contains(current),
+            current.getBBox().width > 98,
+            new URL(current.getAttribute("href"), location.href).href,
+          ]);
+        });
+    });
+    let repeats = 0;
+    await page.route("**/brand.svg", (route) => {
+      repeats++;
+      return route.abort();
+    });
+    const logo = page.locator(".brand svg");
+    const original = await logo.screenshot();
+    for (const [selector, path] of [
+      ['.nav a[href$="/guide/"]', "guide/"],
+      ['.nav a[href$="/browse/fine-line/"]', "browse/fine-line/"],
+      ['.nav a[href$="/guide/"]', "guide/"],
+      ['.nav a[href$="/concept/"]', "concept/"],
+      ['.nav a[href$="/guide/"]', "guide/"],
+      [".brand", ""],
+    ]) {
+      if (selector === ".brand") await page.locator(selector).press("Enter");
+      else await page.locator(selector).tap();
+      await page.waitForSelector(
+        'link[rel=canonical][href="https://zudo-icons.zudolab.dev/' +
+          path +
+          '"]',
+        { state: "attached" },
+      );
+      const expected = [true, true, base + "brand.svg#mark"];
+      assert.deepEqual(await page.evaluate(() => logoFrames.splice(0)), [
+        expected,
+        expected,
+      ]);
+      assert.equal(repeats, 0);
+      assert.deepEqual(await logo.screenshot(), original);
+    }
+    assert.equal(await page.evaluate(() => document.activeElement.id), "main");
+  } finally {
+    await page.close();
+  }
 }
