@@ -142,7 +142,9 @@ document.addEventListener("zfb:before-preparation", (event) => {
 document.addEventListener("zfb:before-swap", (event) => {
   const request = loading;
   const preview = previews.get(event.newDocument);
-  if (preview) event.viewTransition.skipTransition();
+  // A native crossfade paints the old text again after the scrim clears.
+  // Keep ZFB's commit and history, but paint only the live destination.
+  event.viewTransition.skipTransition();
   // Escape can land between ZFB's early history write and the swap callback.
   // Keep that dismissal even if the destination is already committed.
   const dismissed = preview && !preview.dialog.open;
@@ -163,8 +165,12 @@ document.addEventListener("zfb:before-swap", (event) => {
       .replaceChildren(...page.querySelector("header").childNodes);
     const scroll = scrollY;
     const retained = preview?.dialog.open ? preview.commit(page) : undefined;
-    if (!retained)
-      document.querySelector("main").replaceWith(page.querySelector("main"));
+    if (!retained) {
+      const main = page.querySelector("main");
+      if (document.startViewTransition && !preview)
+        (main.querySelector(".reader") || main).classList.add("route-arrive");
+      document.querySelector("main").replaceWith(main);
+    }
     for (const selector of ["a.skip", "footer"])
       document
         .querySelector(selector)

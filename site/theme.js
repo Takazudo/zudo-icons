@@ -13,7 +13,7 @@
   function paint() {
     root.dataset.theme =
       preference === "system" ? (media.matches ? "dark" : "light") : preference;
-    const control = document.getElementById("theme");
+    const control = document.getElementById("theme-toggle");
     if (control) {
       control.value = preference;
       control.parentElement.hidden = false;
@@ -37,7 +37,7 @@
   addEventListener("DOMContentLoaded", paint);
   document.addEventListener("zfb:after-swap", paint);
   function close(restoreFocus = false) {
-    const button = document.querySelector("#theme");
+    const button = document.querySelector("#theme-toggle");
     if (!button) return;
     const panel = document.querySelector("#schemes");
     if (restoreFocus && !panel.hidden) button.focus();
@@ -62,7 +62,7 @@
     if (!e.target.closest(".appearance")) close();
   });
   document.addEventListener("click", (e) => {
-    const button = e.target.closest("#theme");
+    const button = e.target.closest("#theme-toggle");
     const option = e.target.closest("#schemes button");
     if (button && button.getAttribute("aria-expanded") === "false") {
       close();

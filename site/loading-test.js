@@ -191,14 +191,9 @@ export async function checkLoading(browser, base) {
         "zfb:before-swap",
         (event) => {
           if (!document.startViewTransition) return;
-          probe.layers = event.viewTransition.ready.then(() =>
-            ["old(zfb-loading)", "new(zfb-loading)", "old(nav)"].map(
-              (side) =>
-                getComputedStyle(
-                  document.documentElement,
-                  "::view-transition-" + side,
-                ).display,
-            ),
+          probe.layers = event.viewTransition.ready.then(
+            () => "captured",
+            (error) => error.name,
           );
         },
         { once: true },
@@ -257,11 +252,7 @@ export async function checkLoading(browser, base) {
       ),
     );
     if (!base.endsWith("/demo/") && !prefix)
-      assert.deepEqual(await p.evaluate(() => probe.layers), [
-        "none",
-        "none",
-        "block",
-      ]);
+      assert.equal(await p.evaluate(() => probe.layers), "AbortError");
     assert.equal(await p.evaluate(() => probe.shows), 0);
     // A fragment supersedes an outstanding page load without another overlay.
     const failed = await hold(p, site);

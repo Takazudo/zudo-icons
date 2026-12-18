@@ -128,7 +128,7 @@ export async function checkHighlight(browser, base) {
     ["light", light],
     ["dark", dark],
   ]) {
-    await page.locator("#theme").click();
+    await page.locator("#theme-toggle").click();
     await page.locator('#schemes button[value="' + mode + '"]').click();
     assert.deepEqual(await palette(page), expected);
   }
