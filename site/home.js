@@ -275,15 +275,28 @@ import checkIcon from "../dist/styles/rounded/icons/check.js";
     shuffle.hidden = false;
     shuffle.addEventListener("click", randomize);
   }
-  const id = url.searchParams.get("compare");
-  const style = url.searchParams.get("style");
-  if (byId.has(id) && Object.hasOwn(families, style)) {
+  // Restore the underlying Gallery detail before opening the topmost dialog.
+  function restoreComparison() {
+    const search = new URLSearchParams(location.search);
+    const id = search.get("compare"),
+      style = search.get("style");
+    if (!byId.has(id) || !Object.hasOwn(families, style)) {
+      if (dialog.open) dialog.close();
+      return;
+    }
     api.compare(
       id,
       style,
       document.querySelector(
         '[data-compare="' + id + '"][data-style="' + style + '"]',
-      ) || subject,
+      ) ||
+        document.querySelector("#gallery-detail[open] .compare-styles") ||
+        document.getElementById("row-" + id) ||
+        subject,
     );
   }
+  document.addEventListener("DOMContentLoaded", restoreComparison, {
+    once: true,
+  });
+  addEventListener("popstate", () => requestAnimationFrame(restoreComparison));
 })();

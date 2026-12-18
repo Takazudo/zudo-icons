@@ -1,4 +1,11 @@
-(() => {
+let bindings;
+function initGallery({ toolbar = false, traverse = false } = {}) {
+  bindings?.abort();
+  bindings = new AbortController();
+  const { signal } = bindings;
+  const path = location.pathname;
+  let committed = location.href,
+    committedState = history.state;
   const root = document.querySelector("#gallery");
   if (!root) return;
   const { family } = root.dataset;
@@ -58,6 +65,12 @@
       []) {
       link.search = url.search;
     }
+    committed = location.href;
+    committedState = history.state;
+    for (const link of document.querySelectorAll("#locale,[data-locale]")) {
+      link.search = url.search;
+      link.hash = url.hash;
+    }
     find("#mono").setAttribute("aria-pressed", String(mono()));
     find("#color").setAttribute("aria-pressed", String(!mono()));
   }
@@ -67,7 +80,8 @@
       return;
     group.setAttribute("aria-busy", "true");
     try {
-      const resource = await window.r04.load(entry.id);
+      const resource = await window.r04.load(entry.id, signal);
+      if (signal.aborted) return;
       const links = [...group.querySelectorAll("[data-style]")];
       const drawings = links.map((a) =>
         window.r04.art(resource, a.dataset.style, 26),
@@ -152,28 +166,33 @@
       }
     } else if (focus) link.focus();
   }
-  function switchFamily(target, trigger) {
+  function switchFamily(target, trigger, traversal = false) {
     const status = find("#error");
     if (dialog.open) dialog.firstElementChild.prepend(status);
     else find("#tools").after(status);
     status.replaceChildren();
-    window.r04.navigate(target, () => {
-      styles.value = family;
-      const retry = document.createElement("button");
-      retry.className = "btn";
-      retry.textContent = t("Retry", "再試行");
-      retry.onclick = () => switchFamily(target, trigger);
-      const direct = document.createElement("a");
-      direct.href = target.href;
-      direct.className = "textlink";
-      direct.textContent = t("Open page directly", "直接ページを開く");
-      status.replaceChildren(
-        t("Could not verify this style.", "スタイルを確認できませんでした。"),
-        retry,
-        direct,
-      );
-      trigger.focus();
-    });
+    window.r04.navigate(
+      target,
+      () => {
+        if (traversal) history.replaceState(committedState, "", committed);
+        styles.value = family;
+        const retry = document.createElement("button");
+        retry.className = "btn";
+        retry.textContent = t("Retry", "再試行");
+        retry.onclick = () => switchFamily(target, trigger);
+        const direct = document.createElement("a");
+        direct.href = target.href;
+        direct.className = "textlink";
+        direct.textContent = t("Open page directly", "直接ページを開く");
+        status.replaceChildren(
+          t("Could not verify this style.", "スタイルを確認できませんでした。"),
+          retry,
+          direct,
+        );
+        trigger.focus({ preventScroll: true });
+      },
+      { traverse: traversal, toolbar: trigger === styles },
+    );
   }
   root.addEventListener("click", (event) => {
     const link = event.target.closest(".style-links a[data-style]");
@@ -239,25 +258,31 @@
     sync(push, filter && wanted !== next);
   }
   function restore(event) {
+    if (path !== location.pathname) {
+      if (event?.type === "popstate")
+        switchFamily(new URL(location.href), styles, true);
+      return;
+    }
     const params = new URLSearchParams(location.search);
     search.value = params.get("q") || "";
     category.value = params.get("category") || "";
     if (category.selectedIndex < 0) category.value = "";
     styles.value = family;
-    if (event || params.has("mono"))
+    if (event || traverse || params.has("mono"))
       html.classList.toggle("mono", params.get("mono") === "1");
     const fragment =
       location.hash.startsWith("#icon-") && location.hash.slice(6);
     const id = fragment || params.get("icon");
     const open =
-      !!fragment ||
-      (history.state?.galleryOpen ??
-        !!(id && !search.value && !category.value));
+      !(toolbar && !event) &&
+      (!!fragment ||
+        (history.state?.galleryOpen ??
+          !!(id && !search.value && !category.value)));
     const opener = dialog.open && !open ? selected?.link : null;
     if (opener) dialog.close();
     render(id || (!search.value && !category.value ? "brush" : ""), {
       open,
-      focus: !!fragment,
+      focus: !!fragment && !(toolbar && !event),
     });
     if (open) selected?.link.scrollIntoView({ block: "center" });
     else opener?.focus({ preventScroll: true });
@@ -276,19 +301,29 @@
     if (e.target === dialog) dialog.close();
   });
   dialog.addEventListener("close", () => {
-    if (dialog.open || !selected || !dialog.contains(selected.article)) return;
+    if (
+      signal.aborted ||
+      dialog.open ||
+      !selected ||
+      !dialog.contains(selected.article)
+    )
+      return;
     cancelSwitch();
     find("#tools").after(find("#error"));
     rail.append(selected.article);
     sync(false, true);
     selected.link.focus({ preventScroll: true });
   });
-  narrow.addEventListener("change", () => {
-    const active = rail.contains(document.activeElement) || dialog.open;
-    place(active, active);
-    if (!narrow.matches && selected && !search.value && !category.value)
-      previews(selected);
-  });
+  narrow.addEventListener(
+    "change",
+    () => {
+      const active = rail.contains(document.activeElement) || dialog.open;
+      place(active, active);
+      if (!narrow.matches && selected && !search.value && !category.value)
+        previews(selected);
+    },
+    { signal },
+  );
   function filter() {
     render(selected?.id, { filter: true });
     window.scrollTo(0, 0);
@@ -320,12 +355,18 @@
       html.classList.toggle("mono", key === "mono");
       document.dispatchEvent(new Event("modechange"));
     };
-  document.addEventListener("modechange", () => sync());
-  window.addEventListener("popstate", restore);
-  window.addEventListener("hashchange", restore);
+  document.addEventListener("modechange", () => sync(), { signal });
+  window.addEventListener("popstate", restore, { signal });
+  window.addEventListener("hashchange", restore, { signal });
   root.classList.add("interactive");
   rail.classList.add("inspector");
   find("#plain").hidden = true;
   find("#tools").hidden = find("#privacy").hidden = false;
   restore();
-})();
+  if (toolbar && !dialog.open) {
+    styles.focus({ preventScroll: true });
+    styles.scrollIntoView({ block: "nearest" });
+  }
+}
+window.r04.initGallery = initGallery;
+initGallery();

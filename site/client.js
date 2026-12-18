@@ -61,20 +61,72 @@ let pending;
 function cancelNavigation() {
   pending?.abort();
 }
-async function navigate(target, onError) {
+// Keep the live region outside the replaced document fragment.
+const announcement = document.createElement("div");
+announcement.id = "route-status";
+announcement.className = "skip";
+announcement.setAttribute("role", "status");
+announcement.setAttribute("aria-live", "polite");
+announcement.setAttribute("aria-atomic", "true");
+document.body.append(announcement);
+
+async function navigate(
+  target,
+  onError,
+  { traverse = false, toolbar = false } = {},
+) {
   cancelNavigation();
   pending = new AbortController();
   const { signal } = pending;
   const url = new URL(target, location.href);
   const destination = url.href;
   url.search = url.hash = "";
+  let page, main;
   try {
-    await verifiedBytes(url, routes.get(url.href), signal);
+    // Only the generated Gallery pages in this locale share the current shell.
+    const family = Object.keys(familyMetadata).find(
+      (key) =>
+        new URL((locale === "ja" ? "ja/" : "") + "browse/" + key + "/", base)
+          .href === url.href,
+    );
+    if (!family || !document.querySelector("#gallery"))
+      throw Error("Invalid Gallery route");
+    const source = await verifiedBytes(url, routes.get(url.href), signal);
     signal.throwIfAborted();
-    location.assign(destination);
+    page = new DOMParser().parseFromString(source, "text/html");
+    main = page.querySelector("main");
+    if (
+      page.documentElement.lang !== locale ||
+      main?.dataset.family !== family ||
+      main.querySelector("#gallery")?.dataset.family !== family
+    )
+      throw Error("Unexpected Gallery page");
+    if (!traverse)
+      history.pushState(
+        { galleryOpen: !toolbar && matchMedia("(max-width:920px)").matches },
+        "",
+        destination,
+      );
   } catch (error) {
     if (!signal.aborted) onError(error);
+    return;
   }
+  // Consume exactly the verified bytes. Never fetch a second document to render.
+  pending = undefined;
+  document.querySelector("main").replaceWith(main);
+  document.body.dataset.family = main.dataset.family;
+  document.title = page.title;
+  for (const selector of [
+    'link[rel="canonical"]',
+    "#locale",
+    "[data-locale=en]",
+    "[data-locale=ja]",
+  ])
+    document
+      .querySelector(selector)
+      .setAttribute("href", page.querySelector(selector).getAttribute("href"));
+  window.r04.initGallery({ toolbar, traverse });
+  announcement.textContent = page.title;
 }
 addEventListener("pagehide", cancelNavigation);
 window.r04 = {

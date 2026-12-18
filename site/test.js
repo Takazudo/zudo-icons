@@ -327,7 +327,13 @@ try {
     if (m.text().includes("Content Security Policy")) failures.push(m.text());
   });
   const paths = [];
-  p.on("request", (r) => paths.push(r.url().slice(url.length)));
+  p.on("request", (r) =>
+    paths.push(
+      r.url().startsWith(url)
+        ? r.url().slice(url.length)
+        : r.url().slice(base.length),
+    ),
+  );
   const start = url + "browse/prism/";
   hits.length = 0;
   await p.goto(start + "#icon-rocket");
@@ -540,6 +546,7 @@ try {
       assert(await p.locator("#icon-rocket").isVisible());
     };
     await checkSelection("en");
+    await p.locator("#icon-rocket:focus").waitFor();
     assert.equal(
       await p.locator('link[rel="canonical"]').getAttribute("href"),
       "https://zudo-icons.zudolab.dev/browse/folded/",
@@ -558,8 +565,8 @@ try {
     console.log("detail family, locale, reload and clean permalink passed");
   }
 
-  // Real page changes now use the browser. Test atomic replacement, digest
-  // failures, retries and stale responses on the resource fetched by the UI.
+  // Test the independent per-subject digest, including a valid but mismatched
+  // JSON file, and ensure a late response cannot overwrite a newer subject.
   async function checkComparisonFailures() {
     const page = await browser.newPage();
     page.setDefaultTimeout(5000);
@@ -811,6 +818,36 @@ try {
       "family document verification, focus, atomic retry and superseded navigation passed",
     );
   }
+  async function checkStackedDialogs() {
+    for (const [mount, lang, width] of [
+      [base, "", 390],
+      [url, "ja/", 320],
+    ]) {
+      await p.setViewportSize({ width, height: width === 390 ? 844 : 740 });
+      await p.goto(
+        mount +
+          lang +
+          "browse/fine-line/?icon=brush&compare=brush&style=rounded#icon-brush",
+      );
+      await p.reload();
+      await p
+        .locator("#quick[open] .choice[data-style=rounded][aria-pressed=true]")
+        .waitFor();
+      assert(await p.locator("#gallery-detail[open] #icon-brush").isVisible());
+      assert(await p.locator("#quick:focus-within").count());
+      await p.keyboard.press("Escape");
+      await p.locator("#quick").waitFor({ state: "hidden" });
+      await p.locator("#gallery-detail[open]:focus-within").waitFor();
+      await p.keyboard.press("Escape");
+      await p.locator("#row-brush:focus").waitFor();
+      assert.equal(await p.locator("dialog[open]").count(), 0);
+      assert.equal(new URL(p.url()).searchParams.get("icon"), "brush");
+      assert(!new URL(p.url()).searchParams.has("compare"));
+    }
+    console.log(
+      "nested comparison reload, dismissal and focus restoration passed",
+    );
+  }
   async function checkFamilyKeyboard() {
     for (const [mount, width, height, reducedMotion] of [
       [base, 390, 844, "no-preference"],
@@ -844,6 +881,8 @@ try {
           await p.keyboard.press("Tab");
           assert(await p.locator("#color:focus").count());
           await family.focus();
+          const scroll = await p.evaluate(() => scrollY);
+          const before = paths.length;
           await p.keyboard.press("ArrowDown");
           await p.waitForSelector("main[data-family=" + name + "]");
           assert.equal(
@@ -851,13 +890,31 @@ try {
             new URL(route + name + "/").pathname,
           );
           assert.equal(await family.inputValue(), name);
+          await p.locator("#family-filter:focus").waitFor();
+          assert.equal(await p.evaluate(() => scrollY), scroll);
+          assert.equal(await p.locator("#gallery-detail[open]").count(), 0);
+          assert.equal(
+            new URL(p.url()).searchParams.get("icon"),
+            "accessibility",
+          );
+          assert.equal(
+            paths
+              .slice(before)
+              .filter((path) => path.includes("browse/" + name + "/")).length,
+            1,
+          );
+          await p.waitForFunction(
+            (label) =>
+              document
+                .querySelector("#route-status[role=status]")
+                ?.textContent.includes(label),
+            design.families[name],
+          );
           if (width > 920) assert(await target.isVisible());
-          else if (await p.locator("#gallery-detail[open]").count())
-            await p.keyboard.press("Escape");
         }
       }
     }
-    console.log("native family keyboard navigation and reading order passed");
+    console.log("verified family keyboard navigation and reading order passed");
   }
   async function checkFilters() {
     for (const lang of ["", "ja/"]) {
@@ -890,6 +947,7 @@ try {
       assert.equal(await p.locator("li[data-terms]:visible").count(), 1);
     }
   }
+  await checkStackedDialogs();
   await checkFamilyIntegrity();
   await checkFamilyKeyboard();
   await checkFilters();
