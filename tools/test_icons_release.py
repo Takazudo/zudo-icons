@@ -171,6 +171,44 @@ class Protocol(unittest.TestCase):
             with self.subTest(pkg=pkg), self.assertRaises(ValueError):
                 r.registration(pkg, self.release)
 
+    def test_release_listing_pages(self):
+        full = [dict(tag_name="v0.0.%d" % i) for i in range(100)]
+        with patch.object(r, "api", side_effect=[full, full, [dict(tag_name="v0.2.0")]]) as gh:
+            self.assertEqual(len(r.all_releases()), 201)
+        self.assertEqual(gh.call_args_list[2].args[0], "releases?per_page=100&page=3")
+        with patch.object(r, "api", side_effect=[[], [], full, [dict(tag_name="v0.2.0")]]), self.assertRaisesRegex(ValueError, "existing release"):
+            r.claim("binding", self.release)
+
+    def test_exact_tag_lookup(self):
+        rows = [dict(ref="refs/tags/v0.2.0-x"), dict(ref="refs/tags/v0.2.01")]
+        with patch.object(r, "api", return_value=rows):
+            self.assertEqual(r.exact_ref("v0.2.0"), [])
+        with patch.object(r, "api", return_value=rows + [dict(ref="refs/tags/v0.2.0")]):
+            self.assertEqual(len(r.exact_ref("v0.2.0")), 1)
+            self.assertTrue(r.marker_exists("0.2.0") is False)
+
+    def test_consumed_predecessor(self):
+        consumed = hypothetical(self.tmp.name)
+        release = hypothetical(self.tmp.name, version="0.2.1", previous="0.2.0", integrity="sha512-" + "B" * 86 + "==")
+        chain = [spec.load("0.1.0"), consumed, release]
+        with patch.object(spec, "manifests", return_value=chain):
+            # 0.2.0 was claimed but never published: latest stays 0.1.0.
+            r.registration(self.package(), release, consumed=lambda v: v == "0.2.0")
+            for bad in [lambda v: False, lambda v: v == "0.1.0"]:
+                with self.assertRaisesRegex(ValueError, "unclaimed predecessor 0.2.0"):
+                    r.registration(self.package(), release, consumed=bad)
+            # Only in registry history (published then unpublished) is not consumed.
+            with self.assertRaisesRegex(ValueError, "unclaimed predecessor"):
+                r.registration(self.package(time={"0.2.0": "x"}), release, consumed=lambda v: True)
+            with self.assertRaisesRegex(ValueError, "latest predecessor"):
+                r.registration(self.package(**{"dist-tags": dict(latest="0.0.0-stage")}), release,
+                               consumed=lambda v: True)
+
+    def test_repack_refused(self):
+        pkg = self.package(versions={"0.1.0": dict(dist=dict(integrity=self.release.integrity))})
+        with self.assertRaisesRegex(ValueError, "bytes already published"):
+            r.registration(pkg, self.release)
+
     def test_published(self):
         self.assertFalse(r.published(self.package(), self.release))
         same = self.package(versions={"0.2.0": dict(dist=dict(integrity=self.release.integrity))})
@@ -275,7 +313,9 @@ class Protocol(unittest.TestCase):
                 r.retention(dict(rule, **bad), setup)
 
     def test_duplicate_refused_before_write(self):
-        for existing in ([[1], []], [[], [1]], [[], [], [dict(tag_name="v0.2.0")]]):
+        mark = dict(ref="refs/tags/" + self.release.mark)
+        tag = dict(ref="refs/tags/v0.2.0")
+        for existing in ([[mark], []], [[], [tag]], [[], [], [dict(tag_name="v0.2.0")]]):
             with patch.object(r, "api", side_effect=existing) as gh, self.assertRaises(ValueError):
                 r.claim("binding", self.release)
             self.assertTrue(all(len(call.args) == 1 for call in gh.call_args_list))
@@ -285,7 +325,7 @@ class Protocol(unittest.TestCase):
         tags, rows = {}, {}
 
         def fake(path, create=None):
-            if path.startswith("git/matching-refs/") or path == "releases?per_page=100":
+            if path.startswith("git/matching-refs/") or path == "releases?per_page=100&page=1":
                 return []
             if path == "git/tags":
                 oid = str(len(tags) + 1) * 40

@@ -239,7 +239,7 @@ def published(package, release):
     return True
 
 
-def registration(package, release):
+def registration(package, release, consumed=lambda version: False):
     same(package, name=NAME)
     require(any(m["name"] == "takazudo" for m in package["maintainers"]), "scope maintainer")
     seen = versions(package)
@@ -250,9 +250,46 @@ def registration(package, release):
         "already used",
     )
     require(all(spec.loose(v) < spec.core(release.version) for v in seen), "version order")
-    if release.previous is not None:
-        require(package["dist-tags"].get("latest") == release.previous, "latest predecessor")
-        require(release.previous in package["versions"], "missing predecessor")
+    # A repack of bytes already on npm is never a new release.
+    require(
+        all(row.get("dist", {}).get("integrity") != release.integrity for row in package["versions"].values()),
+        "bytes already published",
+    )
+    published_ = predecessor(package, release, consumed)
+    require(package["dist-tags"].get("latest") == published_, "latest predecessor")
+
+
+def predecessor(package, release, consumed):
+    """Newest published ancestor. Skipped ancestors must be absent and claimed."""
+    chain = {r.version: r for r in spec.manifests()}
+    version = release.previous
+    while version is not None:
+        if version in package["versions"]:
+            return version
+        require(version not in versions(package) and consumed(version), "unclaimed predecessor " + version)
+        version = chain[version].previous
+    return None
+
+
+def exact_ref(name):
+    """Exact tag lookup; matching-refs is a prefix match."""
+    ref = "refs/tags/" + name
+    return [row for row in api("git/matching-refs/tags/" + name) if row["ref"] == ref]
+
+
+def all_releases():
+    rows, page = [], 1
+    while True:
+        batch = api(f"releases?per_page=100&page={page}")
+        require(isinstance(batch, list) and page <= 100, "release listing")
+        rows += batch
+        if len(batch) < 100:
+            return rows
+        page += 1
+
+
+def marker_exists(version):
+    return bool(exact_ref("zudo-icons-attempt/" + version + "/publish"))
 
 
 def validate_setup(setup, now, release):
@@ -295,7 +332,7 @@ def ready(release, after=False):
     rule = validate_setup(setup, time.time(), release)
     retention(api(f"rulesets/{rule}"), setup)
     if not after:
-        registration(package_document(), release)
+        registration(package_document(), release, marker_exists)
     branch = api("branches/main")
     same(branch, protected=True)
     checks = branch["protection"]["required_status_checks"]
@@ -346,9 +383,8 @@ def draft_digest(binding, draft_id, release):
 def claim(binding, release):
     # Existing marker, tag or release for this version refuses before any write.
     for name in [release.mark, release.tag]:
-        require(api("git/matching-refs/tags/" + name) == [], "existing tag")
-    releases = api("releases?per_page=100")
-    require(len(releases) < 100 and all(x["tag_name"] != release.tag for x in releases), "existing release")
+        require(exact_ref(name) == [], "existing tag")
+    require(all(x["tag_name"] != release.tag for x in all_releases()), "existing release")
     ready(release)
     marker = create_tag(release.mark, binding)
     tag = create_tag(release.tag, binding)

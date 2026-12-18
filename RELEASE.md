@@ -171,7 +171,12 @@ publication did not happen.
   the marker, tag and draft in place, confirm with the registry that nothing
   was published, and prepare the next patch version for the same catalog
   with `rehearse_release.py --prepare <next> --consumed <version>`. Record
-  why the version was consumed in the release pull request.
+  why the version was consumed in the release pull request, and include the
+  registry readback showing it is absent from npm: the offline rehearsal
+  cannot check publication. At publication, registration requires every
+  skipped ancestor to be absent from npm and to carry its attempt marker,
+  requires `latest` to equal the newest published ancestor, and refuses
+  bytes whose integrity matches any published version.
 - **Submit or verify uncertain.** Freeze. Registry propagation can delay
   readback, and a 404 alone never proves absence. Inspect the original run
   and the registry independently. If npm holds exactly the manifest bytes
