@@ -132,8 +132,9 @@ def request(argv):
     current = spec.target()
     if argv == ['--active']:
         return current, False
-    require(len(argv) == 2 and argv[0] in ('--version', '--prepare'), 'expected --active, '
-            '--version <prepared version> or --prepare <new version>')
+    require(argv[:1] in (['--version'], ['--prepare']) and len(argv) == 2 or
+            argv[:1] == ['--prepare'] and len(argv) == 4 and argv[2] == '--consumed',
+            'expected --active, --version <prepared version> or --prepare <new version>')
     if argv[0] == '--version':
         require(current.prepared and argv[1] == current.version,
                 'expected --version ' + (current.version if current.prepared else '<prepared>'))
@@ -141,7 +142,12 @@ def request(argv):
     version, latest = argv[1], spec.active()
     require(spec.core(version) > spec.core(latest.version), 'version must follow ' + latest.version)
     require(not (spec.ROOT / (version + '.json')).exists(), 'manifest exists')
-    require(not current.prepared, 'this catalog is already prepared as ' + current.version)
+    # A claimed but unpublished version is consumed. Its catalog may move to
+    # the next version only when the author names it explicitly.
+    consumed = argv[3] if len(argv) == 4 else None
+    require(not current.prepared or consumed == current.version,
+            'this catalog is already prepared as ' + current.version)
+    require(consumed is None or current.prepared, 'nothing to supersede')
     notes = Path('notes/' + version + '.md')
     require(notes.is_file(), 'commit ' + str(notes) + ' first')
     manifest = dict(latest.manifest, version=version, previous=latest.version, notes=str(notes),

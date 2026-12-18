@@ -1,9 +1,229 @@
-# Private seed rehearsal
+# Releasing @takazudo/zudo-icons
+
+Every release, starting after 0.1.0, follows one version-aware procedure.
+A reviewed manifest under `contract/releases/<version>.json` names the
+version and pins the exact public bytes. Nothing in the tools or workflows
+names a version. [0.1.0](#history-first-release-010) is kept below as
+historical evidence and is verified by its own frozen helpers.
+
+## Roles
+
+- The author prepares the release pull request with notes and manifest.
+- The owner's review and merge of that pull request authorizes that one
+  version. No dispatch, deployment reviewer or extra signature is used.
+- The operator (Moya) owns every external setting: the tag ruleset, npm
+  trusted publishing and the `ICONS_RELEASE_SETUP` repository variable.
+- Agents and local shells never push tags, create releases, publish to npm
+  or change settings. `publish-icons.yml` performs every remote write.
+
+## How the version is selected
+
+`python3 -B tools/icons_release.py status` prints the release target for the
+current tree. The latest manifest is the target when its `candidate` equals
+`contract/i06/candidate.sha256`. Otherwise the catalog has changed since the
+last release and the target is the unpublished rehearsal version
+`0.0.0-rehearsal.0`, which is never prepared or published.
+
+Manifests form one chain: each names its direct predecessor in `previous`.
+Versions are plain `MAJOR.MINOR.PATCH` and must increase. A merged manifest
+is immutable. A released catalog cannot be prepared again.
+
+| Main push state | publish-icons.yml result |
+| --- | --- |
+| No manifest pins the catalog | HOLD, no writes |
+| Target already on npm with the manifest's integrity | HOLD, no writes |
+| Target on npm with other bytes, or only in its history | fails, no writes |
+| `ICONS_RELEASE_SETUP` empty | HOLD after binding the CI evidence |
+| Setup for another version, manifest, tree or workflow | fails, no writes |
+| Release tag, attempt marker or release already exists | claim refuses before any write |
+| Everything matches | claim, submit, verify and finalize run once |
+
+## 1. Prepare the release pull request
+
+Use Linux x64 with the root `.node-version` and `.python-version`, npm 11.9.0
+and a writable npm cache. Work on a branch.
+
+1. Write bilingual notes in `notes/<version>.md` with `## English` and
+   `## 日本語` sections, following `notes/0.1.0.md`. Commit them.
+2. From a clean checkout of that commit run:
+
+   ```sh
+   npm ci --ignore-scripts
+   npm exec -- playwright install chromium --only-shell
+   npm test
+   python3 -B tools/rehearse_release.py --prepare <version>
+   ```
+
+   The rehearsal packs the public archive twice, checks the npm offline
+   dry run and installed consumers, and then creates
+   `contract/releases/<version>.json` exclusively. It refuses a version
+   that does not follow the latest manifest, an existing manifest, missing
+   notes and a catalog that is already prepared.
+3. Commit the manifest and open the release pull request. The icon-contract
+   check runs `rehearse_release.py --active` and must reproduce every pin.
+   A reviewer repeats the rehearsal independently with
+   `python3 -B tools/rehearse_release.py --version <version>` on the PR head
+   and compares the printed receipt with the manifest.
+
+Use the `/l-make-release` (Claude) or `$l-make-release` (Codex) skill for
+these local steps. It stops before any remote operation.
+
+## 2. External settings before the merge
+
+The operator performs these steps. They are not repository changes.
+
+1. **Tag retention, once.** Keep the two 0.1.0 rulesets. Create one active
+   repository tag ruleset that includes exactly `refs/tags/v*` and
+   `refs/tags/zudo-icons-attempt/**/*`, restricts update and deletion, and
+   has no bypass actors and no exclusions. Leave creation possible. Read
+   back its numeric ID and `updated_at` with admin access.
+2. **npm trusted publishing.** 0.1.0 validated the GitHub Actions trusted
+   publisher for `Takazudo/zudo-icons`, `publish-icons.yml`, no environment.
+   Reopen the authenticated package settings and confirm that this single
+   entry still exists with direct publish and no separate dist-tag access.
+3. **Setup record.** Immediately before the reviewed merge, record the
+   observation below with actual values. Keep the file outside the checkout.
+   `tree` is the reviewed merge tree. `manifest` is the SHA-256 of the exact
+   manifest file. `publisher` and `contract` are the SHA-256 of
+   `.github/workflows/publish-icons.yml` and `contract.yml`. `observed` and
+   `verified` must be less than an hour old at preparation, claim,
+   submission and finalization, so allow time for main CI and every release
+   job. No token belongs here.
+
+   ```json
+   {
+     "repository": "Takazudo/zudo-icons",
+     "package": "@takazudo/zudo-icons",
+     "version": "<version>",
+     "manifest": "<sha256 of contract/releases/<version>.json>",
+     "workflow": "publish-icons.yml",
+     "tree": "<reviewed merge tree>",
+     "publisher": "<sha256>",
+     "contract": "<sha256>",
+     "npmSettings": {
+       "schema": 2,
+       "source": "npmjs.com/package-settings",
+       "operator": "takazudo",
+       "account": "takazudo",
+       "provider": "github",
+       "package": "@takazudo/zudo-icons",
+       "repository": "Takazudo/zudo-icons",
+       "workflow": "publish-icons.yml",
+       "environment": null,
+       "directPublish": true,
+       "distTag": false,
+       "observed": "<UTC time of authenticated observation>"
+     },
+     "publish": true,
+     "adminProtection": true,
+     "noBypass": true,
+     "rule": 0,
+     "rulesUpdated": "<ruleset updated_at>",
+     "verified": "<UTC ISO timestamp ending in Z>"
+   }
+   ```
+
+   From a clean checkout of the reviewed tree, validate and canonicalize it:
+
+   ```sh
+   python3 -B tools/icons_release.py receipt < /path/to/observed-setup.json
+   ```
+
+   Store the canonical output in `ICONS_RELEASE_SETUP`. Both annotated tags
+   bind its SHA-256 without publishing the observation. The retired
+   `ICONS_010_SETUP` variable is never read again.
+
+## 3. Merge and publish
+
+Merge the reviewed pull request normally. The first successful push run of
+Icon contracts on protected main triggers `publish-icons.yml`:
+
+1. **prepare** (read only) rebuilds and rehearses in a fresh runner, binds the
+   exact CI run, jobs, steps and `icon-evidence-<sha>` artifact, and checks
+   the setup, ruleset, branch protection and that the version is unused,
+   newer than every registry version and preceded by `latest`.
+2. **claim** (contents write, no OIDC) refuses an existing marker, tag or
+   release, then creates the annotated `zudo-icons-attempt/<version>/publish`
+   marker, the annotated `v<version>` tag and a bilingual draft release and
+   reads them back.
+3. **submit** (OIDC only) rebuilds the archive without job credentials, checks
+   it against the manifest and publishes it once with provenance under the
+   `latest` tag.
+4. **verify** (read only) downloads the registry archive, checks `latest`,
+   integrity and SHA-256 against the manifest, verifies the signed SLSA
+   provenance for this workflow, run and commit, and installs it cleanly.
+5. **finalize** (contents write, no OIDC) rechecks everything and publishes the
+   draft with a single PATCH.
+
+Afterwards record the run, tag objects, release ID, registry integrity and
+provenance in the release's tracking issue, and the operator clears
+`ICONS_RELEASE_SETUP`.
+
+## Recovery
+
+Every job runs only on the first attempt. Never rerun, re-dispatch, remove a
+marker or tag, or resubmit. A version whose marker exists is consumed even if
+publication did not happen.
+
+- **Stopped before claim.** Nothing was written. Fix the cause and let a new
+  main push run again, with a fresh setup record if needed.
+- **Stopped after claim but before submit.** The version is consumed. Leave
+  the marker, tag and draft in place, confirm with the registry that nothing
+  was published, and prepare the next patch version for the same catalog
+  with `rehearse_release.py --prepare <next> --consumed <version>`. Record
+  why the version was consumed in the release pull request.
+- **Submit or verify uncertain.** Freeze. Registry propagation can delay
+  readback, and a 404 alone never proves absence. Inspect the original run
+  and the registry independently. If npm holds exactly the manifest bytes
+  with valid provenance, reconcile the draft with a reviewed, version-specific
+  one-shot workflow following the 0.1.0 precedent (`recover-010.yml`).
+- **Finalize uncertain.** Check the release by ID and tag. GitHub offers no
+  atomic compare-and-publish, so never edit the draft concurrently.
+
+## Offline verification
+
+These checks need no credentials and perform no remote writes. The
+icon-contract job runs them on every pull request and main push.
+
+```sh
+npm test
+python3 -B tools/test_icons_release.py
+python3 -B tools/test_release_ci.py
+python3 -B tools/rehearse_release.py --active
+python3 -B tools/icons_release.py proof
+env -i PATH="$PATH" HOME="$HOME" python3 -B tools/icons_release.py rebuild
+python3 -B tools/icons_release.py compare
+python3 -B tools/icons_release.py consumer
+```
+
+`tools/test_icons_release.py` exercises a hypothetical 0.2.0 manifest chain,
+setup validation, the generic tag ruleset, duplicate and conflicting
+registry versions, claim readback, single finalization and provenance
+claims. It also checks that the 0.1.0 manifest matches the frozen pins.
+
+## History: first release 0.1.0
+
+0.1.0 was published by run 50047227668 from `e4e09ef851369bb9e52cc410842ae7f2502baf0d`
+with archive SHA-256 `81c2ba3b734fe3df4af3cf8c8486ef120b09cb3405d882ae46e88deb06c3c5f6`.
+Draft 486305941 was finalized by `recover-010.yml` after registry
+propagation. Its tags `v0.1.0`, `zudo-icons-attempt/0.1.0/publish` and
+`zudo-icons-attempt/0.1.0/finalize` stay retained by rulesets 29795651 and
+29806205. `contract/releases/0.1.0.json` records the published bytes.
+`tools/release_ci.py` and `tools/registry_proof.py` remain byte-identical to
+the published verifier because `tools/recover_010.py` compares them with the
+original checkout. Do not edit them; extend `tools/icons_release.py` and
+`tools/icons_registry.py` instead.
+
+The sections below are the original 0.1.0 and private-seed records, kept
+unchanged for traceability. They describe one-time states, not the current
+procedure.
+
+### Private seed rehearsal
 
 I03 provides Linux rehearsal only. The seed receipt grants no release authority.
 The separate 0.1.0 workflow below is automatic and has no manual trigger.
 
-## Run locally
+### Run locally
 
 For this historical rehearsal only, use a separate clean checkout of `15d970815745c5f417cd2661851306458f8fb574`. The current [full catalog checks](docs/package.md) produce a private candidate that cannot serve as a seed receipt. Use the historical checkout with the root Node and Python version pins and npm 11.9.0.
 Codex `$l-make-release` and Claude `/l-make-release` follow these same steps.
@@ -27,7 +247,7 @@ and run consumers outside the checkout. The validator checks all 150 seed cells
 and their JS, declaration and SVG files. Reports alone cannot prove execution,
 independent review or provenance.
 
-## Automatic 0.1.0 path
+### Automatic 0.1.0 path
 
 A successful first push run of Icon contracts on protected main triggers
 publish-icons.yml. PRs only rehearse. No setup record means read-only preparation
@@ -144,7 +364,7 @@ tree and current setup readbacks just before the ordinary reviewed merge.
 The first successful main CI completion starts the chain. Setting a variable
 after the event does not replay it. No runtime approval or dispatch is used.
 
-## I08 activation requirements
+### I08 activation requirements
 
 The owner has authorized 0.1.0. A reviewed live implementation remains required.
 Keep every write unavailable if evidence is missing, ambiguous or inaccessible.
@@ -179,7 +399,7 @@ Keep every write unavailable if evidence is missing, ambiguous or inaccessible.
    issuer, workflow identity, source repository and SHA. Require a clean
    install and verified provenance before finalizing. Block conflicting state.
 
-## Offline 0.1.0 format rehearsal
+### Offline 0.1.0 format rehearsal
 
 Use a clean current checkout with the pinned Linux tools. Run the following
 after npm ci and Chromium setup. Keep the same npm cache for the offline install.
@@ -208,7 +428,7 @@ The workbench uses Preact 10.27.3 for [GHSA-36hm-qxxp-pg3m](https://github.com/a
 The historical seed checkout retains its original dependency graph. Keep that
 job isolated and read-only. Recheck the active lock with npm audit.
 
-## Offline draft receipt contract
+### Offline draft receipt contract
 
 Run `node --test tools/receipt.test.js` on Node 24.19.0. This exercise uses
 the published [RFC 8032 test vector 1](https://www.rfc-editor.org/rfc/rfc8032#section-7.1)
@@ -228,7 +448,7 @@ in a trusted local directory. Existing, partial and uncertain attempts block
 reuse, even with a fresh nonce. Verification can be repeated for inspection.
 Local storage cannot establish global uniqueness or prevent deletion.
 
-### Required before any future activation
+#### Required before any future activation
 
 - [ ] Complete gallery acceptance, rights review, independent code and art
       review, first-use publisher resolution and durable attempt retention.
@@ -257,7 +477,7 @@ Local storage cannot establish global uniqueness or prevent deletion.
       provenance and clean public installation before finalization. This receipt
       cannot stand in for registry provenance or a successful remote operation.
 
-## Encrypted handoff exercise
+### Encrypted handoff exercise
 
 Run `python3 -B tools/test_handoff.py` and the full offline format rehearsal
 above. Linux fixtures require matching CLI and library version strings for
@@ -285,7 +505,7 @@ handled errors. Use disposable workers and discard interrupted workspaces.
 Keep the established upload limited to top-level JSON. Never upload the
 temporary pack, fixture directory, nested reports or encrypted bundle.
 
-### Optional encrypted transport
+#### Optional encrypted transport
 
 The two recipient names are test roles only. A private same-run rebuild and
 byte comparison avoids a separate transfer, custodian or signature ceremony.
@@ -295,7 +515,7 @@ CMS encryption alone does not authenticate the sender. Require access controls,
 expiry, durable audit and independent download and readback from the approved
 private channel. The local exercise has no remote channel or operational trust.
 
-### Signed envelope boundary (fixtures only)
+#### Signed envelope boundary (fixtures only)
 
 The v2 offline draft review statement binds the SHA-256 of the **exact DER**
 and canonical manifest alongside the stable package digest and integrity,
@@ -318,7 +538,7 @@ are synthetic. The rehearsal reads actual local candidate and workflow bytes.
 These fixtures confer no live authority. Preserve private handling and verify
 machine identity and content before any transfer.
 
-## Offline preflight and attempt exclusion
+### Offline preflight and attempt exclusion
 
 Run `node --test tools/release-preflight.test.js tools/attempt-ledger.test.js`.
 Direct execution of `node tools/release-preflight.js` must exit nonzero with
@@ -326,7 +546,7 @@ HOLD. The offline fixture has no remote writer. Even a complete test snapshot
 returns HOLD with a proposed fixture record. Missing or conflicting evidence
 returns HOLD without a record. Neither result permits a release.
 
-### Evidence boundary
+#### Evidence boundary
 
 The caller must supply a trusted clock, fresh challenge, independently
 approved current pins and complete readbacks. Never bootstrap these from
@@ -358,7 +578,7 @@ under the exact repository, using documented response fields.
   second-resolution timestamps. Artifact creation must follow rehearsal completion
   within the job and expiration must be strictly later than the trusted clock.
 
-### Attempt records
+#### Attempt records
 
 Each fixed package, version and operation has one slot. Canonical UTF-8 JSON
 with a final LF records only public identifiers and a receipt digest. Changing
@@ -383,7 +603,7 @@ protection, no force or administrator bypass and independent retention.
 Verify these controls before enabling any workflow. If the provider cannot
 enforce them, keep publication blocked. No ref in this exercise is pushed.
 
-## GitHub-only reconciliation for draft 486305941
+### GitHub-only reconciliation for draft 486305941
 
 This exception covers the successful original npm submission in run
 50047227668, attempt 1. Verification returned 404 before propagation and

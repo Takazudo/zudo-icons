@@ -377,7 +377,8 @@ class Preparation(unittest.TestCase):
         with patch.object(spec, "target", return_value=first):
             self.assertEqual(rehearse_release.request(["--active"]), (first, False))
             self.assertEqual(rehearse_release.request(["--version", "0.1.0"]), (first, False))
-            for argv in (["--version", "0.2.0"], ["--prepare", "0.2.0"], ["--prepare", "0.0.9"], [], ["--publish"]):
+            for argv in (["--version", "0.2.0"], ["--prepare", "0.2.0"], ["--prepare", "0.0.9"], [], ["--publish"],
+                         ["--prepare", "0.2.0", "--consumed", "0.0.9"], ["--prepare", "0.2.0", "--other", "0.1.0"]):
                 with self.subTest(argv=argv), self.assertRaises(ValueError):
                     rehearse_release.request(argv)
         moved = spec.target(pin="e" * 64)
@@ -389,6 +390,12 @@ class Preparation(unittest.TestCase):
                     rehearse_release.request(["--prepare", version])
             with self.assertRaisesRegex(ValueError, "commit notes/9.9.9.md first"):
                 rehearse_release.request(["--prepare", "9.9.9"])
+            with self.assertRaisesRegex(ValueError, "nothing to supersede"):
+                rehearse_release.request(["--prepare", "9.9.9", "--consumed", "0.1.0"])
+        with patch.object(spec, "target", return_value=first):
+            # Same catalog, consumed version named explicitly: reaches the notes check.
+            with self.assertRaisesRegex(ValueError, "commit notes/9.9.9.md first"):
+                rehearse_release.request(["--prepare", "9.9.9", "--consumed", "0.1.0"])
 
 
 if __name__ == "__main__":
