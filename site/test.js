@@ -837,28 +837,34 @@ try {
       [url, "ja/", 320],
     ]) {
       await p.setViewportSize({ width, height: width === 390 ? 844 : 740 });
-      await p.goto(
-        mount +
-          lang +
-          "browse/fine-line/?icon=brush&compare=brush&style=rounded#icon-brush",
-      );
-      await p.reload();
-      await p
-        .locator("#quick[open] .choice[data-style=rounded][aria-pressed=true]")
-        .waitFor();
-      assert(await p.locator("#gallery-detail[open] #icon-brush").isVisible());
-      assert(await p.locator("#quick:focus-within").count());
-      await p.keyboard.press("Escape");
-      await p.locator("#quick").waitFor({ state: "hidden" });
-      await p.locator("#gallery-detail[open]:focus-within").waitFor();
-      await p.waitForFunction(
-        () => !new URL(location.href).searchParams.has("compare"),
-      );
-      await p.keyboard.press("Escape");
-      await p.locator("#row-brush:focus").waitFor();
-      assert.equal(await p.locator("dialog[open]").count(), 0);
-      assert.equal(new URL(p.url()).searchParams.get("icon"), "brush");
-      assert(!new URL(p.url()).searchParams.has("compare"));
+      for (const reload of [false, true]) {
+        await p.goto(
+          mount +
+            lang +
+            "browse/fine-line/?icon=brush&compare=brush&style=rounded#icon-brush",
+        );
+        if (reload) await p.reload();
+        await p
+          .locator(
+            "#quick[open] .choice[data-style=rounded][aria-pressed=true]",
+          )
+          .waitFor();
+        assert(
+          await p.locator("#gallery-detail[open] #icon-brush").isVisible(),
+        );
+        await p.locator("#quick:focus-within").waitFor();
+        await p.keyboard.press("Escape");
+        await p.locator("#quick").waitFor({ state: "hidden" });
+        await p.locator("#gallery-detail[open]:focus-within").waitFor();
+        await p.waitForFunction(
+          () => !new URL(location.href).searchParams.has("compare"),
+        );
+        await p.keyboard.press("Escape");
+        await p.locator("#row-brush:focus").waitFor();
+        assert.equal(await p.locator("dialog[open]").count(), 0);
+        assert.equal(new URL(p.url()).searchParams.get("icon"), "brush");
+        assert(!new URL(p.url()).searchParams.has("compare"));
+      }
     }
     console.log(
       "nested comparison reload, dismissal and focus restoration passed",

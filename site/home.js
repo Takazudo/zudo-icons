@@ -305,5 +305,16 @@ import checkIcon from "../dist/styles/rounded/icons/check.js";
   document.addEventListener("DOMContentLoaded", restoreComparison, {
     once: true,
   });
+  // A cold fragment navigation can focus the underlying #icon-* after the
+  // native dialog opens. Restore focus only when it escaped the active modal.
+  addEventListener(
+    "load",
+    () =>
+      requestAnimationFrame(() => {
+        if (dialog.open && !dialog.contains(document.activeElement))
+          close.focus({ preventScroll: true });
+      }),
+    { once: true },
+  );
   addEventListener("popstate", () => requestAnimationFrame(restoreComparison));
 })();
