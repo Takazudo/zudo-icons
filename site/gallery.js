@@ -1,10 +1,16 @@
 let bindings;
-function initGallery({ toolbar = false, traverse = false } = {}) {
+function initGallery({
+  toolbar = false,
+  traverse = false,
+  retained,
+  dismissed,
+} = {}) {
   bindings?.abort();
   bindings = new AbortController();
   const { signal } = bindings;
   const path = location.pathname;
   const root = document.querySelector("#gallery");
+  window.r04.previewFor = undefined;
   if (!root) return;
   const { family } = root.dataset;
   const html = document.documentElement;
@@ -34,6 +40,58 @@ function initGallery({ toolbar = false, traverse = false } = {}) {
     };
   });
   let selected;
+  window.r04.previewFor = (path, target) => {
+    const prefix = html.lang === "ja" ? "ja/" : "";
+    if (
+      !dialog.open ||
+      !narrow.matches ||
+      !selected ||
+      !path.startsWith(prefix + "browse/") ||
+      target.hash !== "#icon-" + selected.id ||
+      target.searchParams.has("compare") ||
+      document.querySelector("#quick[open]")
+    )
+      return;
+    const { article, id } = selected;
+    return {
+      dialog,
+      article,
+      commit(page) {
+        const incoming = page.querySelector("#gallery");
+        const next = incoming
+          .querySelector("#icon-" + CSS.escape(id))
+          .closest("article");
+        const nextFamily = incoming.dataset.family;
+        const scrollTop = dialog.scrollTop;
+        const focus = document.activeElement;
+        // Removing or reparenting a modal takes it out of the browser top layer.
+        // Replace its siblings, retaining the subject, controls and focus trap.
+        next.remove();
+        for (const child of [...root.children])
+          if (child !== dialog) child.remove();
+        incoming.querySelector("#gallery-detail").remove();
+        dialog.before(...incoming.children);
+        dialog.querySelector("#error")?.remove();
+        root.dataset.family = document.querySelector("main").dataset.family =
+          nextFamily;
+        article.dataset.leaf = next.dataset.leaf;
+        for (const selector of [".inspectArt", ".native", ".spread b"])
+          article
+            .querySelector(selector)
+            .replaceWith(next.querySelector(selector));
+        const links = article.querySelector(".style-links");
+        if (links.classList.contains("families")) {
+          for (const link of links.querySelectorAll("[data-style]")) {
+            const active = link.dataset.style === nextFamily;
+            link.classList.toggle("chosen", active);
+            if (active) link.setAttribute("aria-current", "page");
+            else link.removeAttribute("aria-current");
+          }
+        } else links.replaceWith(next.querySelector(".style-links"));
+        return { article, scrollTop, focus };
+      },
+    };
+  };
   const mono = () => html.classList.contains("mono");
   function sync(push = false, clearHash = false) {
     const url = new URL(location.href);
@@ -111,19 +169,23 @@ function initGallery({ toolbar = false, traverse = false } = {}) {
   }
   function enhance(entry, load) {
     const { article, id } = entry;
-    if (!article.classList.contains("ready")) {
+    if (!article.classList.contains("ready") || article === retained?.article) {
       const resource = {
         drawings: { [family]: JSON.parse(article.dataset.leaf) },
         prismSlot: Number(article.dataset.slot),
       };
-      article
-        .querySelector(".gallery-actions")
-        .append(window.r04.controls(resource, family, id));
+      const actions = article.querySelector(".gallery-actions");
+      if (actions.firstElementChild)
+        actions.firstElementChild.updateDrawing(resource, family);
+      else actions.append(window.r04.controls(resource, family, id));
       for (const button of article.querySelectorAll(
         ".enlarge,.compare-styles",
       )) {
         button.hidden = false;
-        button.onclick = () => window.r04.compare(id, family, button);
+        button.onclick = () => {
+          cancelSwitch();
+          window.r04.compare(id, family, button);
+        };
       }
       const close = article.querySelector(".dismiss");
       close.hidden = false;
@@ -145,6 +207,15 @@ function initGallery({ toolbar = false, traverse = false } = {}) {
     if (!selected) return;
     const { article, title, link } = selected;
     if (narrow.matches && open) {
+      if (retained?.article === article && dialog.open) {
+        dialog.scrollTop = retained.scrollTop;
+        const control = dialog.contains(retained.focus)
+          ? retained.focus
+          : article.querySelector(".style-links [aria-current]") || title;
+        control.focus({ preventScroll: true });
+        article.querySelector(".sample svg").classList.add("preview-arrive");
+        return;
+      }
       dialog.firstElementChild.append(article);
       dialog.setAttribute("aria-labelledby", title.id);
       if (!dialog.open) dialog.showModal();
@@ -189,20 +260,28 @@ function initGallery({ toolbar = false, traverse = false } = {}) {
       { toolbar: trigger === styles },
     );
   }
-  root.addEventListener("click", (event) => {
-    const link = event.target.closest(".style-links a[data-style]");
-    if (
-      !link ||
-      event.ctrlKey ||
-      event.metaKey ||
-      event.shiftKey ||
-      event.altKey ||
-      event.button !== 0
-    )
-      return;
-    event.preventDefault();
-    switchFamily(new URL(link.href), link);
-  });
+  root.addEventListener(
+    "click",
+    (event) => {
+      const link = event.target.closest(".style-links a[data-style]");
+      if (
+        !link ||
+        event.ctrlKey ||
+        event.metaKey ||
+        event.shiftKey ||
+        event.altKey ||
+        event.button !== 0
+      )
+        return;
+      event.preventDefault();
+      if (link.dataset.style === family) {
+        cancelSwitch();
+        return;
+      }
+      switchFamily(new URL(link.href), link);
+    },
+    { signal },
+  );
   function cancelSwitch() {
     window.r04.cancelNavigation();
     styles.value = family;
@@ -265,6 +344,7 @@ function initGallery({ toolbar = false, traverse = false } = {}) {
       location.hash.startsWith("#icon-") && location.hash.slice(6);
     const id = fragment || params.get("icon");
     const open =
+      !dismissed &&
       !(toolbar && !event) &&
       (!!fragment ||
         (history.state?.galleryOpen ??
@@ -275,7 +355,7 @@ function initGallery({ toolbar = false, traverse = false } = {}) {
       open,
       focus: !!fragment && !(toolbar && !event),
     });
-    if (open) selected?.link.scrollIntoView({ block: "center" });
+    if (open && !retained) selected?.link.scrollIntoView({ block: "center" });
     else opener?.focus({ preventScroll: true });
     document.dispatchEvent(new Event("modechange"));
   }
@@ -288,26 +368,36 @@ function initGallery({ toolbar = false, traverse = false } = {}) {
       render(entry.id, { open: true, focus: e.detail === 0, push: true });
     });
   }
-  dialog.addEventListener("click", (e) => {
-    if (e.target === dialog) dialog.close();
-  });
-  dialog.addEventListener("close", () => {
-    if (
-      signal.aborted ||
-      dialog.open ||
-      !selected ||
-      !dialog.contains(selected.article)
-    )
-      return;
-    cancelSwitch();
-    find("#tools").after(find("#error"));
-    rail.append(selected.article);
-    sync(false, true);
-    selected.link.focus({ preventScroll: true });
-  });
+  dialog.addEventListener(
+    "click",
+    (e) => {
+      if (e.target === dialog) dialog.close();
+    },
+    { signal },
+  );
+  dialog.addEventListener("cancel", cancelSwitch, { signal });
+  dialog.addEventListener(
+    "close",
+    () => {
+      if (
+        signal.aborted ||
+        dialog.open ||
+        !selected ||
+        !dialog.contains(selected.article)
+      )
+        return;
+      cancelSwitch();
+      find("#tools").after(find("#error"));
+      rail.append(selected.article);
+      sync(false, true);
+      selected.link.focus({ preventScroll: true });
+    },
+    { signal },
+  );
   narrow.addEventListener(
     "change",
     () => {
+      cancelSwitch();
       const active = rail.contains(document.activeElement) || dialog.open;
       place(active, active);
       if (!narrow.matches && selected && !search.value && !category.value)
@@ -354,6 +444,12 @@ function initGallery({ toolbar = false, traverse = false } = {}) {
   find("#plain").hidden = true;
   find("#tools").hidden = find("#privacy").hidden = false;
   restore();
+  if (dismissed) {
+    sync(false, true);
+    selected?.link.focus({ preventScroll: true });
+    dismissed = false;
+  }
+  retained = undefined;
   if (toolbar && !dialog.open) {
     styles.focus({ preventScroll: true });
     styles.scrollIntoView({ block: "nearest" });

@@ -1,3 +1,4 @@
+import { checkLoading } from "./loading-test.js";
 import { checkRouter } from "./router-test.js";
 import "./social-test.js";
 import "./exports-test.js";
@@ -257,6 +258,7 @@ try {
   await checkShowcase(browser, url);
   await checkShell(browser, url);
   for (const mount of [base, url]) await checkRouter(browser, mount);
+  for (const mount of [base, url]) await checkLoading(browser, mount);
   await checkHighlight(browser, url);
   for (const mount of [base, url]) {
     await checkAuthoring(browser, mount);

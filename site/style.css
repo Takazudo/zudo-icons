@@ -2561,3 +2561,55 @@ textarea::placeholder {
     animation-duration: 140ms;
   }
 }
+
+.route-loader,
+.preview-loader {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+.route-loader {
+  background: rgb(0 0 0 / 55%);
+  color: white;
+}
+#gallery-detail .stamp {
+  position: relative;
+}
+#gallery-detail .inspectArt[aria-busy] svg {
+  visibility: hidden;
+}
+.preview-loader {
+  position: absolute;
+  color: var(--ink);
+}
+.route-loader::before,
+.preview-loader::before {
+  content: "";
+  width: 32px;
+  height: 32px;
+  border: 3px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+}
+.preview-loader::before {
+  width: 22px;
+  height: 22px;
+}
+@keyframes loading-spin {
+  to { transform: rotate(1turn); }
+}
+@keyframes preview-arrive {
+  from { opacity: 0; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .route-loader::before,
+  .preview-loader::before {
+    animation: loading-spin 750ms linear infinite;
+  }
+  .preview-arrive {
+    animation: preview-arrive 160ms ease-out;
+  }
+}

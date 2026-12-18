@@ -70,6 +70,11 @@ announcement.setAttribute("aria-live", "polite");
 announcement.setAttribute("aria-atomic", "true");
 document.body.append(announcement);
 
+function routePath(target) {
+  const url = new URL(target);
+  url.search = url.hash = "";
+  if (routes.has(url.href)) return url.pathname.slice(base.pathname.length);
+}
 async function verifiedPage(target, signal) {
   const url = new URL(target);
   url.search = url.hash = "";
@@ -113,6 +118,7 @@ window.r04 = {
   load,
   categoryLabels,
   families: familyMetadata,
+  routePath,
   verifiedPage,
   announcement,
   initShell,
