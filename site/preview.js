@@ -37,6 +37,9 @@ export const preview = (hits = []) =>
     res.writeHead(200, {
       "Content-Type":
         {
+          jpg: "image/jpeg",
+          woff2: "font/woff2",
+          txt: "text/plain; charset=utf-8",
           json: "application/json",
           js: "text/javascript",
           css: "text/css",

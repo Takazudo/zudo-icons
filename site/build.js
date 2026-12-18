@@ -1,3 +1,4 @@
+import { social, imagePath, imageDigest } from "./social.js";
 import { tiles, features } from "./showcase.js";
 import recipes from "./recipes.js";
 import { highlight } from "./highlight.js";
@@ -31,7 +32,12 @@ async function build() {
   mkdirSync(work + "/components");
   copyFileSync("site/zfb.config.json", work + "/zfb.config.json");
   copyFileSync("tools/consumer/render.js", work + "/components/render.js");
-  copyFileSync("site/page.tsx", work + "/components/page.tsx");
+  writeFileSync(
+    work + "/components/page.tsx",
+    ["page", "gallery", "home", "articles"]
+      .map((name) => readFileSync("site/" + name + ".tsx", "utf8"))
+      .join("\n"),
+  );
   const routes = [];
   function route(path, props) {
     const dir = work + "/pages/" + path;
@@ -45,7 +51,13 @@ async function build() {
     );
     writeFileSync(
       dir + "data.json",
-      JSON.stringify({ ...props, base: base || "./" }),
+      JSON.stringify({
+        ...props,
+        social: props.recovery
+          ? undefined
+          : social(props.lang, props.path, props.families[props.family]),
+        base: base || "./",
+      }),
     );
     routes.push({
       path,
@@ -83,6 +95,7 @@ async function build() {
     });
   }
   const homeArt = {};
+  const docArt = {};
   const comparisons = {};
   mkdirSync(out + "compare", { recursive: true });
   for (const { id, prismSlot } of rows) {
@@ -92,7 +105,22 @@ async function build() {
         await import("../dist/styles/" + family + "/icons/" + id + ".js")
       ).default;
       drawings[family] = leaf;
+      const glyph =
+        family === "rounded" &&
+        "refresh shapes chevron-right chevron-down palette code pen file-text team menu layers copy languages close check moon sun monitor"
+          .split(" ")
+          .includes(id);
       if (
+        glyph ||
+        ["rocket", "book-open", "synth", "camera", "heart"].includes(id) ||
+        (family === "fine-line" && id === "brush") ||
+        recipes.families.some(
+          (r) => r.id === family && r.references.some((ref) => ref.id === id),
+        )
+      )
+        docArt[family + "/" + id] = leaf;
+      if (
+        glyph ||
         id === "rocket" ||
         features[family].examples.includes(id) ||
         tiles.some((tile) => tile.id === id && tile.family === family)
@@ -106,18 +134,38 @@ async function build() {
   const rocket = guides[0].leaves.find((l) => l.id === "rocket");
   for (const lang of ["en", "ja"]) {
     const prefix = lang === "ja" ? "ja/" : "";
+    const localized = rows.map(({ id, label, category, prismSlot }) => ({
+      id,
+      label: label[lang],
+      category,
+      prismSlot,
+    }));
     const add = (path, data = {}) =>
-      route(prefix + path, { lang, path, ...data });
-    add("", {
-      homeArt,
-      tiles,
-      features,
-      families,
-      subjects: rows.map(({ id, label, prismSlot }) => ({
-        id,
-        label: label[lang],
-        prismSlot,
-      })),
+      route(prefix + path, {
+        lang,
+        path,
+        families,
+        subjects: localized,
+        utilities: Object.fromEntries(
+          [
+            "languages",
+            "close",
+            "check",
+            "chevron-down",
+            "sun",
+            "moon",
+            "monitor",
+          ].map((id) => [id, docArt["rounded/" + id]]),
+        ),
+        ...(path && !data.family ? { docArt } : {}),
+        ...data,
+      });
+    for (const path of ["", "concept/"])
+      add(path, { homeArt, tiles, features });
+    add("guide/using-icons/", {
+      ...guides[0],
+      ids,
+      exampleSVG: readFileSync("dist/styles/fine-line/icons/brush.svg", "utf8"),
     });
     add("guide/creating-icons/", { recipes, families });
     add("guide/appearance/", {
@@ -139,7 +187,15 @@ import family from "@takazudo/zudo-icons/styles/rounded/registry"`),
     for (const guide of guides)
       add(
         guide.variant === "rounded" ? "guide/" : "guide/" + guide.variant + "/",
-        { ...guide, ids, families },
+        {
+          ...guide,
+          ids,
+          families,
+          exampleSVG: readFileSync(
+            "dist/styles/rounded/icons/rocket.svg",
+            "utf8",
+          ),
+        },
       );
     for (const family of Object.keys(families)) {
       const registry = (
@@ -152,6 +208,7 @@ import family from "@takazudo/zudo-icons/styles/rounded/registry"`),
           rows.map(async ({ id, label, aliases, category, prismSlot }) => ({
             id,
             label: label[lang],
+            category,
             aliases: aliases[lang],
             terms: [
               id,
@@ -183,13 +240,16 @@ import family from "@takazudo/zudo-icons/styles/rounded/registry"`),
   assert.match(assets[0], /^styles-[\da-f]+\.css$/);
   // Keep the same portable tree for root and subdirectory hosts. Only copy public files.
   const link = '<link rel="stylesheet" href="/assets/' + assets[0] + '">';
-  const hashes = {};
+
   mkdirSync(out, { recursive: true });
   writeFileSync(
     out + "style.css",
     readFileSync(dist + "assets/" + assets[0], "utf8") +
-      readFileSync("site/style.css", "utf8"),
+      ["style", "home", "gallery", "exports", "articles"]
+        .map((name) => readFileSync("site/" + name + ".css", "utf8"))
+        .join("\n"),
   );
+  const hashes = {};
   for (const { path, lang, family, base, recovery } of routes) {
     const html = readFileSync(dist + path + "index.html", "utf8");
     assert(html.includes(link), path);
@@ -202,14 +262,14 @@ import family from "@takazudo/zudo-icons/styles/rounded/registry"`),
       link,
       '<link rel="stylesheet" href="' + relative + 'style.css">',
     );
+    if (!recovery)
+      hashes[path] = createHash("sha256").update(result).digest("hex");
     const target = recovery ? path.slice(0, -"recovery/".length) : path;
     mkdirSync(out + target, { recursive: true });
     writeFileSync(
       out + target + (recovery ? "404.html" : "index.html"),
       result,
     );
-    if (!recovery)
-      hashes[path] = createHash("sha256").update(result).digest("hex");
   }
   function accents(mode) {
     return `--spot:${design.copper[mode]};${design.prism.map((c, i) => `--p${i}:${c[mode]};`).join("")}`;
@@ -218,13 +278,26 @@ import family from "@takazudo/zudo-icons/styles/rounded/registry"`),
     out + "colors.css",
     `html{${accents("light")}}html[data-theme=dark]{${accents("dark")}}@media(prefers-color-scheme:dark){html:not([data-theme]){${accents("dark")}}}`,
   );
+  const jpeg = readFileSync("site/" + imagePath);
+  assert.equal(jpeg.length, 39746);
+  assert.equal(createHash("sha256").update(jpeg).digest("hex"), imageDigest);
+  mkdirSync(out + "og", { recursive: true });
+  writeFileSync(out + imagePath, jpeg);
+  mkdirSync(out + "fonts/jost", { recursive: true });
+  for (const name of ["jost-variable.woff2", "PROVENANCE.json", "OFL.txt"])
+    copyFileSync("site/fonts/jost/" + name, out + "fonts/jost/" + name);
   copyFileSync("site/brand.svg", out + "brand.svg");
   copyFileSync("site/theme.js", out + "theme.js");
   copyFileSync("dist/styles/rounded/icons/rocket.svg", out + "rocket.svg");
   writeFileSync(
     out + "client.js",
     buildSync({
-      entryPoints: ["site/client.js"],
+      stdin: {
+        contents: ["client", "exports", "home", "gallery", "articles"]
+          .map((name) => 'import "./' + name + '.js";')
+          .join("\n"),
+        resolveDir: absolute("site"),
+      },
       bundle: true,
       write: false,
       format: "iife",
@@ -232,6 +305,15 @@ import family from "@takazudo/zudo-icons/styles/rounded/registry"`),
       define: {
         comparisons: JSON.stringify(comparisons),
         hashes: JSON.stringify(hashes),
+        subjectMetadata: JSON.stringify(
+          rows.map(({ id, label, category, prismSlot }) => ({
+            id,
+            label,
+            category,
+            prismSlot,
+          })),
+        ),
+        familyMetadata: JSON.stringify(families),
       },
     }).outputFiles[0].contents,
   );

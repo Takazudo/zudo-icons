@@ -1,3 +1,5 @@
+import "./social-test.js";
+import "./exports-test.js";
 import { checkShowcase } from "./showcase-test.js";
 import { checkAuthoring } from "./authoring-test.js";
 import "./recipe-test.js";
@@ -40,6 +42,10 @@ assert.deepEqual(
     .sort(),
   [
     ...subjects.map(({ id }) => id + ".json"),
+    "OFL.txt",
+    "PROVENANCE.json",
+    "jost-variable.woff2",
+    "fb7c0fb912208d22ecf1.jpg",
     "brand.svg",
     "client.js",
     "colors.css",
@@ -49,13 +55,22 @@ assert.deepEqual(
   ].sort(),
 );
 const pages = publicFiles.filter((f) => f.name.endsWith(".html"));
-assert.equal(pages.length, 40);
+assert.equal(pages.length, 44);
 for (const file of pages) {
   const html = readFileSync(file.parentPath + "/" + file.name, "utf8");
   assert.doesNotMatch(
     html,
     /data-zfb-|data-props=|modulepreload|rel="prefetch"/,
   );
+  if (file.name === "index.html") {
+    const route = file.parentPath.slice(root.length + 1);
+    const canonical =
+      "https://zudo-icons.zudolab.dev/" + (route ? route + "/" : "");
+    assert(
+      html.includes('<link rel="canonical" href="' + canonical + '"'),
+      canonical,
+    );
+  }
   const scripts = Array.from(html.matchAll(/<script\b[^>]*>/g), (m) => m[0]);
   assert.equal(scripts.length, file.name === "404.html" ? 1 : 2);
   assert.match(scripts[0], /^<script src="(?:\.\.?\/)+theme\.js">$/);
@@ -115,8 +130,8 @@ try {
     );
     assert(await plain.locator("#search-privacy").isHidden());
     await checkCurrent(plain.locator("#plain"), "Rounded");
-    const brand = plain.locator("header strong");
-    assert.equal((await brand.innerText()).trim(), "Zudo Icons");
+    const brand = plain.locator("header .brand");
+    assert.equal((await brand.innerText()).trim(), "zudo-icons");
     assert.equal(
       await brand.locator("svg").getAttribute("aria-hidden"),
       "true",
@@ -143,9 +158,11 @@ try {
     for (const locale of ["", "ja/"]) {
       const guide = url + locale + "guide/";
       await plain.goto(guide);
-      await checkCurrent(plain.locator(".choices"), "Rounded");
+      await checkCurrent(plain.locator("nav.choices"), "Rounded");
       assert.deepEqual(
-        (await plain.locator("pre").first().textContent()).trim().split("\n"),
+        (await plain.locator("pre.hi-root").first().textContent())
+          .trim()
+          .split("\n"),
         [
           "npm ci --ignore-scripts",
           "npm run build",
@@ -153,7 +170,7 @@ try {
         ],
       );
       assert.match(
-        await plain.locator("pre").nth(1).textContent(),
+        await plain.locator("pre.hi-root").nth(1).textContent(),
         /^npm install /,
       );
       let baseline;
@@ -163,7 +180,7 @@ try {
         [2, "off"],
         [0, "rounded"],
       ]) {
-        await plain.locator(".choices a").nth(index).click();
+        await plain.locator("nav.choices a").nth(index).click();
         assert.equal(
           await plain.locator(".tree svg").count(),
           variant === "off" ? 0 : 4,
@@ -312,17 +329,29 @@ try {
     if (m.text().includes("Content Security Policy")) failures.push(m.text());
   });
   const paths = [];
-  p.on("request", (r) => paths.push(r.url().slice(url.length)));
+  p.on("request", (r) =>
+    paths.push(
+      r.url().startsWith(url)
+        ? r.url().slice(url.length)
+        : r.url().slice(base.length),
+    ),
+  );
   const start = url + "browse/prism/";
   hits.length = 0;
   await p.goto(start + "#icon-rocket");
   console.log("cold", hits.splice(0));
+  await p.locator("article:visible .style-links svg").first().waitFor();
   await p.reload();
+  await p.locator("article:visible .style-links svg").first().waitFor();
+  await p.evaluate(() => document.fonts.ready);
   console.log("warm", hits.splice(0));
   assert.deepEqual(
     [...new Set(paths)].sort(),
     [
       "browse/prism/",
+      "browse/prism/?icon=rocket",
+      "compare/rocket.json",
+      "fonts/jost/jost-variable.woff2",
       "brand.svg",
       "theme.js",
       "colors.css",
@@ -333,6 +362,7 @@ try {
   p.setDefaultTimeout(4000);
   for (const lang of ["", "ja/"])
     for (const mode of ["light", "dark"]) {
+      await p.setViewportSize({ width: 1280, height: 800 });
       await p.goto("about:blank");
       await p.emulateMedia({ colorScheme: mode });
       const browse = url + lang + "browse/prism/";
@@ -360,35 +390,34 @@ try {
       await search.fill(query);
       await p.waitForFunction(
         (text) => document.querySelector("#count").textContent === text,
-        lang ? "全240件中 1件" : "1 of 240 icons",
+        lang ? "1 件" : "1 icon",
       );
       assert.equal(paths.length, requests);
       assert.equal(new URL(p.url()).searchParams.get("q"), query);
+      await p.locator("#locale").click();
+      const translated = p.locator(
+        "#languages [data-locale=" + (lang ? "en" : "ja") + "]",
+      );
       assert.equal(
-        new URL(
-          await p.locator("#locale").evaluate((a) => a.href),
-        ).searchParams.get("q"),
+        new URL(await translated.evaluate((a) => a.href)).searchParams.get("q"),
         query,
       );
+      await p.keyboard.press("Escape");
+      // Escape closes the native dialog before its close event is delivered.
+      // Finish the focus handoff before starting another keyboard action.
+      await p.locator('#locale[aria-expanded="false"]:focus').waitFor();
       const row = list.getByRole("link", { name, exact: true });
-      assert(await row.locator(".current-mark").isHidden());
       await row.press("Enter");
       await checkCurrent(list, name, "true");
       assert.equal(
         await p.evaluate(() => document.activeElement.id),
         "icon-rocket",
       );
-      await p
-        .getByRole("link", {
-          name: lang ? "一覧に戻る" : "Back to results",
-          exact: true,
-        })
-        .press("Enter");
+      await p.locator("article:visible .back").press("Enter");
       assert.equal(
         await p.evaluate(() => document.activeElement.id),
         "row-rocket",
       );
-      assert(await row.locator(".current-mark").isHidden());
       await p.goto(browse + "#icon-rocket");
       await p.evaluate(() => document.fonts.ready);
       const ratios = await p.evaluate(() => {
@@ -404,37 +433,46 @@ try {
             0,
           );
         }
-        return [
-          "input[type=search]",
-          "article:not([hidden])",
-          "li a[aria-current]",
-        ].map((s) => {
-          const el = document.querySelector(s);
-          const a = lum(
-              getComputedStyle(
-                el,
-                s.startsWith("input") ? "::placeholder" : null,
-              ).color,
-            ),
-            b = lum(getComputedStyle(el).backgroundColor);
-          return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
-        });
+        return ["input[type=search]", "#details", "li a[aria-current]"].map(
+          (s) => {
+            const el = document.querySelector(s);
+            const a = lum(
+                getComputedStyle(
+                  el,
+                  s.startsWith("input") ? "::placeholder" : null,
+                ).color,
+              ),
+              b = lum(background(el));
+            function background(node) {
+              const color = getComputedStyle(node).backgroundColor;
+              return color === "rgba(0, 0, 0, 0)"
+                ? background(node.parentElement)
+                : color;
+            }
+            return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+          },
+        );
       });
       console.log(mode, ratios);
       assert(Math.min(...ratios) >= 4.5);
       for (const width of [
-        320, 360, 390, 619, 620, 621, 779, 780, 781, 1023, 1024, 1025, 1279,
-        1280, 1281,
+        320, 360, 390, 619, 620, 621, 760, 761, 779, 780, 781, 920, 921, 1023,
+        1024, 1025, 1279, 1280, 1281,
       ]) {
         await p.setViewportSize({ width, height: 930 });
         await p.evaluate(() => scrollTo(0, 0));
-        const info = await p.evaluate(() => [
-          document.documentElement.scrollWidth,
-          ...Array.from(
-            document.querySelectorAll("article:not([hidden]) .sizes svg"),
-            (s) => s.getBoundingClientRect().width,
-          ),
-        ]);
+        if (width <= 920 && !(await p.locator("#gallery-detail[open]").count()))
+          await p.locator("#row-rocket").press("Enter");
+        const samples =
+          (width <= 920 ? "#gallery-detail" : "#details") +
+          " article:visible .sizes svg";
+        await p.locator(samples).first().waitFor();
+        const info = await p
+          .locator(samples)
+          .evaluateAll((svgs) => [
+            document.documentElement.scrollWidth,
+            ...Array.from(svgs, (s) => s.getBoundingClientRect().width),
+          ]);
         assert.deepEqual(info, [width, 14, 16, 18, 24, 32]);
         if ([360, 390, 1280].includes(width))
           await p.screenshot({
@@ -443,6 +481,8 @@ try {
           });
       }
       await p.setViewportSize({ width: 320, height: 800 });
+      if (await p.locator("#gallery-detail[open]").count())
+        await p.keyboard.press("Escape");
       await p.evaluate(
         () => (document.documentElement.style.fontSize = "200%"),
       );
@@ -462,7 +502,7 @@ try {
     await p.locator("#row-rocket").press("Enter");
     await p.goBack();
     await p.waitForFunction(() => document.activeElement.id === "row-rocket");
-    await p.locator("#clear").click();
+    await p.locator("input[type=search]").fill("");
     assert.deepEqual(await ids(), order);
     await p.locator("#row-rocket").press("Enter");
     await p.goBack();
@@ -477,7 +517,7 @@ try {
   async function checkExplicitReturn() {
     await p.goto(start);
     await p.locator("#row-rocket").press("Enter");
-    await p.locator("article:visible a").first().press("Enter");
+    await p.locator("article:visible .back").press("Enter");
     assert.equal(
       await p.evaluate(() => document.activeElement.id),
       "row-rocket",
@@ -485,39 +525,202 @@ try {
     console.log("explicit return passed");
   }
   async function checkDetailSwitches() {
-    const suffix = "?q=start&mono=1#icon-rocket";
-    await p.goto(start + "#icon-rocket");
-    await p.locator("input[type=search]").fill("start");
-    await p.locator("#mono").check();
-    await p.locator('article:visible a[href^="../folded/"]').click();
-    await p.waitForURL(url + "browse/folded/" + suffix);
-    await p.waitForSelector("main[data-family=folded]");
+    await p.setViewportSize({ width: 1280, height: 800 });
+    await p.goto(
+      start + "?icon=rocket&q=start&category=onboarding#icon-rocket",
+    );
+    await p.locator("#mono").click();
+    await p.locator("article:visible .style-links [data-style=folded]").click();
+    const checkSelection = async (locale) => {
+      await p.waitForSelector(
+        "html[lang=" + locale + "] main[data-family=folded]",
+      );
+      const link = new URL(p.url());
+      assert.equal(
+        link.pathname,
+        "/demo/" + (locale === "ja" ? "ja/" : "") + "browse/folded/",
+      );
+      assert.equal(link.searchParams.get("q"), "start");
+      assert.equal(link.searchParams.get("category"), "onboarding");
+      assert.equal(link.searchParams.get("mono"), "1");
+      assert.equal(link.searchParams.get("icon"), "rocket");
+      assert.equal(
+        await p.locator("#mono").getAttribute("aria-pressed"),
+        "true",
+      );
+      assert(await p.locator("#icon-rocket").isVisible());
+    };
+    await checkSelection("en");
+    assert.equal(
+      await p.locator('meta[property="og:url"]').getAttribute("content"),
+      "https://zudo-icons.zudolab.dev/browse/folded/",
+    );
+    assert.equal(
+      await p.locator('meta[name="twitter:title"]').getAttribute("content"),
+      await p.title(),
+    );
+    await p.locator("#icon-rocket:focus").waitFor();
     assert.equal(
       await p.locator('link[rel="canonical"]').getAttribute("href"),
       "https://zudo-icons.zudolab.dev/browse/folded/",
     );
-    await p.locator('article:visible a[href*="ja/browse/"]').click();
-    await p.waitForURL(url + "ja/browse/folded/" + suffix);
-    await p.waitForSelector("html[lang=ja] main[data-family=folded]");
-    assert(await p.locator("#mono").isChecked());
-    assert.equal(await p.locator('article:visible a[href^="./"]').count(), 1);
+    await p.locator("#locale").click();
+    await p.locator("#languages [data-locale=ja]").click();
+    await checkSelection("ja");
+    await p.reload();
+    await checkSelection("ja");
     assert.equal(
-      await p.locator('article:visible a[href^="./"]').getAttribute("href"),
+      await p
+        .locator('article:visible .native a[href^="./"]')
+        .getAttribute("href"),
       "./#icon-rocket",
     );
-    console.log("detail family, locale and clean permalink passed");
+    console.log("detail family, locale, reload and clean permalink passed");
   }
-  async function checkMalformed() {
-    await p.goto(start + "?q=start&mono=1#icon-rocket");
+
+  // Test the independent per-subject digest, including a valid but mismatched
+  // JSON file, and ensure a late response cannot overwrite a newer subject.
+  async function checkComparisonFailures() {
+    const page = await browser.newPage();
+    page.setDefaultTimeout(5000);
+    page.on("pageerror", (e) => failures.push(String(e)));
+    for (const mount of [base, url])
+      for (const lang of ["", "ja/"])
+        for (const fault of ["abort", "malformed", "substitution"]) {
+          const route = mount + lang + "concept/";
+          await page.goto(route);
+          const subject = page.locator("#subject");
+          const snapshot = () =>
+            page.evaluate(() => [
+              location.href,
+              history.length,
+              document.title,
+              document.querySelector(".comparison").outerHTML,
+            ]);
+          const before = await snapshot();
+          const corrupt = (request) =>
+            fault === "abort"
+              ? request.abort()
+              : request.fulfill({
+                  contentType: "application/json",
+                  body:
+                    fault === "malformed"
+                      ? "{"
+                      : readFileSync(root + "/compare/brush.json"),
+                });
+          await page.route(mount + "compare/synth.json", corrupt, { times: 1 });
+          await subject.focus();
+          await subject.selectOption("synth");
+          const retry = page.locator("#comparison-status .retry");
+          await retry.waitFor();
+          assert.deepEqual(await snapshot(), before);
+          assert.equal(await subject.inputValue(), "rocket");
+          assert(await subject.evaluate((el) => el === document.activeElement));
+          await retry.press("Enter");
+          await page
+            .locator(".comparison [data-compare=synth]")
+            .first()
+            .waitFor();
+          assert.equal(
+            await page.locator(".comparison [data-compare=synth]").count(),
+            10,
+          );
+          assert.equal(await subject.inputValue(), "synth");
+          await page.route(mount + "compare/headphones.json", corrupt, {
+            times: 1,
+          });
+          await page.goto(mount + lang + "?compare=headphones&style=rounded");
+          const dialog = page.locator("#quick[open]");
+          await dialog.locator(".retry").waitFor();
+          assert.equal(
+            await dialog.locator(".choice, .exports, .modalBody svg").count(),
+            0,
+          );
+          const fallback = new URL(
+            await dialog.locator("a.btn").evaluate((a) => a.href),
+          );
+          assert.equal(
+            fallback.href,
+            mount + lang + "browse/rounded/?icon=headphones#icon-headphones",
+          );
+          if (fault === "substitution")
+            await page.screenshot({
+              path:
+                "evidence/retry-" +
+                (mount === url ? "demo" : "root") +
+                "-" +
+                (lang ? "ja" : "en") +
+                ".png",
+            });
+          await dialog.locator(".retry").press("Enter");
+          await dialog
+            .locator(".choice[data-style=rounded][aria-pressed=true]")
+            .waitFor();
+          assert.equal(await dialog.locator(".choice").count(), 10);
+          await page.keyboard.press("Escape");
+          await dialog.waitFor({ state: "hidden" });
+        }
+    await page.goto(url + "concept/");
+    let release;
+    const barrier = new Promise((r) => {
+      release = r;
+    });
+    const delayed = url + "compare/brush.json";
+    await page.route(
+      delayed,
+      async (route) => {
+        await barrier;
+        await route.continue();
+      },
+      { times: 1 },
+    );
+    const subject = page.locator("#subject");
+    await Promise.all([
+      page.waitForRequest(delayed),
+      subject.selectOption("brush"),
+    ]);
+    await subject.selectOption("synth");
+    await page.locator(".comparison [data-compare=synth]").first().waitFor();
+    const received = page.waitForResponse(delayed);
+    release();
+    await (await received).finished();
+    await page.evaluate(
+      () =>
+        new Promise((resolve) =>
+          requestAnimationFrame(() => requestAnimationFrame(resolve)),
+        ),
+    );
+    assert.equal(await subject.inputValue(), "synth");
+    assert.equal(
+      await page.locator(".comparison [data-compare=synth]").count(),
+      10,
+    );
+    assert.equal(new URL(page.url()).searchParams.get("subject"), "synth");
+    await page.close();
+    console.log(
+      "verified comparisons: network failure, corrupt bytes, wrong drawing, retry and stale response passed",
+    );
+  }
+  async function checkFamilyIntegrity() {
+    const page = await browser.newPage();
+    page.setDefaultTimeout(7000);
+    page.on("pageerror", (e) => failures.push(String(e)));
+    const family = page.locator("#family-filter");
+    const failed = page.locator("#error button");
     const snapshot = () =>
-      p.evaluate(() => [
+      page.evaluate(() => [
         location.href,
         history.length,
         document.title,
         document.querySelector("#locale").href,
         document.querySelector("article:not([hidden])").outerHTML,
         document.querySelector("#family-filter").value,
+        scrollY,
       ]);
+    await page.goto(start + "?q=start&mono=1#icon-rocket");
+    await page.locator("article:visible .style-links svg").first().waitFor();
+    await family.focus();
+    await page.evaluate(() => scrollTo(0, 80));
     const before = await snapshot();
     for (const marker of [
       'id="locale"',
@@ -527,51 +730,46 @@ try {
       "data-terms",
       "data-family",
     ]) {
-      await p.route(
-        "**/solid/",
-        async (r) => {
-          const body = readFileSync(root + "/browse/solid/index.html", "utf8");
-          assert(body.includes(marker));
-          await r.fulfill({
+      const html = readFileSync(root + "/browse/solid/index.html", "utf8");
+      assert(html.includes(marker));
+      await page.route(
+        url + "browse/solid/",
+        (r) =>
+          r.fulfill({
             contentType: "text/html",
-            body: body.replace(marker, "broken"),
-          });
-        },
+            body: html.replace(marker, "broken"),
+          }),
         { times: 1 },
       );
-      await p.selectOption("#family-filter", "solid");
-      await p.waitForSelector("#error button");
+      await family.selectOption("solid");
+      await failed.waitFor();
       assert.deepEqual(await snapshot(), before);
+      assert(await page.locator("#family-filter:focus").count());
     }
-    await p.screenshot({ path: "evidence/retry.png", fullPage: true });
-    await p.locator("#error button").click();
-    await p.waitForSelector("main[data-family=solid]");
-    console.log("malformed replacement remains atomic and retry succeeds");
-  }
-  async function checkFastFailure() {
-    for (const mount of [base, url])
-      for (const locale of ["", "ja/"])
-        for (const failure of ["abort", "corrupt"]) {
-          const route = mount + locale + "browse/";
-          await p.goto(route + "prism/");
-          await p
-            .getByText(locale ? "全240件中 240件" : "240 of 240 icons", {
-              exact: true,
-            })
-            .waitFor();
-          await p.route(
+    await failed.press("Enter");
+    await page.waitForSelector("main[data-family=solid]");
+    for (const [mount, width] of [
+      [base, 390],
+      [url, 1440],
+    ]) {
+      await page.setViewportSize({ width, height: 844 });
+      for (const lang of ["", "ja/"])
+        for (const fault of ["abort", "corrupt"]) {
+          const route = mount + lang + "browse/";
+          await page.goto(route + "prism/");
+          await page.route(
             route + "solid/",
             (r) =>
-              failure === "abort"
+              fault === "abort"
                 ? r.abort()
                 : r.fulfill({
                     contentType: "text/html",
-                    body: "<main>broken</main>",
+                    body: "<main>corrupt</main>",
                   }),
             { times: 1 },
           );
-          const previous = await p.evaluate(() => {
-            const input = document.querySelector("input[type=search]");
+          const previous = await page.evaluate(() => {
+            const input = document.querySelector("#search");
             input.value = "rocket";
             input.dispatchEvent(new Event("input", { bubbles: true }));
             const select = document.querySelector("#family-filter");
@@ -580,148 +778,206 @@ try {
             select.dispatchEvent(new Event("change", { bubbles: true }));
             return [location.href, history.length, document.title];
           });
-          await p.waitForSelector("#error button");
-          const expected = locale ? "全240件中 1件" : "1 of 240 icons";
-          await p.waitForFunction(
-            (text) => document.querySelector("#count").textContent === text,
-            expected,
+          await failed.waitFor();
+          assert.equal(
+            await page.locator("#count").textContent(),
+            lang ? "1 件" : "1 icon",
           );
-          assert.equal(await p.locator("li[data-terms]:visible").count(), 1);
-          assert.equal(await p.inputValue("#family-filter"), "prism");
+          assert.equal(await page.locator("li[data-terms]:visible").count(), 1);
+          assert.equal(await family.inputValue(), "prism");
           assert.deepEqual(
-            await p.evaluate(() => [
+            await page.evaluate(() => [
               location.href,
               history.length,
               document.title,
             ]),
             previous,
           );
-          assert(await p.locator("#family-filter:focus").count());
-          console.log(new URL(route).pathname, failure, expected);
-          if (failure === "corrupt")
-            await p.screenshot({
-              path:
-                "evidence/count-" +
-                (mount === base ? "root" : "demo") +
-                "-" +
-                (locale ? "ja" : "en") +
-                ".png",
-              fullPage: true,
-            });
-          await p.locator("#error button").click();
-          await p.waitForSelector("main[data-family=solid]");
-          assert.equal(p.url(), route + "solid/?q=rocket");
+          assert(await page.locator("#family-filter:focus").count());
+          await page.keyboard.press("Tab");
+          assert(await page.locator("#category:focus").count());
+          await page.keyboard.press("Tab");
+          assert(await page.locator("#color:focus").count());
+          await page.keyboard.press("Tab");
+          assert(await page.locator("#mono:focus").count());
+          await page.keyboard.press("Tab");
+          assert(await page.locator("#error button:focus").count());
+          await page.keyboard.press("Enter");
+          await page.waitForSelector("main[data-family=solid]");
+          assert.equal(new URL(page.url()).searchParams.get("q"), "rocket");
+          assert.equal(new URL(page.url()).searchParams.get("icon"), "rocket");
         }
+    }
+    await page.goto(start);
+    const pixel = url + "browse/pixel/";
+    await page.route(
+      pixel,
+      async (route) => {
+        await new Promise((resolve) => setTimeout(resolve, 300));
+        await route.continue().catch(() => {});
+      },
+      { times: 1 },
+    );
+    await Promise.all([
+      page.waitForRequest(pixel),
+      family.selectOption("pixel"),
+    ]);
+    await family.selectOption("copper");
+    await page.waitForSelector("main[data-family=copper]");
+    await page.waitForTimeout(400);
+    assert.equal(await family.inputValue(), "copper");
+    await page.close();
+    console.log(
+      "family document verification, focus, atomic retry and superseded navigation passed",
+    );
+  }
+  async function checkStackedDialogs() {
+    for (const [mount, lang, width] of [
+      [base, "", 390],
+      [url, "ja/", 320],
+    ]) {
+      await p.setViewportSize({ width, height: width === 390 ? 844 : 740 });
+      for (const reload of [false, true]) {
+        await p.goto(
+          mount +
+            lang +
+            "browse/fine-line/?icon=brush&compare=brush&style=rounded#icon-brush",
+        );
+        if (reload) await p.reload();
+        await p
+          .locator(
+            "#quick[open] .choice[data-style=rounded][aria-pressed=true]",
+          )
+          .waitFor();
+        assert(
+          await p.locator("#gallery-detail[open] #icon-brush").isVisible(),
+        );
+        await p.locator("#quick:focus-within").waitFor();
+        await p.keyboard.press("Escape");
+        await p.locator("#quick").waitFor({ state: "hidden" });
+        await p.locator("#gallery-detail[open]:focus-within").waitFor();
+        await p.waitForFunction(
+          () => !new URL(location.href).searchParams.has("compare"),
+        );
+        await p.keyboard.press("Escape");
+        await p.locator("#row-brush:focus").waitFor();
+        assert.equal(await p.locator("dialog[open]").count(), 0);
+        assert.equal(new URL(p.url()).searchParams.get("icon"), "brush");
+        assert(!new URL(p.url()).searchParams.has("compare"));
+      }
+    }
+    console.log(
+      "nested comparison reload, dismissal and focus restoration passed",
+    );
   }
   async function checkFamilyKeyboard() {
-    const page = await browser.newPage();
-    const errors = [];
-    page.on("pageerror", (error) => errors.push(error.message));
-    await page.addInitScript(() => {
-      window.settled = [];
-      document.addEventListener("zfb:before-swap", ({ viewTransition }) => {
-        const ready = viewTransition.ready.then(
-          () => true,
-          () => false,
-        );
-        viewTransition.finished.then(async () => {
-          window.settled.push(await ready);
-        });
-      });
-    });
-    // Keep interception enabled between cases so cached successful responses
-    // cannot replace the one failing response under test.
-    let fault;
-    await page.route("**/browse/chisel/", (request) => {
-      const mode = fault;
-      fault = null;
-      if (mode === "abort") return request.abort();
-      if (mode === "corrupt")
-        return request.fulfill({
-          contentType: "text/html",
-          body: "<main>corrupt</main>",
-        });
-      return request.continue();
-    });
-    const family = page.locator("#family-filter");
     for (const [mount, width, height, reducedMotion] of [
       [base, 390, 844, "no-preference"],
       [url, 1440, 900, "reduce"],
     ]) {
-      await page.setViewportSize({ width, height });
-      await page.emulateMedia({ reducedMotion });
-      for (const locale of ["", "ja/"]) {
-        const route = mount + locale + "browse/";
-        const hash = "#icon-accessibility";
-        for (const outcome of ["success", "abort", "corrupt"]) {
-          await page.goto("about:blank");
-          await page.goto(route + "rounded/" + hash);
-          assert(await page.locator(hash + ":focus").count());
-          const keywords = page.locator("article:visible .keywords");
-          assert.equal(
-            await keywords.innerText(),
-            locale
-              ? "キーワード 支援 / 使いやすさ / 配慮"
-              : "Keywords inclusive / assistive / a11y",
-          );
-          if (width === 390) {
-            await page
-              .locator(hash)
-              .evaluate((el) => el.scrollIntoView({ block: "center" }));
-            assert(
-              (await page.locator(hash).boundingBox()).y >=
-                (await page.locator("header").boundingBox()).height,
-            );
-          }
-          await page.evaluate(() => scrollTo(0, 80));
+      await p.setViewportSize({ width, height });
+      await p.emulateMedia({ reducedMotion });
+      for (const lang of ["", "ja/"]) {
+        const route = mount + lang + "browse/";
+        await p.goto(route + "rounded/#icon-accessibility");
+        const target = p.locator("#icon-accessibility");
+        assert(await target.evaluate((el) => document.activeElement === el));
+        assert.equal(
+          await p.locator("article:visible .keywords").textContent(),
+          lang
+            ? "キーワード 支援 · 使いやすさ · 配慮"
+            : "Keywords inclusive · assistive · a11y",
+        );
+        if (width === 390) {
+          assert(await p.locator("#gallery-detail[open]").isVisible());
+          const rect = await target.boundingBox();
+          assert(rect.y >= 0 && rect.y + rect.height <= height);
+          await p.keyboard.press("Escape");
+          await p.locator("#row-accessibility:focus").waitFor();
+        }
+        const family = p.locator("#family-filter");
+        for (const name of ["chisel", "solid"]) {
           await family.focus();
-          const start = await page.evaluate(() => [scrollY, history.length]);
-          let swaps = 0;
-          async function check(name, failed = false) {
-            await page.waitForFunction(
-              (n) => window.settled.length === n,
-              ++swaps,
-            );
-            assert.equal(page.url(), route + name + "/" + hash);
-            assert.equal(await family.inputValue(), name);
-            assert(await page.locator("#family-filter:focus").count());
-            assert.equal(await page.evaluate(() => scrollY), start[0]);
-            assert.equal(
-              await page.evaluate(() => window.settled.at(-1)),
-              !failed,
-            );
-          }
-          fault = outcome;
-          await page.keyboard.press("ArrowDown");
-          if (outcome !== "success") {
-            await check("rounded", true);
-            assert.equal(await page.evaluate(() => history.length), start[1]);
-            await page.keyboard.press("Tab");
-            assert(await page.locator("#category:focus").count());
-            await page.keyboard.press("Tab");
-            assert(await page.locator("[name=mode]:focus").count());
-            await page.keyboard.press("Tab");
-            assert(await page.locator("#privacy summary:focus").count());
-            await page.keyboard.press("Tab");
-            assert(await page.locator("#error button:focus").count());
-            await page.keyboard.press("Enter");
-          }
-          await check("chisel");
-          await page.keyboard.press("ArrowDown");
-          await check("solid");
-          console.log("Family keyboard", width, locale || "en", outcome);
+          await p.keyboard.press("Tab");
+          assert(await p.locator("#category:focus").count());
+          await p.keyboard.press("Tab");
+          assert(await p.locator("#color:focus").count());
+          await family.focus();
+          const scroll = await p.evaluate(() => scrollY);
+          const before = paths.length;
+          await p.keyboard.press("ArrowDown");
+          await p.waitForSelector("main[data-family=" + name + "]");
+          assert.equal(
+            new URL(p.url()).pathname,
+            new URL(route + name + "/").pathname,
+          );
+          assert.equal(await family.inputValue(), name);
+          await p.locator("#family-filter:focus").waitFor();
+          assert.equal(await p.evaluate(() => scrollY), scroll);
+          assert.equal(await p.locator("#gallery-detail[open]").count(), 0);
+          assert.equal(
+            new URL(p.url()).searchParams.get("icon"),
+            "accessibility",
+          );
+          assert.equal(
+            paths
+              .slice(before)
+              .filter((path) => path.includes("browse/" + name + "/")).length,
+            1,
+          );
+          await p.waitForFunction(
+            (label) =>
+              document
+                .querySelector("#route-status[role=status]")
+                ?.textContent.includes(label),
+            design.families[name],
+          );
+          if (width > 920) assert(await target.isVisible());
         }
       }
     }
-    assert.deepEqual(errors, []);
-    await page.close();
+    console.log("verified family keyboard navigation and reading order passed");
   }
+  async function checkFilters() {
+    for (const lang of ["", "ja/"]) {
+      await p.setViewportSize({ width: 1440, height: 960 });
+      await p.goto(url + lang + "browse/pixel/#icon-headphones");
+      await p.locator("#category").selectOption("media");
+      await p.locator("#mono").click();
+      assert(await p.locator("#icon-headphones").isVisible());
+      await p.setViewportSize({ width: 920, height: 960 });
+      if (!(await p.locator("#gallery-detail[open]").count()))
+        await p.locator("#row-headphones").press("Enter");
+      await p.locator("#gallery-detail #icon-headphones:visible").waitFor();
+      await p.setViewportSize({ width: 921, height: 960 });
+      await p.locator(".catalog > #details #icon-headphones:visible").waitFor();
+      await p.locator("#category").selectOption("writing");
+      assert.equal(new URL(p.url()).hash, "");
+      assert(await p.locator("#icon-headphones").isHidden());
+      await p.locator("#search").fill("synth");
+      await p.locator("#clear").waitFor();
+      assert.equal(await p.locator("li[data-terms]:visible").count(), 0);
+      await p.locator("#clear").click();
+      await p.waitForFunction(
+        () =>
+          document.querySelectorAll("li[data-terms]:not([hidden])").length ===
+          240,
+      );
+      assert.equal(await p.inputValue("#category"), "");
+      await p.locator("#search").fill("synth");
+      await p.locator("#row-synth").waitFor();
+      assert.equal(await p.locator("li[data-terms]:visible").count(), 1);
+    }
+  }
+  await checkStackedDialogs();
+  await checkFamilyIntegrity();
   await checkFamilyKeyboard();
-  await checkFastFailure();
+  await checkFilters();
+  await checkComparisonFailures();
+  await p.setViewportSize({ width: 390, height: 840 });
   await checkBackAndOrder();
   await checkExplicitReturn();
   await checkDetailSwitches();
-  await checkMalformed();
   await p.goto(start);
   const cdp = await p.context().newCDPSession(p);
   await cdp.send("DOM.enable");
@@ -749,11 +1005,22 @@ try {
       configurable: true,
     }),
   );
-  await p.locator("[data-copy=code]:visible").click();
-  await p.waitForFunction(() => getSelection().toString() === "rocket");
+  await p.locator('.exports [data-act="copy:ID"]:visible').click();
+  await p.locator(".manual-copy:visible").waitFor();
+  assert.deepEqual(
+    await p
+      .locator(".manual-copy:visible")
+      .evaluate((el) => [
+        el.value,
+        el.selectionStart,
+        el.selectionEnd,
+        el === document.activeElement,
+      ]),
+    ["rocket", 0, 6, true],
+  );
   await p.evaluate(() => delete navigator.clipboard);
-  assert.equal(await p.evaluate(() => getSelection().toString()), "rocket");
-  await p.locator("article:visible a").first().press("Enter");
+  assert.equal(await p.inputValue(".manual-copy:visible"), "rocket");
+  await p.locator("article:visible .back").press("Enter");
   assert.equal(await p.evaluate(() => document.activeElement.id), "row-rocket");
   await p.locator("#row-rocket").click();
   await p.selectOption("#family-filter", "folded");
@@ -762,19 +1029,10 @@ try {
   assert.equal(new URL(p.url()).hash, "#icon-rocket");
   await p.goBack();
   await p.waitForSelector("main[data-family=prism]");
-  await p.route("**/chisel/**", (r) => r.abort());
-  await p.selectOption("#family-filter", "chisel");
-  await p.waitForSelector("#error button");
-  assert.equal(await p.inputValue("#family-filter"), "prism");
-  await p.route("**/pixel/**", async (r) => {
-    await new Promise((a) => setTimeout(a, 300));
-    await r.continue().catch(() => {});
-  });
-  await p.selectOption("#family-filter", "pixel");
-  await p.selectOption("#family-filter", "copper");
-  await p.waitForSelector("main[data-family=copper]");
-  await p.waitForTimeout(400);
-  assert.equal(await p.inputValue("#family-filter"), "copper");
+  assert(await p.locator("#icon-rocket").isVisible());
+  await p.goForward();
+  await p.waitForSelector("main[data-family=folded]");
+  assert(await p.locator("#icon-rocket").isVisible());
   await p.emulateMedia({ forcedColors: "active" });
   for (const family of ["prism", "copper"]) {
     await p.goto(base + "browse/" + family + "/");
@@ -798,13 +1056,14 @@ try {
   console.log(await cdp.send("CSS.getPlatformFontsForNode", jaNode));
   await p.goto(base + "ja/browse/rounded/#icon-rocket");
   await p.context().grantPermissions(["clipboard-read", "clipboard-write"]);
-  await p.locator("[data-copy=pre]:visible").click();
+  await p.locator('.exports .action [data-act="copy:Import"]:visible').click();
+  await p.locator(".exports .export-status:visible").waitFor();
   assert.equal(
     await p.evaluate(() => navigator.clipboard.readText()),
-    'import icon from "@takazudo/zudo-icons/styles/rounded/icons/rocket"',
+    'import icon from "@takazudo/zudo-icons/styles/rounded/icons/rocket";',
   );
   await p.goto(base + "guide/");
-  await p.locator("main summary").first().click();
+  await p.locator(".tree summary").first().click();
   await p.screenshot({ path: "evidence/demo.png" });
   await p.goto(base);
   await p.screenshot({ path: "evidence/home.png", fullPage: true });

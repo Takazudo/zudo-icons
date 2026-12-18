@@ -45,6 +45,25 @@ for (const other of [
   await assert.rejects(readback(other, receipt), /canonical gallery origin/);
 }
 const asset = (name) => readFileSync(folder + "/assets/" + name);
+const card = "og/fb7c0fb912208d22ecf1.jpg";
+assert.deepEqual(receipt.files[card], {
+  bytes: 39746,
+  sha256: "fb7c0fb912208d22ecf102153e6e34cb0fb0f2d5e39cf70259f6ab5df5967dbb",
+});
+const provenance = JSON.parse(asset("fonts/jost/PROVENANCE.json"));
+assert.equal(provenance.license, "OFL-1.1");
+assert.equal(provenance.licenseFile, "OFL.txt");
+assert.match(asset("fonts/jost/OFL.txt").toString(), /SIL OPEN FONT LICENSE/);
+const [face] = provenance.faces;
+assert.equal(face.shippedFile, "jost-variable.woff2");
+assert.equal(
+  face.sha256,
+  "aff94248816469c86f148da7113fb914922215395e651c13d1ad58dec2c26653",
+);
+assert.deepEqual(receipt.files["fonts/jost/jost-variable.woff2"], {
+  sha256: face.sha256,
+  bytes: face.bytes,
+});
 const headers = asset("_headers")
   .toString()
   .trim()
@@ -56,10 +75,14 @@ const types = {
   ".css": "text/css",
   ".svg": "image/svg+xml",
   ".json": "application/json",
+  ".jpg": "image/jpeg",
+  ".woff2": "font/woff2",
+  ".txt": "text/plain",
   ".js": "text/javascript",
 };
 // Model force-trailing-slash and nearest 404.html on loopback only.
 let cacheOverride;
+let wrongFontType = false;
 let staleApiResponses = 0;
 let apiRequests = 0;
 const server = createServer((req, res) => {
@@ -73,7 +96,11 @@ const server = createServer((req, res) => {
   if (cacheOverride === null) res.removeHeader("Cache-Control");
   else if (cacheOverride !== undefined)
     res.setHeader("Cache-Control", cacheOverride);
-  res.writeHead(found ? 200 : 404, { "content-type": types[extname(file)] });
+  const type =
+    wrongFontType && file.endsWith(".woff2")
+      ? "application/octet-stream"
+      : types[extname(file)];
+  res.writeHead(found ? 200 : 404, { "content-type": type });
   if (path === "/api/") {
     apiRequests++;
     if (staleApiResponses > 0) {
@@ -89,6 +116,12 @@ const base = "http://127.0.0.1:" + server.address().port;
 try {
   assert.throws(() => assertLiveOrigin(base), /canonical gallery origin/);
   await readback(base, receipt);
+  wrongFontType = true;
+  await assert.rejects(readback(base, receipt), /jost-variable\.woff2/);
+  wrongFontType = false;
+  types[".jpg"] = "application/octet-stream";
+  await assert.rejects(readback(base, receipt), /fb7c0fb912208d22ecf1/);
+  types[".jpg"] = "image/jpeg";
   const policy = "public, max-age=0, must-revalidate, no-transform";
   for (cacheOverride of [
     "public, max-age=31536000, must-revalidate",
@@ -157,7 +190,13 @@ try {
         "icon-team",
       );
       await app.selectOption("#family-filter", "folded");
-      await app.waitForURL(base + prefix + "browse/folded/#icon-team");
+      await app.waitForURL(
+        (url) =>
+          url.origin === base &&
+          url.pathname === prefix + "browse/folded/" &&
+          url.hash === "#icon-team" &&
+          url.searchParams.get("icon") === "team",
+      );
       await app.waitForSelector("main[data-family=folded]");
       assert.equal(
         await app.locator('link[rel="canonical"]').getAttribute("href"),

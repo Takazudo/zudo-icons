@@ -1,0 +1,50 @@
+{
+  "family": "Jost",
+  "license": "OFL-1.1",
+  "licenseFile": "OFL.txt",
+  "googleFonts": {
+    "repository": "https://github.com/google/fonts",
+    "path": "ofl/jost",
+    "commit": "6e4b84c976cadb3c49a40fd9a1c203e4f7fcf2da",
+    "commitDate": "2026-03-03T17:06:06Z",
+    "note": "Latest commit that touches ofl/jost. It only adds upstream_info.md. The font blobs below are the files in that tree."
+  },
+  "designerUpstream": {
+    "repository": "https://github.com/indestructible-type/Jost",
+    "commit": "35f141c970538f1ed0f235789c19156b3ce2a762",
+    "recordedIn": "METADATA.pb source.commit at the google/fonts commit above"
+  },
+  "conversion": {
+    "tool": "fontTools.ttLib.TTFont",
+    "toolVersion": "4.63.0",
+    "method": "Set flavor to woff2 and save the full font. No subset, no unicode-range, no glyph filter."
+  },
+  "coverage": {
+    "note": "Counts are the upstream cmap, unchanged by conversion. This is the full variable font, not a Google Fonts CSS subset. Latin-1 is complete, including U+00A5 YEN SIGN. Latin Extended-A is present except U+017F LONG S, which the upstream font also omits. Cyrillic is present.",
+    "glyphCount": 535,
+    "cmapCount": 524,
+    "latin1Missing": [],
+    "latinExtendedAMissing": [
+      "U+017F"
+    ]
+  },
+  "faces": [
+    {
+      "style": "normal",
+      "weight": "100 900",
+      "axis": {
+        "tag": "wght",
+        "min": 100,
+        "default": 400,
+        "max": 900
+      },
+      "upstreamFile": "Jost[wght].ttf",
+      "upstreamGitBlob": "cdf8630280e37a7e8040dd5a32e3c13a9794e6d4",
+      "upstreamSha256": "6343b70971000b04c5d401c96ae08ce371086135e999d5e1e1413039c0213076",
+      "upstreamBytes": 134996,
+      "shippedFile": "jost-variable.woff2",
+      "sha256": "aff94248816469c86f148da7113fb914922215395e651c13d1ad58dec2c26653",
+      "bytes": 50612
+    }
+  ]
+}
