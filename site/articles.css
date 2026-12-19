@@ -4,7 +4,7 @@
 .reader :is(.hi-kw, .hi-fn, .hi-com, .hi-var) {
   color: var(--keyword);
 }
-.reader :is(.hi-str, .hi-num, .hi-bool) {
+.reader :is(.hi-str, .hi-num) {
   color: var(--literal);
 }
 .reader .hi-com {
