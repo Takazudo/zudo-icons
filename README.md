@@ -61,7 +61,7 @@ icons[0].family; // "folded"
 (await resolve({ enabled: false })).length; // 0
 ```
 
-Change `family` to restyle every icon at once. `{ enabled: false }` returns nothing while your stored IDs stay intact. The `build` entry point is available only under the Node condition, so it never reaches a browser bundle.
+Change `family` to restyle every icon at once. `{ enabled: false }` returns nothing while your stored IDs stay intact. The `build` entry point is available only under the Node condition, so browser code cannot import it by accident.
 
 ### Use standalone SVG files
 
@@ -86,7 +86,7 @@ The metadata module holds English and Japanese labels and search aliases without
 
 ## Semantic IDs stay stable
 
-IDs are lowercase kebab-case keys that never change meaning or get recycled. Labels, aliases and categories can be corrected without affecting assignments. The [catalog rules](docs/catalog.md) cover search, renames and the identity checksum.
+IDs are lowercase kebab-case keys that never change meaning or get recycled. Labels, aliases and categories can be corrected in a reviewed catalog change without affecting assignments. The [catalog rules](docs/catalog.md) cover search, renames and the identity checksum.
 
 ## Make your own icon
 

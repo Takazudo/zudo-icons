@@ -25,7 +25,7 @@ Contribute only original drawings with traceable authorship. Never trace vendor 
 - Record modifications and permissions and keep contributor credits and the MIT notice. See [source of truth and provenance](docs/delivery.md#source-of-truth-and-provenance).
 - IDs follow the [catalog rules](docs/catalog.md). Never reuse or repurpose an ID.
 
-The catalog, selection ledger and source files are pinned by digests in `tools/generate.py` and `contract/i06/`, so admitting a drawing is a reviewed change that updates those pins together. A changed package also needs a new `contract/i06/candidate.sha256` reproduced from two clean builds.
+The catalog, selection ledger and source files are pinned by digests in `tools/generate.py`, `tools/check.py` (the identity checksum) and `contract/i06/`, so admitting a drawing is a reviewed change that updates those pins together. Adding a new subject also needs a catalog row and changes to the generator and release tooling, which assume 240 subjects and 2,400 drawings, so open an issue before drawing one. A changed package also needs a new `contract/i06/candidate.sha256` reproduced from two clean builds.
 
 To use a custom icon only in your own project, follow [Make your own icon](https://zudo-icons.zudolab.dev/guide/creating-icons/) instead. It does not need to enter the catalog.
 
