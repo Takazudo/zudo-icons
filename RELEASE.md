@@ -43,8 +43,8 @@ is immutable. A released catalog cannot be prepared again.
 
 ## 1. Prepare the release pull request
 
-Use Linux x64 with the root `.node-version` and `.python-version`, npm 11.9.0
-and a writable npm cache. Work on a branch.
+Use Linux x64 with the root `mise.toml` pins (Node 24.19.0, Python 3.12.14
+and npm 11.9.0) and a writable npm cache. Work on a branch.
 
 1. Write bilingual notes in `notes/<version>.md` with `## English` and
    `## 日本語` sections, following `notes/0.1.0.md`. Commit them.

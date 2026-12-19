@@ -2,7 +2,7 @@
 
 `npm run build` generates the package from the catalog into `dist/`: 240 subjects with a drawing in each of ten families. The repository root and this generated candidate are private and carry the local fixture version `0.0.0-private.0`. A release repacks the candidate with only `package.json` (version, repository, public access and removal of `private`) and the opening paragraph of `README.md` rewritten, and pins the result in a reviewed manifest; see [RELEASE.md](../RELEASE.md). The consumer-facing package README comes from [tools/package/README.md](../tools/package/README.md).
 
-Use Linux x64, Node 24.19.0, npm 11.9.0 and Python 3.12.14. Start in a clean checkout with a writable npm cache.
+Use Linux x64 with the versions pinned in `mise.toml`: Node 24.19.0, npm 11.9.0 and Python 3.12.14. Run `mise install` in a clean checkout with a writable npm cache.
 
 ```sh
 npm ci --ignore-scripts

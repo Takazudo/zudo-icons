@@ -39,14 +39,9 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
           persist-credentials: false
-      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
         with:
-          node-version-file: .node-version
-          package-manager-cache: false
-      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
-        with:
-          python-version-file: .python-version
-      - run: npm install --global npm@11.9.0
+          cache: false
       - run: npm ci --ignore-scripts
       - run: npm exec -- playwright install chromium --only-shell
       - run: npm test
@@ -75,13 +70,9 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
           persist-credentials: false
-      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
         with:
-          node-version-file: .node-version
-          package-manager-cache: false
-      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
-        with:
-          python-version-file: .python-version
+          cache: false
       - run: python3 -B tools/icons_release.py claim
         id: gate
         env:
@@ -104,16 +95,11 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
           persist-credentials: false
-      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
         with:
-          node-version-file: .node-version
-          package-manager-cache: false
-      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
-        with:
-          python-version-file: .python-version
+          cache: false
       - name: Rebuild pinned bytes without job credentials
         run: |
-          env -i PATH="$PATH" HOME="$HOME" npm install --global --ignore-scripts npm@11.9.0
           env -i PATH="$PATH" HOME="$HOME" npm ci --ignore-scripts
           env -i PATH="$PATH" HOME="$HOME" python3 -B tools/icons_release.py rebuild
       - run: python3 -B tools/icons_release.py submit
@@ -141,14 +127,9 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
           persist-credentials: false
-      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
         with:
-          node-version-file: .node-version
-          package-manager-cache: false
-      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
-        with:
-          python-version-file: .python-version
-      - run: npm install --global --ignore-scripts npm@11.9.0
+          cache: false
       - run: npm ci --ignore-scripts
       - run: npm exec -- playwright install chromium --only-shell
       - run: python3 -B tools/icons_release.py verify
@@ -173,13 +154,9 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
           persist-credentials: false
-      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
         with:
-          node-version-file: .node-version
-          package-manager-cache: false
-      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
-        with:
-          python-version-file: .python-version
+          cache: false
       - run: python3 -B tools/icons_release.py finalize
         env:
           GH_TOKEN: ${{ github.token }}
