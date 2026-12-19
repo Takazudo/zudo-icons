@@ -238,7 +238,7 @@ export async function checkLocalSwitch(browser, base) {
     const label = prefix ? "読み込み中" : "Loading";
     const panel = p.locator("#details article:not([hidden])");
     const style = (name) =>
-      panel.locator(".families [data-style=" + name + "]");
+      panel.locator(".style-links [data-style=" + name + "]");
     const loader = p.locator(".preview-loader");
     const expected = (family) =>
       readFileSync(
@@ -271,38 +271,55 @@ export async function checkLocalSwitch(browser, base) {
           const page = new DOMParser().parseFromString(source, "text/html");
           const article = (d, id) =>
             d.getElementById("icon-" + id).closest("article");
-          const live = article(document, ids[0]);
-          const next = article(page, ids[0]);
           const grid = (d) =>
             [...d.querySelectorAll(".results .item svg")].map(
               (svg) => svg.outerHTML,
             );
+          const same = (live, next, selector) =>
+            live.querySelector(selector).innerHTML ===
+            next.querySelector(selector).innerHTML;
+          const articles = ids.map((id) => {
+            const live = article(document, id);
+            const next = article(page, id);
+            const links = [
+              ...live.querySelectorAll(".style-links [data-style]"),
+            ];
+            return (
+              live.dataset.leaf === next.dataset.leaf &&
+              // The preview may carry its short arrival class.
+              live
+                .querySelector(".sample")
+                .innerHTML.replace(' class="preview-arrive"', "") ===
+                next.querySelector(".sample").innerHTML &&
+              same(live, next, ".sizes") &&
+              same(live, next, ".native") &&
+              live.querySelector("hr + .spread b").textContent ===
+                next.querySelector("hr + .spread b").textContent &&
+              links.length === 10 &&
+              links.every(
+                (a) =>
+                  (a.getAttribute("aria-current") === "page") ===
+                  (a.dataset.style === family),
+              )
+            );
+          });
           return [
             document.querySelector("main").dataset.family === family &&
               document.querySelector("#gallery").dataset.family === family,
             document.querySelector("#family-filter").value === family,
-            live.dataset.leaf === next.dataset.leaf,
-            // The preview may carry its short arrival class.
-            live
-              .querySelector(".sample")
-              .innerHTML.replace(' class="preview-arrive"', "") ===
-              next.querySelector(".sample").innerHTML,
-            live.querySelector(".sizes").innerHTML ===
-              next.querySelector(".sizes").innerHTML,
-            live.querySelector(".native").innerHTML ===
-              next.querySelector(".native").innerHTML,
-            live.querySelector("hr + .spread b").textContent ===
-              next.querySelector("hr + .spread b").textContent,
-            live.querySelector(".families [aria-current=page]")?.dataset
-              .style === family,
-            live.querySelectorAll(".families .chosen").length === 1,
+            ...articles,
+            document
+              .querySelector("#details article:not([hidden])")
+              .querySelectorAll(".families .chosen").length <= 1,
             JSON.stringify(grid(document)) === JSON.stringify(grid(page)),
             document.title === page.title,
             document.querySelector("link[rel=canonical]").href ===
               page.querySelector("link[rel=canonical]").href,
-            new URL(document.querySelector("#locale").href).pathname.endsWith(
-              "/browse/" + family + "/",
+            [...document.querySelectorAll("#locale,[data-locale]")].every((a) =>
+              new URL(a.href).pathname.endsWith("/browse/" + family + "/"),
             ),
+            document.querySelector("#plain h2").textContent ===
+              page.querySelector("#plain h2").textContent,
             document.querySelectorAll("#error").length === 1,
             document.querySelectorAll("#gallery-detail").length === 1,
             document.querySelectorAll("#details article").length === 240,
@@ -547,6 +564,35 @@ export async function checkLocalSwitch(browser, base) {
     );
     await matches("prism", ["arrow-down", "rocket"]);
 
+    // Back to an entry that selects another icon, with a local error shown.
+    await style("fine-line").click();
+    await settled("fine-line");
+    await p.locator("#search").fill("rocket");
+    await panel.locator("#icon-rocket").waitFor();
+    const refused = await hold(p, gallery + "pixel/");
+    await style("pixel").click();
+    await refused.seen;
+    refused.release(true);
+    await panel.locator("#error button").waitFor();
+    const kept = await p.evaluateHandle(() => document.querySelector("main"));
+    await p.goBack();
+    await settled("prism");
+    await panel.locator("#icon-arrow-down").waitFor();
+    assert.deepEqual(
+      await p.evaluate(
+        (main) => [
+          main === document.querySelector("main"),
+          document.querySelectorAll("#details article:not([hidden])").length,
+          document.querySelectorAll("#error").length,
+          !!document.querySelector("#details #error"),
+          document.querySelector("#search").value,
+        ],
+        kept,
+      ),
+      [true, 1, 1, false, ""],
+    );
+    await matches("prism", ["arrow-down", "rocket"]);
+
     // Exports follow the family, then the next selected subject.
     await exportsMatch("prism", "arrow-down");
     await p.locator("#row-rocket").click();
@@ -595,6 +641,33 @@ export async function checkLocalSwitch(browser, base) {
     await quiet();
     await matches("prism", ["arrow-down"]);
     assert.equal(await p.inputValue("#family-filter"), "prism");
+
+    // Text style links (no previews yet) are patched in place, keeping focus.
+    await p.locator("#search").fill("hourglass");
+    await panel.locator("#icon-hourglass").waitFor();
+    const text = panel.locator(
+      ".style-links:not(.families) [data-style=fine-line]",
+    );
+    await text.focus();
+    const textLink = await text.elementHandle();
+    await text.press("Enter");
+    await settled("fine-line");
+    assert(await textLink.evaluate((a) => a === document.activeElement));
+    assert.equal(await textLink.getAttribute("aria-current"), "page");
+    await matches("fine-line", ["hourglass", "arrow-down"]);
+
+    // Scrolling while a toolbar change is pending is kept at commit.
+    await p.locator("#search").fill("");
+    await p.locator("#row-arrow-down").click();
+    await p.locator("#family-filter").focus();
+    const scrolling = await hold(p, gallery + "prism/");
+    await p.locator("#family-filter").selectOption("prism");
+    await scrolling.seen;
+    await p.evaluate(() => scrollTo(0, scrollY + 600));
+    const moved = await p.evaluate(() => scrollY);
+    scrolling.release();
+    await settled("prism");
+    assert.equal(await p.evaluate(() => scrollY), moved);
 
     // An empty result has no preview; feedback stays with the Style control.
     await p.locator("#search").fill("zz-no-match");

@@ -105,18 +105,21 @@ function initGallery({
     const subject = target.hash.startsWith("#icon-")
       ? target.hash.slice(6)
       : target.searchParams.get("icon");
+    // Keep the visible panel mounted even when a traversal selects another
+    // icon; restore() then hides it in the same task.
     const article =
-      selected &&
-      !rail.hidden &&
-      subject === selected.id &&
-      selected.article.parentElement === rail
+      selected && !rail.hidden && selected.article.parentElement === rail
         ? selected.article
         : undefined;
-    const art = article?.querySelector(".inspectArt");
+    const art =
+      subject === selected?.id
+        ? article?.querySelector(".inspectArt")
+        : undefined;
     return {
       kind: "gallery",
       article,
-      // Without a visible preview the feedback belongs to the Style control.
+      // Without the destination's preview the feedback belongs to the Style
+      // control.
       busy: art || find(".catalog"),
       stage: art?.querySelector(".stamp") || styles.parentElement,
       live: () => root.isConnected && !narrow.matches && !dialog.open,
@@ -148,6 +151,7 @@ function initGallery({
           return;
         const scrollTop = rail.scrollTop;
         const focus = document.activeElement;
+        if (find("#details #error")) find("#tools").after(find("#error"));
         for (const link of links)
           link
             .querySelector("svg")
@@ -179,14 +183,18 @@ function initGallery({
     };
   }
   function patchStyleLinks(article, next, nextFamily) {
+    // Patch in place so a focused style control survives the commit.
     const links = article.querySelector(".style-links");
-    if (!links.classList.contains("families")) {
-      links.replaceWith(next.querySelector(".style-links"));
-      return;
-    }
+    const text = !links.classList.contains("families");
     for (const link of links.querySelectorAll("[data-style]")) {
       const active = link.dataset.style === nextFamily;
-      link.classList.toggle("chosen", active);
+      if (text)
+        link.replaceChildren(
+          ...next.querySelector(
+            '.style-links [data-style="' + link.dataset.style + '"]',
+          ).childNodes,
+        );
+      else link.classList.toggle("chosen", active);
       if (active) link.setAttribute("aria-current", "page");
       else link.removeAttribute("aria-current");
     }
@@ -464,8 +472,11 @@ function initGallery({
       open,
       focus: !!fragment && !(toolbar && !event),
     });
-    if (retained && retained.article !== selected?.article)
+    if (retained?.article && retained.article !== selected?.article) {
+      // Its controls still hold the previous family; rebuild on next select.
       retained.article.hidden = true;
+      retained.article.classList.remove("ready");
+    }
     if (open && !retained) selected?.link.scrollIntoView({ block: "center" });
     else opener?.focus({ preventScroll: true });
     document.dispatchEvent(new Event("modechange"));

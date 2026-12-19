@@ -2615,6 +2615,18 @@ button[data-nav-pending] {
     opacity: 0;
   }
 }
+@media (forced-colors: active) {
+  /* System colors ignore the dim; keep the drawing legible under the arc. */
+  #details .inspectArt[aria-busy] svg {
+    opacity: 1;
+  }
+  #details .preview-loader {
+    background: none;
+  }
+  .selectBox > .preview-loader {
+    background: Canvas;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   #details .inspectArt[aria-busy] svg {
     transition-duration: 0s;

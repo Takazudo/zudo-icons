@@ -207,13 +207,15 @@ document.addEventListener("zfb:after-swap", () => {
   if (!swapped) return;
   const { event, retained, scroll } = swapped;
   const { info, to } = event;
-  if (swapped.request) finish(swapped.request);
-  mount(event, retained, swapped.dismissed);
-  // ZFB scrolls a new document to its top or fragment. A local commit keeps
-  // the reader where they were.
-  if (retained) scrollTo(0, scroll);
+  const { request, dismissed } = swapped;
+  // Clear first so a failing mount can never be replayed by a later swap.
   swapped = undefined;
-  if (info?.toolbar) scrollTo(0, info.scrollY);
+  if (request) finish(request);
+  mount(event, retained, dismissed);
+  // ZFB scrolls a new document to its top or fragment. A local commit keeps
+  // the reader where they are now.
+  if (retained) scrollTo(0, scroll);
+  else if (info?.toolbar) scrollTo(0, info.scrollY);
   if (
     document.activeElement === document.body ||
     document.activeElement === brand
