@@ -85,10 +85,9 @@ jobs:
         with:
           path: recovery
           persist-credentials: false
-      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
         with:
-          working_directory: recovery
-          cache: false
+          python-version-file: recovery/.python-version
       - run: python3 -B tools/recover_010.py finalize
         env:
           GH_TOKEN: ${{ github.token }}
