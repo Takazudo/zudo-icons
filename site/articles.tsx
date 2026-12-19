@@ -280,8 +280,8 @@ function Articles(data) {
         </p>
         <p>
           {t(
-            "For a local preview, run these commands from the checkout. Install the archive in a separate project, replacing /path/to with the checkout directory.",
-            "ローカル確認用にリポジトリで次のコマンドを実行します。別のプロジェクトで /path/to をリポジトリの絶対パスに置き換えてインストールします。",
+            "To try unreleased changes, run these commands in a checkout of the repository. Then install the archive in a separate project, replacing /path/to with the checkout directory.",
+            "未リリースの変更を試すには、リポジトリのチェックアウトで次のコマンドを実行します。別のプロジェクトで /path/to をチェックアウトの絶対パスに置き換えてアーカイブをインストールします。",
           )}
         </p>
         {listing("Terminal", data.prepare)}

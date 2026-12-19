@@ -1,8 +1,12 @@
 # The same subject must read in every family
 
+The [optical rules](#optical-rules), [family signatures](#family-signatures), [color guidance](#color-and-accessible-use) and [review procedure](#review-procedure-and-evidence) apply to every new drawing. The rest of this page records the original drawing study: 15 subjects in ten families (150 drawings) and seven proposed revisions, reviewed before the catalog grew to 240 subjects. The current package retains 142 original cells and all seven revisions and replaces Prism `team` with a new drawing; see [the I06 selection](package.md#i06-admission-and-review). The study sheets below show that seed set, not the current catalog.
+
+## History: the original study
+
 The fifteen columns are the initial vocabulary. All 150 originals remain in [originals](../contract/originals). The comparison view overlays only the seven named proposals in [candidates](../contract/candidates.jsonl). Candidate status confers no export permission. Independent review must confirm each choice before inclusion.
 
-## Seven decisions for review
+### Seven decisions for review
 
 [![Originals on the left and candidates on the right, in monochrome at 14, 16, 18, 24, 32 and 96 pixels](proofs/pairs.png)](proofs/pairs.png)
 
@@ -75,8 +79,15 @@ Hide decorative inline SVGs with `aria-hidden="true" focusable="false"` or use e
 
 ## Review procedure and evidence
 
-1. Generate the [sheets](../README.md#review-the-first-150-drawings) and compare the same cell across families at 14 and 18 first, then 16, 24, 32 and 96. Review light and dark color and mono at native zoom. Inspect at 1× and 2× in actual consumers before shipping. Check both language labels and hide them once to judge recognition. Compare against semantic neighbors such as gradient versus waves, list rows versus board columns and components versus a repeated motif.
+1. Generate the [sheets](#regenerate-the-study-sheets) and compare the same cell across families at 14 and 18 first, then 16, 24, 32 and 96. Review light and dark color and mono at native zoom. Inspect at 1× and 2× in actual consumers before shipping. Check both language labels and hide them once to judge recognition. Compare against semantic neighbors such as gradient versus waves, list rows versus board columns and components versus a repeated motif.
 2. Measure painted bounds in padded cells, alpha coverage as the sum of opacity divided by frame area, stroke weights, negative spaces, alignment and duplicate masks. Check for copied path runs even where colors differ. Any spill, missing counter, unseen essential detail, ambiguous label, unsafe content or unexplained clone blocks acceptance. Compare a flagged cell in its row and column and record a per-ID decision. Fix drawings at source.
 3. Record tested commit, fixture, renderer/version, scale, output paths, measurements, exceptions, dispositions and reviewer. A second reviewer must inspect both code and pixels at the actual head. Keep partial sets outside release manifests. Recheck all cross-family and cross-batch collisions after integration. Never update baselines just to pass.
 
 The initial proof used Inkscape 1.4 and Pillow 12.3.0. At 14, 16, 18, 24, 32, 96 and 384 px the 150 structured originals and seven structured alternatives each matched their corresponding vector drawing byte-for-byte as decoded RGBA pixels with fixed paints. The proposed set had zero overflow across those sizes, a minimum one-pixel clear border at 96 and six pixels at 384. The PNGs are review samples rendered from this repository with Inkscape at 96 dpi. The optional audit repeats the mask checks. Consumer screenshots, browser behavior and independent review remain separate gates.
+
+## Regenerate the study sheets
+
+Generate all comparison sheets of the original study in a new directory with `python3 -B tools/proof.py /tmp/icon-proof`. It needs only the Python standard library. Open the SVGs at 100% zoom. For the optional ink bounds and duplicate check, run `python3 -B tools/measure.py` with Inkscape and Pillow available. The sheets illustrate the contract and stay outside the package exports.
+
+[![The original 15 subjects in ten families at 14 px on light](proofs/candidate-light-14.png)](proofs/candidate-light-14.png)
+[![The original 15 subjects in ten families at 18 px on dark](proofs/candidate-dark-18.png)](proofs/candidate-dark-18.png)
