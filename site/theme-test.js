@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { checkGithub } from "./shell-test.js";
 import { design } from "../dist/metadata.js";
 
 async function palette(page, mode) {
@@ -223,6 +224,7 @@ export async function checkThemes(browser, url) {
   const plain = await browser.newPage({ javaScriptEnabled: false });
   await plain.goto(url + "ja/browse/prism/");
   assert(await plain.locator("#theme-toggle").isHidden());
+  await checkGithub(plain, "ja");
   for (const colorScheme of ["light", "dark"]) {
     await plain.emulateMedia({ colorScheme });
     await palette(plain, colorScheme);
