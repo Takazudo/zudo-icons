@@ -12,7 +12,7 @@ historical evidence and is verified by its own frozen helpers.
 - The owner's review and merge of that pull request authorizes that one
   version. No dispatch, deployment reviewer or extra signature is used.
 - The operator (Moya) owns every external setting: the tag ruleset, npm
-  trusted publishing and the `ICONS_RELEASE_SETUP` repository variable.
+  trusted publishing. These settings are standing, not per-release.
 - Agents and local shells never push tags, create releases, publish to npm
   or change settings. `publish-icons.yml` performs every remote write.
 
@@ -36,8 +36,8 @@ is immutable. A released catalog cannot be prepared again.
 | No manifest pins the catalog | HOLD, no writes |
 | Target already on npm with the manifest's integrity | HOLD, no writes |
 | Target on npm with other bytes, or only in its history | fails, no writes |
-| `ICONS_RELEASE_SETUP` empty | HOLD after binding the CI evidence |
-| Setup for another version, manifest, tree or workflow | fails, no writes |
+| Main commit did not merge exactly the matching new manifest and notes | HOLD, no writes |
+| Standing tag rule changed or main protection does not match | fails, no writes |
 | Release tag, attempt marker or release already exists | claim refuses before any write |
 | Everything matches | claim, submit, verify and finalize run once |
 
@@ -71,79 +71,42 @@ and a writable npm cache. Work on a branch.
 Use the `/l-make-release` (Claude) or `$l-make-release` (Codex) skill for
 these local steps. It stops before any remote operation.
 
-## 2. External settings before the merge
+## 2. Standing external settings (initial setup or actual drift only)
 
-The operator performs these steps. They are not repository changes.
-
-1. **Tag retention, once.** Keep the two 0.1.0 rulesets. Create one active
-   repository tag ruleset that includes exactly `refs/tags/v*` and
-   `refs/tags/zudo-icons-attempt/**/*`, restricts update and deletion, and
-   has no bypass actors and no exclusions. Leave creation possible. Read
-   back its numeric ID and `updated_at` with admin access.
-2. **npm trusted publishing.** 0.1.0 validated the GitHub Actions trusted
-   publisher for `Takazudo/zudo-icons`, `publish-icons.yml`, no environment.
-   Reopen the authenticated package settings and confirm that this single
-   entry still exists with direct publish and no separate dist-tag access.
-3. **Setup record.** Immediately before the reviewed merge, record the
-   observation below with actual values. Keep the file outside the checkout.
-   `tree` is the reviewed merge tree. `manifest` is the SHA-256 of the exact
-   manifest file. `publisher` and `contract` are the SHA-256 of
-   `.github/workflows/publish-icons.yml` and `contract.yml`. `observed` and
-   `verified` must be less than an hour old at preparation, claim,
-   submission and finalization, so allow time for main CI and every release
-   job. No token belongs here.
-
-   ```json
-   {
-     "repository": "Takazudo/zudo-icons",
-     "package": "@takazudo/zudo-icons",
-     "version": "<version>",
-     "manifest": "<sha256 of contract/releases/<version>.json>",
-     "workflow": "publish-icons.yml",
-     "tree": "<reviewed merge tree>",
-     "publisher": "<sha256>",
-     "contract": "<sha256>",
-     "npmSettings": {
-       "schema": 2,
-       "source": "npmjs.com/package-settings",
-       "operator": "takazudo",
-       "account": "takazudo",
-       "provider": "github",
-       "package": "@takazudo/zudo-icons",
-       "repository": "Takazudo/zudo-icons",
-       "workflow": "publish-icons.yml",
-       "environment": null,
-       "directPublish": true,
-       "distTag": false,
-       "observed": "<UTC time of authenticated observation>"
-     },
-     "publish": true,
-     "adminProtection": true,
-     "noBypass": true,
-     "rule": 0,
-     "rulesUpdated": "<ruleset updated_at>",
-     "verified": "<UTC ISO timestamp ending in Z>"
-   }
-   ```
-
-   From a clean checkout of the reviewed tree, validate and canonicalize it:
-
-   ```sh
-   python3 -B tools/icons_release.py receipt < /path/to/observed-setup.json
-   ```
-
-   Store the canonical output in `ICONS_RELEASE_SETUP`. Both annotated tags
-   bind its SHA-256 without publishing the observation. The retired
-   `ICONS_010_SETUP` variable is never read again.
+- npm Trusted Publisher: `Takazudo/zudo-icons`, `publish-icons.yml`, no
+  environment, direct publish enabled, no separate dist-tag permission.
+  The workflow obtains its expiring OIDC credential in **submit**. No login,
+  repository variable or manually refreshed receipt is needed for a routine release.
+- Keep the existing version-specific rulesets unchanged. The active generic
+  repository tag ruleset includes exactly `refs/tags/v*` and
+  `refs/tags/zudo-icons-attempt/**/*`, has no excludes or bypass actors,
+  and restricts updates and deletions but not creations.
+- With admin access validate any intentionally changed ruleset using the
+  GitHub API, including the bypass list. In a separate reviewed maintenance PR
+  update `contract/release-tag-policy.json` with its exact numeric ID and the
+  verbatim UTC `updated_at` response. CI checks the pinned revision and
+  rule shape: its read-only token may not expose bypass actor details.
+  Changes fail closed until the reviewed pin matches. Never refresh a pin
+  automatically from live data. Do not add a release manifest to that PR.
 
 ## 3. Merge and publish
 
-Merge the reviewed pull request normally. The first successful push run of
+Use a regular merge commit for the reviewed release PR. The resulting
+main commit must add exactly two files: the new matching manifest and its
+notes relative to the first parent. CI also checks that GitHub records the
+exact merge SHA and PR head on a release PR merged by the Takazudo GitHub
+account (including its authenticated CLI; no separate browser step). The
+owner identity is a separate release-intent check, not a substitute for
+protected-main CI. A merge performed by a different account or bot does not
+authorize publication; do not delegate the release merge to another actor. A branch
+updated by merging main remains eligible as long as its net release diff
+is those two files. Squash, rebase, mixed-purpose commits and maintenance-only merges do
+not authorize a release. The first successful push run of
 Icon contracts on protected main triggers `publish-icons.yml`:
 
 1. **prepare** (read only) rebuilds and rehearses in a fresh runner, binds the
    exact CI run, jobs, steps and `icon-evidence-<sha>` artifact, and checks
-   the setup, ruleset, branch protection and that the version is unused,
+   the tag policy, branch protection and that the version is unused,
    newer than every registry version and preceded by `latest`.
 2. **claim** (contents write, no OIDC) refuses an existing marker, tag or
    release, then creates the annotated `zudo-icons-attempt/<version>/publish`
@@ -155,12 +118,15 @@ Icon contracts on protected main triggers `publish-icons.yml`:
 4. **verify** (read only) downloads the registry archive, checks `latest`,
    integrity and SHA-256 against the manifest, verifies the signed SLSA
    provenance for this workflow, run and commit, and installs it cleanly.
+   Missing version metadata or a 404 on the exact archive/attestation URL
+   can be retried with bounded backoff (10-minute polling window, plus the
+   in-flight readback). Wrong bytes, unexpected latest, malformed or mismatching
+   provenance, and authorization errors stop immediately. Finalize does not poll.
 5. **finalize** (contents write, no OIDC) rechecks everything and publishes the
    draft with a single PATCH.
 
 Afterwards record the run, tag objects, release ID, registry integrity and
-provenance in the release's tracking issue, and the operator clears
-`ICONS_RELEASE_SETUP`.
+provenance in the release's tracking issue.
 
 ## Recovery
 
@@ -168,8 +134,11 @@ Every job runs only on the first attempt. Never rerun, re-dispatch, remove a
 marker or tag, or resubmit. A version whose marker exists is consumed even if
 publication did not happen.
 
-- **Stopped before claim.** Nothing was written. Fix the cause and let a new
-  main push run again, with a fresh setup record if needed.
+- **Stopped before claim.** Nothing was written. Fix the cause. The
+  manifest is already immutable on main, so unrelated pushes do not authorize
+  publication. If this exact version is still needed, first verify registry and
+  GitHub state and review a version-specific one-shot recovery workflow that
+  binds the original release PR merge and independently verified evidence.
 - **Stopped after claim but before submit.** The version is consumed. Leave
   the marker, tag and draft in place, confirm with the registry that nothing
   was published, and prepare the next patch version for the same catalog
@@ -181,7 +150,11 @@ publication did not happen.
   requires `latest` to equal the newest published ancestor, and refuses
   a manifest whose private `candidate` equals that ancestor's, so a
   published catalog is never repacked under a new version.
-- **Submit or verify uncertain.** Freeze. Registry propagation can delay
+- **Submit rejected by npm.** An OIDC exchange or authorization error is a
+  reason to check the standing trusted publisher for drift. Do not substitute
+  an npm token or retry this version. Check the registry and attempt state
+  before deciding whether the release was consumed.
+- **Submit or verify uncertain (including propagation timeout).** Freeze. Registry propagation can delay
   readback, and a 404 alone never proves absence. Inspect the original run
   and the registry independently. If npm holds exactly the manifest bytes
   with valid provenance, reconcile the draft with a reviewed, version-specific
@@ -206,7 +179,7 @@ python3 -B tools/icons_release.py consumer
 ```
 
 `tools/test_icons_release.py` exercises a hypothetical 0.2.0 manifest chain,
-setup validation, the generic tag ruleset, duplicate and conflicting
+release intent, the generic tag ruleset, duplicate and conflicting
 registry versions, claim readback, single finalization and provenance
 claims. It also checks that the 0.1.0 manifest matches the frozen pins.
 
