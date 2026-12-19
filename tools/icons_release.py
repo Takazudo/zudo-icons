@@ -460,12 +460,13 @@ def finish(binding, mode, release):
     import icons_registry as registry
 
     same(ENV, DRAFT_PROOF=draft_digest(binding, int(ENV["DRAFT"]), release))
-    raw, result = registry.registry(binding, release, verify=mode == "verify")
     if mode == "verify":
+        raw, result = registry.wait_for_registry(binding, release)
         ENV.pop("GH_TOKEN", None)
         registry.installed(raw, release)
         output("verified", result)
         return
+    _, result = registry.registry(binding, release)
     same(ENV, VERIFIED=result)
     ready(release, after=True)
     verify_tag(release.mark, ENV["MARKER"], binding)

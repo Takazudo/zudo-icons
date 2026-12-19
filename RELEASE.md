@@ -118,6 +118,10 @@ Icon contracts on protected main triggers `publish-icons.yml`:
 4. **verify** (read only) downloads the registry archive, checks `latest`,
    integrity and SHA-256 against the manifest, verifies the signed SLSA
    provenance for this workflow, run and commit, and installs it cleanly.
+   Missing version metadata or a 404 on the exact archive/attestation URL
+   can be retried with bounded backoff (10-minute polling window, plus the
+   in-flight readback). Wrong bytes, unexpected latest, malformed or mismatching
+   provenance, and authorization errors stop immediately. Finalize does not poll.
 5. **finalize** (contents write, no OIDC) rechecks everything and publishes the
    draft with a single PATCH.
 
@@ -150,7 +154,7 @@ publication did not happen.
   reason to check the standing trusted publisher for drift. Do not substitute
   an npm token or retry this version. Check the registry and attempt state
   before deciding whether the release was consumed.
-- **Submit or verify uncertain.** Freeze. Registry propagation can delay
+- **Submit or verify uncertain (including propagation timeout).** Freeze. Registry propagation can delay
   readback, and a 404 alone never proves absence. Inspect the original run
   and the registry independently. If npm holds exactly the manifest bytes
   with valid provenance, reconcile the draft with a reviewed, version-specific

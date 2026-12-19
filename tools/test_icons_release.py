@@ -3,11 +3,13 @@
 import base64
 import copy
 import hashlib
+import io
 import json
 import os
 from pathlib import Path
 import tempfile
 import unittest
+from urllib.error import HTTPError
 from unittest.mock import patch
 
 import icons_registry as registry
@@ -170,6 +172,63 @@ class Protocol(unittest.TestCase):
         for pkg in bad:
             with self.subTest(pkg=pkg), self.assertRaises(ValueError):
                 r.registration(pkg, self.release)
+
+    def test_registry_poll_delayed_and_bounded(self):
+        tick = [0]
+        delays = []
+
+        def advance(seconds):
+            delays.append(seconds)
+            tick[0] += seconds
+
+        with patch.object(registry, "registry", side_effect=[
+            registry.RegistryPending("tarball"), registry.RegistryPending("metadata"), (b"bytes", "proof")
+        ]) as read:
+            self.assertEqual(registry.wait_for_registry("binding", self.release, clock=lambda: tick[0], sleep=advance),
+                             (b"bytes", "proof"))
+        self.assertEqual(delays, [5, 10])
+        self.assertTrue(all(call.kwargs == {"verify": True} for call in read.call_args_list))
+
+        tick[0] = 0
+        delays.clear()
+        with patch.object(registry, "registry", side_effect=registry.RegistryPending("attestation")) as read:
+            with self.assertRaisesRegex(TimeoutError, "do not republish or rerun"):
+                registry.wait_for_registry("binding", self.release, budget=75, clock=lambda: tick[0], sleep=advance)
+        self.assertEqual(delays, [5, 10, 20, 40])
+        self.assertEqual(read.call_count, 4)
+
+    def test_registry_poll_only_retries_exact_not_found(self):
+        url = registry.tarball(self.release.version)
+        for status, at, expected in [
+            (404, url, registry.RegistryPending),
+            (404, registry.DOCUMENT, HTTPError),
+            (403, url, HTTPError),
+            (500, url, HTTPError),
+        ]:
+            with self.subTest(status=status, at=at):
+                with patch.object(registry, "fetch", side_effect=HTTPError(at, status, "", None, io.BytesIO())):
+                    with self.assertRaises(expected):
+                        registry.public_resource(url)
+        for error in (ValueError("public package bytes"), ValueError("wrong provenance"),
+                      ValueError("unexpected latest"), ValueError("unexpected registry version"),
+                      json.JSONDecodeError("malformed attestation", "!", 0),
+                      HTTPError(url, 403, "", None, io.BytesIO())):
+            with self.subTest(error=error):
+                if isinstance(error, HTTPError):
+                    error.close()
+                with patch.object(registry, "registry", side_effect=error) as read, patch.object(registry.time, "sleep") as sleep:
+                    with self.assertRaises(type(error)) as failure:
+                        registry.wait_for_registry("binding", self.release, sleep=sleep)
+                    self.assertIs(failure.exception, error)
+                    read.assert_called_once()
+                    sleep.assert_not_called()
+
+    def test_unexpected_latest_not_hidden_by_missing_tarball(self):
+        package = self.package(**{"dist-tags": {"latest": "0.0.0-stage"}})
+        with patch.object(registry, "fetch", return_value=json.dumps(package).encode()) as read:
+            with self.assertRaisesRegex(ValueError, "unexpected latest"):
+                registry.wait_for_registry("binding", self.release)
+        read.assert_called_once_with(registry.DOCUMENT)
 
     def test_release_listing_pages(self):
         full = [dict(tag_name="v0.0.%d" % i) for i in range(100)]
