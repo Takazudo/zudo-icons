@@ -9,9 +9,9 @@
   },
   "devDependencies": {
     "@resvg/resvg-js": "2.6.2",
-    "@takazudo/zfb": "9.1.0",
-    "@takazudo/zfb-md-wasm": "9.1.0",
-    "@takazudo/zfb-runtime": "9.1.0",
+    "@takazudo/zfb": "10.0.0",
+    "@takazudo/zfb-md-wasm": "10.0.0",
+    "@takazudo/zfb-runtime": "10.0.0",
     "esbuild": "0.28.2",
     "playwright": "1.56.1",
     "preact": "10.27.3",

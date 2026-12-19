@@ -4,7 +4,7 @@ Bug reports, documentation fixes, website improvements and new drawings are welc
 
 ## Set up
 
-Use Linux x64 with the pinned toolchain: Node 24.19.0 (`.node-version`), Python 3.12.14 (`.python-version`) and npm 11.9.0.
+Use Linux x64 with the pinned toolchain in `mise.toml`: Node 24.19.0, Python 3.12.14 and npm 11.9.0. Run `mise install` in the checkout so those versions are on `PATH`. The completed recovery finalize jobs still read `.python-version`, which stays aligned with the `mise.toml` Python pin.
 
 ```sh
 npm ci --ignore-scripts

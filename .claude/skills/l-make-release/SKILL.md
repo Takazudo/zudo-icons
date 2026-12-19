@@ -2,8 +2,9 @@
 name: l-make-release
 description: Prepare or rehearse a version-aware @takazudo/zudo-icons release on Linux without release access.
 ---
-Read RELEASE.md. Work only from a clean checkout with the pinned Node, Python
-and npm 11.9.0, and report `python3 -B tools/icons_release.py status` first.
+Read RELEASE.md. Work only from a clean checkout with the `mise.toml` pins
+(Node 24.19.0, Python 3.12.14 and npm 11.9.0) after `mise install`, and report
+`python3 -B tools/icons_release.py status` first.
 
 - To prepare a new version, follow "Prepare the release pull request": commit
   bilingual `notes/<version>.md`, run `npm ci --ignore-scripts`, the Chromium
