@@ -2624,6 +2624,7 @@ button[data-nav-pending] {
     background: none;
   }
   .selectBox > .preview-loader {
+    inset: 2px 2px 2px auto;
     background: Canvas;
   }
 }
