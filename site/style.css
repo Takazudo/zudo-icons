@@ -955,9 +955,6 @@ body:has(dialog[open]) {
     gap: 8px;
     grid-template-columns: 1fr 130px 156px auto;
   }
-  .tools .git {
-    display: none;
-  }
   .modalBody .action {
     display: flex;
     flex-wrap: wrap;

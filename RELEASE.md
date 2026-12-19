@@ -23,6 +23,9 @@ current tree. The latest manifest is the target when its `candidate` equals
 `contract/i06/candidate.sha256`. Otherwise the catalog has changed since the
 last release and the target is the unpublished rehearsal version
 `0.0.0-rehearsal.0`, which is never prepared or published.
+Any change to the candidate bytes counts, including a documentation-only
+edit of `tools/package/README.md`, so it reaches npm only with the next
+prepared version.
 
 Manifests form one chain: each names its direct predecessor in `previous`.
 Versions are plain `MAJOR.MINOR.PATCH` and must increase. A merged manifest

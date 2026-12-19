@@ -1,6 +1,8 @@
-# The private candidate contains 240 drawable IDs in every family
+# Build and verify the package
 
-Use Linux x64, Node 24.19.0, npm 11.9.0 and Python 3.12.14. The root and the generated package are private. The candidate uses the local fixture identifier `0.0.0-private.0`. A release rewrites only its `package.json` and `README.md` into the public package pinned by a reviewed manifest; see [RELEASE.md](../RELEASE.md). Start in a clean checkout with a writable npm cache.
+`npm run build` generates the package from the catalog into `dist/`: 240 subjects with a drawing in each of ten families. The repository root and this generated candidate are private and carry the local fixture version `0.0.0-private.0`. A release repacks the candidate with only `package.json` (version, repository, public access and removal of `private`) and the opening paragraph of `README.md` rewritten, and pins the result in a reviewed manifest; see [RELEASE.md](../RELEASE.md). The consumer-facing package README comes from [tools/package/README.md](../tools/package/README.md).
+
+Use Linux x64, Node 24.19.0, npm 11.9.0 and Python 3.12.14. Start in a clean checkout with a writable npm cache.
 
 ```sh
 npm ci --ignore-scripts
@@ -27,11 +29,11 @@ Every selected cell passes the grammar and padded bounds and duplicate checks at
 
 ## Reproduce and inspect
 
-Run the commands above on the exact draft commit. Two clean builds and packs must match the [candidate pin](../contract/i06/candidate.sha256). The independent path allowlist comprises 2,400 × three leaf files, ten × two registry files, three × two shared modules and four support files. There are 7,230 files, 4,813 export keys, 593,249 packed bytes and 4,070,148 installed file bytes. No private source ledger or proof sheet ships.
+Run the commands above on the exact draft commit. Two clean builds and packs must match the [candidate pin](../contract/i06/candidate.sha256). The independent path allowlist comprises 2,400 × three leaf files, ten × two registry files, three × two shared modules and four support files. There are 7,230 files, 4,813 export keys, 595,174 packed bytes and 4,074,168 installed file bytes. No private source ledger or proof sheet ships. The published 0.1.0 archive is recorded in [its manifest](../contract/releases/0.1.0.json); its README predates the current package README.
 
 Compare `sha256sum evidence/candidate.tgz` with the pin and inspect `evidence/pack.json` for all paths, sizes and hashes. Keep the archive private. The offline consumer installs it outside the checkout and checks installed bytes, literal TypeScript paths, registries, resolution and both SSR projections against source and SVG. Inspect `evidence/imports.json` and `evidence/browser.json` for exports, input graphs, transfer sizes, cold and warm requests and hydration. The icon-contract job retains the JSON reports. The separate legacy-seed job checks out the fixed historical revision for [I03](../RELEASE.md).
 
-For the site, compare `evidence/site/` with the generated standalone assets using the site tests. Inspect the local EN/JA screenshots under `evidence/` and use `node site/preview.js` for loopback review. The browser suite covers both mounts and all 9,600 fragment destinations. Native Windows speech, IME composition and OS forced colors remain unverified. No publication or deployment is part of I06.
+For the site, compare `evidence/site/` with the generated standalone assets using the site tests. Inspect the local EN/JA screenshots under `evidence/` and use `node site/preview.js` for loopback review. The browser suite covers both mounts and all 9,600 fragment destinations. Native Windows speech, IME composition and OS forced colors remain unverified. I06 itself published and deployed nothing; releases follow [RELEASE.md](../RELEASE.md) and the site deploys as described in [the hosting guide](../site/hosting.md).
 
 ## Historical seed measurements
 
