@@ -658,3 +658,46 @@ python3 -B tools/recover_010.py evidence "$CI_ID" "$RULE_ID" < "$PRIVATE_ARCHIVE
    Existing marker, timeout, uncertain response or failure after reservation
    freezes writes. Reconcile externally without retrying or deleting anything.
    An expired or inaccessible historical artifact also blocks admission.
+
+### GitHub-only reconciliation for draft 488996673 (0.1.1)
+
+Original Publish Icons run [50476776345](https://github.com/Takazudo/zudo-icons/actions/runs/50476776345),
+attempt 1, accepted the OIDC submission. The verification read returned 404
+before propagation; finalization was skipped. npm later exposed the reviewed
+0.1.1 archive and the original run's signed provenance. Never republish or
+rerun the original workflow, change its tags, or reset its attempt marker.
+
+1. Preserve the original canonical setup receipt privately and verify its hash
+   against both immutable original tag messages. Never place its bytes in a
+   workflow input, output, repository, or issue. Missing receipt blocks
+   recovery.
+2. Keep original rules intact. The already-reviewed active generic tag
+   ruleset 29977852 protects the original tags and the new exact slot
+   `zudo-icons-attempt/0.1.1/finalize`. Confirm its pinned revision and empty
+   bypass list with admin access; do not rewrite the ruleset to recover.
+3. Merge the separately reviewed recovery PR through normal main protection;
+   wait for its first successful Icon contracts push run. Do not integrate the
+   future release-policy changes first: this workflow requires the original
+   release tools to remain byte-identical until recovery completes.
+4. From the exact clean recovery main checkout, the authenticated Takazudo
+   account generates nonsecret dispatch evidence:
+
+   ```sh
+   python3 -B tools/recover_011.py evidence "$RECOVERY_MAIN_CONTRACT_RUN_ID" 29977852 < "$PRIVATE_ARCHIVED_RECEIPT"
+   ```
+
+   Dispatch `recover-011.yml` on main once, using only that JSON output.
+   GitHub records the Takazudo sender and triggering account; the evidence
+   binds the protected recovery main SHA and tree, successful checks, rule
+   revision and operator readbacks taken within one hour.
+5. Admission rechecks the original attempt-1 jobs, unexpired contract
+   artifact, immutable tags and public signed npm bytes, and reproduces and
+   installs the exact registry tarball from the original source and lockfile.
+   The finalizer rechecks state, creates the immutable finalization slot
+   once, and PATCHes only draft 488996673. It has no npm write permission,
+   OIDC, or release-creation path. Confirm the public release by exact ID and
+   tag before clearing the original release setup variable. No other refs
+   or releases are changed.
+6. Failure after creating the slot, inability to confirm the response, or
+   drift freezes writes. Do not retry, edit the draft, or remove any tag.
+   An expired or inaccessible original artifact blocks recovery.
