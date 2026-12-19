@@ -26,36 +26,7 @@ ENV = os.environ
 REGISTRY = "https://registry.npmjs.org/@takazudo%2fzudo-icons"
 # One standing tag ruleset retains every release tag and attempt marker.
 PATTERNS = ["refs/tags/v*", "refs/tags/zudo-icons-attempt/**/*"]
-NPM = dict(
-    schema=2,
-    source="npmjs.com/package-settings",
-    operator="takazudo",
-    account="takazudo",
-    provider="github",
-    package=NAME,
-    repository=REPO,
-    workflow="publish-icons.yml",
-    environment=None,
-    directPublish=True,
-    distTag=False,
-)
-SETUP = {
-    "repository",
-    "package",
-    "version",
-    "manifest",
-    "workflow",
-    "tree",
-    "publisher",
-    "contract",
-    "publish",
-    "adminProtection",
-    "noBypass",
-    "rule",
-    "rulesUpdated",
-    "verified",
-    "npmSettings",
-}
+TAG_POLICY = Path("contract/release-tag-policy.json")
 
 
 def api(*args, **kwargs):
@@ -205,14 +176,14 @@ def inspect(release):
     return data, canonical(binding)
 
 
-def retention(rule, setup):
+def retention(rule, policy):
     same(
         rule,
-        id=setup["rule"],
+        id=policy["id"],
         target="tag",
         enforcement="active",
         source=REPO,
-        updated_at=setup["rulesUpdated"],
+        updated_at=policy["updated_at"],
         source_type="Repository",
     )
     patterns = rule["conditions"]["ref_name"]
@@ -292,33 +263,37 @@ def marker_exists(version):
     return bool(exact_ref("zudo-icons-attempt/" + version + "/publish"))
 
 
-def validate_setup(setup, now, release):
-    require(type(setup) is dict and set(setup) == SETUP, "setup fields")
-    require(release.prepared, "unprepared release")
-    same(
-        setup,
-        repository=REPO,
-        package=NAME,
-        version=release.version,
-        manifest=release.digest,
-        workflow="publish-icons.yml",
-        tree=source()["tree"],
-        publisher=digest(Path(FLOW).read_bytes()),
-        contract=digest(Path(CI).read_bytes()),
-        publish=True,
-        adminProtection=True,
-        noBypass=True,
-    )
-    receipt = setup["npmSettings"]
-    require(type(receipt) is dict and set(receipt) == set(NPM) | {"observed"}, "npm receipt fields")
-    same(receipt, **NPM)
-    observed = timestamp(receipt["observed"])
-    verified = timestamp(setup["verified"])
-    require(now - 3600 < observed <= verified <= now, "setup validity")
-    require(timestamp(setup["rulesUpdated"]) <= verified, "future rules")
-    rule = setup["rule"]
-    require(type(rule) is int and rule > 0, "ruleset ID")
-    return rule
+def release_intent(commit, sha, release):
+    """Only the reviewed release PR merge adding this manifest can publish."""
+    same(commit, sha=sha)
+    if len(commit.get("parents", [])) != 2:
+        return False
+    files = commit.get("files", [])
+    return len(files) == 2 and {f["filename"]: f["status"] for f in files} == {
+        f"contract/releases/{release.version}.json": "added",
+        f"notes/{release.version}.md": "added",
+    }
+
+
+def verify_merge_owner(commit, sha):
+    pulls = api(f"commits/{sha}/pulls")
+    matches = [pr for pr in pulls if pr["base"]["ref"] == "main"
+               and pr.get("merge_commit_sha") == sha and pr.get("merged_at")]
+    require(len(matches) == 1, "exact merged release PR")
+    pr = api(f"pulls/{matches[0]['number']}")
+    same(pr, merged=True, merge_commit_sha=sha)
+    same(pr["base"], ref="main")
+    same(pr["base"]["repo"], full_name=REPO, id=RID)
+    same(pr["head"], sha=commit["parents"][1]["sha"])
+    same(pr["merged_by"], login="Takazudo", id=128233)
+
+
+def tag_policy():
+    policy = parse(TAG_POLICY.read_bytes())
+    require(set(policy) == {"id", "updated_at"}, "tag policy fields")
+    require(type(policy["id"]) is int and policy["id"] > 0, "ruleset ID")
+    timestamp(policy["updated_at"])
+    return policy
 
 
 def package_document():
@@ -328,9 +303,8 @@ def package_document():
 
 
 def ready(release, after=False):
-    setup = parse(ENV["SETUP"])
-    rule = validate_setup(setup, time.time(), release)
-    retention(api(f"rulesets/{rule}"), setup)
+    policy = tag_policy()
+    retention(api(f"rulesets/{policy['id']}"), policy)
     if not after:
         registration(package_document(), release, marker_exists)
     branch = api("branches/main")
@@ -343,8 +317,7 @@ def ready(release, after=False):
 
 
 def tag_message(binding):
-    # Commit the observation without exposing the settings in public tags.
-    return canonical(dict(binding=binding, setupSha256=digest(canonical(parse(ENV["SETUP"])).encode())))
+    return canonical(dict(binding=binding, tagPolicySha256=digest(TAG_POLICY.read_bytes())))
 
 
 def verify_tag(name, oid, binding):
@@ -516,14 +489,17 @@ def prepare(release):
     if published(package_document(), release):
         print("HOLD: " + release.title + " is already published with the reviewed bytes")
         return
+    sha = ENV["GITHUB_SHA"]
+    commit = api(f"commits/{sha}")
+    if not release_intent(commit, sha, release):
+        print("HOLD: this main commit did not merge the matching release manifest and notes")
+        return
+    verify_merge_owner(commit, sha)
     data, binding = inspect(release)
     require(data == proof(release), "independent reports")
     output("binding", digest(binding.encode()))
-    if ENV.get("SETUP"):
-        ready(release)
-        output("ready", "1")
-    else:
-        print("HOLD: setup absent")
+    ready(release)
+    output("ready", "1")
 
 
 def main(mode):
@@ -531,11 +507,6 @@ def main(mode):
     if mode == "status":
         print(json.dumps(dict(version=release.version, prepared=release.prepared,
                               tag=release.tag, marker=release.mark), sort_keys=True))
-        return
-    if mode == "receipt":
-        setup = parse(sys.stdin.read())
-        validate_setup(setup, time.time(), release)
-        print(canonical(setup))
         return
     if mode == "proof":
         with open("evidence/stable.json", "xb") as f:
