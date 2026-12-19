@@ -1,0 +1,94 @@
+name: Reconcile Icons draft 488996673
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - .github/workflows/recover-011.yml
+      - tools/recover_011.py
+      - tools/test_recover_011.py
+  workflow_dispatch:
+    inputs:
+      evidence:
+        description: Fresh technical readback from recover_011.py evidence
+        type: string
+        required: true
+
+permissions: {}
+concurrency:
+  group: icons-recovery-010-${{ github.event_name }}
+  cancel-in-progress: false
+defaults:
+  run:
+    working-directory: recovery
+
+jobs:
+  admission:
+    if: >-
+      github.repository == 'Takazudo/zudo-icons' &&
+      (github.event_name == 'pull_request' ||
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' &&
+      github.run_attempt == '1' && github.actor_id == '128233'))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    permissions:
+      actions: read
+      contents: read
+    outputs:
+      proof: ${{ steps.admit.outputs.proof }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          path: recovery
+          persist-credentials: false
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          path: historical
+          ref: d79ef9aa3cc34f6cb2625a9da32a995a8d9dc70a
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version-file: historical/.python-version
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version-file: historical/.node-version
+          package-manager-cache: false
+      - run: python3 -B tools/test_recover_011.py
+      - run: npm install --global --ignore-scripts npm@11.9.0
+      - run: npm ci --ignore-scripts
+        working-directory: historical
+      - run: npm exec -- playwright install chromium --only-shell
+        working-directory: historical
+      - if: github.event_name == 'pull_request'
+        run: python3 -B tools/recover_011.py rehearse
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - if: github.event_name == 'workflow_dispatch'
+        id: admit
+        run: python3 -B tools/recover_011.py admit
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+  finalize:
+    needs: admission
+    if: >-
+      github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' &&
+      github.run_attempt == '1' && github.actor_id == '128233' &&
+      needs.admission.result == 'success' && needs.admission.outputs.proof != ''
+    permissions:
+      actions: read
+      contents: write
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          path: recovery
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version-file: recovery/.python-version
+      - run: python3 -B tools/recover_011.py finalize
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DRAFT: "488996673"
+          PROOF: ${{ needs.admission.outputs.proof }}
