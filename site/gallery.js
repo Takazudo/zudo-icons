@@ -40,7 +40,22 @@ function initGallery({
     };
   });
   let selected;
-  window.r04.previewFor = (path, target, traverse) => {
+  const prefix = html.lang === "ja" ? "ja/" : "";
+  // Family documents are verified whole pages, but on the Gallery a family
+  // change is local state: each strategy keeps the shell mounted and commits
+  // only the family-dependent nodes. The router falls back to an ordinary
+  // swap when live() no longer holds at commit time.
+  window.r04.previewFor = (path, target, traverse, local) => {
+    if (
+      !path.startsWith(prefix + "browse/") ||
+      target.searchParams.has("compare") ||
+      document.querySelector("#quick[open]")
+    )
+      return;
+    if (narrow.matches) return dialogPreview(target, traverse);
+    if (local || traverse) return galleryPreview(target);
+  };
+  function dialogPreview(target, traverse) {
     // A direct ?icon= link can open the detail without a fragment. Only
     // retain it on traversal if the destination entry also had a modal.
     const subject = target.hash
@@ -48,21 +63,16 @@ function initGallery({
       : traverse && history.state?.galleryOpen
         ? "icon-" + target.searchParams.get("icon")
         : null;
-    const prefix = html.lang === "ja" ? "ja/" : "";
-    if (
-      !dialog.open ||
-      !narrow.matches ||
-      !selected ||
-      !path.startsWith(prefix + "browse/") ||
-      subject !== "icon-" + selected.id ||
-      target.searchParams.has("compare") ||
-      document.querySelector("#quick[open]")
-    )
-      return;
+    if (!dialog.open || !selected || subject !== "icon-" + selected.id) return;
     const { article, id } = selected;
+    const art = article.querySelector(".inspectArt");
     return {
+      kind: "dialog",
       dialog,
       article,
+      busy: art,
+      stage: art.querySelector(".stamp"),
+      live: () => dialog.open,
       commit(page) {
         const incoming = page.querySelector("#gallery");
         const next = incoming
@@ -86,19 +96,109 @@ function initGallery({
           article
             .querySelector(selector)
             .replaceWith(next.querySelector(selector));
-        const links = article.querySelector(".style-links");
-        if (links.classList.contains("families")) {
-          for (const link of links.querySelectorAll("[data-style]")) {
-            const active = link.dataset.style === nextFamily;
-            link.classList.toggle("chosen", active);
-            if (active) link.setAttribute("aria-current", "page");
-            else link.removeAttribute("aria-current");
-          }
-        } else links.replaceWith(next.querySelector(".style-links"));
-        return { article, scrollTop, focus };
+        patchStyleLinks(article, next, nextFamily);
+        return { kind: "dialog", article, scrollTop, focus };
       },
     };
-  };
+  }
+  function galleryPreview(target) {
+    const subject = target.hash.startsWith("#icon-")
+      ? target.hash.slice(6)
+      : target.searchParams.get("icon");
+    // Keep the visible panel mounted even when a traversal selects another
+    // icon; restore() then hides it in the same task.
+    const article =
+      selected && !rail.hidden && selected.article.parentElement === rail
+        ? selected.article
+        : undefined;
+    const art =
+      subject === selected?.id
+        ? article?.querySelector(".inspectArt")
+        : undefined;
+    return {
+      kind: "gallery",
+      article,
+      // Without the destination's preview the feedback belongs to the Style
+      // control.
+      busy: art || find(".catalog"),
+      stage: art?.querySelector(".stamp") || styles.parentElement,
+      live: () => root.isConnected && !narrow.matches && !dialog.open,
+      commit(page) {
+        const incoming = page.querySelector("#gallery");
+        const nextFamily = incoming.dataset.family;
+        const key = (node) => node.id;
+        const rows = new Map(
+          Array.from(incoming.querySelectorAll(".results .item"), (a) => [
+            key(a),
+            a,
+          ]),
+        );
+        const details = new Map(
+          Array.from(incoming.querySelectorAll("#details article"), (a) => [
+            a.querySelector("h2").id,
+            a,
+          ]),
+        );
+        const links = root.querySelectorAll(".results .item");
+        const articles = rail.querySelectorAll("article");
+        // Validate the whole keyed projection before touching the live page.
+        if (
+          rows.size !== links.length ||
+          details.size !== articles.length ||
+          [...links].some((a) => !rows.get(key(a))?.querySelector("svg")) ||
+          [...articles].some((a) => !details.has(a.querySelector("h2").id))
+        )
+          return;
+        const scrollTop = rail.scrollTop;
+        const focus = document.activeElement;
+        if (find("#details #error")) find("#tools").after(find("#error"));
+        for (const link of links)
+          link
+            .querySelector("svg")
+            .replaceWith(rows.get(key(link)).querySelector("svg"));
+        for (const current of articles) {
+          const next = details.get(current.querySelector("h2").id);
+          if (current !== article) {
+            current.replaceWith(next);
+            continue;
+          }
+          current.dataset.leaf = next.dataset.leaf;
+          current
+            .querySelector(".sample")
+            .replaceChildren(...next.querySelector(".sample").childNodes);
+          for (const selector of [".sizes", ".native", ".spread b"])
+            current
+              .querySelector(selector)
+              .replaceWith(next.querySelector(selector));
+          patchStyleLinks(current, next, nextFamily);
+        }
+        find("#plain").replaceWith(incoming.querySelector("#plain"));
+        for (const option of styles.options)
+          option.defaultSelected = option.value === nextFamily;
+        styles.value = nextFamily;
+        root.dataset.family = document.querySelector("main").dataset.family =
+          nextFamily;
+        return { kind: "gallery", article, scrollTop, focus };
+      },
+    };
+  }
+  function patchStyleLinks(article, next, nextFamily) {
+    // Patch in place so a focused style control survives the commit.
+    const links = article.querySelector(".style-links");
+    const text = !links.classList.contains("families");
+    for (const link of links.querySelectorAll("[data-style]")) {
+      const active = link.dataset.style === nextFamily;
+      if (text)
+        link.replaceChildren(
+          ...next.querySelector(
+            '.style-links [data-style="' + link.dataset.style + '"]',
+          ).childNodes,
+        );
+      else link.classList.toggle("chosen", active);
+      if (active) link.setAttribute("aria-current", "page");
+      else link.removeAttribute("aria-current");
+    }
+  }
   const mono = () => html.classList.contains("mono");
   function sync(push = false, clearHash = false) {
     const url = new URL(location.href);
@@ -233,6 +333,13 @@ function initGallery({
     } else if (!narrow.matches) {
       if (dialog.open) dialog.close();
       if (article.parentElement !== rail) rail.append(article);
+      if (retained?.kind === "gallery" && retained.article === article) {
+        rail.scrollTop = retained.scrollTop;
+        if (retained.focus?.isConnected && retained.focus !== document.body)
+          retained.focus.focus({ preventScroll: true });
+        article.querySelector(".sample svg").classList.add("preview-arrive");
+        return;
+      }
       if (focus) {
         rail.scrollTop = 0;
         title.focus({ preventScroll: true });
@@ -241,7 +348,9 @@ function initGallery({
   }
   function switchFamily(target, trigger) {
     const status = find("#error");
+    const panel = trigger.closest("#details article");
     if (dialog.open) dialog.firstElementChild.prepend(status);
+    else if (panel) panel.querySelector(".style-links").after(status);
     else find("#tools").after(status);
     status.replaceChildren();
     window.r04.navigate(
@@ -317,6 +426,7 @@ function initGallery({
     }
     selected = next;
     for (const entry of items) entry.item.hidden = !(reset || matches(entry));
+    if (find("#details #error")) find("#tools").after(find("#error"));
     const n = results.length;
     find("#count").textContent = t(
       n === 1 ? "1 icon" : n + " icons",
@@ -362,18 +472,28 @@ function initGallery({
       open,
       focus: !!fragment && !(toolbar && !event),
     });
+    if (retained?.article && retained.article !== selected?.article) {
+      // Its controls still hold the previous family; rebuild on next select.
+      retained.article.hidden = true;
+      retained.article.classList.remove("ready");
+    }
     if (open && !retained) selected?.link.scrollIntoView({ block: "center" });
     else opener?.focus({ preventScroll: true });
     document.dispatchEvent(new Event("modechange"));
   }
   for (const entry of items) {
-    entry.article.hidden = true;
-    entry.link.addEventListener("click", (e) => {
-      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0)
-        return;
-      e.preventDefault();
-      render(entry.id, { open: true, focus: e.detail === 0, push: true });
-    });
+    // Hiding the retained panel, even within one task, can drop its focus.
+    if (entry.article !== retained?.article) entry.article.hidden = true;
+    entry.link.addEventListener(
+      "click",
+      (e) => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0)
+          return;
+        e.preventDefault();
+        render(entry.id, { open: true, focus: e.detail === 0, push: true });
+      },
+      { signal },
+    );
   }
   dialog.addEventListener(
     "click",
@@ -417,26 +537,46 @@ function initGallery({
     window.scrollTo(0, 0);
   }
   let composing = false;
-  search.addEventListener("compositionstart", () => (composing = true));
-  search.addEventListener("compositionend", () => {
-    composing = false;
-    filter();
+  // Local family commits keep the toolbar and grid mounted. Bind once per
+  // lifetime so retained controls never accumulate handlers.
+  search.addEventListener("compositionstart", () => (composing = true), {
+    signal,
   });
-  search.addEventListener("input", (e) => {
-    if (!composing && !e.isComposing) filter();
-  });
-  category.addEventListener("change", filter);
+  search.addEventListener(
+    "compositionend",
+    () => {
+      composing = false;
+      filter();
+    },
+    { signal },
+  );
+  search.addEventListener(
+    "input",
+    (e) => {
+      if (!composing && !e.isComposing) filter();
+    },
+    { signal },
+  );
+  category.addEventListener("change", filter, { signal });
   find("#clear").onclick = () => {
     search.value = category.value = "";
     render("brush");
     search.focus();
   };
-  styles.addEventListener("change", () => {
-    const target = new URL("../" + styles.value + "/", location.href);
-    target.search = location.search;
-    target.hash = location.hash;
-    switchFamily(target, styles);
-  });
+  styles.addEventListener(
+    "change",
+    () => {
+      if (styles.value === family) {
+        cancelSwitch();
+        return;
+      }
+      const target = new URL("../" + styles.value + "/", location.href);
+      target.search = location.search;
+      target.hash = location.hash;
+      switchFamily(target, styles);
+    },
+    { signal },
+  );
   for (const key of ["color", "mono"])
     find("#" + key).onclick = () => {
       cancelSwitch();

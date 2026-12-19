@@ -2586,6 +2586,57 @@ button[data-nav-pending] {
 #gallery-detail .inspectArt[aria-busy] svg {
   visibility: hidden;
 }
+/* A desktop family change keeps the verified drawing in place. Feedback
+   appears only if the verified document is still pending after 100 ms. */
+#details .stamp {
+  position: relative;
+}
+#details .inspectArt[aria-busy] svg {
+  opacity: 0.35;
+  transition: opacity 150ms ease-out 100ms;
+}
+#details .preview-loader,
+.selectBox > .preview-loader {
+  animation: loader-reveal 150ms ease-out 100ms backwards;
+}
+.selectBox > .preview-loader {
+  inset: 1px 1px 1px auto;
+  width: 38px;
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  background: var(--paper);
+}
+.selectBox > .preview-loader::before {
+  width: 14px;
+  height: 14px;
+  border-width: 2px;
+}
+@keyframes loader-reveal {
+  from {
+    opacity: 0;
+  }
+}
+@media (forced-colors: active) {
+  /* System colors ignore the dim; keep the drawing legible under the arc. */
+  #details .inspectArt[aria-busy] svg {
+    opacity: 1;
+  }
+  #details .preview-loader {
+    background: none;
+  }
+  .selectBox > .preview-loader {
+    inset: 2px 2px 2px auto;
+    background: Canvas;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #details .inspectArt[aria-busy] svg {
+    transition-duration: 0s;
+  }
+  #details .preview-loader,
+  .selectBox > .preview-loader {
+    animation-duration: 1ms;
+  }
+}
 .preview-loader {
   position: absolute;
   color: var(--ink);
