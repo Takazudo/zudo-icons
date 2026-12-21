@@ -217,7 +217,9 @@ with archive SHA-256 `81c2ba3b734fe3df4af3cf8c8486ef120b09cb3405d882ae46e88deb06
 Draft 486305941 was finalized by `recover-010.yml` after registry
 propagation. Its tags `v0.1.0`, `zudo-icons-attempt/0.1.0/publish` and
 `zudo-icons-attempt/0.1.0/finalize` stay retained by rulesets 29795651 and
+
 29806205. `contract/releases/0.1.0.json` records the published bytes.
+
 `tools/release_ci.py` and `tools/registry_proof.py` remain byte-identical to
 the published verifier because `tools/recover_010.py` compares them with the
 original checkout. Do not edit them; extend `tools/icons_release.py` and
@@ -633,9 +635,9 @@ tag. The existing release validator remains unchanged.
    operator runs the read-only evidence command below with the current
    numeric Icon contracts run ID and new numeric retention rule ID.
 
-```sh
-python3 -B tools/recover_010.py evidence "$CI_ID" "$RULE_ID" < "$PRIVATE_ARCHIVE"
-```
+   ```sh
+   python3 -B tools/recover_010.py evidence "$CI_ID" "$RULE_ID" < "$PRIVATE_ARCHIVE"
+   ```
 
 4. Use only its nonsecret JSON output as the evidence input of
    recover-010.yml on main, once. This is technical execution under the

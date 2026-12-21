@@ -8,12 +8,13 @@ Use Linux x64 with the pinned toolchain in `mise.toml`: Node 24.19.0, Python 3.1
 
 ```sh
 npm ci --ignore-scripts
+npm run format:md:check
 npm exec -- playwright install chromium --only-shell
 npm run build
 npm test
 ```
 
-`npm test` checks the catalog and every drawing, packs the generated package twice and compares it with [the candidate pin](contract/i06/candidate.sha256), then installs it outside the checkout and exercises the TypeScript, SSR and browser consumers. For website changes also run `node site/build.js` and `node site/test.js`. [docs/package.md](docs/package.md) and [site/README.md](site/README.md) describe both suites.
+`npm run format:md:check` verifies Markdown and MDX with `@takazudo/mdx-formatter`. Use `npm run format:md` to rewrite those files. `npm test` checks the catalog and every drawing, packs the generated package twice and compares it with [the candidate pin](contract/i06/candidate.sha256), then installs it outside the checkout and exercises the TypeScript, SSR and browser consumers. For website changes also run `node site/build.js` and `node site/test.js`. [docs/package.md](docs/package.md) and [site/README.md](site/README.md) describe both suites.
 
 ## Contribute drawings
 

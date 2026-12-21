@@ -6,6 +6,7 @@ Use Linux x64 with the versions pinned in `mise.toml`: Node 24.19.0, npm 11.9.0 
 
 ```sh
 npm ci --ignore-scripts
+npm run format:md:check
 npm exec -- playwright install chromium --only-shell
 npm run build
 npm test
