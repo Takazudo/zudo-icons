@@ -16,24 +16,35 @@ import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { preview } from "./preview.js";
 import { chromium } from "playwright";
-import ts from "typescript";
+import { API } from "typescript/sync";
+import {
+  isExportDeclaration,
+  isIdentifier,
+  isImportDeclaration,
+  SyntaxKind,
+} from "typescript/ast";
 import { design, subjects } from "../dist/metadata.js";
 import { resolve } from "../dist/build.js";
 const root = "evidence/site";
 checkCatalog(root);
+const tsApi = new API();
 function guard(source) {
-  const tree = ts.createSourceFile("client.js", source, ts.ScriptTarget.Latest);
-  function visit(n) {
-    assert(
-      !ts.isImportDeclaration(n) &&
-        n.kind !== ts.SyntaxKind.ImportKeyword &&
-        !ts.isExportDeclaration(n) &&
-        !(ts.isIdentifier(n) && n.text === "require"),
-      "client must be import-free",
-    );
-    ts.forEachChild(n, visit);
+  const retained = tsApi.createSourceFile("client.js", source);
+  try {
+    function visit(n) {
+      assert(
+        !isImportDeclaration(n) &&
+          n.kind !== SyntaxKind.ImportKeyword &&
+          !isExportDeclaration(n) &&
+          !(isIdentifier(n) && n.text === "require"),
+        "client must be import-free",
+      );
+      n.forEachChild(visit);
+    }
+    visit(retained.sourceFile);
+  } finally {
+    retained.dispose();
   }
-  visit(tree);
 }
 const publicFiles = readdirSync(root, {
   recursive: true,
@@ -1084,4 +1095,5 @@ try {
 } finally {
   await browser.close();
   server.close();
+  tsApi.close();
 }
