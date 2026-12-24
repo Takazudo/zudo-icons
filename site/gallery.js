@@ -256,9 +256,10 @@ function initGallery({
       const retry = group.querySelector("button");
       if (retry === document.activeElement) links[0].focus();
       retry?.remove();
-    } catch {
+    } catch (error) {
       const button = previewButton(group, entry);
       button.textContent = t("Retry style previews", "プレビューを再読み込み");
+      if (window.r04.outdated(error)) button.onclick = () => location.reload();
     } finally {
       group.removeAttribute("aria-busy");
     }
