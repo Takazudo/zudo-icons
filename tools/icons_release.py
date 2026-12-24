@@ -1,10 +1,11 @@
 """Version-aware release protocol. Only claim and submit perform remote writes.
 
 The release is whichever reviewed manifest in contract/releases/ pins this
-tree's private candidate (release_spec.target). Version-independent helpers
-come from the original 0.1.0 protocol in release_ci.py.
+tree's private candidate (release_spec.target).
 """
 
+import datetime
+import io
 import json
 import os
 from pathlib import Path
@@ -14,13 +15,17 @@ import sys
 import tempfile
 import time
 import urllib.request
+import zipfile
 
-import release_ci as c
 import release_spec as spec
 from release import digest, parse, require
 from rehearse_release import NAME, stable, source
-from release_ci import REPO, RID, FLOW, CI, REPORTS, same, output, archive, event_check, timestamp, canonical
 
+REPO = "Takazudo/zudo-icons"
+RID = 1499360954
+FLOW = ".github/workflows/publish-icons.yml"
+CI = ".github/workflows/contract.yml"
+REPORTS = {"imports.json", "browser.json", "dry-run.json", "pack.json"}
 ENV = os.environ
 REGISTRY = "https://registry.npmjs.org/@takazudo%2fzudo-icons"
 # One standing tag ruleset retains every release tag and attempt marker.
@@ -28,8 +33,100 @@ PATTERNS = ["refs/tags/v*", "refs/tags/zudo-icons-attempt/**/*"]
 TAG_POLICY = Path("contract/release-tag-policy.json")
 
 
-def api(*args, **kwargs):
-    return c.api(*args, **kwargs)
+def same(actual, **expected):
+    for key, value in expected.items():
+        require(type(actual[key]) is type(value) and actual[key] == value, key)
+
+
+def output(name, value):
+    require(re.fullmatch("[a-f0-9]+", value), "unsafe output")
+    with open(ENV["GITHUB_OUTPUT"], "a") as f:
+        print(name + "=" + value, file=f)
+
+
+def archive(raw, meta):
+    same(meta, expired=False, size_in_bytes=len(raw), digest="sha256:" + digest(raw))
+    with zipfile.ZipFile(io.BytesIO(raw)) as z:
+        require(
+            sorted(z.namelist()) == ["browser.json", "imports.json", "pack.json", "stable.json"],
+            "members",
+        )
+        require(all(i.file_size < 16000000 for i in z.infolist()) and not z.testzip(), "inventory")
+        return z.read("stable.json")
+
+
+def api(path, create=None, binary=False, *, finalize=False):
+    # gh does read-only downloads including GitHub's signed artifact redirect.
+    url = "repos/" + REPO + "/" + path
+    if create is None:
+        data = subprocess.check_output(["gh", "api", url], timeout=60)
+        return data if binary else parse(data)
+
+    # Never follow redirects or retry a write.
+    class NoRedirect(urllib.request.HTTPRedirectHandler):
+        def redirect_request(self, *args):
+            return None
+
+    req = urllib.request.Request(
+        "https://api.github.com/" + url,
+        json.dumps(create).encode(),
+        {"Authorization": "Bearer " + ENV["GH_TOKEN"], "Content-Type": "application/json"},
+    )
+    if finalize:
+        require(path == "releases/" + ENV["DRAFT"] and create == {"draft": False}, "finalization only")
+        req.method = "PATCH"
+    with urllib.request.build_opener(NoRedirect).open(req, timeout=30) as res:
+        require(res.status == (200 if finalize else 201), "create acknowledgement")
+        return parse(res.read())
+
+
+def event_check(event, run, op, sha, tree, rid, oid, wid):
+    same(event, action="completed")
+    same(event["repository"], id=RID, full_name=REPO)
+    for row in [event["workflow_run"], run, op]:
+        for field in ["head_repository", "repository"]:
+            same(row[field], id=RID, full_name=REPO)
+        same(row, head_sha=sha, head_branch="main", run_attempt=1)
+        same(row["head_commit"], id=sha, tree_id=tree)
+    for row in [event["workflow_run"], run]:
+        same(
+            row,
+            id=rid,
+            workflow_id=456734661,
+            path=CI,
+            event="push",
+            status="completed",
+            conclusion="success",
+        )
+    same(
+        op,
+        id=oid,
+        workflow_id=wid,
+        path=FLOW,
+        event="workflow_run",
+        status="in_progress",
+        conclusion=None,
+    )
+    require(
+        oid != rid and wid != 456734661 and all(type(i) is int and i > 0 for i in (oid, rid, wid)),
+        "distinct operations",
+    )
+
+
+def timestamp(value):
+    require(type(value) is str, "UTC timestamp")
+    require(re.fullmatch(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d{3})?Z", value), "timestamp")
+    return datetime.datetime.fromisoformat(value.replace("Z", "+00:00")).timestamp()
+
+
+def canonical(setup):
+    return json.dumps(setup, sort_keys=True, separators=(",", ":"))
+
+
+def revision(row):
+    same(row["author"], login="github-actions[bot]", id=41898282)
+    require(timestamp(row["updated_at"]) >= timestamp(row["created_at"]) and row["node_id"], "revision")
+    return digest(json.dumps([row["node_id"], row["created_at"], row["updated_at"]]).encode())
 
 
 def receipt_path():
@@ -366,7 +463,7 @@ def claim(binding, release):
     readback = api(f"releases/{draft_id}")
     same(readback, id=draft_id, assets=[], **draft)
     same(readback, published_at=None)
-    output("revision", c.revision(readback))
+    output("revision", revision(readback))
     output("draftproof", draft_digest(binding, draft_id, release))
     output("marker", marker)
     output("tag", tag)
@@ -442,10 +539,10 @@ def check_release(row, published_, release):
     )
     if published_:
         require(row["published_at"] is not None, "release not published")
-        c.revision(row)
+        revision(row)
     else:
         same(row, published_at=None)
-        same(ENV, REVISION=c.revision(row))
+        same(ENV, REVISION=revision(row))
 
 
 def finish(binding, mode, release):

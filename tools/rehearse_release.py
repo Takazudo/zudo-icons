@@ -15,10 +15,6 @@ from check import package_paths
 from generate import admit, catalog
 import release_spec as spec
 
-# 0.1.0 pins. release_ci.py and registry_proof.py import these names.
-BASE = '87a251b2c847eb583075235ac65161bca93d8c803dfe551470f647bc9ebbce2d'
-PIN = '81c2ba3b734fe3df4af3cf8c8486ef120b09cb3405d882ae46e88deb06c3c5f6'
-VERSION = '0.1.0'
 URL = 'git+https://github.com/Takazudo/zudo-icons.git'
 OUT = Path('evidence/rehearsal')
 
@@ -38,10 +34,8 @@ def source():
     return dict(commit=run('git', 'rev-parse', 'HEAD'), tree=run('git', 'rev-parse', 'HEAD^{tree}'))
 
 
-def stable(root, private, release=None):
-    version = VERSION if release is None else release.version
-    base = BASE if release is None else release.candidate
-    require(digest(private.read_bytes()) == base, "private baseline")
+def stable(root, private, release):
+    require(digest(private.read_bytes()) == release.candidate, "private baseline")
     dist = root / 'dist'
     with tarfile.open(private) as archive:
         for member in archive:
@@ -51,7 +45,7 @@ def stable(root, private, release=None):
             if name == 'package.json':
                 manifest = parse(raw)
                 require(manifest.pop('private') is True, 'private baseline')
-                manifest.update(version=version, repository=dict(type='git', url=URL),
+                manifest.update(version=release.version, repository=dict(type='git', url=URL),
                                 publishConfig=dict(access='public'))
                 raw = (json.dumps(manifest, indent=2) + '\n').encode()
             elif name == 'README.md':
@@ -67,7 +61,7 @@ def stable(root, private, release=None):
     return path
 
 
-def validate_dry(dry, raw, files, modes, sri, version=VERSION):
+def validate_dry(dry, raw, files, modes, sri, version):
     expected = dict(id=f'{NAME}@{version}', name=NAME, version=version,
                     size=len(raw), unpackedSize=sum(v['bytes'] for v in files.values()),
                     shasum=hashlib.sha1(raw).hexdigest(), integrity=sri,
@@ -83,8 +77,7 @@ def validate_dry(dry, raw, files, modes, sri, version=VERSION):
             'dry-run drift')
 
 
-def check(path, baseline, dry, release=None):
-    release = release or spec.load(VERSION)
+def check(path, baseline, dry, release):
     raw = path.read_bytes()
     if release.prepared:
         require(digest(raw) == release.sha256, 'unexpected stable digest ' + digest(raw))

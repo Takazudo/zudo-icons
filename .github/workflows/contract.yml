@@ -31,7 +31,6 @@ jobs:
           python3 -B tools/test_release_admission.py
           python3 -B tools/rehearse_release.py --active
           python3 -B tools/icons_release.py proof
-          python3 -B tools/test_release_ci.py
           python3 -B tools/test_icons_release.py
           env -i PATH="$PATH" HOME="$HOME" python3 -B tools/icons_release.py rebuild
           python3 -B tools/icons_release.py compare

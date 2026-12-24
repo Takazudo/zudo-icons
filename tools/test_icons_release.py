@@ -15,9 +15,7 @@ from unittest.mock import patch
 
 import icons_registry as registry
 import icons_release as r
-import registry_proof
 import rehearse_release
-import release_ci
 import release_spec as spec
 
 HERE = Path.cwd()
@@ -114,19 +112,25 @@ class Manifests(unittest.TestCase):
 
 
 class FirstRelease(unittest.TestCase):
-    def test_frozen_pins(self):
+    def test_published_pins(self):
         first = spec.load("0.1.0")
         self.assertEqual(first.previous, None)
         self.assertEqual(
             (first.version, first.candidate, first.sha256, first.packed),
-            (rehearse_release.VERSION, rehearse_release.BASE, rehearse_release.PIN, 593223),
+            (
+                "0.1.0",
+                "87a251b2c847eb583075235ac65161bca93d8c803dfe551470f647bc9ebbce2d",
+                "81c2ba3b734fe3df4af3cf8c8486ef120b09cb3405d882ae46e88deb06c3c5f6",
+                593223,
+            ),
         )
-        self.assertEqual((first.tag, first.mark), (release_ci.TAG, release_ci.MARK))
-        self.assertEqual(first.notes, release_ci.NOTES)
-        self.assertEqual(registry.tarball("0.1.0"), registry_proof.TARBALL)
-        self.assertEqual(registry.attest("0.1.0"), registry_proof.ATTEST)
-        statement, extensions = registry.claims("s", "1", "a", "0.1.0")
-        self.assertEqual((statement, extensions), registry_proof.claims("s", "1", "a"))
+        self.assertEqual((first.tag, first.mark), ("v0.1.0", "zudo-icons-attempt/0.1.0/publish"))
+        self.assertEqual(first.notes, Path("notes/0.1.0.md"))
+        root = "https://registry.npmjs.org/"
+        self.assertEqual(registry.tarball("0.1.0"), root + "@takazudo/zudo-icons/-/zudo-icons-0.1.0.tgz")
+        self.assertEqual(
+            registry.attest("0.1.0"), root + "-/npm/v1/attestations/@takazudo%2fzudo-icons@0.1.0"
+        )
 
     def test_published_first_release_holds(self):
         first = spec.load("0.1.0")
@@ -411,7 +415,7 @@ class Protocol(unittest.TestCase):
         )
         policy = dict(id=1, updated_at="t")
         r.retention(rule, policy)
-        legacy = dict(ref_name=dict(exclude=[], include=["refs/tags/v0.1.0", "refs/tags/" + release_ci.MARK]))
+        legacy = dict(ref_name=dict(exclude=[], include=["refs/tags/v0.1.0", "refs/tags/zudo-icons-attempt/0.1.0/publish"]))
         for bad in [
             dict(conditions=legacy),
             dict(bypass_actors=[1]),
@@ -470,6 +474,16 @@ class Protocol(unittest.TestCase):
                     r.submit("exact", self.release)
                 run.assert_not_called()
 
+    def test_lost_claim_response_is_not_retried(self):
+        with (
+            patch.dict(r.ENV, {"GITHUB_SHA": "a" * 40}),
+            patch.object(r, "ready"),
+            patch.object(r, "api", side_effect=[[], [], [], dict(sha="a" * 40), TimeoutError]) as gh,
+            self.assertRaises(TimeoutError),
+        ):
+            r.claim("binding", self.release)
+        self.assertEqual(gh.call_count, 5)
+
     def test_single_finalization(self):
         row = dict(id=55, tag_name="v0.2.0", target_commitish="sha", name="@takazudo/zudo-icons 0.2.0",
                    body=self.release.notes.read_text(), draft=True, prerelease=False, assets=[],
@@ -477,14 +491,24 @@ class Protocol(unittest.TestCase):
                    created_at="2026-01-01T00:00:00Z", updated_at="2026-01-01T00:00:00Z", published_at=None)
         live = dict(row, draft=False, published_at="2026-01-01T00:01:00Z")
         env = dict(GITHUB_SHA="sha", DRAFT="55", DRAFT_PROOF=r.draft_digest("exact", 55, self.release),
-                   MARKER="m", TAG_OBJECT="t", VERIFIED="verified", REVISION=release_ci.revision(row))
+                   MARKER="m", TAG_OBJECT="t", VERIFIED="verified", REVISION=r.revision(row))
         with (
             patch.dict(r.ENV, env),
             patch.object(r, "ready"),
             patch.object(r, "verify_tag"),
             patch.object(registry, "registry", return_value=(b"", "verified")),
         ):
-            for change in [dict(body="edit"), dict(tag_name="v0.1.0"), dict(draft=False), dict(name="other")]:
+            for change in [
+                dict(id=56),
+                dict(body="edit"),
+                dict(target_commitish="other"),
+                dict(node_id="other"),
+                dict(updated_at=live["published_at"]),
+                dict(assets=[1]),
+                dict(tag_name="v0.1.0"),
+                dict(draft=False),
+                dict(name="other"),
+            ]:
                 with patch.object(r, "api", return_value=dict(row, **change)) as gh, self.assertRaises(ValueError):
                     r.finish("exact", "finalize", self.release)
                 self.assertEqual(gh.call_count, 1)
@@ -510,15 +534,80 @@ class Protocol(unittest.TestCase):
             altered["versions"]["0.2.0"]["dist"][field] = {}
             with self.assertRaises((ValueError, KeyError)):
                 registry.metadata(altered, raw, release)
+        with self.assertRaisesRegex(ValueError, "public package bytes"):
+            registry.metadata(pkg, raw[:-1] + b"x", release)
         with self.assertRaises(ValueError):
             registry.metadata(dict(pkg, **{"dist-tags": dict(latest="0.1.0")}), raw, release)
         statement, extensions = registry.claims("source", "42", "archive", "0.2.0")
         self.assertEqual(statement["subject"][0]["name"], "pkg:npm/%40takazudo/zudo-icons@0.2.0")
         payload = base64.b64encode(json.dumps(statement).encode()).decode()
         bundle = dict(dsseEnvelope=dict(payloadType="application/vnd.in-toto+json", payload=payload))
-        for args in [("source", "42", "archive", "0.1.0"), ("source", "43", "archive", "0.2.0")]:
+        self.assertTrue(extensions[21].endswith("/42/attempts/1"))
+        for args in [
+            ("other", "42", "archive", "0.2.0"),
+            ("source", "43", "archive", "0.2.0"),
+            ("source", "42", "other", "0.2.0"),
+            ("source", "42", "archive", "0.1.0"),
+        ]:
             with self.assertRaises(ValueError):
                 registry.provenance(bundle, *args)
+        # A failed Sigstore verification must not be swallowed.
+        failure = r.subprocess.CalledProcessError(1, "node")
+        with patch.object(registry.subprocess, "run", side_effect=failure):
+            with self.assertRaises(r.subprocess.CalledProcessError):
+                registry.provenance(bundle, "source", "42", "archive", "0.2.0")
+
+
+class LiveBoundary(unittest.TestCase):
+    def test_link(self):
+        repo = dict(id=r.RID, full_name=r.REPO)
+        push = dict(
+            repository=repo,
+            head_repository=repo,
+            head_sha="sha",
+            head_commit=dict(id="sha", tree_id="tree"),
+            head_branch="main",
+            run_attempt=1,
+            id=1,
+            workflow_id=456734661,
+            path=r.CI,
+            event="push",
+            status="completed",
+            conclusion="success",
+        )
+        op = dict(
+            push,
+            id=2,
+            workflow_id=3,
+            path=r.FLOW,
+            event="workflow_run",
+            status="in_progress",
+            conclusion=None,
+        )
+        event = dict(action="completed", repository=repo, workflow_run=push)
+        args = [event, push, op, "sha", "tree", 1, 2, 3]
+        r.event_check(*args)
+        for i in range(3):
+            for key in push:
+                bad = list(args)
+                bad[i] = copy.deepcopy(args[i])
+                row = bad[i] if i else bad[i]["workflow_run"]
+                row[key] = None if row[key] is not None else "success"
+                with self.subTest(i=i, key=key), self.assertRaises((ValueError, KeyError, TypeError)):
+                    r.event_check(*bad)
+
+    def test_archive(self):
+        buf = io.BytesIO()
+        with zipfile.ZipFile(buf, "w") as z:
+            for n in ["browser", "imports", "pack", "stable"]:
+                z.writestr(n + ".json", b"{}")
+        raw = buf.getvalue()
+        meta = dict(size_in_bytes=len(raw), digest="sha256:" + r.digest(raw), expired=False)
+        self.assertEqual(r.archive(raw, meta), b"{}")
+        with self.assertRaises(ValueError):
+            r.archive(raw + b"x", meta)
+        with self.assertRaises(ValueError):
+            r.archive(raw, dict(meta, expired=True))
 
 
 class UpstreamRun(unittest.TestCase):
