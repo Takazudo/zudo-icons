@@ -129,7 +129,13 @@ async function checkReturn(browser, base) {
     await kept();
     await page.locator("header .nav a").last().click();
     await page.waitForSelector(".conceptLayout");
-    await page.goBack();
+    const back = await hold(page, base + gallery);
+    await page.goBack({ waitUntil: "commit" });
+    await back.seen;
+    // Scrolling on while the Gallery loads must not replace its position.
+    await page.evaluate(() => scrollTo(0, 300));
+    await page.waitForFunction(() => history.state.scrollY === 300);
+    back.release();
     await page.waitForSelector("#gallery.interactive");
     await kept();
     await page.close();
