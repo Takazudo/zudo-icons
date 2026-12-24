@@ -36,23 +36,30 @@ for (const { id, labels } of entries) {
   for (const query of [
     words.join(" "),
     words.join("  "),
+    words.join(""),
     reversed.join(" "),
     reversed.join("-"),
     ...labels.map(hiragana),
   ])
     assert(find(query).includes(id), query);
 }
-assert.deepEqual(find("だうんろーど"), ["download"]);
-assert.deepEqual(find("left arrow"), ["arrow-left"]);
-
-// Separate words count only if nothing in the list holds the whole query.
-assert.deepEqual(find("sign in"), ["login"]);
-assert(
-  find(
-    "sign in",
-    entries.filter((e) => e.id !== "login"),
-  ).length > 0,
-);
-assert.deepEqual(find("arrow zzz"), []);
+for (const [query, ...ids] of [
+  ["だうんろーど", "download"],
+  ["left arrow", "arrow-left"],
+  ["git ブランチ", "git-branch"],
+  // One word that is typed as two, without the icons that hold both parts.
+  ["log in", "login"],
+  ["Wi-Fi", "wifi"],
+  ["light bulb", "lightbulb"],
+  // "checklist" and "publishing" hold these words, but "in" starts neither.
+  ["check in"],
+  ["arrow zzz"],
+])
+  assert.deepEqual(find(query), ids, query);
 assert.equal(find(" - ").length, 240);
+
+// "Site map" is a label. It counts as one word only where no icon has it.
+const planning = entries.filter((e) => e.category === "planning");
+assert.deepEqual(find("site map"), ["map"]);
+assert.deepEqual(find("site map", planning), ["sitemap"]);
 console.log("Search passed for", terms, "names, labels and keywords");
