@@ -89,6 +89,7 @@ let staleApiResponses = 0;
 let apiRequests = 0;
 let compress;
 let uncompressedPath;
+let injectBeacon = false;
 const server = createServer((req, res) => {
   const path = new URL(req.url, "http://localhost").pathname;
   const name = path.slice(1) + (path.endsWith("/") ? "index.html" : "");
@@ -116,6 +117,13 @@ const server = createServer((req, res) => {
       return res.end("older version");
     }
   }
+  // Cloudflare rewrites a page only when the client accepts HTML.
+  if (
+    injectBeacon &&
+    file.endsWith(".html") &&
+    req.headers.accept.includes("text/html")
+  )
+    return res.end(asset(file) + "<script></script>");
   const encode = compress === "br" ? brotliCompressSync : gzipSync;
   res.end(encoded ? encode(asset(file)) : asset(file));
 });
@@ -151,6 +159,9 @@ try {
   cacheOverride = "MUST-REVALIDATE,	Public,MAX-AGE=0";
   await readback(base, receipt);
   cacheOverride = undefined;
+  injectBeacon = true;
+  await assert.rejects(readback(base, receipt), /Asset digest mismatch/);
+  injectBeacon = false;
   const changed = structuredClone(receipt);
   changed.files["api/index.html"].sha256 = "0".repeat(64);
   await assert.rejects(readback(base, changed), /\/api\//);
