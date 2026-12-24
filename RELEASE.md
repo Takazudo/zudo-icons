@@ -54,6 +54,8 @@ Check these for the initial setup or after actual drift only.
 
 The owner merges with a regular merge commit from the Takazudo GitHub account. A squash, a rebase, a merge by another account or bot, or a commit that changes anything besides the new manifest and notes does not publish. Updating the branch from `main` first is fine.
 
+From this merge until **Publish Icons** has finished, merge nothing else to `main`. A newer push cancels the CI run that starts the release or makes the release stop, and a later push does not publish that manifest.
+
 The first successful Icon contracts run on `main` then starts `publish-icons.yml`:
 
 1. **gate** (read only) stops within about a minute when there is nothing to publish. It can only stop work.

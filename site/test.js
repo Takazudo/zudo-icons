@@ -78,8 +78,15 @@ for (const file of pages) {
     html,
     /data-zfb-|data-props=|modulepreload|rel="prefetch"/,
   );
+  const route = file.parentPath.slice(root.length + 1);
+  // Home and Concept open with a statement. Every other title repeats the
+  // heading.
+  if (file.name === "404.html" || !/^(ja\/?)?(concept)?$/.test(route)) {
+    const [, title] = html.match(/<title>(.*?) · /);
+    const [, heading] = html.match(/<h1[^>]*>(.*?)<\/h1>/);
+    assert.equal(title, heading, route);
+  }
   if (file.name === "index.html") {
-    const route = file.parentPath.slice(root.length + 1);
     const canonical =
       "https://zudo-icons.zudolab.dev/" + (route ? route + "/" : "");
     assert(
