@@ -1,3 +1,5 @@
+import { index, match } from "./search.js";
+
 let bindings;
 function initGallery({
   toolbar = false,
@@ -22,8 +24,6 @@ function initGallery({
   const rail = find("#details"),
     dialog = find("#gallery-detail");
   const narrow = matchMedia("(max-width:920px)");
-  const normalize = (s) =>
-    s.normalize("NFKC").toLowerCase().trim().replace(/\s+/g, " ");
   const items = Array.from(root.querySelectorAll("li[data-terms]"), (item) => {
     const [id, labels, aliases, key] = JSON.parse(item.dataset.terms);
     const ja = Array.from(category.options).find((o) => o.value === key).dataset
@@ -36,7 +36,7 @@ function initGallery({
       link: item.firstElementChild,
       title,
       article: title.closest("article"),
-      words: normalize([id, ...labels, ...aliases, key, ja].join(" ")),
+      ...index([id, ...labels, ...aliases, key, ja]),
     };
   });
   let selected;
@@ -408,13 +408,16 @@ function initGallery({
     { filter = false, open = false, focus = false, push = false } = {},
   ) {
     cancelSwitch();
-    const query = normalize(search.value);
-    const matches = (e) =>
-      (!category.value || e.key === category.value) && e.words.includes(query);
+    const listed = items.filter(
+      (e) => !category.value || e.key === category.value,
+    );
+    let results = match(listed, search.value);
     const wanted = items.find((e) => e.id === id);
-    const reset = !filter && wanted && !matches(wanted);
-    if (reset) search.value = category.value = "";
-    const results = reset ? items : items.filter(matches);
+    const reset = !filter && wanted && !results.includes(wanted);
+    if (reset) {
+      search.value = category.value = "";
+      results = items;
+    }
     const next = results.includes(wanted) ? wanted : results[0];
     if (selected !== next && selected) {
       if (dialog.open) dialog.close();
@@ -426,7 +429,7 @@ function initGallery({
       rail.scrollTop = 0;
     }
     selected = next;
-    for (const entry of items) entry.item.hidden = !(reset || matches(entry));
+    for (const entry of items) entry.item.hidden = !results.includes(entry);
     if (find("#details #error")) find("#tools").after(find("#error"));
     const n = results.length;
     find("#count").textContent = t(

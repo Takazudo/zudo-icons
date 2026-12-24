@@ -12,6 +12,7 @@ import { checkShell, checkLogo } from "./shell-test.js";
 import { checkCatalog } from "./catalog-test.js";
 import { checkThemes } from "./theme-test.js";
 import { checkStability } from "./stability-test.js";
+import "./search-test.js";
 import { createHash } from "node:crypto";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
@@ -719,21 +720,20 @@ try {
     // One wrong copy recovers without a message, past the HTTP cache.
     await page.goto(url + "concept/");
     const book = url + "compare/book-open.json";
-    let again;
-    await page.route(
-      book,
-      (route) => {
-        again = page.waitForRequest(book);
-        return route.fulfill({ body: "{}" });
-      },
-      { times: 1 },
-    );
+    const requests = [];
+    page.on("request", (r) => {
+      if (r.url() === book) requests.push(r);
+    });
+    await page.route(book, (route) => route.fulfill({ body: "{}" }), {
+      times: 1,
+    });
     await page.locator("#subject").selectOption("book-open");
     await page
       .locator(".comparison [data-compare=book-open]")
       .first()
       .waitFor();
-    const headers = await (await again).allHeaders();
+    assert.equal(requests.length, 2);
+    const headers = await requests[1].allHeaders();
     assert.equal(headers["cache-control"], "no-cache");
     await page.goto(url + "concept/");
     let release;
@@ -1122,6 +1122,27 @@ try {
       await p.locator("#search").fill("synth");
       await p.locator("#row-synth").waitFor();
       assert.equal(await p.locator("li[data-terms]:visible").count(), 1);
+      // "Site map" is the label of an icon in another category.
+      const visible = p.locator("li[data-terms]:visible code");
+      await p.locator("#search").fill("site map");
+      assert.deepEqual(await visible.allTextContents(), ["map"]);
+      await p.locator("#category").selectOption("planning");
+      assert.deepEqual(await visible.allTextContents(), ["sitemap"]);
+      for (const width of [320, 390, 760, 761, 920, 921, 1100, 1440]) {
+        await p.setViewportSize({ width, height: 960 });
+        const [text, room] = await p.locator("#category").evaluate((menu) => {
+          const style = getComputedStyle(menu);
+          const pen = document.createElement("canvas").getContext("2d");
+          pen.font = style.font;
+          return [
+            pen.measureText(menu.options[0].text).width,
+            menu.clientWidth -
+              parseFloat(style.paddingLeft) -
+              parseFloat(style.paddingRight),
+          ];
+        });
+        assert(text <= room, lang + width + ": " + text + " > " + room);
+      }
     }
   }
   await checkStackedDialogs();
