@@ -9,9 +9,11 @@ import {
   symlinkSync,
 } from "node:fs";
 import { extname } from "node:path";
+import { brotliCompressSync, gzipSync } from "node:zlib";
 import { chromium } from "playwright";
 import { folder, hash, inventory, origin } from "./admission.js";
 import {
+  assertCompressed,
   assertLiveOrigin,
   verifyReceipt,
   readback,
@@ -85,6 +87,8 @@ let cacheOverride;
 let wrongFontType = false;
 let staleApiResponses = 0;
 let apiRequests = 0;
+let compress;
+let uncompressedPath;
 const server = createServer((req, res) => {
   const path = new URL(req.url, "http://localhost").pathname;
   const name = path.slice(1) + (path.endsWith("/") ? "index.html" : "");
@@ -100,6 +104,10 @@ const server = createServer((req, res) => {
     wrongFontType && file.endsWith(".woff2")
       ? "application/octet-stream"
       : types[extname(file)];
+  const encoded =
+    path !== uncompressedPath &&
+    req.headers["accept-encoding"].split(", ").includes(compress);
+  if (encoded) res.setHeader("Content-Encoding", compress);
   res.writeHead(found ? 200 : 404, { "content-type": type });
   if (path === "/api/") {
     apiRequests++;
@@ -108,7 +116,8 @@ const server = createServer((req, res) => {
       return res.end("older version");
     }
   }
-  res.end(asset(file));
+  const encode = compress === "br" ? brotliCompressSync : gzipSync;
+  res.end(encoded ? encode(asset(file)) : asset(file));
 });
 server.listen(0, "127.0.0.1");
 await once(server, "listening");
@@ -122,15 +131,14 @@ try {
   types[".jpg"] = "application/octet-stream";
   await assert.rejects(readback(base, receipt), /fb7c0fb912208d22ecf1/);
   types[".jpg"] = "image/jpeg";
-  const policy = "public, max-age=0, must-revalidate, no-transform";
+  const policy = "public, max-age=0, must-revalidate";
   for (cacheOverride of [
     "public, max-age=31536000, must-revalidate",
     null,
-    "public, max-age=0, must-revalidate",
-    "public, max-age=31536000, must-revalidate, no-transform",
-    "public, must-revalidate, no-transform",
-    "max-age=0, must-revalidate, no-transform",
-    "public, max-age=0, x-must-revalidate, no-transform",
+    "public, max-age=0, must-revalidate, no-transform",
+    "public, must-revalidate",
+    "max-age=0, must-revalidate",
+    "public, max-age=0, x-must-revalidate",
     [policy, "max-age=31536000"],
     policy + ", max-age=0",
     policy + ", s-maxage=60",
@@ -140,7 +148,7 @@ try {
   ]) {
     await assert.rejects(readback(base, receipt), /Cache-Control/);
   }
-  cacheOverride = "No-Transform, MUST-REVALIDATE,	Public,MAX-AGE=0";
+  cacheOverride = "MUST-REVALIDATE,	Public,MAX-AGE=0";
   await readback(base, receipt);
   cacheOverride = undefined;
   const changed = structuredClone(receipt);
@@ -160,9 +168,29 @@ try {
   staleApiResponses = 0;
   const beforeHeaderFailure = apiRequests;
   cacheOverride = null;
-  await assert.rejects(waitForReadback(base, receipt), /Cache-Control/);
-  assert.equal(apiRequests - beforeHeaderFailure, 1);
+  // A stale edge can also serve the previous policy. It must converge in time.
+  await assert.rejects(
+    waitForReadback(base, receipt, { timeoutMs: 1000, intervalMs: 1000 }),
+    /Cache-Control/,
+  );
   cacheOverride = undefined;
+  wrongFontType = true;
+  await assert.rejects(waitForReadback(base, receipt), /jost-variable\.woff2/);
+  assert.equal(apiRequests - beforeHeaderFailure, 2);
+  wrongFontType = false;
+  await assert.rejects(assertCompressed(base), /browse\/fine-line/);
+  for (compress of ["br", "gzip"]) {
+    await assertCompressed(base);
+    for (uncompressedPath of ["/client.js", "/style.css"])
+      await assert.rejects(
+        assertCompressed(base),
+        new RegExp("Uncompressed response at " + uncompressedPath),
+      );
+    uncompressedPath = undefined;
+  }
+  // Digests cover decompressed bytes.
+  await readback(base, receipt);
+  compress = undefined;
   const browser = await chromium.launch();
   try {
     for (const prefix of ["/", "/ja/"]) {
