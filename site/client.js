@@ -1,21 +1,27 @@
+// An open tab keeps its digests when the site is updated. Only a new page load
+// brings the matching ones.
+class Outdated extends Error {}
 async function verifiedBytes(to, expected, signal) {
   const url = new URL(to);
   url.hash = url.search = "";
 
   if (!expected) throw Error("Unknown route");
-  const response = await fetch(url, { signal, redirect: "error" });
-  if (!response.ok || response.url !== url.href)
-    throw Error("Unexpected response");
-  const bytes = await response.arrayBuffer();
-  const digest = await crypto.subtle.digest("SHA-256", bytes);
-  if (
-    Array.from(new Uint8Array(digest), (b) =>
-      b.toString(16).padStart(2, "0"),
-    ).join("") !== expected
-  )
-    throw Error("Stale page");
-  signal.throwIfAborted();
-  return new TextDecoder().decode(bytes);
+  // Ask again past the HTTP cache, which can hold a copy of another version.
+  for (const cache of ["default", "reload"]) {
+    const response = await fetch(url, { cache, signal, redirect: "error" });
+    if (!response.ok || response.url !== url.href)
+      throw Error("Unexpected response");
+    const bytes = await response.arrayBuffer();
+    const digest = await crypto.subtle.digest("SHA-256", bytes);
+    signal.throwIfAborted();
+    if (
+      Array.from(new Uint8Array(digest), (b) =>
+        b.toString(16).padStart(2, "0"),
+      ).join("") === expected
+    )
+      return new TextDecoder().decode(bytes);
+  }
+  throw new Outdated(url.pathname);
 }
 const categoryLabels = {
   actions: "操作",
@@ -97,15 +103,20 @@ async function navigate(target, onError, { toolbar }) {
   cancelNavigation();
   pending = new AbortController();
   const { signal } = pending;
+  const state = {
+    galleryOpen: !toolbar && matchMedia("(max-width:920px)").matches,
+  };
   try {
     await window.r04.route(target.href, {
       info: { familySignal: signal, toolbar, scrollY },
-      state: {
-        galleryOpen: !toolbar && matchMedia("(max-width:920px)").matches,
-      },
+      state,
     });
   } catch (error) {
-    if (!signal.aborted) onError(error);
+    if (signal.aborted) return;
+    if (!(error instanceof Outdated)) return onError(error);
+    // Reloading the new entry keeps its scroll position and dialog state.
+    window.r04.syncHistoryEntry(target, { state });
+    location.reload();
   } finally {
     if (pending?.signal === signal) pending = undefined;
   }
@@ -117,6 +128,7 @@ window.r04 = {
   revisited: history.state,
   navigate,
   cancelNavigation,
+  outdated: (error) => error instanceof Outdated,
   load,
   categoryLabels,
   families: familyMetadata,

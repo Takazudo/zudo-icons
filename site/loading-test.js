@@ -10,8 +10,7 @@ export async function hold(page, url) {
     async (route) => {
       started();
       const fail = await pending;
-      if (fail)
-        await route.fulfill({ contentType: "text/html", body: "stale" });
+      if (fail) await route.abort();
       else await route.continue().catch(() => {});
     },
     { times: 1 },

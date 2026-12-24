@@ -41,10 +41,16 @@ window.r04.initHome = (signal) => {
     return el;
   };
   const loading = t("Loading drawings…", "アイコンを読み込み中…");
-  function failed(container, retry) {
+  // Only the reader may reload the page for an outdated file. The dialog
+  // reopens from the URL, so an automatic reload could repeat forever.
+  function failed(container, error, retry, changes = {}) {
     container.replaceChildren(
       t("Could not load drawings. ", "アイコンを読み込めませんでした。"),
-      button("btn retry", t("Retry", "再試行"), retry),
+      button("btn retry", t("Retry", "再試行"), () => {
+        if (!api.outdated(error)) return retry();
+        params(changes);
+        location.reload();
+      }),
     );
   }
 
@@ -173,9 +179,9 @@ window.r04.initHome = (signal) => {
     let resource;
     try {
       resource = await api.load(id);
-    } catch {
+    } catch (error) {
       if (current !== revision || !dialog.open) return;
-      failed(status, () => api.compare(id, family, trigger));
+      failed(status, error, () => api.compare(id, family, trigger));
       const native = element("a", "btn", t("Open in Gallery", "一覧で開く"));
       native.href = gallery(id, family);
       status.append(native);
@@ -230,12 +236,12 @@ window.r04.initHome = (signal) => {
       let resource;
       try {
         resource = await api.load(id);
-      } catch {
+      } catch (error) {
         if (current !== request) return;
         subject.value = document.querySelector(
           ".comparison .choice",
         ).dataset.compare;
-        failed(status, () => choose(id));
+        failed(status, error, () => choose(id), { subject: id });
         return;
       }
       if (current !== request) return;
@@ -277,8 +283,8 @@ window.r04.initHome = (signal) => {
           updateLink(link, ids[index], resources[index]),
         );
         feedback.textContent = "";
-      } catch {
-        failed(feedback, randomize);
+      } catch (error) {
+        failed(feedback, error, randomize);
       } finally {
         shuffle.removeAttribute("aria-disabled");
       }
