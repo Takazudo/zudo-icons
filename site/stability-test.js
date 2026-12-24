@@ -197,16 +197,13 @@ async function checkExamples(browser, base) {
     await kept("returning");
 
     drawings = await hold(page, "**/compare/*.json");
-    await page.evaluate(() => scrollTo(0, 0));
-    await page.waitForFunction(() => history.state.scrollY === 0);
     await page.reload();
     await drawings.seen;
+    const failure = page.waitForEvent("requestfailed");
     drawings.release(true);
-    await page.waitForFunction(
-      (s) => document.querySelector(s).closest("[hidden]"),
-      control,
-    );
-    assert.equal(await example.textContent(), text);
+    await failure;
+    await kept("failing");
+    assert.equal(await choice.isVisible(), false);
     await page.close();
   }
 }

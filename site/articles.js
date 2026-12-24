@@ -124,7 +124,8 @@ window.r04.initArticles = (signal) => {
     }
   }
   const api = window.r04;
-  // A control that needs the drawings of an icon keeps its room while they load.
+  // The room for a control that needs drawings stays, also when they fail to
+  // load. The static example stays with it, and no text moves.
   function reveal(control, id, start) {
     control.hidden = false;
     control.style.visibility = "hidden";
@@ -134,10 +135,7 @@ window.r04.initArticles = (signal) => {
         start(drawings);
         control.style.visibility = "";
       })
-      .catch(() => {
-        // The static example stays.
-        control.hidden = true;
-      });
+      .catch(() => {});
   }
   const recipe = find('[data-choice="recipe"]');
   let resource;
