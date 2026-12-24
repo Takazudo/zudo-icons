@@ -99,7 +99,7 @@ Need a subject that is not in the catalog? [Make your own icon](https://zudo-ico
 | Contributing drawings or code                | [CONTRIBUTING.md](CONTRIBUTING.md)   |
 | Building and testing the package             | [docs/package.md](docs/package.md)   |
 | Catalog and ID rules                         | [docs/catalog.md](docs/catalog.md)   |
-| Drawing rules and the original drawing study | [docs/drawing.md](docs/drawing.md)   |
+| Drawing rules and review                     | [docs/drawing.md](docs/drawing.md)   |
 | Vector grammar, typed exports and provenance | [docs/delivery.md](docs/delivery.md) |
 | Website preview and build                    | [site/README.md](site/README.md)     |
 | Website hosting and deployment               | [site/hosting.md](site/hosting.md)   |

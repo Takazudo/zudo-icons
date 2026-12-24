@@ -19,6 +19,6 @@ Report the tested SHA and tree, target version, manifest digest, archive
 SHA-256 and integrity, checks run, HOLD state and the external settings the
 operator must make. Stop there. Never dispatch a workflow, push or delete
 tags, create or edit a release, publish to npm, change repository or npm
-settings, set `ICONS_RELEASE_SETUP` or use credentials. Publication happens
+settings or use credentials. Publication happens
 only through publish-icons.yml after the owner merges the reviewed release
 pull request.

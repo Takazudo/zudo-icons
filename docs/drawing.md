@@ -1,32 +1,6 @@
 # The same subject must read in every family
 
-The [optical rules](#optical-rules), [family signatures](#family-signatures), [color guidance](#color-and-accessible-use) and [review procedure](#review-procedure-and-evidence) apply to every new drawing. The rest of this page records the original drawing study: 15 subjects in ten families (150 drawings) and seven proposed revisions, reviewed before the catalog grew to 240 subjects. The current package retains 142 original cells and all seven revisions and replaces Prism `team` with a new drawing; see [the I06 selection](package.md#i06-admission-and-review). The study sheets below show that seed set, not the current catalog.
-
-## History: the original study
-
-The fifteen columns are the initial vocabulary. All 150 originals remain in [originals](../contract/originals). The comparison view overlays only the seven named proposals in [candidates](../contract/candidates.jsonl). Candidate status confers no export permission. Independent review must confirm each choice before inclusion.
-
-### Seven decisions for review
-
-[![Originals on the left and candidates on the right, in monochrome at 14, 16, 18, 24, 32 and 96 pixels](proofs/pairs.png)](proofs/pairs.png)
-
-Each row recommends the candidate. Three originals were exact copies of Solid. Four others touched the frame. Clearances below are the smallest empty border in pixels at 384 px, with an unclipped transparent gutter. Negative values indicate overflow.
-
-| Family / subject | Clear pixels | Reading at small sizes and reason |
-| --- | ---: | --- |
-| Chisel / inbox | 16 → 16 | Separating the sloped lid from the tray opens a horizontal channel at 14. The notch and cut lower corners keep the tray legible. |
-| Chisel / life-ring | 16 → 16 | A faceted outer rim and octagonal hole distinguish it from the circular Solid ring. Check the four small slots at 14 so it does not read as a stop sign. |
-| Chisel / team | 16 → 16 | Two beveled heads and a shoulder gap keep the people count at 14. The narrow second profile needs the 18 px check too. |
-| Folded / markdown | 0 → 16 | The arrow no longer ends flush right. The M and arrow still separate at 18. At 14 use with text because the fold is fine. |
-| Folded / pattern | −1 → 15 | The upper diamond clears the edge. The tilted three-by-three rhythm remains distinct from the square Pixel lattice. Inspect the faint alternate diamonds at 14. |
-| Prism / components | 0 → 16 | The lower diamond gains room on both axes. Four forms still read as one group at 14, including the separate upper circle. |
-| Prism / rocket | −1 → 15 | The rotated fin no longer protrudes. At 14 the window is tiny but the diagonal body and separate exhaust survive. |
-
-The last four use a centered 22/24 inset (stored scale 0.91666667, translated by 1 on both axes). No other cell gets that transform by default. Keep the three Chisel redraws in Chisel only. Do not apply a global fit, per-consumer tweak or family-wide recoloring to make variants.
-
-**Shared contours need an explicit decision.** The candidate matrix has no two subjects with identical alpha in the same family. Between families, Duotone and Prism `team` have exactly the same two-person alpha mask, including the 45% second figure. Retain this one proposed exception for continuity of the small people symbol, subject to independent approval. If declined, redraw Prism before promotion. Never rely on the hue to communicate which subject is assigned.
-
-Ignoring both paint and opacity also groups Copper/Duotone `pattern`, Solid/Prism `kanban`, `mind-map`, `pattern` and Solid with the two `team` variants. Retain these common arrangements provisionally because their differentiated layers or spot rhythm survive ordinary rendering. Limit these exceptions to the seed set. Recheck in mono. A new exact match or a new differing-ID lookalike blocks promotion until redrawn or explicitly justified.
+The [optical rules](#optical-rules), [family signatures](#family-signatures), [color guidance](#color-and-accessible-use) and [review procedure](#review-procedure-and-evidence) apply to every new drawing.
 
 ## Optical rules
 
@@ -43,7 +17,7 @@ Use a square `0 0 24 24` viewBox with uniform scaling, a centered optical mass a
 
 ### Family signatures
 
-The last column is the observed median alpha coverage at 14 / 18 px in the proposed set. Use it to flag outliers for inspection. Equalizing the weights would erase intentional differences.
+The last column is the median alpha coverage at 14 / 18 px measured in the original 15-subject study. Use it to flag outliers for inspection. Equalizing the weights would erase intentional differences.
 
 | Slug | Construction and failure to watch | Coverage % |
 | --- | --- | ---: |
@@ -62,8 +36,6 @@ The last column is the observed median alpha coverage at 14 / 18 px in the propo
 
 `ink` maps to `currentColor`. Copper's `spot` accepts one validated host accent. Prism's `hue` uses the subject's explicit slot in the [design table](../contract/design.json) and the supplied theme. Without a known safe surface and theme, in mono, on selected or active rows and under forced colors, map both roles to foreground. Preserve meaningful cutouts. Use the system foreground in forced colors and leave color adjustment enabled. Never infer state, category or availability from hue alone.
 
-[![Copper with the normal accent, an alternate blue, a rejected weak accent and selected foreground in both themes](proofs/accents.png)](proofs/accents.png)
-
 The offline test linearizes sRGB and compares (lighter luminance + 0.05) / (darker + 0.05). It uses unrounded ratios for acceptance and rounds displayed results. For a single tint it first blends sRGB channels over the surface at the stated alpha and rounds to 8 bits. Test the final composite for multiple layers. These samples include blue alternatives #1359ad and #72dbff and reject #eeeeee and #333333 on the respective themes.
 
 | Surface | Ink | Copper | Blue | Opaque Prism minimum | Prism at 45% |
@@ -79,15 +51,15 @@ Hide decorative inline SVGs with `aria-hidden="true" focusable="false"` or use e
 
 ## Review procedure and evidence
 
-1. Generate the [sheets](#regenerate-the-study-sheets) and compare the same cell across families at 14 and 18 first, then 16, 24, 32 and 96. Review light and dark color and mono at native zoom. Inspect at 1× and 2× in actual consumers before shipping. Check both language labels and hide them once to judge recognition. Compare against semantic neighbors such as gradient versus waves, list rows versus board columns and components versus a repeated motif.
+1. Compare the same subject across families at 14 and 18 first, then 16, 24, 32 and 96. Review light and dark color and mono at native zoom. Inspect at 1× and 2× in actual consumers before shipping. Check both language labels and hide them once to judge recognition. Compare against semantic neighbors such as gradient versus waves, list rows versus board columns and components versus a repeated motif.
 2. Measure painted bounds in padded cells, alpha coverage as the sum of opacity divided by frame area, stroke weights, negative spaces, alignment and duplicate masks. Check for copied path runs even where colors differ. Any spill, missing counter, unseen essential detail, ambiguous label, unsafe content or unexplained clone blocks acceptance. Compare a flagged cell in its row and column and record a per-ID decision. Fix drawings at source.
-3. Record tested commit, fixture, renderer/version, scale, output paths, measurements, exceptions, dispositions and reviewer. A second reviewer must inspect both code and pixels at the actual head. Keep partial sets outside release manifests. Recheck all cross-family and cross-batch collisions after integration. Never update baselines just to pass.
+3. Record the tested commit, renderer and scale, measurements, exceptions, decisions and reviewer. A second reviewer must inspect both code and pixels at the actual head. Keep partial sets outside release manifests. Recheck all cross-family and cross-batch collisions after integration. Never update baselines just to pass.
 
-The initial proof used Inkscape 1.4 and Pillow 12.3.0. At 14, 16, 18, 24, 32, 96 and 384 px the 150 structured originals and seven structured alternatives each matched their corresponding vector drawing byte-for-byte as decoded RGBA pixels with fixed paints. The proposed set had zero overflow across those sizes, a minimum one-pixel clear border at 96 and six pixels at 384. The PNGs are review samples rendered from this repository with Inkscape at 96 dpi. The optional audit repeats the mask checks. Consumer screenshots, browser behavior and independent review remain separate gates.
+## Lasting decisions from the original study
 
-## Regenerate the study sheets
+The catalog began as 15 subjects in ten families. Its review replaced seven drawings, kept as [alternatives](../contract/candidates.jsonl) beside the [originals](../contract/originals). The reasons still guide new work.
 
-Generate all comparison sheets of the original study in a new directory with `python3 -B tools/proof.py /tmp/icon-proof`. It needs only the Python standard library. Open the SVGs at 100% zoom. For the optional ink bounds and duplicate check, run `python3 -B tools/measure.py` with Inkscape and Pillow available. The sheets illustrate the contract and stay outside the package exports.
-
-[![The original 15 subjects in ten families at 14 px on light](proofs/candidate-light-14.png)](proofs/candidate-light-14.png)
-[![The original 15 subjects in ten families at 18 px on dark](proofs/candidate-dark-18.png)](proofs/candidate-dark-18.png)
+- **A family needs its own shapes.** Chisel `inbox`, `life-ring` and `team` were exact copies of Solid. They were redrawn with cut planes and stencil gaps. Do not carry those contours into other families.
+- **Artwork keeps a clear border.** Folded `markdown` and `pattern` and Prism `components` and `rocket` touched or crossed the frame. They got a centered 22/24 inset. No other drawing gets that transform by default: fix the drawing instead of applying a global fit.
+- **Hue never identifies a subject.** Duotone and Prism `team` once shared one alpha mask, so Prism was [redrawn](package.md#i06-admission-and-review). A new exact match, or a lookalike between different IDs, blocks a drawing until it is redrawn or explicitly justified.
+- **A few seed arrangements are deliberately shared.** Ignoring paint and opacity, Copper and Duotone `pattern`, Solid and Prism `kanban`, `mind-map` and `pattern`, and Solid `team` with the original Duotone and Prism `team` match. Their layers keep them distinct in ordinary rendering. This exception is limited to the seed set.
