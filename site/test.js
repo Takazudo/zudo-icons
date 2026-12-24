@@ -12,6 +12,7 @@ import { checkShell, checkLogo } from "./shell-test.js";
 import { checkCatalog } from "./catalog-test.js";
 import { checkThemes } from "./theme-test.js";
 import { checkStability } from "./stability-test.js";
+import "./search-test.js";
 import { createHash } from "node:crypto";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
@@ -1122,6 +1123,28 @@ try {
       await p.locator("#search").fill("synth");
       await p.locator("#row-synth").waitFor();
       assert.equal(await p.locator("li[data-terms]:visible").count(), 1);
+      // "Sign in" is a label. Separate words count only in a category without
+      // it.
+      const visible = p.locator("li[data-terms]:visible code");
+      await p.locator("#search").fill("sign in");
+      assert.deepEqual(await visible.allTextContents(), ["login"]);
+      await p.locator("#category").selectOption("learning");
+      assert.deepEqual(await visible.allTextContents(), ["file-signature"]);
+      for (const width of [320, 390, 760, 761, 920, 921, 1100, 1440]) {
+        await p.setViewportSize({ width, height: 960 });
+        const [text, room] = await p.locator("#category").evaluate((menu) => {
+          const style = getComputedStyle(menu);
+          const pen = document.createElement("canvas").getContext("2d");
+          pen.font = style.font;
+          return [
+            pen.measureText(menu.options[0].text).width,
+            menu.clientWidth -
+              parseFloat(style.paddingLeft) -
+              parseFloat(style.paddingRight),
+          ];
+        });
+        assert(text <= room, lang + width + ": " + text + " > " + room);
+      }
     }
   }
   await checkStackedDialogs();
