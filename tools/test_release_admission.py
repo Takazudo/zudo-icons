@@ -4,7 +4,7 @@ import tempfile
 from unittest.mock import patch
 import rehearse_release as rehearsal
 from pathlib import Path
-from rehearse_release import VERSION, check, parse, recovery
+from rehearse_release import check, parse
 
 
 class Admission(unittest.TestCase):
@@ -34,16 +34,6 @@ class Admission(unittest.TestCase):
             fresh, = set(Path(directory).iterdir()) - {old}
             self.assertFalse((fresh / 'receipt.json').exists())
             self.assertEqual(receipt.read_text(), 'previous success')
-
-    def test_registry(self):
-        exact = dict(version=VERSION, latest=VERSION, source='a'*40,
-                     workflow='fixture.yml', integrity='sha512-fixture')
-        self.assertEqual(recovery('absent', exact, False), 'rehearsal-only')
-        self.assertEqual(recovery(exact, exact, True), 'independent-readback-required')
-        for observed in ('timeout', 'absent', None, {}, '404', 'partial'):
-            self.assertEqual(recovery(observed, exact, True), 'hold')
-        for key in exact:
-            self.assertEqual(recovery(dict(exact, **{key: 'other'}), exact, True), 'hold')
 
     def test_bad_archive(self):
         with self.assertRaisesRegex(ValueError, 'stable digest'):

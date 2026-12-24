@@ -99,40 +99,33 @@ def inspect(release):
         "stale run",
     )
     jobs = api(f"actions/runs/{rid}/attempts/1/jobs")
-    same(jobs, total_count=2)
-    require(sorted(j["name"] for j in jobs["jobs"]) == ["icon-contract", "legacy-seed"], "jobs")
-    for job in jobs["jobs"]:
-        same(job, run_id=rid, run_attempt=1, head_sha=sha, status="completed", conclusion="success")
-        last = timestamp(job["started_at"])
+    same(jobs, total_count=1)
+    require([j["name"] for j in jobs["jobs"]] == ["icon-contract"], "jobs")
+    (job,) = jobs["jobs"]
+    same(job, run_id=rid, run_attempt=1, head_sha=sha, status="completed", conclusion="success")
+    last = timestamp(job["started_at"])
+    contract_end = timestamp(job["completed_at"])
+    require(
+        timestamp(run["run_started_at"]) <= last <= contract_end <= timestamp(run["updated_at"]),
+        "job interval",
+    )
+    number = 0
+    for step in job["steps"]:
+        same(step, status="completed", conclusion="success")
         require(
-            timestamp(run["run_started_at"])
-            <= last
-            <= timestamp(job["completed_at"])
-            <= timestamp(run["updated_at"]),
-            "job interval",
+            number < step["number"]
+            and last <= timestamp(step["started_at"]) <= timestamp(step["completed_at"]) <= contract_end,
+            "execution",
         )
-        number = 0
-        for step in job["steps"]:
-            same(step, status="completed", conclusion="success")
-            require(
-                number < step["number"]
-                and last
-                <= timestamp(step["started_at"])
-                <= timestamp(step["completed_at"])
-                <= timestamp(job["completed_at"]),
-                "execution",
-            )
-            last, number = timestamp(step["completed_at"]), step["number"]
-        require(number > 0, "empty execution")
-        if job["name"] == "icon-contract":
-            names = [s["name"] for s in job["steps"]]
-            a, b = "Run npm test", "Verify offline stable-format rehearsal (no release)"
-            contract_end = timestamp(job["completed_at"])
-            require(names.count(a) == names.count(b) == 1 and names.index(a) < names.index(b), "checks")
-            rehearsal_end = timestamp(job["steps"][names.index(b)]["completed_at"])
+        last, number = timestamp(step["completed_at"]), step["number"]
+    names = [s["name"] for s in job["steps"]]
+    a, b = "Run npm test", "Verify offline stable-format rehearsal (no release)"
+    require(names.count(a) == names.count(b) == 1 and names.index(a) < names.index(b), "checks")
+    rehearsal_end = timestamp(job["steps"][names.index(b)]["completed_at"])
     artifacts = api(f"actions/runs/{rid}/artifacts")
-    same(artifacts, total_count=2)
-    (meta,) = [m for m in artifacts["artifacts"] if m["name"] == "icon-evidence-" + sha]
+    same(artifacts, total_count=1)
+    require([m["name"] for m in artifacts["artifacts"]] == ["icon-evidence-" + sha], "artifacts")
+    (meta,) = artifacts["artifacts"]
     same(
         meta["workflow_run"],
         id=rid,
