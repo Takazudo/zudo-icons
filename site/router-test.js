@@ -50,7 +50,7 @@ export async function checkRouter(browser, base) {
             d.title,
             ...Array.from(
               d.querySelectorAll(
-                "meta[property],meta[name^=twitter],meta[name=description]",
+                "meta[property],meta[name^=twitter],meta[name=description],link[rel=alternate]",
               ),
               (m) => m.outerHTML,
             ),

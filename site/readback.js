@@ -18,7 +18,9 @@ export function assertLiveOrigin(base) {
   assert.equal(base, origin, "expected the canonical gallery origin");
 }
 
-class AssetDigestMismatch extends Error {}
+// An edge still serving the previous version can return its old bytes or its
+// old _headers policy.
+class StaleEdgeResponse extends Error {}
 
 export async function readback(base, receipt, { signal } = {}) {
   // Only the local admission harness can also target a loopback server.
@@ -55,17 +57,16 @@ export async function readback(base, receipt, { signal } = {}) {
       "default-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'",
       path,
     );
-    // Only the four shipped directives are allowed. Keep duplicates visible
+    // Only the three shipped directives are allowed. Keep duplicates visible
     // even when Fetch combines multiple Cache-Control fields into one list.
     const directives = (response.headers.get("cache-control") ?? "")
       .split(",")
       .map((item) => item.trim().toLowerCase())
       .sort();
-    assert.deepEqual(
-      directives,
-      ["max-age=0", "must-revalidate", "no-transform", "public"],
-      `Cache-Control mismatch at ${path}: ${directives.join(", ")}`,
-    );
+    if (directives.join() !== "max-age=0,must-revalidate,public")
+      throw new StaleEdgeResponse(
+        `Cache-Control mismatch at ${path}: ${directives.join(", ")}`,
+      );
     assert.equal(
       response.headers.get("x-content-type-options"),
       "nosniff",
@@ -75,7 +76,7 @@ export async function readback(base, receipt, { signal } = {}) {
     const actual = hash(new Uint8Array(await response.arrayBuffer()));
     const expected = receipt.files[name].sha256;
     if (actual !== expected)
-      throw new AssetDigestMismatch(
+      throw new StaleEdgeResponse(
         `Asset digest mismatch at ${path}: expected ${expected}, got ${actual}`,
       );
   }
@@ -102,8 +103,30 @@ export async function readback(base, receipt, { signal } = {}) {
   );
 }
 
-// The activated Worker can take time to reach the edge. Retry only otherwise
-// valid responses with old bytes, and only after a successful live deploy.
+const compressedPaths = ["/browse/fine-line/", "/client.js", "/style.css"];
+
+// Cloudflare serves these uncompressed when Cache-Control has no-transform.
+export async function assertCompressed(base) {
+  for (const path of compressedPaths) {
+    const response = await fetch(base + path, {
+      redirect: "error",
+      credentials: "omit",
+      headers: { "accept-encoding": "br, gzip" },
+      signal: AbortSignal.timeout(15000),
+    });
+    const encoding = response.headers.get("content-encoding");
+    await response.arrayBuffer();
+    assert.equal(response.status, 200, path);
+    assert(
+      ["br", "gzip"].includes(encoding),
+      `Uncompressed response at ${path}: content-encoding ${encoding}`,
+    );
+    console.log("Compressed", path, encoding);
+  }
+}
+
+// The activated Worker can take time to reach the edge. Retry only old
+// bytes or an old cache policy until the timeout, and only after a successful live deploy.
 export async function waitForReadback(
   base,
   receipt,
@@ -115,7 +138,7 @@ export async function waitForReadback(
       await readback(base, receipt, { signal });
       return;
     } catch (error) {
-      if (!(error instanceof AssetDigestMismatch)) throw error;
+      if (!(error instanceof StaleEdgeResponse)) throw error;
       if (signal.aborted) throw error;
       console.log(error.message + "; waiting for edge convergence");
       try {
