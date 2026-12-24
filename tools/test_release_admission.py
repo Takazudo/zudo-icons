@@ -1,8 +1,12 @@
 """Exercise offline rejection cases without registry or GitHub access."""
+import io
+import tarfile
 import unittest
 import tempfile
 from unittest.mock import patch
 import rehearse_release as rehearsal
+import release_spec as spec
+from check import package_paths
 from pathlib import Path
 from rehearse_release import check, parse
 
@@ -38,6 +42,28 @@ class Admission(unittest.TestCase):
     def test_bad_archive(self):
         with self.assertRaisesRegex(ValueError, 'stable digest'):
             check(Path('evidence/candidate.tgz'), {}, {})
+
+    def test_archive_paths(self):
+        release = spec.target(pin='0' * 64)
+        with tempfile.TemporaryDirectory() as directory:
+            def archive(names):
+                path = Path(directory) / 'package.tgz'
+                with tarfile.open(path, 'w:gz') as tar:
+                    for name in sorted(names):
+                        data = b'{"name": "other"}'
+                        info = tarfile.TarInfo('package/' + name)
+                        info.size = len(data)
+                        tar.addfile(info, io.BytesIO(data))
+                files, _ = rehearsal.inventory(path)
+                changed = dict.fromkeys(('package.json', 'README.md'))
+                return path, {**files, **changed}
+            paths = package_paths()
+            # The exact path set reaches the later metadata comparison.
+            with self.assertRaisesRegex(ValueError, 'metadata'):
+                check(*archive(paths), {}, release)
+            for names in (paths | {'stray.js'}, paths - {'styles/pixel/icons/rocket.svg'}):
+                with self.assertRaisesRegex(ValueError, 'inventory drift'):
+                    check(*archive(names), {}, release)
 
     def test_ambiguous(self):
         with self.assertRaises(ValueError):

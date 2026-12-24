@@ -13,6 +13,8 @@ if not __debug__:
     raise SystemExit('Python assertions required')
 
 TOOLS = ROOT / 'tools'
+DESCRIPTION = '240 semantic icon IDs, each drawn in ten visual families, as typed data and SVG files.'
+KEYWORDS = ['icons', 'icon-set', 'svg', 'svg-icons', 'typescript', 'esm', 'tree-shakeable']
 TEMPLATES = TOOLS / 'package'
 
 
@@ -169,8 +171,11 @@ def compile_package():
     files['LICENSE'] = (ROOT / 'LICENSE').read_text()
     files['README.md'] = (TEMPLATES / 'README.md').read_text()
     manifest = dict(name='@takazudo/zudo-icons', version='0.0.0-private.0', private=True,
+                    description=DESCRIPTION, keywords=KEYWORDS, homepage='https://zudo-icons.zudolab.dev/',
+                    bugs=dict(url='https://github.com/Takazudo/zudo-icons/issues'),
                     type='module', license='MIT', sideEffects=False,
-                    files=sorted(files), exports=dict(sorted(exports.items())))
+                    # npm evaluates each entry against the whole tree: 7,230 literal paths took over a minute.
+                    files=['*.js', '*.d.ts', 'styles'], exports=dict(sorted(exports.items())))
     files['package.json'] = json.dumps(manifest, indent=2) + '\n'
     return files
 

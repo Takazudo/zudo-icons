@@ -51,6 +51,19 @@ def catalog():
     return subjects
 
 
+def package_paths():
+    """Every path the package may ship, computed without the generator."""
+    paths = {'README.md', 'LICENSE', 'loaders.js', 'package.json'}
+    modules = ['metadata', 'validate', 'build']
+    for family in FAMILIES:
+        modules.append(f'styles/{family}/registry')
+        for key in catalog():
+            leaf = f'styles/{family}/icons/{key}'
+            modules.append(leaf)
+            paths.add(leaf + '.svg')
+    return paths | {path + ext for path in modules for ext in ('.js', '.d.ts')}
+
+
 def luminance(color):
     assert re.fullmatch('#[a-fA-F0-9]{6}', color)
     channels = [v / 255 for v in bytes.fromhex(color[1:])]
