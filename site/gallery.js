@@ -1,4 +1,4 @@
-import { match, normalize } from "./search.js";
+import { index, match } from "./search.js";
 
 let bindings;
 function initGallery({
@@ -36,7 +36,7 @@ function initGallery({
       link: item.firstElementChild,
       title,
       article: title.closest("article"),
-      words: normalize([id, ...labels, ...aliases, key, ja].join(" ")),
+      ...index([id, ...labels, ...aliases, key, ja]),
     };
   });
   let selected;

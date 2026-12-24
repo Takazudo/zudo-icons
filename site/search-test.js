@@ -1,20 +1,20 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { match, normalize } from "./search.js";
+import { index, match } from "./search.js";
 
 const html = readFileSync("evidence/site/browse/fine-line/index.html", "utf8");
 const entries = Array.from(html.matchAll(/data-terms="([^"]+)"/g), (found) => {
   const json = found[1].replaceAll("&quot;", '"').replaceAll("&amp;", "&");
   const [id, labels, aliases, category] = JSON.parse(json);
-  const text = [id, ...labels, ...aliases, category].join(" ");
-  return { id, labels, aliases, category, text, words: normalize(text) };
+  const names = [id, ...labels, ...aliases, category];
+  return { id, labels, aliases, category, names, ...index(names) };
 });
 assert.equal(entries.length, 240);
 const find = (query, from = entries) => match(from, query).map((e) => e.id);
 
 // A name, label or keyword finds exactly the icons that contain it as written.
 const plain = (text) => text.normalize("NFKC").toLowerCase();
-const written = entries.map((e) => [e.id, plain(e.text)]);
+const written = entries.map((e) => [e.id, plain(e.names.join(" "))]);
 let terms = 0;
 for (const { id, labels, aliases } of entries)
   for (const query of [id, ...labels, ...aliases]) {
@@ -51,11 +51,17 @@ for (const [query, ...ids] of [
   ["log in", "login"],
   ["Wi-Fi", "wifi"],
   ["light bulb", "lightbulb"],
-  // "checklist" and "publishing" hold these words, but "in" starts neither.
+  // "publishing" holds both words, but is neither "publishin" nor "in".
+  ["publish in", "cloud-upload", "inbox", "toc"],
   ["check in"],
+  // "Plus" and "add" are two names, and "rope" starts no word in "folder open".
+  ["sad"],
+  ["rope"],
   ["arrow zzz"],
 ])
   assert.deepEqual(find(query), ids, query);
+for (const query of ["light b", "light bu", "light bul"])
+  assert.deepEqual(find(query), ["lightbulb"], query);
 assert.equal(find(" - ").length, 240);
 
 // "Site map" is a label. It counts as one word only where no icon has it.
