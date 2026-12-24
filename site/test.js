@@ -11,6 +11,7 @@ import { checkHighlight } from "./highlight-test.js";
 import { checkShell, checkLogo } from "./shell-test.js";
 import { checkCatalog } from "./catalog-test.js";
 import { checkThemes } from "./theme-test.js";
+import { checkStability } from "./stability-test.js";
 import { createHash } from "node:crypto";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
@@ -268,6 +269,7 @@ try {
   }
   await checkGuideAndRecovery();
   await checkThemes(browser, url);
+  await checkStability(browser, url);
   await checkShowcase(browser, url);
   await checkShell(browser, url);
   for (const mount of [base, url]) await checkLogo(browser, mount);

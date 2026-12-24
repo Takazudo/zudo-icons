@@ -113,6 +113,8 @@ async function navigate(target, onError, { toolbar }) {
 addEventListener("pagehide", cancelNavigation);
 addEventListener("popstate", cancelNavigation);
 window.r04 = {
+  // Only a reloaded or revisited entry has a state before the router starts.
+  revisited: history.state,
   navigate,
   cancelNavigation,
   load,

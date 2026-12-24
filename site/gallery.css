@@ -35,8 +35,11 @@
   font: bold 12px/1 system-ui;
 }
 #gallery .catalog:has(.results[hidden]),
-#gallery:not(.interactive) .catalog {
+:root:not(.pending) #gallery:not(.interactive) .catalog {
   grid-template-columns: 1fr;
+}
+.pending #gallery:not(.interactive) :is(#plain, article) {
+  display: none;
 }
 #gallery .catalog > *,
 #gallery article {
@@ -45,6 +48,11 @@
 #gallery article h2 {
   scroll-margin-top: calc(var(--bar) + 24px);
   overflow-wrap: anywhere;
+}
+/* Exactly where the sticky panel shows its heading. A shared link's fragment
+   then leaves the page, and with it the chosen row, in place. */
+#gallery .inspector h2 {
+  scroll-margin-top: calc(var(--panel-top) + 2px + var(--panel-pad));
 }
 #gallery article h2:focus-visible {
   outline-offset: 0;

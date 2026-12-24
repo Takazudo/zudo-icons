@@ -82,8 +82,14 @@ document.addEventListener("zfb:navigation-aborted", () => {
   finish();
 });
 addEventListener("pagehide", () => finish());
-const previews = new WeakMap();
+const previews = new WeakMap(),
+  entries = new WeakMap();
 
+// ZFB restores the saved position of an entry before mount() gives the page
+// its final height and centers the chosen icon. Restore it again afterwards.
+function returnTo(entry) {
+  if (entry) scrollTo(entry.scrollX, entry.scrollY);
+}
 function mount(event, retained, dismissed) {
   renderedPath = location.pathname;
   lifetime = new AbortController();
@@ -119,10 +125,13 @@ document.addEventListener("zfb:before-preparation", (event) => {
     ? AbortSignal.any([familySignal, event.signal])
     : event.signal;
   const request = start(event, api.routePath(event.to), signal);
+  // Scrolling the old page while this one loads overwrites the entry's state.
+  const entry = event.navigationType === "traverse" ? history.state : null;
   event.loader = async () => {
     try {
       event.newDocument = await api.verifiedPage(event.to, signal);
       signal.throwIfAborted();
+      entries.set(event.newDocument, entry);
       if (request?.preview) previews.set(event.newDocument, request.preview);
       // Verification can finish a paint before capture. Keep the named
       // overlay live until after-swap, outside both content snapshots.
@@ -202,14 +211,15 @@ document.addEventListener("zfb:before-swap", (event) => {
           .querySelector(selector)
           .replaceWith(page.querySelector(selector));
     }
-    swapped = { event, retained, scroll, dismissed, request };
+    const entry = entries.get(page);
+    swapped = { event, retained, scroll, dismissed, request, entry };
   };
 });
 document.addEventListener("zfb:after-swap", () => {
   if (!swapped) return;
   const { event, retained, scroll } = swapped;
   const { info, to } = event;
-  const { request, dismissed } = swapped;
+  const { request, dismissed, entry } = swapped;
   // Clear first so a failing mount can never be replayed by a later swap.
   swapped = undefined;
   if (request) finish(request);
@@ -218,6 +228,7 @@ document.addEventListener("zfb:after-swap", () => {
   // the reader where they are now.
   if (retained) scrollTo(0, scroll);
   else if (info?.toolbar) scrollTo(0, info.scrollY);
+  else returnTo(entry);
   if (
     document.activeElement === document.body ||
     document.activeElement === brand
@@ -228,3 +239,4 @@ document.addEventListener("zfb:after-swap", () => {
   api.announcement.textContent = document.title;
 });
 mount();
+returnTo(api.revisited);

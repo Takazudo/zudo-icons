@@ -28,6 +28,14 @@
     }
   }
   restore();
+  // Styles hold the final layout until the deferred client.js has run. If it
+  // fails or stalls, the layout for browsers without scripts returns.
+  function settle() {
+    root.classList.remove("pending");
+  }
+  root.classList.add("pending");
+  addEventListener("DOMContentLoaded", settle);
+  setTimeout(settle, 10000);
   media.addEventListener("change", () => {
     if (preference === "system") paint();
   });
