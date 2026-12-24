@@ -4,16 +4,17 @@ Bug reports, documentation fixes, website improvements and new drawings are welc
 
 ## Set up
 
-Use Linux x64 with the pinned toolchain: Node 24.19.0 (`.node-version`), Python 3.12.14 (`.python-version`) and npm 11.9.0.
+Use Linux x64 with the pinned toolchain in `mise.toml`: Node 24.19.0, Python 3.12.14 and npm 11.9.0. Run `mise install` in the checkout so those versions are on `PATH`. The completed recovery finalize jobs still read `.python-version`, which stays aligned with the `mise.toml` Python pin.
 
 ```sh
 npm ci --ignore-scripts
+npm run format:md:check
 npm exec -- playwright install chromium --only-shell
 npm run build
 npm test
 ```
 
-`npm test` checks the catalog and every drawing, packs the generated package twice and compares it with [the candidate pin](contract/i06/candidate.sha256), then installs it outside the checkout and exercises the TypeScript, SSR and browser consumers. For website changes also run `node site/build.js` and `node site/test.js`. [docs/package.md](docs/package.md) and [site/README.md](site/README.md) describe both suites.
+`npm run format:md:check` verifies Markdown and MDX with `@takazudo/mdx-formatter`. Use `npm run format:md` to rewrite those files. `npm test` checks the catalog and every drawing, packs the generated package twice and compares it with [the candidate pin](contract/i06/candidate.sha256), then installs it outside the checkout and exercises the TypeScript, SSR and browser consumers. For website changes also run `node site/build.js` and `node site/test.js`. [docs/package.md](docs/package.md) and [site/README.md](site/README.md) describe both suites.
 
 ## Contribute drawings
 
