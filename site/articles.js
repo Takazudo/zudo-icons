@@ -124,6 +124,21 @@ window.r04.initArticles = (signal) => {
     }
   }
   const api = window.r04;
+  // A control that needs the drawings of an icon keeps its room while they load.
+  function reveal(control, id, start) {
+    control.hidden = false;
+    control.style.visibility = "hidden";
+    api
+      .load(id)
+      .then((drawings) => {
+        start(drawings);
+        control.style.visibility = "";
+      })
+      .catch(() => {
+        // The static example stays.
+        control.hidden = true;
+      });
+  }
   const recipe = find('[data-choice="recipe"]');
   let resource;
   function choose() {
@@ -151,8 +166,8 @@ window.r04.initArticles = (signal) => {
     }
   }
   if (recipe) {
+    const field = recipe.closest("label");
     function enable() {
-      recipe.closest("label").hidden = false;
       if (Object.hasOwn(api.families, params.get("recipe")))
         recipe.value = params.get("recipe");
       recipe.addEventListener("change", () => {
@@ -161,17 +176,14 @@ window.r04.initArticles = (signal) => {
       });
       choose();
     }
-    if (idea) enable();
-    else {
-      api
-        .load("rocket")
-        .then((result) => {
-          resource = result;
-          enable();
-        })
-        .catch(() => {
-          /* Keep the static examples. */
-        });
+    if (idea) {
+      field.hidden = false;
+      enable();
+    } else {
+      reveal(field, "rocket", (result) => {
+        resource = result;
+        enable();
+      });
       document.addEventListener("modechange", choose, { signal });
       const observer = new MutationObserver(choose);
       signal.addEventListener("abort", () => observer.disconnect());
@@ -184,33 +196,27 @@ window.r04.initArticles = (signal) => {
 
   const brush = find('[data-example="brush"]');
   if (brush) {
-    api
-      .load("brush")
-      .then((result) => {
-        const buttons = all("[data-syntax]");
-        let format = "SVG";
-        function refresh() {
-          setExample(
-            brush,
-            format + " · brush / " + api.families["fine-line"],
-            api.snippet(result, "fine-line", "brush", format),
-          );
-          for (const b of buttons)
-            b.setAttribute("aria-pressed", String(b.dataset.syntax === format));
-          for (const p of all("[data-format]"))
-            p.hidden = p.dataset.format !== format;
-        }
+    const buttons = all("[data-syntax]");
+    reveal(buttons[0].parentElement, "brush", (result) => {
+      let format = "SVG";
+      function refresh() {
+        setExample(
+          brush,
+          format + " · brush / " + api.families["fine-line"],
+          api.snippet(result, "fine-line", "brush", format),
+        );
         for (const b of buttons)
-          b.addEventListener("click", () => {
-            format = b.dataset.syntax;
-            refresh();
-          });
-        buttons[0].parentElement.hidden = false;
-        refresh();
-      })
-      .catch(() => {
-        /* Keep the static SVG. */
-      });
+          b.setAttribute("aria-pressed", String(b.dataset.syntax === format));
+        for (const p of all("[data-format]"))
+          p.hidden = p.dataset.format !== format;
+      }
+      for (const b of buttons)
+        b.addEventListener("click", () => {
+          format = b.dataset.syntax;
+          refresh();
+        });
+      refresh();
+    });
   }
 
   const modes = all("[data-doc-mode]");

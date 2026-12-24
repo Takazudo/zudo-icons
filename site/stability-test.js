@@ -46,10 +46,15 @@ async function checkTakeover(browser, base) {
       },
     );
   for (const viewport of [desktop, phone])
-    for (const route of [gallery, "ja/" + gallery, "concept/", "ja/concept/"]) {
+    for (const [route, control] of [
+      [gallery, "#search"],
+      ["ja/" + gallery, "#search"],
+      ["concept/", "#subject"],
+      ["ja/concept/", "#subject"],
+      ["guide/creating-icons/", "[data-choice]"],
+    ]) {
       const page = await open(browser, viewport);
       const client = await firstPaint(page, base + route);
-      const control = route.includes("concept") ? "#subject" : "#search";
       for (const selector of [control, "#theme-toggle"])
         assert.equal(
           await page.evaluate((s) => {
@@ -142,6 +147,70 @@ async function checkReturn(browser, base) {
   }
 }
 
+// The drawings for an example arrive last, or never. The text must not move.
+async function checkExamples(browser, base) {
+  for (const [viewport, route, control] of [
+    [phone, "guide/", "[data-choice]"],
+    [desktop, "ja/guide/using-icons/", "[data-syntax]"],
+  ]) {
+    const page = await open(browser, viewport);
+    // The animation after Back also moves the text.
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    const choice = page.locator(control).first();
+    const example = page.locator("[data-example] pre").first();
+    let expected, text;
+    async function kept(step) {
+      const tops = await page
+        .locator(".reader h2")
+        .evaluateAll((all) => all.map((el) => el.getBoundingClientRect().top));
+      expected ??= tops;
+      const moved = Math.max(...tops.map((y, i) => Math.abs(y - expected[i])));
+      assert(moved < 10, `${route}: ${step} moved the text by ${moved}`);
+      text ??= await example.textContent();
+      assert.equal(await example.textContent(), text);
+    }
+    let drawings = await hold(page, "**/compare/*.json");
+    const client = await firstPaint(page, base + route);
+    await kept("start");
+    client.release();
+    await drawings.seen;
+    assert.equal(await choice.isVisible(), false);
+    await kept("client.js");
+    drawings.release();
+    await choice.waitFor();
+    await kept("loading");
+
+    await page
+      .locator(".reader h2")
+      .last()
+      .evaluate((el) => el.scrollIntoView());
+    await page.waitForFunction(() => history.state.scrollY === scrollY);
+    expected = undefined;
+    await kept("scrolling");
+    await page.reload();
+    await choice.waitFor();
+    await kept("reloading");
+    await page.locator("header .brand").click();
+    await page.waitForSelector("#shuffle");
+    await page.goBack();
+    await choice.waitFor();
+    await kept("returning");
+
+    drawings = await hold(page, "**/compare/*.json");
+    await page.evaluate(() => scrollTo(0, 0));
+    await page.waitForFunction(() => history.state.scrollY === 0);
+    await page.reload();
+    await drawings.seen;
+    drawings.release(true);
+    await page.waitForFunction(
+      (s) => document.querySelector(s).closest("[hidden]"),
+      control,
+    );
+    assert.equal(await example.textContent(), text);
+    await page.close();
+  }
+}
+
 // A failed or stalled client.js must leave every detail readable.
 async function checkWithoutClient(browser, base) {
   for (const stalled of [false, true]) {
@@ -175,6 +244,7 @@ export async function checkStability(browser, base) {
   await checkEarlyChoice(browser, base);
   await checkSharedLinks(browser, base);
   await checkReturn(browser, base);
+  await checkExamples(browser, base);
   await checkWithoutClient(browser, base);
   console.log("Layout, shared links and scroll position stay still on load");
 }
