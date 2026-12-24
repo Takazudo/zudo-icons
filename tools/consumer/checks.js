@@ -82,6 +82,55 @@ for (const bad of ["__proto__", "constructor", "../rocket", "", null, 7, {}]) {
     resolve({ enabled: true, family: "rounded", ids: [bad] }),
   );
 }
+const hostile = {
+  toString() {
+    throw Error("hostile");
+  },
+};
+const select = (change) => ({
+  enabled: true,
+  family: "rounded",
+  ids: ["rocket"],
+  ...change,
+});
+for (const [selection, ...expected] of [
+  [null, "got null"],
+  [Object.create(null), "plain object", "got object"],
+  [Symbol("s"), "got Symbol(s)"],
+  [{}, "Missing fields: enabled"],
+  [{ enabled: 1 }, "true or false, got 1"],
+  [{ enabled: hostile }, "true or false, got object"],
+  [{ enabled: false, ids: [] }, 'Remove: "ids"'],
+  [{ enabled: true }, "Missing fields: family, ids"],
+  [{ enabled: true, family: "rounded" }, "Missing fields: ids"],
+  [
+    { enabled: true, family: "rounded", id: [], [Symbol("x")]: 1 },
+    "Missing fields: ids",
+    'Unexpected fields: "id", Symbol(x)',
+  ],
+  [
+    select({ family: "round" }),
+    'Unknown family: "round"',
+    ...Object.keys(design.families),
+  ],
+  [select({ family: Symbol("f") }), "Unknown family: Symbol(f)"],
+  [select({ family: hostile }), "Unknown family: object"],
+  [select({ ids: "rocket" }), 'array, got "rocket"'],
+  [
+    select({ ids: ["rocket", "rokcet"] }),
+    'ids[1]: "rokcet"',
+    "https://zudo-icons.zudolab.dev/browse/",
+  ],
+  [select({ ids: ["rocket", "rocket", Symbol("i")] }), "ids[2]: Symbol(i)"],
+  [select({ ids: [hostile] }), "ids[0]: object"],
+  [select({ ids: [, "rocket"] }), "ids[0]: undefined"],
+])
+  await assert.rejects(resolve(selection), (error) => {
+    assert(error instanceof TypeError);
+    for (const text of expected)
+      assert(error.message.includes(text), error.message + " lacks " + text);
+    return true;
+  });
 for (const bad of [
   null,
   {},

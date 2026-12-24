@@ -11,6 +11,7 @@ import tempfile
 import tarfile
 
 from release import NAME, digest, inventory, parse, require
+from check import package_paths
 from generate import admit, catalog
 import release_spec as spec
 
@@ -92,7 +93,7 @@ def check(path, baseline, dry, release=None):
         require(len(files) == release.files and len(pkg['exports']) == release.exports,
                 'inventory drift')
     require(
-            set(files) == set(baseline) == set(pkg['files']) | {'package.json'} and
+            set(files) == set(baseline) == package_paths() and
             {k for k in files if files[k] != baseline[k]} == {'package.json', 'README.md'},
             'inventory drift')
     require(pkg['name'] == NAME and pkg['version'] == release.version and 'private' not in pkg

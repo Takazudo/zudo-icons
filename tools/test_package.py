@@ -7,6 +7,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from check import package_paths
 from staged import inspect
 from generate import CONTRACT, FAMILIES, ROOT, I06, decisions, audit, catalog, load_art, promote, read_json, svg, validate
 
@@ -92,19 +93,9 @@ def pack():
     out = ROOT / 'dist'
     expected = {p.relative_to(out).as_posix(): p.read_bytes() for p in out.rglob('*') if p.is_file()}
     manifest = json.loads(expected['package.json'])
-    assert set(expected) == set(manifest['files']) | {'package.json'}
-    allowed = {'README.md', 'LICENSE', 'loaders.js', 'package.json'}
-    modules = ['metadata', 'validate', 'build']
-    subjects = catalog()
-    for family in FAMILIES:
-        modules.append(f'styles/{family}/registry')
-        for key in subjects:
-            leaf = f'styles/{family}/icons/{key}'
-            modules.append(leaf)
-            allowed.add(leaf + '.svg')
     assert len(expected) == 7230 and len(manifest['exports']) == 4813
     assert manifest['private'] is True
-    allowed.update(path + ext for path in modules for ext in ('.js', '.d.ts'))
+    allowed = package_paths()
     assert set(expected) == allowed, set(expected) ^ allowed
     with tempfile.TemporaryDirectory() as tmp:
         subprocess.run(['npm', 'pack', '--ignore-scripts', '--silent', '--pack-destination', tmp],
@@ -118,7 +109,7 @@ def pack():
                 data = tar.extractfile(entry).read()
                 assert name not in inventory and data == expected[name], name
                 inventory[name] = dict(bytes=len(data), sha256=digest(data))
-        assert set(inventory) == set(expected)
+        assert set(inventory) == allowed, set(inventory) ^ allowed
         return archive.read_bytes(), inventory
 
 
