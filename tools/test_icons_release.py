@@ -9,6 +9,7 @@ import os
 from pathlib import Path
 import tempfile
 import unittest
+import zipfile
 from urllib.error import HTTPError
 from unittest.mock import patch
 
@@ -474,6 +475,129 @@ class Protocol(unittest.TestCase):
         for args in [("source", "42", "archive", "0.1.0"), ("source", "43", "archive", "0.2.0")]:
             with self.assertRaises(ValueError):
                 registry.provenance(bundle, *args)
+
+
+class UpstreamRun(unittest.TestCase):
+    """inspect() binds publication to exactly one reviewed CI job and artifact."""
+
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.release = hypothetical(tmp.name)
+        sha, tree = "a" * 40, "b" * 40
+        repo = dict(id=r.RID, full_name=r.REPO)
+        self.run_ = dict(
+            repository=repo, head_repository=repo, head_sha=sha, head_branch="main", run_attempt=1,
+            head_commit=dict(id=sha, tree_id=tree), id=1, workflow_id=456734661, path=r.CI, event="push",
+            status="completed", conclusion="success", created_at="2026-01-01T00:00:00Z",
+            run_started_at="2026-01-01T00:00:00Z", updated_at="2026-01-01T00:10:00Z",
+        )
+        op = dict(self.run_, id=2, workflow_id=3, path=r.FLOW, event="workflow_run", status="in_progress",
+                  conclusion=None, created_at="2026-01-01T00:11:00Z")
+
+        def step(number, name, start, end):
+            return dict(number=number, name=name, status="completed", conclusion="success",
+                        started_at=f"2026-01-01T00:0{start}:00Z", completed_at=f"2026-01-01T00:0{end}:00Z")
+
+        self.job = dict(
+            name="icon-contract", run_id=1, run_attempt=1, head_sha=sha, status="completed", conclusion="success",
+            started_at="2026-01-01T00:01:00Z", completed_at="2026-01-01T00:09:00Z",
+            steps=[step(1, "Run npm test", 1, 3),
+                   step(2, "Verify offline stable-format rehearsal (no release)", 3, 7)],
+        )
+        self.data = json.dumps(dict(
+            commit=sha, tree=tree, publisher=r.digest(Path(r.FLOW).read_bytes()),
+            workflow=r.digest(Path(r.CI).read_bytes()), manifest=self.release.digest, sha256=self.release.sha256,
+            packed=self.release.packed, notes=r.digest(self.release.notes.read_bytes()), package=spec.NAME,
+            version=self.release.version, prepared=True,
+        )).encode()
+        buffer = io.BytesIO()
+        with zipfile.ZipFile(buffer, "w") as z:
+            for name in ("browser", "imports", "pack", "stable"):
+                z.writestr(name + ".json", self.data if name == "stable" else b"{}")
+        self.zip = buffer.getvalue()
+        self.meta = dict(
+            id=9, name="icon-evidence-" + sha, expired=False, size_in_bytes=len(self.zip),
+            digest="sha256:" + r.digest(self.zip), created_at="2026-01-01T00:08:00Z",
+            expires_at="2026-04-01T00:00:00Z",
+            workflow_run=dict(id=1, repository_id=r.RID, head_repository_id=r.RID, head_sha=sha, head_branch="main"),
+        )
+        event = Path(tmp.name) / "event.json"
+        event.write_text(json.dumps(dict(action="completed", repository=repo, workflow_run=self.run_)))
+        self.env = dict(
+            GITHUB_REPOSITORY=r.REPO, GITHUB_REPOSITORY_ID=str(r.RID), GITHUB_RUN_ATTEMPT="1",
+            GITHUB_REF="refs/heads/main", GITHUB_EVENT_NAME="workflow_run", GITHUB_SHA=sha, GITHUB_WORKFLOW_SHA=sha,
+            GITHUB_WORKFLOW_REF=r.REPO + "/" + r.FLOW + "@refs/heads/main", GITHUB_EVENT_PATH=str(event),
+            UPSTREAM="1", GITHUB_RUN_ID="2",
+        )
+        self.source = dict(commit=sha, tree=tree)
+        self.rows = {
+            "actions/runs/1": self.run_,
+            "actions/runs/2": op,
+            "actions/workflows/publish-icons.yml": dict(id=3, path=r.FLOW, state="active"),
+            "git/commits/" + sha: dict(tree=dict(sha=tree)),
+            "actions/artifacts/9/zip": self.zip,
+        }
+
+    def inspect(self, jobs=None, artifacts=None):
+        jobs = [self.job] if jobs is None else jobs
+        artifacts = [self.meta] if artifacts is None else artifacts
+        rows = dict(self.rows)
+        rows["actions/runs/1/attempts/1/jobs"] = dict(total_count=len(jobs), jobs=jobs)
+        rows["actions/runs/1/artifacts"] = dict(total_count=len(artifacts), artifacts=artifacts)
+        with (
+            patch.dict(r.ENV, self.env),
+            patch.object(r, "source", return_value=self.source),
+            patch.object(r, "api", side_effect=lambda path, **_: rows[path]),
+            patch.object(r.time, "time", return_value=r.timestamp("2026-01-01T00:12:00Z")),
+        ):
+            return r.inspect(self.release)
+
+    def test_exact_run(self):
+        data, binding = self.inspect()
+        self.assertEqual(data, self.data)
+        self.assertEqual(json.loads(binding)["artifact"], 9)
+
+    def test_job_set(self):
+        renamed = dict(self.job, name="legacy-seed")
+        for jobs in ([], [self.job, renamed], [self.job, self.job], [renamed]):
+            with self.subTest(names=[j["name"] for j in jobs]), self.assertRaises(ValueError):
+                self.inspect(jobs=jobs)
+
+    def test_job_execution(self):
+        test, rehearsal = self.job["steps"]
+        for change in [
+            dict(conclusion="failure"),
+            dict(head_sha="c" * 40),
+            dict(run_attempt=2),
+            dict(completed_at="2026-01-01T00:11:00Z"),
+            dict(steps=[]),
+            dict(steps=[test]),
+            dict(steps=[rehearsal, test]),
+            dict(steps=[test, dict(rehearsal, conclusion="skipped")]),
+            dict(steps=[test, dict(rehearsal, name="Other")]),
+            dict(steps=[test, dict(rehearsal, started_at="2026-01-01T00:02:00Z")]),
+        ]:
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                self.inspect(jobs=[dict(self.job, **change)])
+
+    def test_artifact_set(self):
+        for artifacts in (
+            [],
+            [self.meta, dict(self.meta, id=10, name="legacy-seed-15d9708")],
+            [self.meta, self.meta],
+            [dict(self.meta, name="icon-evidence-other")],
+            [dict(self.meta, digest="sha256:" + "0" * 64)],
+            [dict(self.meta, created_at="2026-01-01T00:06:00Z")],
+            [dict(self.meta, workflow_run=dict(self.meta["workflow_run"], head_sha="c" * 40))],
+        ):
+            with self.subTest(artifacts=artifacts), self.assertRaises(ValueError):
+                self.inspect(artifacts=artifacts)
+
+    def test_contract_workflow_is_read_only(self):
+        workflow = Path(r.CI).read_text()
+        for forbidden in ("workflow_dispatch", "id-token:", ": write", "environment:", "npm publish"):
+            self.assertNotIn(forbidden, workflow)
 
 
 class Preparation(unittest.TestCase):

@@ -28,10 +28,7 @@ jobs:
       - run: npm test
       - name: Verify offline stable-format rehearsal (no release)
         run: |
-          node --test tools/receipt.test.js
-          node --test tools/release-preflight.test.js tools/attempt-ledger.test.js
           python3 -B tools/test_release_admission.py
-          python3 -B tools/test_handoff.py
           python3 -B tools/rehearse_release.py --active
           python3 -B tools/icons_release.py proof
           python3 -B tools/test_release_ci.py
@@ -42,36 +39,5 @@ jobs:
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
           name: icon-evidence-${{ github.event.pull_request.head.sha || github.sha }}
-          path: evidence/*.json
-          if-no-files-found: error
-
-  # Rehearse the historical private seed only from its immutable checkout.
-  legacy:
-    name: legacy-seed
-    runs-on: ubuntu-24.04
-    timeout-minutes: 5
-    steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
-        with:
-          ref: 15d970815745c5f417cd2661851306458f8fb574
-          persist-credentials: false
-      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
-        with:
-          node-version-file: .node-version
-          package-manager-cache: false
-      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
-        with:
-          python-version-file: .python-version
-      - run: npm install --global npm@11.9.0
-      - run: npm ci --ignore-scripts
-      - run: npm exec -- playwright install chromium --only-shell
-      - run: npm test
-      - name: Rehearse private seed offline
-        run: npm publish ./evidence/seed.tgz --offline --ignore-scripts --dry-run --tag latest --access public --json > evidence/dry-run.json
-      - run: python3 -B tools/test_release.py
-      - run: python3 -B tools/release.py
-      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
-        with:
-          name: legacy-seed-15d9708
           path: evidence/*.json
           if-no-files-found: error

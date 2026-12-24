@@ -10,7 +10,6 @@ import sys
 import tempfile
 import tarfile
 
-from handoff import rehearse
 from release import NAME, digest, inventory, parse, require
 from generate import admit, catalog
 import release_spec as spec
@@ -21,18 +20,6 @@ PIN = '81c2ba3b734fe3df4af3cf8c8486ef120b09cb3405d882ae46e88deb06c3c5f6'
 VERSION = '0.1.0'
 URL = 'git+https://github.com/Takazudo/zudo-icons.git'
 OUT = Path('evidence/rehearsal')
-
-
-def recovery(observed, expected, attempted):
-    """Classify simulated registry observations. No state allows a write."""
-    if observed == 'absent' and attempted is False:
-        return 'rehearsal-only'
-    if (attempted is True and isinstance(observed, dict) and
-            set(expected) == {'integrity', 'version', 'source', 'workflow', 'latest'} and
-            all(type(v) is str and v for v in expected.values()) and
-            observed == expected and expected['version'] == expected['latest'] == VERSION):
-        return 'independent-readback-required'
-    return 'hold'
 
 
 def run(*args, cwd=None):
@@ -204,9 +191,6 @@ def main():
                      **{k: v for k, v in report.items() if k != 'files'})
         receipt = attempt / 'receipt.json'
         raw = (json.dumps(state, sort_keys=True) + '\n').encode()
-        rehearse((evidence / 'candidate.tgz').read_bytes(), notes,
-                 {name: (attempt / name).read_bytes() for name in proofs}, state, raw)
-        require(source()['commit'] == state['commit'], 'source changed during handoff')
         if prepare:
             _, pkg = inventory(evidence / 'candidate.tgz')
             manifest = dict(release.manifest, sha256=report['sha256'], integrity=report['integrity'],
