@@ -56,6 +56,9 @@ export default function Page(data) {
         ) : (
           <>
             <link rel="canonical" href={social.canonical} />
+            {social.alternates.map(([hreflang, href]) => (
+              <link rel="alternate" hreflang={hreflang} href={href} />
+            ))}
             <meta name="description" content={social.description} />
             <meta property="og:type" content="website" />
             <meta property="og:site_name" content="zudo-icons" />

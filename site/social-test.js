@@ -46,26 +46,40 @@ try {
       );
       // Parse only the original response head, without executing any application code.
       const head = (await res.text()).split("</head>")[0] + "</head>";
-      const { title, entries, canonical } = await page.evaluate((source) => {
-        const doc = new DOMParser().parseFromString(source, "text/html");
-        return {
-          title: doc.title,
-          canonical: doc.querySelector("link[rel=canonical]")?.href,
-          entries: Array.from(
-            doc.head.querySelectorAll("meta[property],meta[name]"),
-            (el) => [el.getAttribute("property") || el.name, el.content],
-          ),
-        };
-      }, head);
+      const { title, entries, canonical, alternates } = await page.evaluate(
+        (source) => {
+          const doc = new DOMParser().parseFromString(source, "text/html");
+          return {
+            title: doc.title,
+            canonical: doc.querySelector("link[rel=canonical]")?.href,
+            alternates: Array.from(
+              doc.head.querySelectorAll("link[rel=alternate]"),
+              (el) => [el.hreflang, el.href],
+            ),
+            entries: Array.from(
+              doc.head.querySelectorAll("meta[property],meta[name]"),
+              (el) => [el.getAttribute("property") || el.name, el.content],
+            ),
+          };
+        },
+        head,
+      );
       const meta = Object.fromEntries(entries);
       assert.equal(entries.length, Object.keys(meta).length, file);
       if (file.endsWith("404.html")) {
         assert.equal(meta.robots, "noindex");
         assert.equal(canonical, undefined);
+        assert.deepEqual(alternates, []);
         assert(!entries.some(([key]) => /^(og|twitter):/.test(key)));
         continue;
       }
       assert.equal(canonical, origin + "/" + path);
+      const english = path.replace(/^ja\//, "");
+      assert.deepEqual(alternates, [
+        ["en", origin + "/" + english],
+        ["ja", origin + "/ja/" + english],
+        ["x-default", origin + "/" + english],
+      ]);
       assert.match(title, /zudo-icons/);
       assert(meta.description?.length >= 24, file);
       assert.equal(/[ぁ-んァ-ン一-龯]/.test(meta.description), ja, file);

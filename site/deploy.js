@@ -10,7 +10,11 @@ import {
 import { tmpdir } from "node:os";
 import { resolve } from "node:path";
 import { folder, hash, inventory, origin } from "./admission.js";
-import { waitForReadback, verifyReceipt } from "./readback.js";
+import {
+  assertCompressed,
+  waitForReadback,
+  verifyReceipt,
+} from "./readback.js";
 
 const repository = "Takazudo/zudo-icons";
 const worker = {
@@ -207,6 +211,7 @@ async function main() {
     });
     await verifyTarget();
     await waitForReadback(origin, receipt);
+    await assertCompressed(origin);
     console.log("Canonical deploy verified", head);
   } finally {
     rmSync(tmp, { recursive: true, force: true });

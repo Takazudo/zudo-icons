@@ -109,6 +109,7 @@ function prepare() {
         assert(
           html.includes('name="robots" content="noindex"') &&
             !html.includes('rel="canonical"') &&
+            !html.includes("hreflang") &&
             !/property="og:|name="twitter:/.test(html),
         );
         const recovery = html
@@ -132,6 +133,20 @@ function prepare() {
         );
         assert.equal(html.split('rel="canonical"').length, 2, name);
         assert(html.includes('rel="canonical" href="' + canonical + '"'), name);
+        const page = name.slice(ja ? 3 : 0, -"index.html".length);
+        const alternates = [
+          ["en", ""],
+          ["ja", "ja/"],
+          ["x-default", ""],
+        ];
+        assert.equal(html.split('rel="alternate"').length, 4, name);
+        for (const [lang, prefix] of alternates)
+          assert(
+            html.includes(
+              `rel="alternate" hreflang="${lang}" href="${origin}/${prefix}${page}"`,
+            ),
+            name + " hreflang " + lang,
+          );
       }
     }
     mkdirSync(out + "/" + name.slice(0, name.lastIndexOf("/") + 1), {

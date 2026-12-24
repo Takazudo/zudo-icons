@@ -67,6 +67,11 @@ export function social(lang, path, family) {
   return {
     description,
     canonical: origin + "/" + (ja ? "ja/" : "") + path,
+    alternates: [
+      ["en", origin + "/" + path],
+      ["ja", origin + "/ja/" + path],
+      ["x-default", origin + "/" + path],
+    ],
     image: origin + "/" + imagePath,
     alt: t(
       "The zudo-icons logo between columns of peach and yellow icons on a dark background.",

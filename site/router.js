@@ -7,7 +7,9 @@ const api = window.r04;
 Object.assign(api, { route: navigate, syncHistoryEntry });
 let lifetime, swapped, renderedPath;
 // Resolve shared assets once, before history changes the document base.
-for (const link of document.head.querySelectorAll("link:not([rel=canonical])"))
+for (const link of document.head.querySelectorAll(
+  "link:not([rel=canonical],[rel=alternate])",
+))
   link.href = link.href;
 const brand = document.querySelector("header .brand");
 const mark = brand.querySelector("use");
@@ -160,7 +162,7 @@ document.addEventListener("zfb:before-swap", (event) => {
     document.documentElement.lang = page.documentElement.lang;
     document.title = page.title;
     const metadata =
-      'meta[property],meta[name="description"],meta[name^="twitter:"],link[rel="canonical"]';
+      'meta[property],meta[name="description"],meta[name^="twitter:"],link[rel="canonical"],link[rel="alternate"]';
     document.head.querySelectorAll(metadata).forEach((node) => node.remove());
     document.head.append(...page.head.querySelectorAll(metadata));
     Object.assign(document.body.dataset, page.body.dataset);
