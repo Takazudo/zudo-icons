@@ -2,8 +2,7 @@
 
 The release is whichever reviewed manifest in contract/releases/ pins this
 tree's private candidate (release_spec.target). Version-independent helpers
-come from the frozen 0.1.0 protocol in release_ci.py, which stays
-byte-identical so recover_010.py can keep verifying the first release.
+come from the original 0.1.0 protocol in release_ci.py.
 """
 
 import json

@@ -15,8 +15,7 @@ from release import NAME, digest, inventory, parse, require
 from generate import admit, catalog
 import release_spec as spec
 
-# Frozen 0.1.0 pins. release_ci.py and registry_proof.py stay byte-identical
-# to the published 0.1.0 verifier, so they keep importing these names.
+# 0.1.0 pins. release_ci.py and registry_proof.py import these names.
 BASE = '87a251b2c847eb583075235ac65161bca93d8c803dfe551470f647bc9ebbce2d'
 PIN = '81c2ba3b734fe3df4af3cf8c8486ef120b09cb3405d882ae46e88deb06c3c5f6'
 VERSION = '0.1.0'

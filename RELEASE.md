@@ -4,7 +4,7 @@ Every release, starting after 0.1.0, follows one version-aware procedure.
 A reviewed manifest under `contract/releases/<version>.json` names the
 version and pins the exact public bytes. Nothing in the tools or workflows
 names a version. [0.1.0](#history-first-release-010) is kept below as
-historical evidence and is verified by its own frozen helpers.
+historical evidence.
 
 ## Roles
 
@@ -158,7 +158,13 @@ publication did not happen.
   readback, and a 404 alone never proves absence. Inspect the original run
   and the registry independently. If npm holds exactly the manifest bytes
   with valid provenance, reconcile the draft with a reviewed, version-specific
-  one-shot workflow following the 0.1.0 precedent (`recover-010.yml`).
+  one-shot workflow. The completed
+  [0.1.0](https://github.com/Takazudo/zudo-icons/blob/ea2f59312d4f631250fd8825b0230400606e8027/.github/workflows/recover-010.yml) and
+  [0.1.1](https://github.com/Takazudo/zudo-icons/blob/ea2f59312d4f631250fd8825b0230400606e8027/.github/workflows/recover-011.yml)
+  recoveries are the precedent: rebind the original run, artifact, tags and
+  signed registry bytes, reserve an immutable
+  `zudo-icons-attempt/<version>/finalize` tag, then PATCH only the original
+  draft once. Remove the workflow after the release is confirmed.
 - **Finalize uncertain.** Check the release by ID and tag. GitHub offers no
   atomic compare-and-publish, so never edit the draft concurrently.
 
@@ -187,16 +193,11 @@ claims. It also checks that the 0.1.0 manifest matches the frozen pins.
 
 0.1.0 was published by run 50047227668 from `e4e09ef851369bb9e52cc410842ae7f2502baf0d`
 with archive SHA-256 `81c2ba3b734fe3df4af3cf8c8486ef120b09cb3405d882ae46e88deb06c3c5f6`.
-Draft 486305941 was finalized by `recover-010.yml` after registry
+Draft 486305941 was finalized by a one-shot recovery workflow after registry
 propagation. Its tags `v0.1.0`, `zudo-icons-attempt/0.1.0/publish` and
 `zudo-icons-attempt/0.1.0/finalize` stay retained by rulesets 29795651 and
 
 29806205. `contract/releases/0.1.0.json` records the published bytes.
-
-`tools/release_ci.py` and `tools/registry_proof.py` remain byte-identical to
-the published verifier because `tools/recover_010.py` compares them with the
-original checkout. Do not edit them; extend `tools/icons_release.py` and
-`tools/icons_registry.py` instead.
 
 The sections below are the original 0.1.0 and private-seed records, kept
 unchanged for traceability. They describe one-time states, not the current
@@ -586,93 +587,3 @@ durable storage with restricted creation, immutable update and deletion
 protection, no force or administrator bypass and independent retention.
 Verify these controls before enabling any workflow. If the provider cannot
 enforce them, keep publication blocked. No ref in this exercise is pushed.
-
-### GitHub-only reconciliation for draft 486305941
-
-This exception covers the successful original npm submission in run
-50047227668, attempt 1. Verification returned 404 before propagation and
-finalization was skipped. The original setup expired on 2026-12-17 at
-12:36:05 UTC. Never renew it, rerun publication or change either original
-tag. The existing release validator remains unchanged.
-
-1. Preserve the original canonical setup bytes privately after authenticated
-   archival. Verify their SHA-256 against both immutable tag messages before
-   retiring the expired ICONS_010_SETUP variable. Never put these bytes into
-   recovery inputs, logs or the repository. An absent archive blocks recovery.
-2. Leave ruleset 29795651 intact. Before recovery the operator must establish
-   separate active repository tag retention for exactly
-   `refs/tags/zudo-icons-attempt/0.1.0/finalize`, restricting updates and
-   deletion with no exclusions or bypasses. Creation remains possible.
-3. After ordinary protected PR integration and successful first push CI,
-   use a clean checkout of that main commit. The authenticated Takazudo
-   operator runs the read-only evidence command below with the current
-   numeric Icon contracts run ID and new numeric retention rule ID.
-
-   ```sh
-   python3 -B tools/recover_010.py evidence "$CI_ID" "$RULE_ID" < "$PRIVATE_ARCHIVE"
-   ```
-
-4. Use only its nonsecret JSON output as the evidence input of
-   recover-010.yml on main, once. This is technical execution under the
-   standing release authorization. The operator's authenticated dispatch
-   attests the archive check and admin-only classic protection and bypass
-   readbacks. Hosted tokens cannot independently see all admin fields.
-   Both jobs verify the sender and triggering account, first attempt,
-   current protected SHA, tree, CI jobs, visible checks, exact rules and
-   revisions, and observation age under one hour. Stop on any drift.
-5. Admission reads the historical CI artifact, exact original run and
-   immutable tags and verifies the signed public registry package. It
-   installs using the original commit and lockfile in a separate checkout.
-   PR rehearsal exercises those public checks with read permissions only.
-   Draft access requires push rights, so the operator and isolated finalizer
-   check the private draft. No job receives OIDC or npm credentials.
-6. The finalizer alone may create the dedicated annotated exclusion marker,
-   verify it, repeat live checks and PATCH only draft 486305941 once.
-   Preserve that marker forever. Confirm the public response by ID and tag.
-   Never edit concurrently. GitHub has no atomic compare-and-publish.
-   Existing marker, timeout, uncertain response or failure after reservation
-   freezes writes. Reconcile externally without retrying or deleting anything.
-   An expired or inaccessible historical artifact also blocks admission.
-
-### GitHub-only reconciliation for draft 488996673 (0.1.1)
-
-Original Publish Icons run [50476776345](https://github.com/Takazudo/zudo-icons/actions/runs/50476776345),
-attempt 1, accepted the OIDC submission. The verification read returned 404
-before propagation; finalization was skipped. npm later exposed the reviewed
-0.1.1 archive and the original run's signed provenance. Never republish or
-rerun the original workflow, change its tags, or reset its attempt marker.
-
-1. Preserve the original canonical setup receipt privately and verify its hash
-   against both immutable original tag messages. Never place its bytes in a
-   workflow input, output, repository, or issue. Missing receipt blocks
-   recovery.
-2. Keep original rules intact. The already-reviewed active generic tag
-   ruleset 29977852 protects the original tags and the new exact slot
-   `zudo-icons-attempt/0.1.1/finalize`. Confirm its pinned revision and empty
-   bypass list with admin access; do not rewrite the ruleset to recover.
-3. Merge the separately reviewed recovery PR through normal main protection;
-   wait for its first successful Icon contracts push run. Do not integrate the
-   future release-policy changes first: this workflow requires the original
-   release tools to remain byte-identical until recovery completes.
-4. From the exact clean recovery main checkout, the authenticated Takazudo
-   account generates nonsecret dispatch evidence:
-
-   ```sh
-   python3 -B tools/recover_011.py evidence "$RECOVERY_MAIN_CONTRACT_RUN_ID" 29977852 < "$PRIVATE_ARCHIVED_RECEIPT"
-   ```
-
-   Dispatch `recover-011.yml` on main once, using only that JSON output.
-   GitHub records the Takazudo sender and triggering account; the evidence
-   binds the protected recovery main SHA and tree, successful checks, rule
-   revision and operator readbacks taken within one hour.
-5. Admission rechecks the original attempt-1 jobs, unexpired contract
-   artifact, immutable tags and public signed npm bytes, and reproduces and
-   installs the exact registry tarball from the original source and lockfile.
-   The finalizer rechecks state, creates the immutable finalization slot
-   once, and PATCHes only draft 488996673. It has no npm write permission,
-   OIDC, or release-creation path. Confirm the public release by exact ID and
-   tag before clearing the original release setup variable. No other refs
-   or releases are changed.
-6. Failure after creating the slot, inability to confirm the response, or
-   drift freezes writes. Do not retry, edit the draft, or remove any tag.
-   An expired or inaccessible original artifact blocks recovery.
