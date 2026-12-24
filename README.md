@@ -41,7 +41,15 @@ rocket.id; // "rocket"
 bookOpen.viewBox; // [0, 0, 24, 24]
 ```
 
-A bundler includes only the drawings you import. Render the shapes with a small SVG function such as the one in the [package README](tools/package/README.md#import-one-drawing).
+A bundler includes only the drawings you import. From 0.2.0, `toSVG()` renders a drawing as an SVG string that follows the text color:
+
+```js
+import { toSVG } from "@takazudo/zudo-icons/svg";
+
+toSVG(rocket, { size: 18 }); // "<svg …>…</svg>"
+```
+
+The [package README](tools/package/README.md#render-svg) covers its options.
 
 ### Select icons at build time
 

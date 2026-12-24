@@ -31,6 +31,7 @@ All paths are relative to `@takazudo/zudo-icons`. Exports and declarations are l
 | `styles/<family>/icons/<id>` | One drawing as plain data. No neighbors or side effects. |
 | `styles/<family>/icons/<id>.svg` | A standalone file with a monochrome default. As an external image it cannot inherit the page color. |
 | `styles/<family>/registry` | Opt-in catalog of one family. References only that family. |
+| `svg` | `toSVG(leaf, { size, accent })` returns decorative SVG markup as a string. No artwork, runs anywhere. |
 | `build` | Build-only resolver. Takes `{ enabled: false }` or `{ enabled: true, family, ids }` and returns deduplicated drawings in ASCII order as serializable data. |
 
 ## Host behavior

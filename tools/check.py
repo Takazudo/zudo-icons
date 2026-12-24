@@ -54,7 +54,7 @@ def catalog():
 def package_paths():
     """Every path the package may ship, computed without the generator."""
     paths = {'README.md', 'LICENSE', 'loaders.js', 'package.json'}
-    modules = ['metadata', 'validate', 'build']
+    modules = ['metadata', 'validate', 'build', 'svg']
     for family in FAMILIES:
         modules.append(f'styles/{family}/registry')
         for key in catalog():

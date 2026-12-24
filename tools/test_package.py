@@ -93,7 +93,7 @@ def pack():
     out = ROOT / 'dist'
     expected = {p.relative_to(out).as_posix(): p.read_bytes() for p in out.rglob('*') if p.is_file()}
     manifest = json.loads(expected['package.json'])
-    assert len(expected) == 7230 and len(manifest['exports']) == 4813
+    assert len(expected) == 7232 and len(manifest['exports']) == 4814
     assert manifest['private'] is True
     allowed = package_paths()
     assert set(expected) == allowed, set(expected) ^ allowed
