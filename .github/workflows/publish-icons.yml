@@ -30,6 +30,7 @@ jobs:
     permissions:
       contents: read
       actions: read
+      pull-requests: read
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     outputs:
@@ -50,7 +51,6 @@ jobs:
         id: gate
         env:
           GH_TOKEN: ${{ github.token }}
-          SETUP: ${{ vars.ICONS_RELEASE_SETUP }}
 
   claim:
     needs: prepare
@@ -77,7 +77,6 @@ jobs:
         id: gate
         env:
           GH_TOKEN: ${{ github.token }}
-          SETUP: ${{ vars.ICONS_RELEASE_SETUP }}
           BINDING: ${{ needs.prepare.outputs.binding }}
 
   submit:
@@ -106,7 +105,6 @@ jobs:
         id: gate
         env:
           GH_TOKEN: ${{ github.token }}
-          SETUP: ${{ vars.ICONS_RELEASE_SETUP }}
           BINDING: ${{ needs.prepare.outputs.binding }}
           MARKER: ${{ needs.claim.outputs.marker }}
           TAG_OBJECT: ${{ needs.claim.outputs.tag }}
@@ -160,7 +158,6 @@ jobs:
       - run: python3 -B tools/icons_release.py finalize
         env:
           GH_TOKEN: ${{ github.token }}
-          SETUP: ${{ vars.ICONS_RELEASE_SETUP }}
           BINDING: ${{ needs.prepare.outputs.binding }}
           MARKER: ${{ needs.claim.outputs.marker }}
           TAG_OBJECT: ${{ needs.claim.outputs.tag }}
