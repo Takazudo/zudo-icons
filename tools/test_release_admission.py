@@ -18,7 +18,7 @@ class Admission(unittest.TestCase):
                       shasum='a9993e364706816aba3e25717850c26c9cd0d89d', integrity='sri',
                       filename='takazudo-zudo-icons-0.1.0.tgz', bundled=[], entryCount=1,
                       files=[dict(path='LICENSE', size=9, mode=0o644)])
-        args = (b'abc', {'LICENSE': {'bytes': 9}}, {'LICENSE': 0o644}, 'sri')
+        args = (b'abc', {'LICENSE': {'bytes': 9}}, {'LICENSE': 0o644}, 'sri', '0.1.0')
         rehearsal.validate_dry(report, *args)
         for field, value in dict(id='other', shasum='0'*40, entryCount=2,
                                  bundled=['extra'], filename='other.tgz',
@@ -41,7 +41,7 @@ class Admission(unittest.TestCase):
 
     def test_bad_archive(self):
         with self.assertRaisesRegex(ValueError, 'stable digest'):
-            check(Path('evidence/candidate.tgz'), {}, {})
+            check(Path('evidence/candidate.tgz'), {}, {}, spec.load('0.1.0'))
 
     def test_archive_paths(self):
         release = spec.target(pin='0' * 64)

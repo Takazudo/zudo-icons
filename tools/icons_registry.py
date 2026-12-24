@@ -10,14 +10,22 @@ import subprocess
 import tempfile
 import time
 import urllib.error
+import urllib.request
 
 from release import inventory, parse, digest, require
-from registry_proof import fetch
 
 ROOT = "https://registry.npmjs.org/"
 PACKAGE = "@takazudo%2fzudo-icons"
 DOCUMENT = ROOT + PACKAGE
 SLSA = "https://slsa.dev/provenance/v1"
+
+
+def fetch(url):
+    with urllib.request.urlopen(url, timeout=25) as res:
+        require(res.url == url and res.status == 200, "registry response")
+        data = res.read(8000000)
+        require(0 < len(data) < 8000000, "registry size")
+        return data
 
 
 def tarball(version):
