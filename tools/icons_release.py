@@ -475,12 +475,19 @@ def finish(binding, mode, release):
         check_release(readback, True, release)
 
 
-def prepare(release):
+def held(release):
+    """True when this tree has nothing to release. Registry errors and conflicts raise."""
     if not release.prepared:
         print("HOLD: no reviewed manifest pins this catalog; see RELEASE.md")
-        return
+        return True
     if published(package_document(), release):
         print("HOLD: " + release.title + " is already published with the reviewed bytes")
+        return True
+    return False
+
+
+def prepare(release):
+    if held(release):
         return
     sha = ENV["GITHUB_SHA"]
     commit = api(f"commits/{sha}")
@@ -518,6 +525,10 @@ def main(mode):
         return
     if mode == "rebuild":
         rebuild(release)
+        return
+    if mode == "gate":
+        if not held(release):
+            output("candidate", "1")
         return
     if mode == "prepare":
         prepare(release)

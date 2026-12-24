@@ -104,25 +104,28 @@ is those two files. Squash, rebase, mixed-purpose commits and maintenance-only m
 not authorize a release. The first successful push run of
 Icon contracts on protected main triggers `publish-icons.yml`:
 
-1. **prepare** (read only) rebuilds and rehearses in a fresh runner, binds the
+1. **gate** (read only) stops the run within a minute or so when no manifest
+   pins the catalog or npm already holds the exact version. It can only stop
+   work; a registry error or conflict fails.
+2. **prepare** (read only) rebuilds and rehearses in a fresh runner, binds the
    exact CI run, jobs, steps and `icon-evidence-<sha>` artifact, and checks
    the tag policy, branch protection and that the version is unused,
    newer than every registry version and preceded by `latest`.
-2. **claim** (contents write, no OIDC) refuses an existing marker, tag or
+3. **claim** (contents write, no OIDC) refuses an existing marker, tag or
    release, then creates the annotated `zudo-icons-attempt/<version>/publish`
    marker, the annotated `v<version>` tag and a bilingual draft release and
    reads them back.
-3. **submit** (OIDC only) rebuilds the archive without job credentials, checks
+4. **submit** (OIDC only) rebuilds the archive without job credentials, checks
    it against the manifest and publishes it once with provenance under the
    `latest` tag.
-4. **verify** (read only) downloads the registry archive, checks `latest`,
+5. **verify** (read only) downloads the registry archive, checks `latest`,
    integrity and SHA-256 against the manifest, verifies the signed SLSA
    provenance for this workflow, run and commit, and installs it cleanly.
    Missing version metadata or a 404 on the exact archive/attestation URL
    can be retried with bounded backoff (10-minute polling window, plus the
    in-flight readback). Wrong bytes, unexpected latest, malformed or mismatching
    provenance, and authorization errors stop immediately. Finalize does not poll.
-5. **finalize** (contents write, no OIDC) rechecks everything and publishes the
+6. **finalize** (contents write, no OIDC) rechecks everything and publishes the
    draft with a single PATCH.
 
 Afterwards record the run, tag objects, release ID, registry integrity and
