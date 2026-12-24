@@ -16,7 +16,7 @@ The build writes ignored files into `evidence/site/`. The preview serves them at
 ## Contracts
 
 - **Page bytes are pinned.** The client script contains the SHA-256 of every page and comparison file and verifies each one before showing it. Serve the pages and script from one build without HTML rewriting. A mismatch keeps the current view and offers Retry and a native link. This is a consistency check within a trusted build, not a defense against a hostile server.
-- **Scripts stay external.** The CSP allows only same-origin files. Announcer styles therefore live in the stylesheet, and the router metadata is written directly into the head. `theme.js` must stay blocking in the head so the saved theme applies before the first paint.
+- **Scripts stay external.** The CSP allows only same-origin files. Announcer styles therefore live in the stylesheet, and the router metadata is written directly into the head. `theme.js` must stay blocking in the head so the saved theme applies before the first paint. It also marks the page as `pending` until `client.js` has run. Styles use that to give the first paint its final layout, and return to the layout for browsers without scripts if `client.js` fails or stalls.
 - **Search text can reach logs.** Filtering sends no request, but the URL carries the query, so a later same-origin navigation can send it to the server.
 - **Unknown pages need localized 404s.** A host must serve the English or Japanese recovery document for its own tree.
 - **Old guide URLs stay live.** `guide/folded/` and `guide/off/` remain published.
@@ -25,6 +25,7 @@ The build writes ignored files into `evidence/site/`. The preview serves them at
 ## Navigation behavior
 
 - Opening a page verifies it, then swaps the content while the header stays mounted. Remounting the header logo made it flash in WebKit. The native crossfade is skipped because it painted the old title over the new one. Only the incoming content animates, and reduced motion swaps instantly.
+- Reload and Back return to the saved scroll position after the page's controls are in place. A link to one icon centers its row and opens its details.
 - The loading indicator appears after 100 ms and never delays a page. A gap in the ring keeps its rotation visible when a contrast theme overrides border colors.
 - Changing the style inside the Gallery is local: the grid, dialog, scroll position and focus stay, and only artwork, links and metadata change. The header Gallery link remains ordinary navigation.
 - Verification failures in the Gallery's own style controls stay in place with Retry. Any other failed load falls back to normal browser navigation.

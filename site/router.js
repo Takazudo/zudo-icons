@@ -84,6 +84,11 @@ document.addEventListener("zfb:navigation-aborted", () => {
 addEventListener("pagehide", () => finish());
 const previews = new WeakMap();
 
+// ZFB restores the saved position of an entry before mount() gives the page
+// its final height and centers the chosen icon. Restore it again afterwards.
+function returnTo(entry) {
+  if (entry) scrollTo(entry.scrollX, entry.scrollY);
+}
 function mount(event, retained, dismissed) {
   renderedPath = location.pathname;
   lifetime = new AbortController();
@@ -213,11 +218,13 @@ document.addEventListener("zfb:after-swap", () => {
   // Clear first so a failing mount can never be replayed by a later swap.
   swapped = undefined;
   if (request) finish(request);
+  const entry = event.navigationType === "traverse" ? history.state : null;
   mount(event, retained, dismissed);
   // ZFB scrolls a new document to its top or fragment. A local commit keeps
   // the reader where they are now.
   if (retained) scrollTo(0, scroll);
   else if (info?.toolbar) scrollTo(0, info.scrollY);
+  else returnTo(entry);
   if (
     document.activeElement === document.body ||
     document.activeElement === brand
@@ -228,3 +235,4 @@ document.addEventListener("zfb:after-swap", () => {
   api.announcement.textContent = document.title;
 });
 mount();
+returnTo(api.revisited);
