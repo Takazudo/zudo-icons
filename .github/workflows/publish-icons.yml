@@ -14,7 +14,8 @@ env:
   UPSTREAM: ${{ github.event.workflow_run.id }}
 
 jobs:
-  prepare:
+  # Read only. This job can only stop work: prepare repeats every check.
+  gate:
     if: >-
       github.repository == 'Takazudo/zudo-icons' &&
       github.event.repository.id == 1499360954 &&
@@ -27,6 +28,38 @@ jobs:
       github.event.workflow_run.path == '.github/workflows/contract.yml' &&
       github.event.workflow_run.conclusion == 'success' &&
       github.event.workflow_run.run_attempt == 1 && github.run_attempt == '1'
+    permissions:
+      contents: read
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      candidate: ${{ steps.gate.outputs.candidate }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
+        with:
+          cache: false
+          install_args: python
+      - run: python3 -B tools/icons_release.py gate
+        id: gate
+
+  prepare:
+    needs: gate
+    if: >-
+      github.repository == 'Takazudo/zudo-icons' &&
+      github.event.repository.id == 1499360954 &&
+      github.event.workflow_run.repository.id == 1499360954 &&
+      github.event.workflow_run.head_repository.id == 1499360954 &&
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.head_branch == 'main' &&
+      github.event.workflow_run.head_sha == github.sha &&
+      github.event.workflow_run.workflow_id == 456734661 &&
+      github.event.workflow_run.path == '.github/workflows/contract.yml' &&
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.run_attempt == 1 && github.run_attempt == '1' &&
+      needs.gate.outputs.candidate == '1'
     permissions:
       contents: read
       actions: read

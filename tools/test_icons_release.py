@@ -301,6 +301,50 @@ class Protocol(unittest.TestCase):
             r.prepare(unprepared)
         doc.assert_not_called()
         out.assert_not_called()
+
+    def test_gate_only_stops(self):
+        unprepared = spec.Release(dict(self.release.manifest, version=spec.REHEARSAL), b"", prepared=False)
+        published = self.package(versions={"0.2.0": dict(dist=dict(integrity=self.release.integrity))})
+        conflict = self.package(versions={"0.2.0": dict(dist=dict(integrity="sha512-other"))})
+
+        def gate(release, document):
+            with (
+                patch.object(spec, "target", return_value=release),
+                patch.object(r, "package_document", side_effect=document),
+                patch.object(r, "api") as api,
+                patch.object(r, "output") as out,
+            ):
+                try:
+                    r.main("gate")
+                finally:
+                    api.assert_not_called()
+                    self.outputs = [call.args for call in out.call_args_list]
+
+        for release, document in [(unprepared, AssertionError), (self.release, [published])]:
+            gate(release, document)
+            self.assertEqual(self.outputs, [])
+        gate(self.release, [self.package()])
+        self.assertEqual(self.outputs, [("candidate", "1")])
+        # An unreachable registry or a conflicting version fails instead of holding.
+        for document in [HTTPError(r.REGISTRY, 503, "", None, io.BytesIO()), [conflict]]:
+            with self.assertRaises((HTTPError, ValueError)):
+                gate(self.release, document)
+            self.assertEqual(self.outputs, [])
+
+    def test_gate_workflow_boundary(self):
+        workflow = Path(r.FLOW).read_text()
+        gate, prepare = workflow.split("\n  gate:\n")[1].split("\n  prepare:\n")
+        prepare = prepare.split("\n  claim:\n")[0]
+        self.assertIn("    permissions:\n      contents: read\n    runs-on:", gate)
+        for text in ("write", "GH_TOKEN", "npm "):
+            self.assertNotIn(text, gate)
+        # Both jobs admit only the first attempt of the exact upstream run.
+        guard = gate[gate.index("    if: >-\n"):gate.index("    permissions:")].rstrip()
+        self.assertIn("github.event.workflow_run.run_attempt == 1 && github.run_attempt == '1'", guard)
+        self.assertIn(guard + " &&\n      needs.gate.outputs.candidate == '1'\n", prepare)
+        for command in ("npm test", "rehearse_release.py --active", "icons_release.py prepare"):
+            self.assertIn(command, prepare)
+
     def test_release_intent(self):
         sha = "a" * 40
         parents = [{"sha": "b" * 40}, {"sha": "c" * 40}]
