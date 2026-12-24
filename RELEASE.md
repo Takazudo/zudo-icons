@@ -196,6 +196,7 @@ with archive SHA-256 `81c2ba3b734fe3df4af3cf8c8486ef120b09cb3405d882ae46e88deb06
 Draft 486305941 was finalized by a one-shot recovery workflow after registry
 propagation. Its tags `v0.1.0`, `zudo-icons-attempt/0.1.0/publish` and
 `zudo-icons-attempt/0.1.0/finalize` stay retained by rulesets 29795651 and
+
 29806205. `contract/releases/0.1.0.json` records the published bytes.
 
 The sections below are the original 0.1.0 and private-seed records, kept
