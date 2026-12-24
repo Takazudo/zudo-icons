@@ -83,8 +83,8 @@ for (const file of pages) {
   // heading.
   if (file.name === "404.html" || !/^(ja\/?)?(concept)?$/.test(route)) {
     const [, title] = html.match(/<title>(.*?) · /);
-    const [, heading] = html.match(/<h1[^>]*>(.*?)<\/h1>/);
-    assert.equal(title, heading, route);
+    const [, heading] = html.match(/<h1[^>]*>([^<]+)/);
+    assert.equal(heading.trim(), title, route);
   }
   if (file.name === "index.html") {
     const canonical =
