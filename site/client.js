@@ -114,9 +114,14 @@ async function navigate(target, onError, { toolbar }) {
   } catch (error) {
     if (signal.aborted) return;
     if (!(error instanceof Outdated)) return onError(error);
-    // Reloading the new entry keeps its scroll position and dialog state.
-    window.r04.syncHistoryEntry(target, { state });
-    location.reload();
+    try {
+      // Reloading the new entry keeps its scroll position and dialog state.
+      window.r04.syncHistoryEntry(target, { state });
+      location.reload();
+    } catch {
+      // WebKit refuses history entries that are added too fast.
+      location.assign(target);
+    }
   } finally {
     if (pending?.signal === signal) pending = undefined;
   }
