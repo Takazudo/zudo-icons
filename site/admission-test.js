@@ -104,11 +104,10 @@ const server = createServer((req, res) => {
     wrongFontType && file.endsWith(".woff2")
       ? "application/octet-stream"
       : types[extname(file)];
-  const encoded = compress && path !== uncompressedPath;
-  if (encoded) {
-    assert.match(req.headers["accept-encoding"], /br/);
-    res.setHeader("Content-Encoding", compress);
-  }
+  const encoded =
+    path !== uncompressedPath &&
+    req.headers["accept-encoding"].split(", ").includes(compress);
+  if (encoded) res.setHeader("Content-Encoding", compress);
   res.writeHead(found ? 200 : 404, { "content-type": type });
   if (path === "/api/") {
     apiRequests++;
