@@ -13,6 +13,8 @@ node site/preview.js
 
 The build writes ignored files into `evidence/site/`. The preview serves them at http://127.0.0.1:4173/ and http://127.0.0.1:4173/demo/, because the output uses relative URLs and must work at both mounts. `node site/test.js` also covers both and saves screenshots under `evidence/`. Review with real screen readers and system high contrast separately. These commands publish nothing; pushes to `main` [deploy the production site](hosting.md).
 
+`node site/test.js` starts Chromium only. `node site/engines-test.js webkit` or `firefox` runs a short tour of the site and the checks for defects that only one engine has shown. Install the engine first with `npm exec -- playwright install --with-deps webkit`. CI runs both engines on site pull requests.
+
 ## Contracts
 
 - **Page bytes are pinned.** The client script contains the SHA-256 of every page and comparison file and verifies each one before showing it. Serve the pages and script from one build without HTML rewriting. A tab that was open during a site update still has the old digests. On a mismatch, the client asks once more past the HTTP cache. If a page still differs, the browser loads it in full. For a comparison file, Retry reloads the current page. The client never does that by itself, because the dialog reopens from the URL and a wrong file would repeat the reload forever. This is a consistency check within a trusted build, not a defense against a hostile server.
