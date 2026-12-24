@@ -3,11 +3,13 @@
 import base64
 import copy
 import hashlib
+import io
 import json
 import os
 from pathlib import Path
 import tempfile
 import unittest
+from urllib.error import HTTPError
 from unittest.mock import patch
 
 import icons_registry as registry
@@ -171,6 +173,63 @@ class Protocol(unittest.TestCase):
             with self.subTest(pkg=pkg), self.assertRaises(ValueError):
                 r.registration(pkg, self.release)
 
+    def test_registry_poll_delayed_and_bounded(self):
+        tick = [0]
+        delays = []
+
+        def advance(seconds):
+            delays.append(seconds)
+            tick[0] += seconds
+
+        with patch.object(registry, "registry", side_effect=[
+            registry.RegistryPending("tarball"), registry.RegistryPending("metadata"), (b"bytes", "proof")
+        ]) as read:
+            self.assertEqual(registry.wait_for_registry("binding", self.release, clock=lambda: tick[0], sleep=advance),
+                             (b"bytes", "proof"))
+        self.assertEqual(delays, [5, 10])
+        self.assertTrue(all(call.kwargs == {"verify": True} for call in read.call_args_list))
+
+        tick[0] = 0
+        delays.clear()
+        with patch.object(registry, "registry", side_effect=registry.RegistryPending("attestation")) as read:
+            with self.assertRaisesRegex(TimeoutError, "do not republish or rerun"):
+                registry.wait_for_registry("binding", self.release, budget=75, clock=lambda: tick[0], sleep=advance)
+        self.assertEqual(delays, [5, 10, 20, 40])
+        self.assertEqual(read.call_count, 4)
+
+    def test_registry_poll_only_retries_exact_not_found(self):
+        url = registry.tarball(self.release.version)
+        for status, at, expected in [
+            (404, url, registry.RegistryPending),
+            (404, registry.DOCUMENT, HTTPError),
+            (403, url, HTTPError),
+            (500, url, HTTPError),
+        ]:
+            with self.subTest(status=status, at=at):
+                with patch.object(registry, "fetch", side_effect=HTTPError(at, status, "", None, io.BytesIO())):
+                    with self.assertRaises(expected):
+                        registry.public_resource(url)
+        for error in (ValueError("public package bytes"), ValueError("wrong provenance"),
+                      ValueError("unexpected latest"), ValueError("unexpected registry version"),
+                      json.JSONDecodeError("malformed attestation", "!", 0),
+                      HTTPError(url, 403, "", None, io.BytesIO())):
+            with self.subTest(error=error):
+                if isinstance(error, HTTPError):
+                    error.close()
+                with patch.object(registry, "registry", side_effect=error) as read, patch.object(registry.time, "sleep") as sleep:
+                    with self.assertRaises(type(error)) as failure:
+                        registry.wait_for_registry("binding", self.release, sleep=sleep)
+                    self.assertIs(failure.exception, error)
+                    read.assert_called_once()
+                    sleep.assert_not_called()
+
+    def test_unexpected_latest_not_hidden_by_missing_tarball(self):
+        package = self.package(**{"dist-tags": {"latest": "0.0.0-stage"}})
+        with patch.object(registry, "fetch", return_value=json.dumps(package).encode()) as read:
+            with self.assertRaisesRegex(ValueError, "unexpected latest"):
+                registry.wait_for_registry("binding", self.release)
+        read.assert_called_once_with(registry.DOCUMENT)
+
     def test_release_listing_pages(self):
         full = [dict(tag_name="v0.0.%d" % i) for i in range(100)]
         with patch.object(r, "api", side_effect=[full, full, [dict(tag_name="v0.2.0")]]) as gh:
@@ -241,67 +300,58 @@ class Protocol(unittest.TestCase):
             r.prepare(unprepared)
         doc.assert_not_called()
         out.assert_not_called()
+    def test_release_intent(self):
+        sha = "a" * 40
+        parents = [{"sha": "b" * 40}, {"sha": "c" * 40}]
+        manifest = dict(filename="contract/releases/0.2.0.json", status="added")
+        notes = dict(filename="notes/0.2.0.md", status="added")
+        commit = dict(sha=sha, parents=parents, files=[manifest, notes])
+        self.assertTrue(r.release_intent(commit, sha, self.release))
+        for change in [
+            dict(parents=parents[:1]),
+            dict(files=[notes]),
+            dict(files=[dict(manifest, status="modified"), notes]),
+            dict(files=[manifest, notes, dict(filename="RELEASE.md", status="modified")]),
+            dict(files=[dict(filename=".github/workflows/publish-icons.yml", status="modified"),
+                        dict(filename="contract/release-tag-policy.json", status="added")]),
+        ]:
+            with self.subTest(change=change):
+                self.assertFalse(r.release_intent(dict(commit, **change), sha, self.release))
         with self.assertRaises(ValueError):
-            r.validate_setup({}, 0, unprepared)
+            r.release_intent(dict(commit, sha="wrong"), sha, self.release)
+
+    def test_release_pr_owner_and_head_binding(self):
+        sha = "a" * 40
+        head = "b" * 40
+        commit = dict(parents=[{}, {"sha": head}])
+        base = dict(ref="main", repo=dict(full_name=r.REPO, id=r.RID))
+        row = dict(merged=True, merged_at="merged", merge_commit_sha=sha, base=base, number=22,
+                   merged_by=dict(login="Takazudo", id=128233), head=dict(sha=head))
+        with patch.object(r, "api", side_effect=[[row], row]):
+            r.verify_merge_owner(commit, sha)
+        for bad in [dict(merged_by=dict(login="someone-else", id=1)), dict(head=dict(sha="wrong")),
+                    dict(merged=False), dict(base=dict(base, repo=dict(full_name=r.REPO, id=666)))]:
+            with self.subTest(bad=bad), patch.object(r, "api", side_effect=[[row], dict(row, **bad)]):
+                with self.assertRaises(ValueError):
+                    r.verify_merge_owner(commit, sha)
+        with patch.object(r, "api", return_value=[]), self.assertRaises(ValueError):
+            r.verify_merge_owner(commit, sha)
+
+    def test_unpublished_existing_manifest_does_not_release_on_maintenance_merge(self):
+        sha = "a" * 40
+        commit = dict(sha=sha, parents=[{}, {}], files=[dict(filename="RELEASE.md", status="modified")])
         with (
+            patch.dict(r.ENV, {"GITHUB_SHA": sha}),
             patch.object(r, "package_document", return_value=self.package()),
-            patch.object(r, "inspect", return_value=(b"data", "binding")),
-            patch.object(r, "proof", return_value=b"data"),
-            patch.object(r, "output") as out,
-            patch.dict(r.ENV, {"SETUP": ""}),
+            patch.object(r, "api", return_value=commit),
+            patch.object(r, "inspect") as inspect,
+            patch.object(r, "ready") as ready,
+            patch.object(r, "output") as output,
         ):
             r.prepare(self.release)
-        out.assert_called_once_with("binding", r.digest(b"binding"))
-
-    def setup(self):
-        return dict(
-            repository=r.REPO,
-            package=spec.NAME,
-            version="0.2.0",
-            manifest=self.release.digest,
-            workflow="publish-icons.yml",
-            tree="tree",
-            publisher=r.digest(Path(r.FLOW).read_bytes()),
-            contract=r.digest(Path(r.CI).read_bytes()),
-            publish=True,
-            adminProtection=True,
-            noBypass=True,
-            rule=42,
-            rulesUpdated="2026-12-01T00:00:00Z",
-            verified="2026-12-20T00:00:00Z",
-            npmSettings=dict(r.NPM, observed="2026-12-20T00:00:00Z"),
-        )
-
-    def test_setup(self):
-        setup = self.setup()
-        now = r.timestamp(setup["verified"]) + 1
-        with patch.object(r, "source", return_value={"tree": "tree"}):
-            self.assertEqual(r.validate_setup(setup, now, self.release), 42)
-            changes = [
-                dict(version="0.1.0"),
-                dict(manifest="0" * 64),
-                dict(tree="other"),
-                dict(publisher="0" * 64),
-                dict(workflow="recover-010.yml"),
-                dict(publish=False),
-                dict(rule=0),
-                dict(rulesUpdated="2026-12-21T00:00:00Z"),
-                dict(extra=True),
-                dict(npmSettings=dict(setup["npmSettings"], schema=1)),
-                dict(npmSettings=dict(setup["npmSettings"], environment="release")),
-                dict(npmSettings=dict(setup["npmSettings"], status="pending-validation")),
-                dict(npmSettings=dict(setup["npmSettings"], observed="2026-12-20T00:00:01Z")),
-            ]
-            for change in changes:
-                with self.subTest(change=change), self.assertRaises((ValueError, KeyError)):
-                    r.validate_setup(dict(setup, **change), now, self.release)
-            for field in setup:
-                bad = dict(setup)
-                del bad[field]
-                with self.subTest(missing=field), self.assertRaises(ValueError):
-                    r.validate_setup(bad, now, self.release)
-            with self.assertRaisesRegex(ValueError, "setup validity"):
-                r.validate_setup(setup, now + 3600, self.release)
+        inspect.assert_not_called()
+        ready.assert_not_called()
+        output.assert_not_called()
 
     def test_rule(self):
         rule = dict(
@@ -314,8 +364,8 @@ class Protocol(unittest.TestCase):
             conditions=dict(ref_name=dict(exclude=[], include=list(reversed(r.PATTERNS)))),
             rules=[dict(type="update"), dict(type="deletion")],
         )
-        setup = dict(rule=1, rulesUpdated="t")
-        r.retention(rule, setup)
+        policy = dict(id=1, updated_at="t")
+        r.retention(rule, policy)
         legacy = dict(ref_name=dict(exclude=[], include=["refs/tags/v0.1.0", "refs/tags/" + release_ci.MARK]))
         for bad in [
             dict(conditions=legacy),
@@ -325,7 +375,7 @@ class Protocol(unittest.TestCase):
             dict(updated_at="other"),
         ]:
             with self.subTest(bad=bad), self.assertRaises(ValueError):
-                r.retention(dict(rule, **bad), setup)
+                r.retention(dict(rule, **bad), policy)
 
     def test_duplicate_refused_before_write(self):
         mark = dict(ref="refs/tags/" + self.release.mark)
@@ -359,7 +409,7 @@ class Protocol(unittest.TestCase):
                 return dict(id=77)
             return rows[path]
 
-        env = dict(GITHUB_SHA="a" * 40, GITHUB_OUTPUT=str(output), SETUP="{}")
+        env = dict(GITHUB_SHA="a" * 40, GITHUB_OUTPUT=str(output))
         with patch.dict(r.ENV, env), patch.object(r, "api", side_effect=fake), patch.object(r, "ready"):
             r.claim("exact", self.release)
             self.assertEqual(sorted(t["tag"] for t in tags.values()), ["v0.2.0", "zudo-icons-attempt/0.2.0/publish"])

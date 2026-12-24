@@ -8,6 +8,8 @@ from pathlib import Path
 import shutil
 import subprocess
 import tempfile
+import time
+import urllib.error
 
 from release import inventory, parse, digest, require
 from registry_proof import fetch
@@ -110,15 +112,65 @@ def provenance(bundle, sha, run, archive, version):
         )
 
 
+class RegistryPending(ValueError):
+    """Exact submitted version is not yet publicly visible."""
+
+
+def public_resource(url):
+    try:
+        return fetch(url)
+    except urllib.error.HTTPError as error:
+        error.close()
+        if error.code == 404 and error.url == url:
+            raise RegistryPending("registry resource returned HTTP 404: " + url) from error
+        raise
+
+
 def registry(binding, release, verify=False):
-    raw = fetch(tarball(release.version))
     package = parse(fetch(DOCUMENT))
+    from icons_release import NAME, marker_exists, predecessor, same, spec, versions
+
+    same(package, name=NAME)
+    require(all(spec.loose(v) <= spec.core(release.version) for v in versions(package)), "unexpected registry version")
+    missing = release.version not in package["versions"]
+    if missing:
+        require(release.version not in versions(package), "conflicting registry history")
+        require(package["dist-tags"]["latest"] == predecessor(package, release, marker_exists), "unexpected latest")
+    else:
+        same(package["dist-tags"], latest=release.version)
+        row = package["versions"][release.version]
+        same(row, name=NAME, version=release.version)
+        require(not row.get("stub"), "stub")
+        same(row["dist"], integrity=release.integrity, tarball=tarball(release.version))
+    raw = public_resource(tarball(release.version))
+    require(len(raw) == release.packed and digest(raw) == release.sha256, "public package bytes")
+    if missing:
+        raise RegistryPending("version metadata not visible yet")
     archive = metadata(package, raw, release)
-    attestations = parse(fetch(attest(release.version)))["attestations"]
+    attestations = parse(public_resource(attest(release.version)))["attestations"]
     (bundle,) = [a["bundle"] for a in attestations if a["predicateType"] == SLSA]
     if verify:
         provenance(bundle, os.environ["GITHUB_SHA"], os.environ["GITHUB_RUN_ID"], archive, release.version)
     return raw, digest(json.dumps([binding, archive, bundle], sort_keys=True).encode())
+
+
+def wait_for_registry(binding, release, budget=600, clock=time.monotonic, sleep=time.sleep):
+    """Poll only verification reads, never submission or a finalization write."""
+    end = clock() + budget
+    delay = 5
+    while True:
+        try:
+            return registry(binding, release, verify=True)
+        except RegistryPending as error:
+            remaining = end - clock()
+            if remaining <= 0:
+                raise TimeoutError("npm registry visibility timed out; do not republish or rerun") from error
+            remaining_delay = min(delay, remaining)
+            if remaining_delay == remaining:
+                sleep(remaining_delay)
+                raise TimeoutError("npm registry visibility timed out; do not republish or rerun") from error
+            sleep(remaining_delay)
+            delay = min(delay * 2, 60)
 
 
 def installed(raw, release):
