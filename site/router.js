@@ -99,6 +99,7 @@ function mount(event, retained, dismissed) {
   api.initGallery({
     retained,
     dismissed,
+    routed: !!event,
     toolbar: event?.info?.toolbar,
     traverse: event?.navigationType === "traverse",
   });
@@ -149,7 +150,10 @@ document.addEventListener("zfb:before-preparation", (event) => {
         location.reload();
         return;
       }
-      // The runtime delegates failed preparation to a full document load.
+      // The runtime delegates failed preparation to a full document load. Without
+      // a fragment that is a visit to the selected icon and opens its details.
+      if (event.to.searchParams.has("icon") && !event.to.hash)
+        event.to.hash = "main";
       event.preventDefault();
     }
   };
