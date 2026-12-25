@@ -65,3 +65,5 @@ jobs:
       - run: npm run build
       - run: node site/build.js
       - run: node site/engines-test.js ${{ matrix.engine }}
+      - if: always()
+        run: node site/engines-probe.js ${{ matrix.engine }}
