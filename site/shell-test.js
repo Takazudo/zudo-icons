@@ -206,6 +206,18 @@ export async function checkShell(browser, base) {
     assert(focused, name);
     assert(bottom > header, `${name} ends at ${bottom}`);
   }
+  // On paper nothing scrolls, and a fixed link would show on every page.
+  await page.goto(base + "guide/");
+  await page.emulateMedia({ media: "print" });
+  assert.deepEqual(
+    await page.evaluate(() => [
+      document.querySelector("a.skip").checkVisibility(),
+      Array.from(document.querySelectorAll(".reader pre")).some(
+        (el) => el.scrollHeight > el.clientHeight,
+      ),
+    ]),
+    [false, false],
+  );
   assert.deepEqual(errors, []);
   await page.close();
   console.log("ZFB history, responsive navigation, keyboard and focus passed");
