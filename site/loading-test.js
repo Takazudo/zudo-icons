@@ -270,9 +270,7 @@ export async function checkLoading(browser, base) {
     );
     await p.locator(".brand").press("Enter");
     await global.waitFor();
-    const native = p.waitForRequest(
-      (r) => r.isNavigationRequest() && r.url() === site,
-    );
+    const native = p.waitForEvent("load");
     failed.release(true);
     await native;
     await p.waitForURL(site);
