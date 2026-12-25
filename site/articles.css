@@ -115,9 +115,6 @@
 .reader .advanced li {
   margin-block: 8px;
 }
-.reader .terms p {
-  white-space: pre-line;
-}
 /* The syntax highlighter's line spans are text runs, not toolbar rows. */
 .hi-root .line {
   display: inline;
