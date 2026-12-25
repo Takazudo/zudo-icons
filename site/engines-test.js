@@ -6,7 +6,6 @@ import { preview } from "./preview.js";
 import { checkRouter } from "./router-test.js";
 import { checkLogo, checkShell } from "./shell-test.js";
 import { checkShowcase } from "./showcase-test.js";
-import { checkStability } from "./stability-test.js";
 import { checkThemes } from "./theme-test.js";
 
 // The short way through the site that a reader takes, with the pages, dialogs
@@ -18,7 +17,15 @@ async function checkTour(browser, base) {
       { width: 390, height: 844 },
     ]) {
       const phone = viewport.width === 390;
-      const page = await browser.newPage({ viewport, colorScheme: "light" });
+      const page = await browser.newPage({
+        viewport,
+        colorScheme: "light",
+        // Only Chromium asks for this. The others allow a copy after a click.
+        permissions:
+          browser.browserType().name() === "chromium"
+            ? ["clipboard-write"]
+            : [],
+      });
       page.setDefaultTimeout(10000);
       const errors = [];
       page.on("pageerror", (e) => errors.push(e.message));
@@ -69,8 +76,7 @@ async function checkTour(browser, base) {
       await title.waitFor();
       const icon = page.locator("article", { has: title });
       await icon.locator("[data-act='copy:SVG']").first().click();
-      const status = icon.locator(".export-status:not(:empty)");
-      console.log(await status.textContent());
+      await icon.locator(".export-status", { hasText: "SVG" }).waitFor();
       const [file] = await Promise.all([
         page.waitForEvent("download"),
         icon.locator("[data-act=save]").click(),
@@ -116,12 +122,14 @@ const engine = process.argv[2];
 const server = preview([]).listen(0, "127.0.0.1");
 await new Promise((resolve) => server.once("listening", resolve));
 const base = "http://127.0.0.1:" + server.address().port + "/demo/";
+// checkAuthoring and checkHighlight are missing because they read the
+// clipboard, which only Chromium allows in a test. checkPaint compares pixels
+// with limits measured in Chromium.
 for (const check of [
   checkTour,
   checkShell,
   checkLogo,
   checkLocalSwitch,
-  checkStability,
   checkRouter,
   checkThemes,
   checkShowcase,

@@ -13,7 +13,7 @@ node site/preview.js
 
 The build writes ignored files into `evidence/site/`. The preview serves them at http://127.0.0.1:4173/ and http://127.0.0.1:4173/demo/, because the output uses relative URLs and must work at both mounts. `node site/test.js` also covers both and saves screenshots under `evidence/`. Review with real screen readers and system high contrast separately. These commands publish nothing; pushes to `main` [deploy the production site](hosting.md).
 
-`node site/test.js` starts Chromium only. `node site/engines-test.js webkit` or `firefox` runs a short tour of the site and the checks for defects that only one engine has shown. Install the engine first with `npm exec -- playwright install --with-deps webkit`. CI runs both engines on site pull requests.
+`node site/test.js` starts Chromium only. `node site/engines-test.js webkit` or `firefox` runs a short tour of the site and most of the same checks in that engine. Install the engine first with `npm exec -- playwright install --with-deps webkit`. CI runs both engines on site pull requests.
 
 ## Contracts
 

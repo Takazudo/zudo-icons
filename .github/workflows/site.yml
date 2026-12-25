@@ -64,4 +64,4 @@ jobs:
       - run: npm exec -- playwright install --with-deps ${{ matrix.engine }}
       - run: npm run build
       - run: node site/build.js
-      - run: node site/engines-probe.js ${{ matrix.engine }}
+      - run: node site/engines-test.js ${{ matrix.engine }}
