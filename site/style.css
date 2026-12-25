@@ -2294,6 +2294,22 @@ html.mono {
   --p4: currentColor;
   --p5: currentColor;
 }
+/* The reader's palette replaces the colors of text and boxes, but not those of
+   drawings, which were chosen for the page's own background. */
+@media (forced-colors: active) {
+  svg {
+    --ink: CanvasText;
+    --sub: CanvasText;
+    --accent: CanvasText;
+    --spot: currentColor;
+    --p0: currentColor;
+    --p1: currentColor;
+    --p2: currentColor;
+    --p3: currentColor;
+    --p4: currentColor;
+    --p5: currentColor;
+  }
+}
 .skip {
   position: fixed;
   top: 0;
@@ -2305,6 +2321,14 @@ html.mono {
 }
 .skip:focus {
   transform: none;
+}
+@media print {
+  .skip {
+    display: none;
+  }
+  .reader pre {
+    max-height: none;
+  }
 }
 .recovery {
   padding-block: 10vh;

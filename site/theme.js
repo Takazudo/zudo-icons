@@ -42,6 +42,9 @@
   addEventListener("pageshow", (e) => {
     if (e.persisted) restore();
   });
+  // Browsers print on white paper and leave out a dark background.
+  addEventListener("beforeprint", () => (root.dataset.theme = "light"));
+  addEventListener("afterprint", paint);
   addEventListener("DOMContentLoaded", paint);
   document.addEventListener("zfb:after-swap", paint);
   function close(restoreFocus = false) {
