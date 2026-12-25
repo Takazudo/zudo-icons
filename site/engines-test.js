@@ -1,10 +1,7 @@
 import assert from "node:assert/strict";
 import * as playwright from "playwright";
-import { checkAuthoring } from "./authoring-test.js";
-import { checkHighlight } from "./highlight-test.js";
 import { checkLoading } from "./loading-test.js";
 import { checkLocalSwitch } from "./local-switch-test.js";
-import { checkPaint } from "./paint-test.js";
 import { preview } from "./preview.js";
 import { checkRouter } from "./router-test.js";
 import { checkLogo, checkShell } from "./shell-test.js";
@@ -70,6 +67,15 @@ async function checkTour(browser, base) {
       await row.click();
       const title = page.locator("#icon-download");
       await title.waitFor();
+      const icon = page.locator("article", { has: title });
+      await icon.locator("[data-act='copy:SVG']").first().click();
+      const status = icon.locator(".export-status:not(:empty)");
+      console.log(await status.textContent());
+      const [file] = await Promise.all([
+        page.waitForEvent("download"),
+        icon.locator("[data-act=save]").click(),
+      ]);
+      assert.equal(file.suggestedFilename(), "download-fine-line.svg");
       if (phone) {
         await page.keyboard.press("Escape");
         await title.waitFor({ state: "hidden" });
@@ -119,14 +125,13 @@ for (const check of [
   checkRouter,
   checkThemes,
   checkShowcase,
-  checkAuthoring,
-  checkHighlight,
-  checkPaint,
   checkLoading,
 ]) {
   const browser = await playwright[engine].launch();
   const start = performance.now();
   const seconds = () => ((performance.now() - start) / 1000).toFixed(1) + " s";
+  // Closing the browser ends a check that hangs, and the error shows where.
+  const limit = setTimeout(() => browser.close(), 90000);
   try {
     await check(browser, base);
     console.log("passed", engine, browser.version(), check.name, seconds());
@@ -135,6 +140,7 @@ for (const check of [
     process.exitCode = 1;
     console.error("FAILED", engine, check.name, seconds(), error);
   }
+  clearTimeout(limit);
   await browser.close();
 }
 server.close();

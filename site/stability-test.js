@@ -22,7 +22,11 @@ async function firstPaint(page, url) {
   await page.goto(url, { waitUntil: "commit" });
   await page.waitForFunction(() => document.readyState === "interactive");
   await frames(page);
-  await page.evaluate(async () => void (await document.fonts.ready));
+  // document.fonts.ready also waits for client.js in Firefox and WebKit.
+  await page.evaluate(async () => {
+    for (const font of document.fonts)
+      if (font.status === "loading") await font.loaded;
+  });
   return client;
 }
 const frames = (page) =>
