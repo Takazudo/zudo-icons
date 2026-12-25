@@ -494,7 +494,10 @@ function initGallery({
         if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0)
           return;
         e.preventDefault();
-        render(entry.id, { open: true, focus: e.detail === 0, push: true });
+        // Enter has no click count and no pointer. Firefox counts one click on
+        // links, and older browsers do not name the pointer.
+        const focus = e.detail === 0 || e.pointerType === "";
+        render(entry.id, { open: true, focus, push: true });
       },
       { signal },
     );
