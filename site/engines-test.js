@@ -138,17 +138,22 @@ for (const check of [
   const browser = await playwright[engine].launch();
   const start = performance.now();
   const seconds = () => ((performance.now() - start) / 1000).toFixed(1) + " s";
-  // Closing the browser ends a check that hangs, and the error shows where.
-  const limit = setTimeout(() => browser.close(), 90000);
+  // Closing the browser shows where a check hangs in a browser call. The
+  // rejection ends a check that waits for a request instead.
+  const { promise: late, reject } = Promise.withResolvers();
+  const timer = setTimeout(async () => {
+    await browser.close();
+    reject(Error("Still running after 90 seconds"));
+  }, 90000);
   try {
-    await check(browser, base);
+    await Promise.race([check(browser, base), late]);
     console.log("passed", engine, browser.version(), check.name, seconds());
   } catch (error) {
     // Report every check. The engines run only in CI, where a round is slow.
     process.exitCode = 1;
     console.error("FAILED", engine, check.name, seconds(), error);
   }
-  clearTimeout(limit);
+  clearTimeout(timer);
   await browser.close();
 }
 server.close();
