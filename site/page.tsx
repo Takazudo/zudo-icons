@@ -89,7 +89,6 @@ export default function Page(data) {
           sizes="any"
           href={assets + "brand.svg"}
         />
-        <script src={assets + "theme.js"}></script>
         {!recovery && (
           <>
             <link rel="stylesheet" href={base + "colors.css"} />
@@ -97,9 +96,10 @@ export default function Page(data) {
             <meta name="zfb-view-transitions-enabled" content="true" />
             <meta name="zfb-view-transitions-fallback" content="swap" />
             <meta name="zfb-prefetch-disabled" content="true" />
-            <script defer src={base + "client.js"}></script>
           </>
         )}
+        <script src={assets + "theme.js"}></script>
+        {!recovery && <script defer src={base + "client.js"}></script>}
       </head>
       <body data-base={recovery ? undefined : base} data-family={family}>
         {recovery ? (

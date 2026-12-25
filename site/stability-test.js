@@ -103,7 +103,15 @@ async function checkSharedLinks(browser, base) {
       "?icon=git-branch",
     ]) {
       const page = await open(browser, { ...desktop, width });
-      await page.goto(base + gallery + link);
+      // WebKit can run client.js before a late style sheet arrives.
+      const styles = await hold(page, "**/style.css");
+      const client = page.waitForResponse("**/client.js");
+      await page.goto(base + gallery + link, { waitUntil: "commit" });
+      await styles.seen;
+      await (await client).finished();
+      await page.waitForTimeout(100);
+      styles.release();
+      await page.waitForLoadState();
       // The fragment may still scroll the page in the frame after loading.
       await frames(page);
       const [bar, row] = await page.evaluate(() =>
