@@ -236,6 +236,17 @@ export async function checkThemes(browser, url) {
       colorScheme,
     );
   }
+  // The example of an image file is black in every theme.
+  await plain.goto(url + "guide/appearance/");
+  for (const forcedColors of ["none", "active"]) {
+    await plain.emulateMedia({ forcedColors });
+    assert.equal(
+      await plain
+        .locator(".reader img")
+        .evaluate((el) => getComputedStyle(el).backgroundColor),
+      "rgb(255, 255, 255)",
+    );
+  }
   await plain.close();
   console.log(
     "theme, preference, first body, CSP, no-script and contrast passed",

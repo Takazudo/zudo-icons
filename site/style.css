@@ -1537,6 +1537,14 @@ dialog .minor b {
   border-radius: var(--radius-sm);
   background: var(--wash);
 }
+/* An image file cannot take a color from the page and paints in black. */
+.reader img {
+  box-sizing: content-box;
+  padding: 4px;
+  border-radius: var(--radius-sm);
+  background: #fff;
+  forced-color-adjust: none;
+}
 .field,
 .section label,
 .filter label,
