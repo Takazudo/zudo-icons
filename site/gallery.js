@@ -1,7 +1,10 @@
 import { index, match } from "./search.js";
 
+// Selected while the reader has chosen no icon.
+const initial = "brush";
 let bindings;
 function initGallery({
+  routed = false,
   toolbar = false,
   traverse = false,
   retained,
@@ -464,15 +467,18 @@ function initGallery({
     const fragment =
       location.hash.startsWith("#icon-") && location.hash.slice(6);
     const id = fragment || params.get("icon");
+    const filtered = !!(search.value || category.value);
+    // The address always names the selected icon. Only a visit that starts there
+    // with an icon of its own asks for the details. Otherwise a fragment does.
+    const direct =
+      !routed && !location.hash && !filtered && id && id !== initial;
     const open =
       !dismissed &&
       !(toolbar && !event) &&
-      (!!fragment ||
-        (history.state?.galleryOpen ??
-          !!(id && !search.value && !category.value)));
+      (!!fragment || (history.state?.galleryOpen ?? !!direct));
     const opener = dialog.open && !open ? selected?.link : null;
     if (opener) dialog.close();
-    render(id || (!search.value && !category.value ? "brush" : ""), {
+    render(id || (filtered ? "" : initial), {
       open,
       focus: !!fragment && !(toolbar && !event),
     });
@@ -567,7 +573,7 @@ function initGallery({
   category.addEventListener("change", filter, { signal });
   find("#clear").onclick = () => {
     search.value = category.value = "";
-    render("brush");
+    render(initial);
     search.focus();
   };
   styles.addEventListener(

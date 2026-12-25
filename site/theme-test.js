@@ -133,8 +133,6 @@ export async function checkThemes(browser, url) {
   await page.keyboard.press("Escape");
   assert(await theme.evaluate((el) => el === document.activeElement));
   async function choose(value) {
-    if (await page.locator("#gallery-detail").isVisible())
-      await page.keyboard.press("Escape");
     await theme.press("Enter");
     await page.locator('#schemes button[value="' + value + '"]').press("Enter");
     assert.deepEqual(
@@ -184,8 +182,6 @@ export async function checkThemes(browser, url) {
     await page.selectOption("#family-filter", family);
     await page.waitForSelector("main[data-family=" + family + "]");
     await check(mode, mode);
-    if (await page.locator("#gallery-detail").isVisible())
-      await page.keyboard.press("Escape");
     await page.locator("#locale").click();
     await page.locator("#languages [data-locale]:not([aria-current])").click();
     await page.waitForURL(
