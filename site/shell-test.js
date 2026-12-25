@@ -185,6 +185,27 @@ export async function checkShell(browser, base) {
       );
     }
   }
+  // The header covers the top of the window, where the browser puts the target
+  // of a link and the next control on the way back.
+  await page.setViewportSize({ width: 390, height: 700 });
+  await page.goto(base + "guide/using-icons/");
+  await page.locator("[data-syntax]").first().waitFor();
+  await page.locator("a.skip").press("Enter");
+  await page.waitForSelector("main:focus");
+  assert.equal(await page.evaluate(() => scrollY), 0);
+  const controls = page.locator("main :is(a, button, pre, summary):visible");
+  await page.locator("footer a").first().focus();
+  for (const control of (await controls.all()).reverse()) {
+    await page.keyboard.press("Shift+Tab");
+    const [name, focused, bottom, header] = await control.evaluate((el) => [
+      el.innerText,
+      el === document.activeElement,
+      el.getBoundingClientRect().bottom,
+      document.querySelector("header").getBoundingClientRect().bottom,
+    ]);
+    assert(focused, name);
+    assert(bottom > header, `${name} ends at ${bottom}`);
+  }
   assert.deepEqual(errors, []);
   await page.close();
   console.log("ZFB history, responsive navigation, keyboard and focus passed");
