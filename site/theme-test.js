@@ -196,6 +196,11 @@ export async function checkThemes(browser, url) {
       mode === "light" ? "テーマ" : "Theme",
     );
   }
+  // Paper is white, also after choosing the dark theme.
+  await page.evaluate(() => dispatchEvent(new Event("beforeprint")));
+  await check("dark", "light");
+  await page.evaluate(() => dispatchEvent(new Event("afterprint")));
+  await check("dark", "dark");
   await choose("system");
   await check("system", "light");
   await page.reload();

@@ -1234,13 +1234,22 @@ try {
   assert(await p.locator("#icon-rocket").isVisible());
   await p.emulateMedia({ forcedColors: "active" });
   for (const family of ["prism", "copper"]) {
-    await p.goto(base + "browse/" + family + "/");
+    // Mono from an earlier check would hide an accent color that is left.
+    await p.goto(base + "browse/" + family + "/?mono=0");
     assert(
       await p.evaluate(() =>
         Array.from(
           document.querySelectorAll("li svg [fill]:not([fill=none])"),
         ).every((n) => getComputedStyle(n).fill === getComputedStyle(n).color),
       ),
+    );
+    assert(
+      await p.evaluate(() => {
+        const color = (node) => getComputedStyle(node).color;
+        return Array.from(document.querySelectorAll("svg")).every((svg) =>
+          [color(svg.parentElement), color(document.body)].includes(color(svg)),
+        );
+      }),
     );
   }
   await p.goto(base + "ja/browse/rounded/");
