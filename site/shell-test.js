@@ -49,7 +49,11 @@ export async function checkGithub(page, lang) {
     ["20", "20", "0 0 24 24", "currentColor", "true", 1, githubMark, 20, 20],
   );
   const box = await link.boundingBox();
-  assert.deepEqual([box.width, box.height], [40, 40]);
+  // Firefox reports 40.00002.
+  assert.deepEqual(
+    [box.width, box.height].map((side) => +side.toFixed(2)),
+    [40, 40],
+  );
   const tools = await page.locator("header .tools").boundingBox();
   assert(box.x >= tools.x && box.x + box.width <= tools.x + tools.width + 0.5);
   assert(box.y >= tools.y && box.y + box.height <= tools.y + tools.height);
