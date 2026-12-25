@@ -30,3 +30,12 @@ html.mono svg {
 .exports pre {
   user-select: text;
 }
+/* A larger browser font makes the labels wider than the panel. Between these
+   widths the buttons already continue in the next row. */
+@media (max-width: 510px), (min-width: 921px) {
+  .exports :is(.btn, .plain) {
+    white-space: normal;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+}

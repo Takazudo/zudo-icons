@@ -27,8 +27,8 @@ export default function Page(data) {
     "guide/": t("Getting started", "はじめに"),
     "guide/folded/": t("Getting started · Folded", "はじめに · Folded"),
     "guide/off/": t("Getting started · Icons off", "はじめに · アイコンなし"),
-    "guide/using-icons/": t("Using icons", "アイコンを使う"),
-    "guide/appearance/": t("Color & accessibility", "色とアクセシビリティ"),
+    "guide/using-icons/": t("Using icons", "アイコンの使い方"),
+    "guide/appearance/": t("Color & accessibility", "配色とアクセシビリティ"),
     "guide/creating-icons/": t("Make your own icon", "自分のアイコンを作る"),
     "concept/": t("Concept", "コンセプト"),
     "api/": t("API reference", "API リファレンス"),
@@ -36,7 +36,7 @@ export default function Page(data) {
     "credits/": t("Credits", "クレジット"),
   };
   const title = recovery
-    ? t("Family not found", "スタイルが見つかりません")
+    ? t("Page not found", "ページが見つかりません")
     : family
       ? names["browse/fine-line/"] + " · " + data.families[family]
       : names[path] || names["guide/"];
@@ -89,7 +89,6 @@ export default function Page(data) {
           sizes="any"
           href={assets + "brand.svg"}
         />
-        <script src={assets + "theme.js"}></script>
         {!recovery && (
           <>
             <link rel="stylesheet" href={base + "colors.css"} />
@@ -97,16 +96,17 @@ export default function Page(data) {
             <meta name="zfb-view-transitions-enabled" content="true" />
             <meta name="zfb-view-transitions-fallback" content="swap" />
             <meta name="zfb-prefetch-disabled" content="true" />
-            <script defer src={base + "client.js"}></script>
           </>
         )}
+        <script src={assets + "theme.js"}></script>
+        {!recovery && <script defer src={base + "client.js"}></script>}
       </head>
       <body data-base={recovery ? undefined : base} data-family={family}>
         {recovery ? (
           <main class="wrap recovery">
             <h1>{title}</h1>
             <a class="btn" href="../rounded/">
-              {t("Return to Browse", "アイコン一覧に戻る")}
+              {t("Go to the Gallery", "ギャラリーへ")}
             </a>
           </main>
         ) : (

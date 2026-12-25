@@ -11,6 +11,8 @@ import { checkHighlight } from "./highlight-test.js";
 import { checkShell, checkLogo } from "./shell-test.js";
 import { checkCatalog } from "./catalog-test.js";
 import { checkThemes } from "./theme-test.js";
+import { checkStability } from "./stability-test.js";
+import "./search-test.js";
 import { createHash } from "node:crypto";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
@@ -77,8 +79,15 @@ for (const file of pages) {
     html,
     /data-zfb-|data-props=|modulepreload|rel="prefetch"/,
   );
+  const route = file.parentPath.slice(root.length + 1);
+  // Home and Concept open with a statement. Every other title repeats the
+  // heading.
+  if (file.name === "404.html" || !/^(ja\/?)?(concept)?$/.test(route)) {
+    const [, title] = html.match(/<title>(.*?) · /);
+    const [, heading] = html.match(/<h1[^>]*>([^<]+)/);
+    assert.equal(heading.trim(), title, route);
+  }
   if (file.name === "index.html") {
-    const route = file.parentPath.slice(root.length + 1);
     const canonical =
       "https://zudo-icons.zudolab.dev/" + (route ? route + "/" : "");
     assert(
@@ -219,6 +228,10 @@ try {
           fullPage: true,
         });
       }
+      // The LICENSE file breaks its lines in the middle of sentences.
+      await plain.goto(url + locale + "license/");
+      for (const text of await plain.locator(".terms p").allInnerTexts())
+        assert.doesNotMatch(text, /\n/);
       for (const mount of [base, url])
         for (const suffix of ["unknown", "unknown/"]) {
           const css = plain.waitForResponse(
@@ -268,6 +281,7 @@ try {
   }
   await checkGuideAndRecovery();
   await checkThemes(browser, url);
+  await checkStability(browser, url);
   await checkShowcase(browser, url);
   await checkShell(browser, url);
   for (const mount of [base, url]) await checkLogo(browser, mount);
@@ -607,10 +621,15 @@ try {
     const page = await browser.newPage();
     page.setDefaultTimeout(5000);
     page.on("pageerror", (e) => failures.push(String(e)));
+    let documents = 0;
+    page.on("request", (r) => {
+      if (r.isNavigationRequest()) documents++;
+    });
     for (const mount of [base, url])
       for (const lang of ["", "ja/"])
-        for (const fault of ["abort", "malformed", "substitution"]) {
+        for (const fault of ["abort", "status", "malformed", "substitution"]) {
           const route = mount + lang + "concept/";
+          documents = 0;
           await page.goto(route);
           const subject = page.locator("#subject");
           const snapshot = () =>
@@ -621,17 +640,35 @@ try {
               document.querySelector(".comparison").outerHTML,
             ]);
           const before = await snapshot();
-          const corrupt = (request) =>
+          const outdated = ["malformed", "substitution"].includes(fault);
+          const fail = (request) =>
             fault === "abort"
               ? request.abort()
               : request.fulfill({
+                  status: fault === "status" ? 503 : 200,
                   contentType: "application/json",
                   body:
                     fault === "malformed"
                       ? "{"
                       : readFileSync(root + "/compare/brush.json"),
                 });
-          await page.route(mount + "compare/synth.json", corrupt, { times: 1 });
+          // A failed request is retried in place. For a file that does not
+          // match, each Retry reloads the page once.
+          async function recover(file, retry, done) {
+            for (const target of outdated ? [retry, done] : []) {
+              if (target === done) await page.unroute(file);
+              await Promise.all([
+                page.waitForEvent("load"),
+                retry.press("Enter"),
+              ]);
+              await target.waitFor();
+            }
+            if (!outdated) await retry.press("Enter");
+            await done.waitFor();
+          }
+          const synth = mount + "compare/synth.json";
+          const options = outdated ? {} : { times: 1 };
+          await page.route(synth, fail, options);
           await subject.focus();
           await subject.selectOption("synth");
           const retry = page.locator("#comparison-status .retry");
@@ -639,19 +676,18 @@ try {
           assert.deepEqual(await snapshot(), before);
           assert.equal(await subject.inputValue(), "rocket");
           assert(await subject.evaluate((el) => el === document.activeElement));
-          await retry.press("Enter");
-          await page
-            .locator(".comparison [data-compare=synth]")
-            .first()
-            .waitFor();
+          await recover(
+            synth,
+            retry,
+            page.locator(".comparison [data-compare=synth]").first(),
+          );
           assert.equal(
             await page.locator(".comparison [data-compare=synth]").count(),
             10,
           );
           assert.equal(await subject.inputValue(), "synth");
-          await page.route(mount + "compare/headphones.json", corrupt, {
-            times: 1,
-          });
+          const headphones = mount + "compare/headphones.json";
+          await page.route(headphones, fail, options);
           await page.goto(mount + lang + "?compare=headphones&style=rounded");
           const dialog = page.locator("#quick[open]");
           await dialog.locator(".retry").waitFor();
@@ -675,14 +711,37 @@ try {
                 (lang ? "ja" : "en") +
                 ".png",
             });
-          await dialog.locator(".retry").press("Enter");
-          await dialog
-            .locator(".choice[data-style=rounded][aria-pressed=true]")
-            .waitFor();
+          await recover(
+            headphones,
+            dialog.locator(".retry"),
+            dialog.locator(".choice[data-style=rounded][aria-pressed=true]"),
+          );
           assert.equal(await dialog.locator(".choice").count(), 10);
           await page.keyboard.press("Escape");
           await dialog.waitFor({ state: "hidden" });
+          assert.equal(documents, outdated ? 6 : 2);
         }
+    // One wrong copy recovers without a message, also when the browser cached it.
+    await page.goto(url + "concept/");
+    let copies = 0;
+    const serve = (request, response) => {
+      if (!request.url.endsWith("/compare/book-open.json") || copies++) return;
+      request.url = "/compare/brush.json";
+      const { writeHead } = response;
+      response.writeHead = (status, headers) =>
+        writeHead.call(response, status, {
+          ...headers,
+          "Cache-Control": "max-age=60",
+        });
+    };
+    server.prependListener("request", serve);
+    await page.locator("#subject").selectOption("book-open");
+    await page
+      .locator(".comparison [data-compare=book-open]")
+      .first()
+      .waitFor();
+    server.off("request", serve);
+    assert.equal(copies, 2);
     await page.goto(url + "concept/");
     let release;
     const barrier = new Promise((r) => {
@@ -740,30 +799,21 @@ try {
         document.querySelector("#family-filter").value,
         scrollY,
       ]);
+    const fail = (fault) => (request) =>
+      fault === "abort"
+        ? request.abort()
+        : request.fulfill({
+            status: 503,
+            contentType: "text/html",
+            body: "<main>unavailable</main>",
+          });
     await page.goto(start + "?q=start&mono=1#icon-rocket");
     await page.locator("article:visible .style-links svg").first().waitFor();
     await family.focus();
     await page.evaluate(() => scrollTo(0, 80));
     const before = await snapshot();
-    for (const marker of [
-      'id="locale"',
-      "row-rocket",
-      "icon-rocket",
-      "../folded/#icon-rocket",
-      "data-terms",
-      "data-family",
-    ]) {
-      const html = readFileSync(root + "/browse/solid/index.html", "utf8");
-      assert(html.includes(marker));
-      await page.route(
-        url + "browse/solid/",
-        (r) =>
-          r.fulfill({
-            contentType: "text/html",
-            body: html.replace(marker, "broken"),
-          }),
-        { times: 1 },
-      );
+    for (const fault of ["abort", "status"]) {
+      await page.route(url + "browse/solid/", fail(fault), { times: 1 });
       await family.selectOption("solid");
       await failed.waitFor();
       assert.deepEqual(await snapshot(), before);
@@ -771,26 +821,59 @@ try {
     }
     await failed.press("Enter");
     await page.waitForSelector("main[data-family=solid]");
+    // Bytes that never match cannot enter the open page. It stays as it was
+    // until the browser leaves it to load the new page in full.
+    await page.addInitScript(() => {
+      addEventListener("pagehide", () => {
+        const heading = document.querySelector("article:not([hidden]) h2");
+        const { family } = document.querySelector("main").dataset;
+        sessionStorage.setItem("left", JSON.stringify([family, heading?.id]));
+      });
+    });
+    await page.goto(start + "?q=start&mono=1#icon-rocket");
+    for (const [index, marker] of [
+      'id="locale"',
+      "row-rocket",
+      "icon-rocket",
+      "data-style=",
+      "data-terms",
+      "data-family",
+    ].entries()) {
+      const [from, to] = index % 2 ? ["solid", "prism"] : ["prism", "solid"];
+      const html = readFileSync(root + `/browse/${to}/index.html`, "utf8");
+      assert(html.includes(marker));
+      let requests = 0;
+      await page.route(url + `browse/${to}/`, (r) => {
+        requests++;
+        return r.fulfill({
+          contentType: "text/html",
+          body: html.replace(marker, "broken"),
+        });
+      });
+      await family.selectOption(to);
+      await page.waitForURL(`**/browse/${to}/?**`);
+      await page.waitForSelector("#gallery.interactive");
+      await page.unroute(url + `browse/${to}/`);
+      assert.equal(requests, 2);
+      assert.equal(
+        await page.evaluate(() => sessionStorage.getItem("left")),
+        JSON.stringify([from, "icon-rocket"]),
+      );
+      assert.equal(
+        page.url(),
+        url + `browse/${to}/?q=start&mono=1&icon=rocket#icon-rocket`,
+      );
+    }
     for (const [mount, width] of [
       [base, 390],
       [url, 1440],
     ]) {
       await page.setViewportSize({ width, height: 844 });
       for (const lang of ["", "ja/"])
-        for (const fault of ["abort", "corrupt"]) {
+        for (const fault of ["abort", "status"]) {
           const route = mount + lang + "browse/";
           await page.goto(route + "prism/");
-          await page.route(
-            route + "solid/",
-            (r) =>
-              fault === "abort"
-                ? r.abort()
-                : r.fulfill({
-                    contentType: "text/html",
-                    body: "<main>corrupt</main>",
-                  }),
-            { times: 1 },
-          );
+          await page.route(route + "solid/", fail(fault), { times: 1 });
           const previous = await page.evaluate(() => {
             const input = document.querySelector("#search");
             input.value = "rocket";
@@ -831,6 +914,62 @@ try {
           assert.equal(new URL(page.url()).searchParams.get("icon"), "rocket");
         }
     }
+    // A tab left open across a site update loads the new page in full. It keeps
+    // the search, category, color mode, icon, dialog and scroll position.
+    let documents = 0;
+    page.on("request", (r) => {
+      if (r.isNavigationRequest()) documents++;
+    });
+    const updated = /\/browse\/(solid|pixel)\//;
+    const update = (route) => {
+      const { pathname } = new URL(route.request().url());
+      const file = pathname.replace("/demo/", "/") + "index.html";
+      const body = readFileSync(root + file, "utf8") + "<!-- updated -->";
+      return route.fulfill({ contentType: "text/html", body });
+    };
+    const state = () =>
+      page.evaluate(() => [
+        document.querySelector("#search").value,
+        document.querySelector("#category").value,
+        document.documentElement.classList.contains("mono"),
+        document.querySelector(".item.chosen").id,
+        document.querySelector("#gallery-detail").open,
+      ]);
+    for (const [lang, width] of [
+      ["", 1280],
+      ["ja/", 390],
+    ]) {
+      const phone = width === 390;
+      await page.setViewportSize({ width, height: 844 });
+      const query = "/?q=arrow&category=directions&mono=1&icon=arrow-up";
+      await page.goto(url + lang + "browse/prism" + query);
+      await page.route(updated, update);
+      documents = 0;
+      await family.selectOption("solid");
+      await page.waitForURL(url + lang + "browse/solid" + query);
+      await page.waitForSelector("#gallery.interactive");
+      const kept = ["arrow", "directions", true, "row-arrow-up"];
+      assert.deepEqual(await state(), [...kept, false]);
+      if (phone) await page.locator("#row-arrow-up").click();
+      await page.locator("article:visible [data-style=pixel]").click();
+      await page.waitForURL(
+        url + lang + "browse/pixel" + query + "#icon-arrow-up",
+      );
+      await page.waitForSelector("#gallery.interactive");
+      assert.deepEqual(await state(), [...kept, phone]);
+      assert.equal(documents, 2);
+      await page.unroute(updated);
+    }
+    await page.setViewportSize({ width: 900, height: 844 });
+    await page.goto(start);
+    await page.evaluate(() => scrollTo(0, 900));
+    await page.route(updated, update);
+    await family.selectOption("solid");
+    await page.waitForURL("**/browse/solid/**");
+    await page.waitForSelector("#gallery.interactive");
+    assert.deepEqual(await state(), ["", "", true, "row-brush", false]);
+    assert(Math.abs((await page.evaluate(() => scrollY)) - 900) < 10);
+    await page.unroute(updated);
     await page.goto(start);
     const pixel = url + "browse/pixel/";
     await page.route(
@@ -990,6 +1129,46 @@ try {
       await p.locator("#search").fill("synth");
       await p.locator("#row-synth").waitFor();
       assert.equal(await p.locator("li[data-terms]:visible").count(), 1);
+      // "Site map" is the label of an icon in another category.
+      const visible = p.locator("li[data-terms]:visible code");
+      await p.locator("#search").fill("site map");
+      assert.deepEqual(await visible.allTextContents(), ["map"]);
+      await p.locator("#category").selectOption("planning");
+      assert.deepEqual(await visible.allTextContents(), ["sitemap"]);
+      for (const width of [320, 390, 760, 761, 920, 921, 1100, 1440]) {
+        await p.setViewportSize({ width, height: 960 });
+        const [text, room] = await p.locator("#category").evaluate((menu) => {
+          const style = getComputedStyle(menu);
+          const pen = document.createElement("canvas").getContext("2d");
+          pen.font = style.font;
+          return [
+            pen.measureText(menu.options[0].text).width,
+            menu.clientWidth -
+              parseFloat(style.paddingLeft) -
+              parseFloat(style.paddingRight),
+          ];
+        });
+        assert(text <= room, lang + width + ": " + text + " > " + room);
+      }
+      // A larger font in the browser settings must not push the buttons out.
+      await p.setViewportSize({ width: 921, height: 960 });
+      await p.evaluate(
+        () => (document.documentElement.style.fontSize = "150%"),
+      );
+      for (const [panel, width] of [
+        ["#details", 921],
+        ["#quick", 320],
+      ]) {
+        if (width === 320) {
+          await p.locator("article:visible .compare-styles").click();
+          await p.locator("#quick .choice").first().waitFor();
+          await p.setViewportSize({ width, height: 960 });
+        }
+        const [content, room] = await p
+          .locator(panel)
+          .evaluate((el) => [el.scrollWidth, el.clientWidth]);
+        assert.equal(content, room, lang + panel);
+      }
     }
   }
   await checkStackedDialogs();
@@ -1058,13 +1237,22 @@ try {
   assert(await p.locator("#icon-rocket").isVisible());
   await p.emulateMedia({ forcedColors: "active" });
   for (const family of ["prism", "copper"]) {
-    await p.goto(base + "browse/" + family + "/");
+    // Mono from an earlier check would hide an accent color that is left.
+    await p.goto(base + "browse/" + family + "/?mono=0");
     assert(
       await p.evaluate(() =>
         Array.from(
           document.querySelectorAll("li svg [fill]:not([fill=none])"),
         ).every((n) => getComputedStyle(n).fill === getComputedStyle(n).color),
       ),
+    );
+    assert(
+      await p.evaluate(() => {
+        const color = (node) => getComputedStyle(node).color;
+        return Array.from(document.querySelectorAll("svg")).every((svg) =>
+          [color(svg.parentElement), color(document.body)].includes(color(svg)),
+        );
+      }),
     );
   }
   await p.goto(base + "ja/browse/rounded/");

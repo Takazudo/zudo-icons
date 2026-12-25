@@ -1,5 +1,6 @@
 import { icon, dom } from "../tools/consumer/render.js";
 import { design } from "../dist/metadata.js";
+import { markup } from "./markup.js";
 import copy from "../dist/styles/rounded/icons/copy.js";
 import download from "../dist/styles/rounded/icons/download.js";
 import link from "../dist/styles/rounded/icons/link.js";
@@ -11,16 +12,13 @@ const mono = () => root.classList.contains("mono");
 const formats = ["SVG", "JSX", "TSX", "Import"];
 
 // Keep previews live across palette changes. Only exported accents are frozen.
-function art(resource, family, size, standalone = false) {
-  const slot = resource.prismSlot;
-  const prism = family === "prism";
-  const palette = prism ? design.prism[slot] : design.copper;
-  const accent = standalone
-    ? mono()
-      ? "currentColor"
-      : palette[root.dataset.theme === "dark" ? "dark" : "light"]
-    : `var(--${prism ? "p" + slot : "spot"},currentColor)`;
-  const svg = icon(dom, resource.drawings[family], accent);
+function art(resource, family, size) {
+  const name = family === "prism" ? "p" + resource.prismSlot : "spot";
+  const svg = icon(
+    dom,
+    resource.drawings[family],
+    `var(--${name},currentColor)`,
+  );
   svg.setAttribute("width", size);
   svg.setAttribute("height", size);
   svg.setAttribute("focusable", "false");
@@ -32,12 +30,15 @@ function snippet(resource, family, id, format) {
     return `import icon from "@takazudo/zudo-icons/styles/${family}/icons/${id}";`;
   if (format === "ID") return id;
   if (format === "Link") return gallery(family, id);
-  const svg = art(resource, family, 24, true);
-  // Serialize only the closed, trusted package projection. Never parse a snippet into the page.
-  let source = new XMLSerializer()
-    .serializeToString(svg)
-    .replaceAll("><", ">\n  <")
-    .replace("  </svg>", "</svg>");
+  const palette =
+    family === "prism" ? design.prism[resource.prismSlot] : design.copper;
+  // Never parse a snippet into the page.
+  let source = markup(
+    resource.drawings[family],
+    mono()
+      ? "currentColor"
+      : palette[root.dataset.theme === "dark" ? "dark" : "light"],
+  );
   if (format === "SVG") return source;
   source = source.replace(
     /(stroke|fill)-([a-z])/g,
@@ -125,7 +126,7 @@ function controls(resource, family, id, compact = false) {
     try {
       await navigator.clipboard.writeText(value);
       if (current !== revision) return;
-      status.textContent = t("Copied " + format, format + " をコピーしました");
+      status.textContent = phrase(format, "Copied", "コピーしました");
       timer = setTimeout(() => (status.textContent = ""), 2200);
     } catch {
       if (current !== revision) return;
@@ -137,10 +138,11 @@ function controls(resource, family, id, compact = false) {
       fallback.select();
     }
   }
-  const copyLabel = (format) =>
+  const phrase = (format, en, ja) =>
     format === "Link"
-      ? t("Copy link", "リンクをコピー")
-      : t("Copy " + format, format + " をコピー");
+      ? t(en + " link", "リンクを" + ja)
+      : t(en + " " + format, format + " を" + ja);
+  const copyLabel = (format) => phrase(format, "Copy", "コピー");
   function action(format, cls = "btn") {
     const node = button(
       cls,

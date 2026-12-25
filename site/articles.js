@@ -7,23 +7,36 @@ window.r04.initArticles = (signal) => {
   const t = (en, ja) => (root.lang === "ja" ? ja : en);
   const headings = all("h2[id]");
   const links = document.querySelectorAll(".outline a");
+  const top = (el) => el.getBoundingClientRect().top;
+  const atEnd = () => scrollY + innerHeight >= root.scrollHeight - 8;
+  let chosen;
   function updateOutline() {
-    const atEnd =
-      scrollY > 0 &&
-      scrollY + innerHeight >= document.documentElement.scrollHeight - 8;
-    const current = atEnd
-      ? headings.at(-1)
-      : headings.filter((el) => el.getBoundingClientRect().top < 160).at(-1) ||
-        headings[0];
+    // The end of the page can keep a chosen heading from moving up to its place
+    // 98px below the top. It stays marked until the reader scrolls on.
+    const last =
+      chosen && top(chosen) > 90 ? chosen : scrollY > 0 && headings.at(-1);
+    const current =
+      (atEnd() && last) ||
+      headings.filter((el) => top(el) < 160).at(-1) ||
+      headings[0];
     for (const link of links) {
       if (link.hash === "#" + current?.id)
         link.setAttribute("aria-current", "location");
       else link.removeAttribute("aria-current");
     }
   }
-  window.addEventListener("scroll", updateOutline, { passive: true, signal });
+  function followHash() {
+    chosen = headings.find((el) => "#" + el.id === location.hash);
+    updateOutline();
+  }
+  function followScroll() {
+    if (!atEnd()) chosen = undefined;
+    updateOutline();
+  }
+  window.addEventListener("scroll", followScroll, { passive: true, signal });
   window.addEventListener("resize", updateOutline, { signal });
-  updateOutline();
+  window.addEventListener("popstate", followHash, { signal });
+  followHash();
 
   async function copy(text, status, fallback) {
     try {
@@ -124,6 +137,19 @@ window.r04.initArticles = (signal) => {
     }
   }
   const api = window.r04;
+  // The room for a control that needs drawings stays, also when they fail to
+  // load. The static example stays with it, and no text moves.
+  function reveal(control, id, start) {
+    control.hidden = false;
+    control.style.visibility = "hidden";
+    api
+      .load(id)
+      .then((drawings) => {
+        start(drawings);
+        control.style.visibility = "";
+      })
+      .catch(() => {});
+  }
   const recipe = find('[data-choice="recipe"]');
   let resource;
   function choose() {
@@ -151,8 +177,8 @@ window.r04.initArticles = (signal) => {
     }
   }
   if (recipe) {
+    const field = recipe.closest("label");
     function enable() {
-      recipe.closest("label").hidden = false;
       if (Object.hasOwn(api.families, params.get("recipe")))
         recipe.value = params.get("recipe");
       recipe.addEventListener("change", () => {
@@ -161,17 +187,14 @@ window.r04.initArticles = (signal) => {
       });
       choose();
     }
-    if (idea) enable();
-    else {
-      api
-        .load("rocket")
-        .then((result) => {
-          resource = result;
-          enable();
-        })
-        .catch(() => {
-          /* Keep the static examples. */
-        });
+    if (idea) {
+      field.hidden = false;
+      enable();
+    } else {
+      reveal(field, "rocket", (result) => {
+        resource = result;
+        enable();
+      });
       document.addEventListener("modechange", choose, { signal });
       const observer = new MutationObserver(choose);
       signal.addEventListener("abort", () => observer.disconnect());
@@ -184,33 +207,27 @@ window.r04.initArticles = (signal) => {
 
   const brush = find('[data-example="brush"]');
   if (brush) {
-    api
-      .load("brush")
-      .then((result) => {
-        const buttons = all("[data-syntax]");
-        let format = "SVG";
-        function refresh() {
-          setExample(
-            brush,
-            format + " · brush / " + api.families["fine-line"],
-            api.snippet(result, "fine-line", "brush", format),
-          );
-          for (const b of buttons)
-            b.setAttribute("aria-pressed", String(b.dataset.syntax === format));
-          for (const p of all("[data-format]"))
-            p.hidden = p.dataset.format !== format;
-        }
+    const buttons = all("[data-syntax]");
+    reveal(buttons[0].parentElement, "brush", (result) => {
+      let format = "SVG";
+      function refresh() {
+        setExample(
+          brush,
+          format + " · brush / " + api.families["fine-line"],
+          api.snippet(result, "fine-line", "brush", format),
+        );
         for (const b of buttons)
-          b.addEventListener("click", () => {
-            format = b.dataset.syntax;
-            refresh();
-          });
-        buttons[0].parentElement.hidden = false;
-        refresh();
-      })
-      .catch(() => {
-        /* Keep the static SVG. */
-      });
+          b.setAttribute("aria-pressed", String(b.dataset.syntax === format));
+        for (const p of all("[data-format]"))
+          p.hidden = p.dataset.format !== format;
+      }
+      for (const b of buttons)
+        b.addEventListener("click", () => {
+          format = b.dataset.syntax;
+          refresh();
+        });
+      refresh();
+    });
   }
 
   const modes = all("[data-doc-mode]");
