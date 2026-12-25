@@ -228,6 +228,10 @@ try {
           fullPage: true,
         });
       }
+      // The LICENSE file breaks its lines in the middle of sentences.
+      await plain.goto(url + locale + "license/");
+      for (const text of await plain.locator(".terms p").allInnerTexts())
+        assert.doesNotMatch(text, /\n/);
       for (const mount of [base, url])
         for (const suffix of ["unknown", "unknown/"]) {
           const css = plain.waitForResponse(
