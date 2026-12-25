@@ -1143,6 +1143,25 @@ try {
         });
         assert(text <= room, lang + width + ": " + text + " > " + room);
       }
+      // A larger font in the browser settings must not push the buttons out.
+      await p.setViewportSize({ width: 921, height: 960 });
+      await p.evaluate(
+        () => (document.documentElement.style.fontSize = "150%"),
+      );
+      for (const [panel, width] of [
+        ["#details", 921],
+        ["#quick", 320],
+      ]) {
+        if (width === 320) {
+          await p.locator("article:visible .compare-styles").click();
+          await p.locator("#quick .choice").first().waitFor();
+          await p.setViewportSize({ width, height: 960 });
+        }
+        const [content, room] = await p
+          .locator(panel)
+          .evaluate((el) => [el.scrollWidth, el.clientWidth]);
+        assert.equal(content, room, lang + panel);
+      }
     }
   }
   await checkStackedDialogs();
