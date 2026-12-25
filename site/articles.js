@@ -7,17 +7,16 @@ window.r04.initArticles = (signal) => {
   const t = (en, ja) => (root.lang === "ja" ? ja : en);
   const headings = all("h2[id]");
   const links = document.querySelectorAll(".outline a");
-  let atEnd, chosen;
+  const top = (el) => el.getBoundingClientRect().top;
+  const atEnd = () => scrollY + innerHeight >= root.scrollHeight - 8;
+  let chosen;
   function updateOutline() {
-    const top = (el) => el.getBoundingClientRect().top;
-    const wasAtEnd = atEnd;
-    atEnd = scrollY + innerHeight >= document.documentElement.scrollHeight - 8;
     // The end of the page can keep a chosen heading from moving up to its place
     // 98px below the top. It stays marked until the reader scrolls on.
-    if ((wasAtEnd && !atEnd) || (chosen && top(chosen) < 90))
-      chosen = undefined;
+    const last =
+      chosen && top(chosen) > 90 ? chosen : scrollY > 0 && headings.at(-1);
     const current =
-      (atEnd && (chosen || (scrollY > 0 && headings.at(-1)))) ||
+      (atEnd() && last) ||
       headings.filter((el) => top(el) < 160).at(-1) ||
       headings[0];
     for (const link of links) {
@@ -30,7 +29,11 @@ window.r04.initArticles = (signal) => {
     chosen = headings.find((el) => "#" + el.id === location.hash);
     updateOutline();
   }
-  window.addEventListener("scroll", updateOutline, { passive: true, signal });
+  function followScroll() {
+    if (!atEnd()) chosen = undefined;
+    updateOutline();
+  }
+  window.addEventListener("scroll", followScroll, { passive: true, signal });
   window.addEventListener("resize", updateOutline, { signal });
   window.addEventListener("popstate", followHash, { signal });
   followHash();
