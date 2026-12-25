@@ -132,14 +132,16 @@ async function checkSharedLinks(browser, base) {
 async function checkUnasked(browser, base) {
   for (const viewport of [desktop, phone]) {
     const page = await open(browser, viewport);
+    let chosen = "brush";
     async function still(step) {
       await frames(page);
       assert.deepEqual(
         await page.evaluate(() => [
           scrollY,
           document.querySelector("#gallery-detail").open,
+          document.querySelector(".results .chosen").id,
         ]),
-        [0, false],
+        [0, false, "row-" + chosen],
         `${step} at ${viewport.width}`,
       );
     }
@@ -150,14 +152,18 @@ async function checkUnasked(browser, base) {
     }
     await page.goto(base + gallery);
     await enhanced(page);
+    await page.locator("a.skip").press("Enter");
+    await page.waitForSelector("main:focus");
+    await still("skipping to the content");
+    await page.goto(base + gallery + "?icon=brush");
+    await enhanced(page);
+    await still("opening the address of an untouched Gallery");
     if (viewport === phone) {
       await page.locator("#row-heart").click();
       await page.keyboard.press("Escape");
       await page.waitForSelector("#row-heart:focus");
+      chosen = "heart";
     }
-    await page.locator("a.skip").press("Enter");
-    await page.waitForSelector("main:focus");
-    await still("skipping to the content");
     await language("ja");
     await still("switching the language");
     // An outdated tab leaves the next page to the browser. It asks twice, once
@@ -169,9 +175,6 @@ async function checkUnasked(browser, base) {
     );
     await language("en");
     await still("switching the language in an outdated tab");
-    await page.goto(base + gallery + "?icon=brush");
-    await enhanced(page);
-    await still("opening the address of an untouched Gallery");
     await page.close();
   }
 }
