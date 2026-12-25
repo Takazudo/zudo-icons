@@ -10,20 +10,30 @@ const server = preview([]).listen(0, "127.0.0.1");
 await new Promise((ready) => server.once("listening", ready));
 const base = "http://127.0.0.1:" + server.address().port + "/";
 const wait = (ms) => new Promise((done) => setTimeout(done, ms));
+const shoot = (file) =>
+  execFileSync("import", [
+    "-window",
+    "root",
+    "-crop",
+    "2100x640+0+0",
+    "+repage",
+    file,
+  ]);
 async function screen() {
   const out = "evidence/shots";
   mkdirSync(out, { recursive: true });
-  for (const density of ["1", "1.25", "1.5"]) {
-    const browser = await playwright[engine].launch({
-      headless: false,
-      firefoxUserPrefs: { "layout.css.devPixelsPerPx": density },
-    });
+  for (const density of ["1", "1.25", "1.5"])
     for (const [width, lang] of [
       [1280, ""],
       [921, "ja/"],
       [600, ""],
     ]) {
-      const page = await browser.newPage({ viewport: { width, height: 700 } });
+      const browser = await playwright[engine].launch({
+        headless: false,
+        args: [`--width=${width}`, "--height=800"],
+        firefoxUserPrefs: { "layout.css.devPixelsPerPx": density },
+      });
+      const page = await browser.newPage({ viewport: null });
       await page.goto(base + lang + "browse/copper/");
       await page.waitForSelector("#gallery.interactive");
       await page.mouse.move(200, 500);
@@ -44,7 +54,7 @@ async function screen() {
       };
       for (const [name, act] of Object.entries(steps)) {
         await act();
-        await wait(700);
+        await wait(600);
         const state = await page.evaluate(() => {
           const box = (selector) => {
             const { top, bottom } = document
@@ -71,10 +81,10 @@ async function screen() {
             ))
               node.style.visibility = on ? "hidden" : "";
           }, on);
-        execFileSync("import", ["-window", "root", `${out}/${file}-a.png`]);
+        shoot(`${out}/${file}-a.png`);
         await hide(true);
         await wait(80);
-        execFileSync("import", ["-window", "root", `${out}/${file}-b.png`]);
+        shoot(`${out}/${file}-b.png`);
         await hide(false);
         const shade = (value) =>
           page.evaluate((value) => {
@@ -82,13 +92,11 @@ async function screen() {
           }, value);
         await shade("0 -2px var(--paper)");
         await wait(80);
-        execFileSync("import", ["-window", "root", `${out}/${file}-c.png`]);
+        shoot(`${out}/${file}-c.png`);
         await shade("");
       }
-      await page.close();
+      await browser.close();
     }
-    await browser.close();
-  }
 }
 async function race() {
   const browser = await playwright[engine].launch();
