@@ -1,8 +1,16 @@
 import assert from "node:assert/strict";
 import * as playwright from "playwright";
+import { checkAuthoring } from "./authoring-test.js";
+import { checkHighlight } from "./highlight-test.js";
+import { checkLoading } from "./loading-test.js";
 import { checkLocalSwitch } from "./local-switch-test.js";
+import { checkPaint } from "./paint-test.js";
 import { preview } from "./preview.js";
+import { checkRouter } from "./router-test.js";
 import { checkLogo, checkShell } from "./shell-test.js";
+import { checkShowcase } from "./showcase-test.js";
+import { checkStability } from "./stability-test.js";
+import { checkThemes } from "./theme-test.js";
 
 // The short way through the site that a reader takes, with the pages, dialogs
 // and menus where engines have differed before.
@@ -102,19 +110,31 @@ const engine = process.argv[2];
 const server = preview([]).listen(0, "127.0.0.1");
 await new Promise((resolve) => server.once("listening", resolve));
 const base = "http://127.0.0.1:" + server.address().port + "/demo/";
-const browser = await playwright[engine].launch();
-console.log(engine, browser.version());
-for (const check of [checkTour, checkShell, checkLogo, checkLocalSwitch]) {
+for (const check of [
+  checkTour,
+  checkShell,
+  checkLogo,
+  checkLocalSwitch,
+  checkStability,
+  checkRouter,
+  checkThemes,
+  checkShowcase,
+  checkAuthoring,
+  checkHighlight,
+  checkPaint,
+  checkLoading,
+]) {
+  const browser = await playwright[engine].launch();
   const start = performance.now();
   const seconds = () => ((performance.now() - start) / 1000).toFixed(1) + " s";
   try {
     await check(browser, base);
-    console.log("passed", check.name, seconds());
+    console.log("passed", engine, browser.version(), check.name, seconds());
   } catch (error) {
     // Report every check. The engines run only in CI, where a round is slow.
     process.exitCode = 1;
-    console.error("FAILED", check.name, seconds(), error);
+    console.error("FAILED", engine, check.name, seconds(), error);
   }
+  await browser.close();
 }
-await browser.close();
 server.close();
