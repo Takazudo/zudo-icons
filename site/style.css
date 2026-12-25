@@ -183,6 +183,9 @@ body {
   color: var(--ink);
   background: var(--bg);
 }
+body:lang(ja) {
+  line-break: strict;
+}
 a,
 button,
 input,
@@ -670,6 +673,7 @@ select {
   gap: 5px;
   padding: 18px 6px 12px;
   min-height: 128px;
+  text-align: center;
   scroll-margin-top: 200px;
 }
 .item > svg {

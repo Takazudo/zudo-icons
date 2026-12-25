@@ -218,6 +218,41 @@ export async function checkShell(browser, base) {
     ]),
     [false, false],
   );
+  // A name on two lines stays in the middle of its tile.
+  await page.emulateMedia({ media: null });
+  await page.setViewportSize({ width: 360, height: 700 });
+  for (const prefix of ["", "ja/"]) {
+    await page.goto(base + prefix + "browse/fine-line/");
+    const wrapped = await page
+      .locator(".item :is(b, code)")
+      .evaluateAll((names) =>
+        names.flatMap((name) => {
+          const tile = name.parentElement.getBoundingClientRect();
+          const text = name.firstChild;
+          const range = new Range();
+          const lines = [];
+          for (let i = 0; i < text.length; i++) {
+            if (text.data[i] === " ") continue;
+            range.setStart(text, i);
+            range.setEnd(text, i + 1);
+            const { top, left, right } = range.getBoundingClientRect();
+            if (lines.at(-1)?.top !== top)
+              lines.push({ top, left, start: text.data.slice(i) });
+            lines.at(-1).right = right;
+          }
+          if (lines.length < 2) return [];
+          return lines.map(({ start, left, right }) => ({
+            start,
+            offset: (left + right - tile.left - tile.right) / 2,
+          }));
+        }),
+      );
+    assert(wrapped.length > 0);
+    for (const { start, offset } of wrapped) {
+      assert(Math.abs(offset) < 2, `${start} is ${offset} px off center`);
+      assert.doesNotMatch(start, /^[ァィゥェォッャュョー]/);
+    }
+  }
   assert.deepEqual(errors, []);
   await page.close();
   console.log("ZFB history, responsive navigation, keyboard and focus passed");
