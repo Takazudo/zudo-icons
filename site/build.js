@@ -256,10 +256,14 @@ import family from "@takazudo/zudo-icons/styles/rounded/registry"`),
       /data-zfb-island|data-props=|<script type="module"/,
     );
     const relative = recovery ? (lang === "ja" ? "../../../" : "../../") : base;
-    const result = html.replace(
-      link,
-      '<link rel="stylesheet" href="' + relative + 'style.css">',
-    );
+    // WebKit starts the deferred client.js without waiting for style sheets.
+    // It waits before theme.js, which blocks the parser, so styles go first.
+    const result = html
+      .replace(link, "")
+      .replace(
+        "<script ",
+        '<link rel="stylesheet" href="' + relative + 'style.css"><script ',
+      );
     if (!recovery)
       hashes[path] = createHash("sha256").update(result).digest("hex");
     const target = recovery ? path.slice(0, -"recovery/".length) : path;
