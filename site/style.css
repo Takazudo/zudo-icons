@@ -2329,6 +2329,14 @@ html.mono {
   .reader pre {
     max-height: none;
   }
+  /* Their light drawings need the background, which browsers leave out. */
+  .tile,
+  .swatch,
+  .primary,
+  .mark {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
 }
 .recovery {
   padding-block: 10vh;
