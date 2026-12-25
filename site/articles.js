@@ -7,15 +7,15 @@ window.r04.initArticles = (signal) => {
   const t = (en, ja) => (root.lang === "ja" ? ja : en);
   const headings = all("h2[id]");
   const links = document.querySelectorAll(".outline a");
+  let atEnd, chosen;
   function updateOutline() {
     const top = (el) => el.getBoundingClientRect().top;
-    const atEnd =
-      scrollY + innerHeight >= document.documentElement.scrollHeight - 8;
-    // The end of the page keeps a chosen heading from moving up to its place
-    // 98px below the top of the window.
-    const chosen = headings.find(
-      (el) => "#" + el.id === location.hash && top(el) > 90,
-    );
+    const wasAtEnd = atEnd;
+    atEnd = scrollY + innerHeight >= document.documentElement.scrollHeight - 8;
+    // The end of the page can keep a chosen heading from moving up to its place
+    // 98px below the top. It stays marked until the reader scrolls on.
+    if ((wasAtEnd && !atEnd) || (chosen && top(chosen) < 90))
+      chosen = undefined;
     const current =
       (atEnd && (chosen || (scrollY > 0 && headings.at(-1)))) ||
       headings.filter((el) => top(el) < 160).at(-1) ||
@@ -26,10 +26,14 @@ window.r04.initArticles = (signal) => {
       else link.removeAttribute("aria-current");
     }
   }
+  function followHash() {
+    chosen = headings.find((el) => "#" + el.id === location.hash);
+    updateOutline();
+  }
   window.addEventListener("scroll", updateOutline, { passive: true, signal });
   window.addEventListener("resize", updateOutline, { signal });
-  window.addEventListener("popstate", updateOutline, { signal });
-  updateOutline();
+  window.addEventListener("popstate", followHash, { signal });
+  followHash();
 
   async function copy(text, status, fallback) {
     try {
