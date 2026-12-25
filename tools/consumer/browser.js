@@ -276,7 +276,7 @@ try {
       errors?.length === 1 &&
       errors[0].text === 'Could not resolve "@takazudo/zudo-icons/build"',
   );
-  for (const subpath of ["metadata", "validate"]) {
+  for (const subpath of ["metadata", "validate", "svg"]) {
     report[subpath] = await bundle(
       subpath,
       `export * from "@takazudo/zudo-icons/${subpath}"`,

@@ -3,6 +3,7 @@ import { readFileSync, writeFileSync, realpathSync } from "node:fs";
 import { Resvg } from "@resvg/resvg-js";
 import { subjects, design } from "@takazudo/zudo-icons/metadata";
 import { resolve } from "@takazudo/zudo-icons/build";
+import { toSVG } from "@takazudo/zudo-icons/svg";
 import { isId, isDrawable, isFamily } from "@takazudo/zudo-icons/validate";
 import { jsx } from "@takazudo/zfb/zudo-react/jsx-runtime";
 import { renderToString } from "@takazudo/zfb/zudo-react/server";
@@ -15,7 +16,7 @@ assert.equal(realpathSync(dir), process.cwd() + "/" + dir);
 const { expected, subjects: rows } = JSON.parse(readFileSync("expected.json"));
 assert.deepEqual(subjects, rows);
 const manifest = JSON.parse(readFileSync(dir + "/package.json"));
-const paths = ["./build", "./validate", "./metadata"];
+const paths = ["./build", "./validate", "./metadata", "./svg"];
 const pixels = (svg) =>
   new Resvg(svg, {
     fitTo: { mode: "width", value: 96 },
@@ -53,6 +54,7 @@ for (const family of Object.keys(design.families)) {
       "utf8",
     );
     const mask = pixels(svg);
+    assert(mask.equals(pixels(toSVG(leaf))), spec + " toSVG mismatch");
     if (family === "prism" || family === "copper") {
       const slot = subjects.find((row) => row.id === leaf.id).prismSlot;
       const accent = (family === "prism" ? design.prism[slot] : design.copper)
@@ -60,6 +62,9 @@ for (const family of Object.keys(design.families)) {
       const tinted = render(icon(p, leaf, accent));
       assert(tinted.includes(accent), spec);
       assert(!mask.equals(pixels(asSvg(tinted))));
+      assert(pixels(toSVG(leaf, { accent })).equals(pixels(asSvg(tinted))));
+    } else {
+      assert.equal(toSVG(leaf, { accent: "red" }), toSVG(leaf), spec);
     }
     for (const html of [render(icon(p, leaf)), renderToString(icon(z, leaf))]) {
       assert(html.includes("currentColor"));
@@ -145,6 +150,47 @@ assert.deepEqual(
 );
 assert.deepEqual(await resolve(), []);
 assert.deepEqual(await resolve({ enabled: false }), []);
+const dot = {
+  viewBox: [0, 0, 24, 24],
+  nodes: [
+    {
+      kind: "g",
+      transform: [["rotate", 45, 12, 12]],
+      opacity: 0.5,
+      children: [{ kind: "circle", cx: 0, cy: 12, r: 1, fill: "hue" }],
+    },
+  ],
+};
+assert.equal(
+  toSVG(dot, { size: 18, accent: 'var(--a,"<&>")' }),
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true" focusable="false">' +
+    '<g opacity="0.5" transform="rotate(45 12 12)">' +
+    '<circle cx="0" cy="12" r="1" fill="var(--a,&quot;&lt;&amp;&gt;&quot;)"/></g></svg>',
+);
+assert.equal(toSVG(dot, { size: undefined, accent: undefined }), toSVG(dot));
+const shape = (node) => [{ ...dot, nodes: [node] }];
+for (const [args, text] of [
+  [[undefined], "Expected a drawing, got undefined"],
+  [[{}], "Expected a drawing"],
+  [[dot, 32], "{ size: 24 }, got 32"],
+  [[dot, null], "{ size: 24 }, got null"],
+  [[dot, { color: "red" }], "Unexpected options: color"],
+  [[dot, { size: 0 }], "positive number, got 0"],
+  [[dot, { size: NaN }], "positive number, got NaN"],
+  [[dot, { size: "24" }], "positive number, got 24"],
+  [[dot, { accent: "" }], "Expected accent"],
+  [[dot, { accent: 7 }], "CSS color, got 7"],
+  [shape({ kind: "script" }), "Unknown shape: script"],
+  [shape({ kind: "constructor" }), "Unknown shape: constructor"],
+])
+  assert.throws(
+    () => toSVG(...args),
+    (error) => {
+      assert(error instanceof TypeError);
+      assert(error.message.includes(text), error.message + " lacks " + text);
+      return true;
+    },
+  );
 for (const suffix of [
   "",
   "/styles/rounded/icons/unknown-subject",
@@ -156,5 +202,5 @@ for (const suffix of [
   });
 writeFileSync("imports.json", JSON.stringify(paths, null, 2));
 console.log(
-  "All 2400 installed leaves, SVGs, registries and both SSR projections passed",
+  "All 2400 installed leaves, SVGs, registries, toSVG and both SSR projections passed",
 );

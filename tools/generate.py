@@ -143,6 +143,7 @@ def compile_package():
     module('validate', ''.join(f'export const is{name} = value => {compact(values)}.includes(value);\n'
                                for name, values in groups.items()), declarations(groups))
     module('build', (TEMPLATES / 'build.js').read_text(), (TEMPLATES / 'build.d.ts').read_text())
+    module('svg', (TEMPLATES / 'svg.js').read_text(), (TEMPLATES / 'svg.d.ts').read_text())
     # Only Node build tools should resolve the graph of all promoted leaves.
     exports['./build'] = {'node': exports['./build']}
     loaders = ['export const loaders = {']
@@ -174,7 +175,7 @@ def compile_package():
                     description=DESCRIPTION, keywords=KEYWORDS, homepage='https://zudo-icons.zudolab.dev/',
                     bugs=dict(url='https://github.com/Takazudo/zudo-icons/issues'),
                     type='module', license='MIT', sideEffects=False,
-                    # npm evaluates each entry against the whole tree: 7,230 literal paths took over a minute.
+                    # npm evaluates each entry against the whole tree: over 7,000 literal paths took over a minute.
                     files=['*.js', '*.d.ts', 'styles'], exports=dict(sorted(exports.items())))
     files['package.json'] = json.dumps(manifest, indent=2) + '\n'
     return files
