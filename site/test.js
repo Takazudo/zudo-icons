@@ -721,24 +721,27 @@ try {
           await dialog.waitFor({ state: "hidden" });
           assert.equal(documents, outdated ? 6 : 2);
         }
-    // One wrong copy recovers without a message, past the HTTP cache.
+    // One wrong copy recovers without a message, also when the browser cached it.
     await page.goto(url + "concept/");
-    const book = url + "compare/book-open.json";
-    const requests = [];
-    page.on("request", (r) => {
-      if (r.url() === book) requests.push(r);
-    });
-    await page.route(book, (route) => route.fulfill({ body: "{}" }), {
-      times: 1,
-    });
+    let copies = 0;
+    const serve = (request, response) => {
+      if (!request.url.endsWith("/compare/book-open.json") || copies++) return;
+      request.url = "/compare/brush.json";
+      const { writeHead } = response;
+      response.writeHead = (status, headers) =>
+        writeHead.call(response, status, {
+          ...headers,
+          "Cache-Control": "max-age=60",
+        });
+    };
+    server.prependListener("request", serve);
     await page.locator("#subject").selectOption("book-open");
     await page
       .locator(".comparison [data-compare=book-open]")
       .first()
       .waitFor();
-    assert.equal(requests.length, 2);
-    const headers = await requests[1].allHeaders();
-    assert.equal(headers["cache-control"], "no-cache");
+    server.off("request", serve);
+    assert.equal(copies, 2);
     await page.goto(url + "concept/");
     let release;
     const barrier = new Promise((r) => {
