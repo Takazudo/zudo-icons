@@ -165,12 +165,15 @@ export async function checkShell(browser, base) {
     }
     await page.goto(base + "browse/fine-line/");
     await page.locator("#row-rocket").press("Enter");
+    // The keyboard goes on in the details. A click keeps its place in the list.
     if (width <= 920) {
-      await page.waitForSelector("#gallery-detail[open]");
+      await page.waitForSelector("#gallery-detail[open] #icon-rocket:focus");
       await page.keyboard.press("Escape");
       await page.waitForSelector("#row-rocket:focus");
     } else {
-      await page.waitForSelector("#details #icon-rocket:visible");
+      await page.waitForSelector("#details #icon-rocket:focus");
+      await page.locator("#row-heart").click();
+      await page.waitForSelector("#details #icon-heart:not(:focus)");
       await page.evaluate(() => scrollBy(0, 600));
       const detail = await page.locator("#details").boundingBox();
       assert(
