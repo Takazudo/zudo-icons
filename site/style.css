@@ -220,6 +220,13 @@ summary {
   outline: 3px solid var(--focus);
   outline-offset: 2px;
 }
+/* Focus and the skip link scroll their target to the top of the window, where the
+   header covers it. scroll-padding on the page instead would also scroll it for
+   controls inside the header. */
+main,
+main :where(a, button, input, select, summary, textarea, [tabindex]) {
+  scroll-margin-top: calc(var(--bar) + 12px);
+}
 h1,
 h2,
 h3,
