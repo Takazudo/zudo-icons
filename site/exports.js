@@ -126,7 +126,7 @@ function controls(resource, family, id, compact = false) {
     try {
       await navigator.clipboard.writeText(value);
       if (current !== revision) return;
-      status.textContent = t("Copied " + format, format + " をコピーしました");
+      status.textContent = phrase(format, "Copied", "コピーしました");
       timer = setTimeout(() => (status.textContent = ""), 2200);
     } catch {
       if (current !== revision) return;
@@ -138,10 +138,11 @@ function controls(resource, family, id, compact = false) {
       fallback.select();
     }
   }
-  const copyLabel = (format) =>
+  const phrase = (format, en, ja) =>
     format === "Link"
-      ? t("Copy link", "リンクをコピー")
-      : t("Copy " + format, format + " をコピー");
+      ? t(en + " link", "リンクを" + ja)
+      : t(en + " " + format, format + " を" + ja);
+  const copyLabel = (format) => phrase(format, "Copy", "コピー");
   function action(format, cls = "btn") {
     const node = button(
       cls,
