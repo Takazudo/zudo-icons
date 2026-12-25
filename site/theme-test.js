@@ -137,12 +137,12 @@ export async function checkThemes(browser, url) {
       await page.keyboard.press("Escape");
     await theme.press("Enter");
     await page.locator('#schemes button[value="' + value + '"]').press("Enter");
-    assert(
-      await theme.evaluate(
-        (el) =>
-          el === document.activeElement &&
-          el.getAttribute("aria-expanded") === "false",
-      ),
+    assert.deepEqual(
+      await theme.evaluate((el) => [
+        document.activeElement.id || document.activeElement.localName,
+        el.getAttribute("aria-expanded"),
+      ]),
+      ["theme-toggle", "false"],
     );
   }
   await choose("light");

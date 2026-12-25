@@ -2424,14 +2424,23 @@ dialog::backdrop {
   display: none !important;
 }
 /* Room for the controls that scripts reveal, so nothing moves when they do. */
-.pending :is(#tools, #privacy, #subject-label, #shuffle, .appearance)[hidden] {
+.pending
+  :is(
+    #tools,
+    #privacy,
+    #subject-label,
+    #shuffle,
+    .appearance,
+    .reader :is(.field, .seg, .promptActions, button)
+  )[hidden] {
   display: block !important;
   visibility: hidden;
 }
 .pending #tools[hidden] {
   display: grid !important;
 }
-.pending #shuffle[hidden] {
+.pending
+  :is(#shuffle, .reader :is(.seg, .promptActions, button))[hidden] {
   display: flex !important;
 }
 html.mono {

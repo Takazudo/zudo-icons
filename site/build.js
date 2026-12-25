@@ -2,6 +2,7 @@ import { social, imagePath, imageDigest } from "./social.js";
 import { tiles, features } from "./showcase.js";
 import recipes from "./recipes.js";
 import { highlight } from "./highlight.js";
+import { markup } from "./markup.js";
 import { buildSync } from "esbuild";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
@@ -165,7 +166,7 @@ async function build() {
     add("guide/using-icons/", {
       ...guides[0],
       ids,
-      exampleSVG: readFileSync("dist/styles/fine-line/icons/brush.svg", "utf8"),
+      exampleSVG: markup(docArt["fine-line/brush"]),
     });
     add("guide/creating-icons/", { recipes, families });
     add("guide/appearance/", {
@@ -191,10 +192,7 @@ import family from "@takazudo/zudo-icons/styles/rounded/registry"`),
           ...guide,
           ids,
           families,
-          exampleSVG: readFileSync(
-            "dist/styles/rounded/icons/rocket.svg",
-            "utf8",
-          ),
+          exampleSVG: markup(docArt["rounded/rocket"]),
         },
       );
     for (const family of Object.keys(families)) {
