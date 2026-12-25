@@ -127,6 +127,55 @@ async function checkSharedLinks(browser, base) {
     }
 }
 
+// The address names the selected icon even when the reader has not chosen one.
+// That must not open its details or scroll to its row.
+async function checkUnasked(browser, base) {
+  for (const viewport of [desktop, phone]) {
+    const page = await open(browser, viewport);
+    async function still(step) {
+      await frames(page);
+      assert.deepEqual(
+        await page.evaluate(() => [
+          scrollY,
+          document.querySelector("#gallery-detail").open,
+        ]),
+        [0, false],
+        `${step} at ${viewport.width}`,
+      );
+    }
+    async function language(code) {
+      await page.locator("#locale").click();
+      await page.locator(`#languages [data-locale=${code}]`).click();
+      await page.waitForSelector(`html[lang=${code}] #gallery.interactive`);
+    }
+    await page.goto(base + gallery);
+    await enhanced(page);
+    if (viewport === phone) {
+      await page.locator("#row-heart").click();
+      await page.keyboard.press("Escape");
+      await page.waitForSelector("#row-heart:focus");
+    }
+    await page.locator("a.skip").press("Enter");
+    await page.waitForSelector("main:focus");
+    await still("skipping to the content");
+    await language("ja");
+    await still("switching the language");
+    // An outdated tab leaves the next page to the browser. It asks twice, once
+    // through the HTTP cache and once past it.
+    await page.route(
+      base + gallery,
+      (route) => route.fulfill({ body: "another version" }),
+      { times: 2 },
+    );
+    await language("en");
+    await still("switching the language in an outdated tab");
+    await page.goto(base + gallery + "?icon=brush");
+    await enhanced(page);
+    await still("opening the address of an untouched Gallery");
+    await page.close();
+  }
+}
+
 async function checkReturn(browser, base) {
   for (const viewport of [desktop, phone]) {
     const page = await open(browser, viewport);
@@ -252,6 +301,7 @@ export async function checkStability(browser, base) {
   await checkTakeover(browser, base);
   await checkEarlyChoice(browser, base);
   await checkSharedLinks(browser, base);
+  await checkUnasked(browser, base);
   await checkReturn(browser, base);
   await checkExamples(browser, base);
   await checkWithoutClient(browser, base);
