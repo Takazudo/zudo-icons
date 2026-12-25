@@ -761,10 +761,11 @@ export async function checkLocalSwitch(browser, base) {
     away.release();
     await quiet();
     assert(p.url().startsWith(site + "concept/"));
-    // Only the two requests refused above.
+    // Only the two requests refused above, which only Chromium reports.
+    const reported = browser.browserType().name() === "chromium" ? 2 : 0;
     assert.deepEqual(
       errors,
-      Array(2).fill("Failed to load resource: net::ERR_FAILED"),
+      Array(reported).fill("Failed to load resource: net::ERR_FAILED"),
     );
     await p.close();
   }
