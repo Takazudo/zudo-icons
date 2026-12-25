@@ -65,3 +65,13 @@ jobs:
       - run: npm run build
       - run: node site/build.js
       - run: node site/engines-test.js ${{ matrix.engine }}
+      - if: always()
+        run: node site/engines-probe.js ${{ matrix.engine }}
+      - if: always()
+        run: node site/engines-shots.js ${{ matrix.engine }}
+      - if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: shots-${{ matrix.engine }}
+          path: evidence/shots
+          retention-days: 1
