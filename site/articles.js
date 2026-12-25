@@ -8,13 +8,18 @@ window.r04.initArticles = (signal) => {
   const headings = all("h2[id]");
   const links = document.querySelectorAll(".outline a");
   function updateOutline() {
+    const top = (el) => el.getBoundingClientRect().top;
     const atEnd =
-      scrollY > 0 &&
       scrollY + innerHeight >= document.documentElement.scrollHeight - 8;
-    const current = atEnd
-      ? headings.at(-1)
-      : headings.filter((el) => el.getBoundingClientRect().top < 160).at(-1) ||
-        headings[0];
+    // The end of the page keeps a chosen heading from moving up to its place
+    // 98px below the top of the window.
+    const chosen = headings.find(
+      (el) => "#" + el.id === location.hash && top(el) > 90,
+    );
+    const current =
+      (atEnd && (chosen || (scrollY > 0 && headings.at(-1)))) ||
+      headings.filter((el) => top(el) < 160).at(-1) ||
+      headings[0];
     for (const link of links) {
       if (link.hash === "#" + current?.id)
         link.setAttribute("aria-current", "location");
@@ -23,6 +28,7 @@ window.r04.initArticles = (signal) => {
   }
   window.addEventListener("scroll", updateOutline, { passive: true, signal });
   window.addEventListener("resize", updateOutline, { signal });
+  window.addEventListener("popstate", updateOutline, { signal });
   updateOutline();
 
   async function copy(text, status, fallback) {

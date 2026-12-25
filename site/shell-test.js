@@ -253,6 +253,18 @@ export async function checkShell(browser, base) {
       assert.doesNotMatch(start, /^[ァィゥェォッャュョー]/);
     }
   }
+  // The page ends before these sections reach the top of a tall window.
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  for (const [path, ...sections] of [
+    ["concept/", "Copper", "Prism"],
+    ["credits/", "Artwork & source"],
+  ]) {
+    await page.goto(base + path);
+    for (const hasText of sections) {
+      await page.locator(".outline a", { hasText }).click();
+      await page.locator(".outline [aria-current]", { hasText }).waitFor();
+    }
+  }
   assert.deepEqual(errors, []);
   await page.close();
   console.log("ZFB history, responsive navigation, keyboard and focus passed");
