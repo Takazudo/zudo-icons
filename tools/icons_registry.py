@@ -140,20 +140,18 @@ def registry(binding, release, verify=False):
 
     same(package, name=NAME)
     require(all(spec.loose(v) <= spec.core(release.version) for v in versions(package)), "unexpected registry version")
-    missing = release.version not in package["versions"]
-    if missing:
+    if release.version not in package["versions"]:
         require(release.version not in versions(package), "conflicting registry history")
         require(package["dist-tags"]["latest"] == predecessor(package, release, marker_exists), "unexpected latest")
-    else:
-        same(package["dist-tags"], latest=release.version)
-        row = package["versions"][release.version]
-        same(row, name=NAME, version=release.version)
-        require(not row.get("stub"), "stub")
-        same(row["dist"], integrity=release.integrity, tarball=tarball(release.version))
+        # Asking for the archive before npm lists it can leave a cached 404 behind.
+        raise RegistryPending("version metadata not visible yet")
+    same(package["dist-tags"], latest=release.version)
+    row = package["versions"][release.version]
+    same(row, name=NAME, version=release.version)
+    require(not row.get("stub"), "stub")
+    same(row["dist"], integrity=release.integrity, tarball=tarball(release.version))
     raw = public_resource(tarball(release.version))
     require(len(raw) == release.packed and digest(raw) == release.sha256, "public package bytes")
-    if missing:
-        raise RegistryPending("version metadata not visible yet")
     archive = metadata(package, raw, release)
     attestations = parse(public_resource(attest(release.version)))["attestations"]
     (bundle,) = [a["bundle"] for a in attestations if a["predicateType"] == SLSA]
@@ -162,7 +160,7 @@ def registry(binding, release, verify=False):
     return raw, digest(json.dumps([binding, archive, bundle], sort_keys=True).encode())
 
 
-def wait_for_registry(binding, release, budget=600, clock=time.monotonic, sleep=time.sleep):
+def wait_for_registry(binding, release, budget=1200, clock=time.monotonic, sleep=time.sleep):
     """Poll only verification reads, never submission or a finalization write."""
     end = clock() + budget
     delay = 5
