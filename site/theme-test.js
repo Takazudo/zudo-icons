@@ -133,16 +133,14 @@ export async function checkThemes(browser, url) {
   await page.keyboard.press("Escape");
   assert(await theme.evaluate((el) => el === document.activeElement));
   async function choose(value) {
-    if (await page.locator("#gallery-detail").isVisible())
-      await page.keyboard.press("Escape");
     await theme.press("Enter");
     await page.locator('#schemes button[value="' + value + '"]').press("Enter");
-    assert(
-      await theme.evaluate(
-        (el) =>
-          el === document.activeElement &&
-          el.getAttribute("aria-expanded") === "false",
-      ),
+    assert.deepEqual(
+      await theme.evaluate((el) => [
+        document.activeElement.id || document.activeElement.localName,
+        el.getAttribute("aria-expanded"),
+      ]),
+      ["theme-toggle", "false"],
     );
   }
   await choose("light");
@@ -184,8 +182,6 @@ export async function checkThemes(browser, url) {
     await page.selectOption("#family-filter", family);
     await page.waitForSelector("main[data-family=" + family + "]");
     await check(mode, mode);
-    if (await page.locator("#gallery-detail").isVisible())
-      await page.keyboard.press("Escape");
     await page.locator("#locale").click();
     await page.locator("#languages [data-locale]:not([aria-current])").click();
     await page.waitForURL(
@@ -200,6 +196,11 @@ export async function checkThemes(browser, url) {
       mode === "light" ? "テーマ" : "Theme",
     );
   }
+  // Paper is white, also after choosing the dark theme.
+  await page.evaluate(() => dispatchEvent(new Event("beforeprint")));
+  await check("dark", "light");
+  await page.evaluate(() => dispatchEvent(new Event("afterprint")));
+  await check("dark", "dark");
   await choose("system");
   await check("system", "light");
   await page.reload();
@@ -233,6 +234,17 @@ export async function checkThemes(browser, url) {
         () => getComputedStyle(document.documentElement).colorScheme,
       ),
       colorScheme,
+    );
+  }
+  // The example of an image file is black in every theme.
+  await plain.goto(url + "guide/appearance/");
+  for (const forcedColors of ["none", "active"]) {
+    await plain.emulateMedia({ forcedColors });
+    assert.equal(
+      await plain
+        .locator(".reader img")
+        .evaluate((el) => getComputedStyle(el).backgroundColor),
+      "rgb(255, 255, 255)",
     );
   }
   await plain.close();

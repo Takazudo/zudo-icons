@@ -1,5 +1,10 @@
+import { index, match } from "./search.js";
+
+// Selected while the reader has chosen no icon.
+const initial = "brush";
 let bindings;
 function initGallery({
+  routed = false,
   toolbar = false,
   traverse = false,
   retained,
@@ -22,8 +27,6 @@ function initGallery({
   const rail = find("#details"),
     dialog = find("#gallery-detail");
   const narrow = matchMedia("(max-width:920px)");
-  const normalize = (s) =>
-    s.normalize("NFKC").toLowerCase().trim().replace(/\s+/g, " ");
   const items = Array.from(root.querySelectorAll("li[data-terms]"), (item) => {
     const [id, labels, aliases, key] = JSON.parse(item.dataset.terms);
     const ja = Array.from(category.options).find((o) => o.value === key).dataset
@@ -36,7 +39,7 @@ function initGallery({
       link: item.firstElementChild,
       title,
       article: title.closest("article"),
-      words: normalize([id, ...labels, ...aliases, key, ja].join(" ")),
+      ...index([id, ...labels, ...aliases, key, ja]),
     };
   });
   let selected;
@@ -256,9 +259,10 @@ function initGallery({
       const retry = group.querySelector("button");
       if (retry === document.activeElement) links[0].focus();
       retry?.remove();
-    } catch {
+    } catch (error) {
       const button = previewButton(group, entry);
       button.textContent = t("Retry style previews", "プレビューを再読み込み");
+      if (window.r04.outdated(error)) button.onclick = () => location.reload();
     } finally {
       group.removeAttribute("aria-busy");
     }
@@ -407,13 +411,16 @@ function initGallery({
     { filter = false, open = false, focus = false, push = false } = {},
   ) {
     cancelSwitch();
-    const query = normalize(search.value);
-    const matches = (e) =>
-      (!category.value || e.key === category.value) && e.words.includes(query);
+    const listed = items.filter(
+      (e) => !category.value || e.key === category.value,
+    );
+    let results = match(listed, search.value);
     const wanted = items.find((e) => e.id === id);
-    const reset = !filter && wanted && !matches(wanted);
-    if (reset) search.value = category.value = "";
-    const results = reset ? items : items.filter(matches);
+    const reset = !filter && wanted && !results.includes(wanted);
+    if (reset) {
+      search.value = category.value = "";
+      results = items;
+    }
     const next = results.includes(wanted) ? wanted : results[0];
     if (selected !== next && selected) {
       if (dialog.open) dialog.close();
@@ -425,7 +432,7 @@ function initGallery({
       rail.scrollTop = 0;
     }
     selected = next;
-    for (const entry of items) entry.item.hidden = !(reset || matches(entry));
+    for (const entry of items) entry.item.hidden = !results.includes(entry);
     if (find("#details #error")) find("#tools").after(find("#error"));
     const n = results.length;
     find("#count").textContent = t(
@@ -460,15 +467,18 @@ function initGallery({
     const fragment =
       location.hash.startsWith("#icon-") && location.hash.slice(6);
     const id = fragment || params.get("icon");
+    const filtered = !!(search.value || category.value);
+    // The address always names the selected icon. Only a visit that starts there
+    // with an icon of its own asks for the details. Otherwise a fragment does.
+    const direct =
+      !routed && !location.hash && !filtered && id && id !== initial;
     const open =
       !dismissed &&
       !(toolbar && !event) &&
-      (!!fragment ||
-        (history.state?.galleryOpen ??
-          !!(id && !search.value && !category.value)));
+      (!!fragment || (history.state?.galleryOpen ?? !!direct));
     const opener = dialog.open && !open ? selected?.link : null;
     if (opener) dialog.close();
-    render(id || (!search.value && !category.value ? "brush" : ""), {
+    render(id || (filtered ? "" : initial), {
       open,
       focus: !!fragment && !(toolbar && !event),
     });
@@ -490,7 +500,10 @@ function initGallery({
         if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0)
           return;
         e.preventDefault();
-        render(entry.id, { open: true, focus: e.detail === 0, push: true });
+        // Enter has no click count and no pointer. Firefox counts one click on
+        // links, and older browsers do not name the pointer.
+        const focus = e.detail === 0 || e.pointerType === "";
+        render(entry.id, { open: true, focus, push: true });
       },
       { signal },
     );
@@ -560,7 +573,7 @@ function initGallery({
   category.addEventListener("change", filter, { signal });
   find("#clear").onclick = () => {
     search.value = category.value = "";
-    render("brush");
+    render(initial);
     search.focus();
   };
   styles.addEventListener(

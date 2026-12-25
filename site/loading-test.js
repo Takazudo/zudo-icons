@@ -10,8 +10,7 @@ export async function hold(page, url) {
     async (route) => {
       started();
       const fail = await pending;
-      if (fail)
-        await route.fulfill({ contentType: "text/html", body: "stale" });
+      if (fail) await route.abort();
       else await route.continue().catch(() => {});
     },
     { times: 1 },
@@ -271,9 +270,7 @@ export async function checkLoading(browser, base) {
     );
     await p.locator(".brand").press("Enter");
     await global.waitFor();
-    const native = p.waitForRequest(
-      (r) => r.isNavigationRequest() && r.url() === site,
-    );
+    const native = p.waitForEvent("load");
     failed.release(true);
     await native;
     await p.waitForURL(site);

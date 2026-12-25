@@ -493,7 +493,7 @@ export async function checkLocalSwitch(browser, base) {
     await matches("reverse", ["arrow-down"]);
     assert(new URL(p.url()).pathname.endsWith("/reverse/"));
 
-    // Verification failure keeps the last verified content with local retry.
+    // A failed request keeps the last verified content with local retry.
     const broken = await hold(p, gallery + "pixel/");
     await style("pixel").press("Enter");
     await broken.seen;
@@ -761,7 +761,12 @@ export async function checkLocalSwitch(browser, base) {
     away.release();
     await quiet();
     assert(p.url().startsWith(site + "concept/"));
-    assert.deepEqual(errors, []);
+    // Only the two requests refused above, which only Chromium reports.
+    const reported = browser.browserType().name() === "chromium" ? 2 : 0;
+    assert.deepEqual(
+      errors,
+      Array(reported).fill("Failed to load resource: net::ERR_FAILED"),
+    );
     await p.close();
   }
   console.log("Local desktop Gallery family switching passed", base);

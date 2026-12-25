@@ -120,7 +120,6 @@
   --focus: var(--zw-color-focus);
   --code: #151412;
   --cool: #a7d9bd;
-  --hot: #efab88;
   --bar: 70px;
 }
 :root[data-theme="light"] {
@@ -146,7 +145,6 @@
   --focus: var(--zw-color-focus);
   --code: var(--zw-color-canvas);
   --cool: #1c705a;
-  --hot: #9d3c1e;
 }
 @media (prefers-color-scheme: light) {
   :root:not([data-theme]) {
@@ -172,7 +170,6 @@
     --focus: var(--zw-color-focus);
     --code: var(--zw-color-canvas);
     --cool: #1c705a;
-    --hot: #9d3c1e;
   }
 }
 body {
@@ -185,6 +182,9 @@ body {
     sans-serif;
   color: var(--ink);
   background: var(--bg);
+}
+body:lang(ja) {
+  line-break: strict;
 }
 a,
 button,
@@ -223,6 +223,13 @@ summary {
   outline: 3px solid var(--focus);
   outline-offset: 2px;
 }
+/* Focus and the skip link scroll their target to the top of the window, where the
+   header covers it. scroll-padding on the page instead would also scroll it for
+   controls inside the header. */
+main,
+main :where(a, button, input, select, summary, textarea, [tabindex]) {
+  scroll-margin-top: calc(var(--bar) + 12px);
+}
 h1,
 h2,
 h3,
@@ -249,8 +256,7 @@ h3 {
   line-height: 1.3;
 }
 code,
-pre,
-.mono:not(html) {
+pre {
   font:
     0.875rem/1.5 ui-monospace,
     SFMono-Regular,
@@ -508,9 +514,7 @@ footer {
 .section {
   padding: clamp(32px, 4.4vw, 75px) 0;
 }
-.section p,
-.headline p,
-.copy p {
+.section p {
   color: var(--sub);
   margin-top: 10px;
   max-width: 65ch;
@@ -669,6 +673,7 @@ select {
   gap: 5px;
   padding: 18px 6px 12px;
   min-height: 128px;
+  text-align: center;
   scroll-margin-top: 200px;
 }
 .item > svg {
@@ -692,9 +697,12 @@ dialog {
   padding: 22px;
 }
 .inspector {
+  --panel-top: calc(var(--bar) + 121px);
+  --panel-pad: 22px;
   position: sticky;
-  top: calc(var(--bar) + 121px);
+  top: var(--panel-top);
   max-height: calc(100dvh - var(--bar) - 140px);
+  padding: var(--panel-pad);
   overflow: auto;
   scrollbar-width: thin;
 }
@@ -772,13 +780,6 @@ hr {
   gap: 7px;
   margin-top: 12px;
 }
-.families button {
-  border-radius: var(--radius-sm);
-  min-height: 44px;
-}
-.families button:hover {
-  background: var(--raised);
-}
 details {
   margin-top: 12px;
 }
@@ -808,6 +809,7 @@ summary + .seg {
   justify-items: center;
   gap: 15px;
   padding: 50px 0;
+  text-align: center;
 }
 dialog {
   padding: 0;
@@ -870,53 +872,15 @@ body:has(dialog[open]) {
   max-width: 230px;
   min-width: 170px;
 }
-#toast {
-  position: fixed;
-  bottom: 20px;
-  left: 50%;
-  transform: translateX(-50%);
-  background: var(--ink);
-  color: var(--bg);
-  font-weight: 600;
-  z-index: 10;
-  border-radius: var(--radius-surface);
-  padding: 12px 18px;
-  text-align: center;
-  box-shadow: 0 10px 40px #0004;
-}
-#toast:empty {
-  display: none;
-}
-.styleRow {
-  border-top: 1px solid var(--edge);
-  display: grid;
-  grid-template-columns: 1fr 1.15fr;
-  gap: 5%;
-  align-items: center;
-  padding: 30px 0;
-}
 .swatch {
   display: flex;
   justify-content: space-around;
   padding: 36px 8px;
   border-radius: var(--radius-surface);
 }
-.swatch button {
-  height: 68px;
-  width: 23%;
-  display: grid;
-  place-items: center;
-}
 .swatch svg {
   width: min(6vw, 64px);
   height: auto;
-}
-.swatch button:hover {
-  outline: 2px solid;
-  border-radius: var(--radius-sm);
-}
-.styleRow p {
-  margin: 10px 0 18px;
 }
 @media (max-width: 1100px) {
   .choices {
@@ -926,7 +890,7 @@ body:has(dialog[open]) {
     grid-template-columns: repeat(auto-fill, minmax(116px, 1fr));
   }
   .filter {
-    grid-template-columns: 1fr 145px 175px auto;
+    grid-template-columns: 1fr 145px 190px auto;
   }
   .catalog {
     gap: 16px;
@@ -953,7 +917,7 @@ body:has(dialog[open]) {
   }
   .filter {
     gap: 8px;
-    grid-template-columns: 1fr 130px 156px auto;
+    grid-template-columns: 1fr 130px 190px auto;
   }
   .modalBody .action {
     display: flex;
@@ -965,10 +929,6 @@ body:has(dialog[open]) {
   }
   .bottom .sizes {
     max-width: 200px;
-  }
-  .docs {
-    grid-template-columns: 190px minmax(0, 1fr);
-    gap: 25px;
   }
   .mosaic {
     min-height: auto;
@@ -1011,12 +971,15 @@ body:has(dialog[open]) {
   }
   .filter {
     position: static;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: 1fr minmax(160px, 1fr);
     gap: 10px;
   }
   .filter label:first-child,
   .filter > div {
     grid-column: span 2;
+  }
+  .filter .selectBox select {
+    padding-right: 36px;
   }
   .filter > div .key {
     display: none;
@@ -1105,24 +1068,8 @@ body:has(dialog[open]) {
   .modalHead h2 {
     font-size: 1.37rem;
   }
-  .styleRow,
-  .docs {
-    grid-template-columns: 1fr;
-    gap: 22px;
-  }
   .swatch svg {
     width: 12vw;
-  }
-  .docs {
-    padding-top: 22px;
-  }
-  .docs nav {
-    display: flex;
-    flex-wrap: wrap;
-  }
-  .docs nav a {
-    font-size: 0.88rem;
-    padding: 7px 9px;
   }
   .foot .flex {
     gap: 15px;
@@ -1238,23 +1185,6 @@ body:has(dialog[open]) {
     transition: none !important;
   }
 }
-.fallback {
-  position: fixed;
-  inset: auto 50% 8% auto;
-  transform: translateX(50%);
-  background: var(--paper);
-  width: min(90%, 540px);
-  padding: 20px;
-  border: 1px solid var(--edge);
-  border-radius: var(--radius-surface);
-  box-shadow: 0 10px 80px #0009;
-  z-index: 12;
-}
-.fallback textarea {
-  width: 100%;
-  height: 140px;
-  margin: 8px 0;
-}
 @media (min-width: 761px) {
   .mosaic {
     min-height: 0;
@@ -1297,12 +1227,6 @@ dialog .minor b {
   .bottom .btn:lang(ja) svg {
     display: none;
   }
-  .docs .seg {
-    max-width: 100%;
-  }
-  .docs .seg button {
-    padding: 0 7px;
-  }
   .headline h1:lang(ja) {
     font-size: 1.72rem;
   }
@@ -1331,7 +1255,7 @@ dialog .minor b {
 }
 @media (min-width: 921px) and (max-height: 850px) {
   .inspector {
-    padding: 16px;
+    --panel-pad: 16px;
   }
   .inspectArt {
     margin: 12px 0;
@@ -1613,6 +1537,14 @@ dialog .minor b {
   border-radius: var(--radius-sm);
   background: var(--wash);
 }
+/* An image file cannot take a color from the page and paints in black. */
+.reader img {
+  box-sizing: content-box;
+  padding: 4px;
+  border-radius: var(--radius-sm);
+  background: #fff;
+  forced-color-adjust: none;
+}
 .field,
 .section label,
 .filter label,
@@ -1662,8 +1594,7 @@ dialog .minor b {
   outline-width: 2px;
 }
 .lab,
-.listing,
-.fold {
+.listing {
   border: 1px solid var(--edge);
   border-radius: var(--radius-surface);
   background: var(--paper);
@@ -1709,30 +1640,6 @@ dialog .minor b {
   justify-content: space-evenly;
   gap: 6px;
   padding: 22px 12px;
-}
-.artStrip button {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 14px;
-  padding: 14px 0 10px;
-  min-width: 0;
-  border-radius: var(--radius-sm);
-  font-size: 0.9rem;
-  font-weight: 550;
-}
-.artStrip button:hover {
-  background: var(--wash);
-  color: var(--accent);
-}
-.reader .lab button code {
-  color: var(--sub);
-  background: transparent;
-  font-size: 0.84rem;
-  line-height: 1.3;
-  padding: 0;
 }
 .realSize {
   padding: 30px 12px;
@@ -1790,12 +1697,6 @@ dialog .minor b {
 }
 .reader pre .string {
   color: var(--literal);
-}
-.fold summary {
-  padding: 14px 20px;
-}
-.fold pre {
-  white-space: pre-wrap;
 }
 .pager {
   border-top: 1px solid var(--edge);
@@ -1871,15 +1772,8 @@ dialog .minor b {
   .chapters {
     padding-right: 10px;
   }
-  .artStrip button > svg {
-    width: 36px;
-    height: 36px;
-  }
   .artStrip {
     padding: 18px 6px;
-  }
-  .reader .lab button code {
-    font-size: 0.8rem;
   }
   .labHead {
     padding: 16px;
@@ -1987,22 +1881,9 @@ dialog .minor b {
   .labHead .field {
     min-width: 142px;
   }
-  .reader .lab button code {
-    font-size: 0.735rem;
-  }
-  .artStrip button > svg {
-    width: 30px;
-    height: 30px;
-  }
   .artStrip {
     gap: 2px;
     padding: 12px 4px;
-  }
-  .artStrip button {
-    gap: 10px;
-  }
-  .artStrip button code {
-    overflow-wrap: normal;
   }
   .reader .labHead:has(.field) span {
     max-width: none;
@@ -2022,9 +1903,6 @@ dialog .minor b {
   }
 }
 @media (max-width: 390px) {
-  .artStrip:has(button:nth-child(5)) button code {
-    display: none;
-  }
   .labHead,
   .comparePad,
   .formatDemo {
@@ -2056,17 +1934,8 @@ dialog .minor b {
 .reader pre:focus-visible {
   outline-offset: -3px;
 }
-.reader .artStrip button:focus-visible {
-  outline-offset: -2px;
-}
 .reader .lab .field select:focus-visible {
   outline-offset: 3px;
-}
-@media (max-width: 420px) {
-  .reader .artStrip button > svg {
-    width: 28px;
-    height: 28px;
-  }
 }
 @media (max-width: 390px) {
   .reader .labHead .field {
@@ -2186,26 +2055,19 @@ input {
   gap: 0;
   padding: 1px 0 0 1px;
 }
-.results > .item,
 .choices > .choice {
   margin: -1px 0 0 -1px;
 }
-.results > .item:hover,
 .choices > .choice:hover {
   z-index: 1;
 }
-.results > .chosen,
 .choices > .chosen {
   z-index: 2;
   box-shadow: inset 0 0 0 1px var(--accent);
 }
-.results > .item:focus-visible,
 .choices > .choice:focus-visible {
   z-index: 2;
   outline-offset: -4px;
-}
-.results > .item:not(.chosen):not(:hover) {
-  background: var(--bg);
 }
 .inspector {
   border-top: 2px solid var(--accent);
@@ -2416,6 +2278,25 @@ dialog::backdrop {
 [hidden] {
   display: none !important;
 }
+/* Room for the controls that scripts reveal, so nothing moves when they do. */
+.pending
+  :is(
+    #tools,
+    #privacy,
+    #subject-label,
+    #shuffle,
+    .appearance,
+    .reader :is(.field, .seg, .promptActions, button)
+  )[hidden] {
+  display: block !important;
+  visibility: hidden;
+}
+.pending #tools[hidden] {
+  display: grid !important;
+}
+.pending :is(#shuffle, .reader :is(.seg, .promptActions, button))[hidden] {
+  display: flex !important;
+}
 html.mono {
   --spot: currentColor;
   --p0: currentColor;
@@ -2424,6 +2305,22 @@ html.mono {
   --p3: currentColor;
   --p4: currentColor;
   --p5: currentColor;
+}
+/* The reader's palette replaces the colors of text and boxes, but not those of
+   drawings, which were chosen for the page's own background. */
+@media (forced-colors: active) {
+  svg {
+    --ink: CanvasText;
+    --sub: CanvasText;
+    --accent: CanvasText;
+    --spot: currentColor;
+    --p0: currentColor;
+    --p1: currentColor;
+    --p2: currentColor;
+    --p3: currentColor;
+    --p4: currentColor;
+    --p5: currentColor;
+  }
 }
 .skip {
   position: fixed;
@@ -2436,6 +2333,22 @@ html.mono {
 }
 .skip:focus {
   transform: none;
+}
+@media print {
+  .skip {
+    display: none;
+  }
+  .reader pre {
+    max-height: none;
+  }
+  /* Their light drawings need the background, which browsers leave out. */
+  .tile,
+  .swatch,
+  .primary,
+  .mark {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
 }
 .recovery {
   padding-block: 10vh;
@@ -2566,8 +2479,7 @@ textarea::placeholder {
     transition: opacity 0s 100ms !important;
   }
 }
-a[data-nav-pending]:not(.brand),
-button[data-nav-pending] {
+a[data-nav-pending]:not(.brand) {
   text-decoration: underline;
 }
 ::view-transition-group(zfb-loading) {
