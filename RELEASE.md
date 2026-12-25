@@ -62,7 +62,7 @@ The first successful Icon contracts run on `main` then starts `publish-icons.yml
 2. **prepare** (read only) rebuilds the archive and binds it to the exact CI run, artifact, tag policy and registry state.
 3. **claim** (contents write) creates the attempt marker, the version tag and a draft release.
 4. **submit** (OIDC only) publishes the archive once with provenance.
-5. **verify** (read only) downloads the published package and checks its bytes, `latest`, signed provenance and a clean install. It waits up to ten minutes for the registry to show the version. Wrong data or an authorization error stops it at once.
+5. **verify** (read only) downloads the published package and checks its bytes, `latest`, signed provenance and a clean install. It waits up to 20 minutes for the registry to show the version. Wrong data or an authorization error stops it at once.
 6. **finalize** (contents write) publishes the draft release.
 
 No job holds both contents write and OIDC. Afterwards record the run, release and registry integrity in the release's tracking issue.
