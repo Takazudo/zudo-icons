@@ -6,6 +6,7 @@ import { preview } from "./preview.js";
 import { checkRouter } from "./router-test.js";
 import { checkLogo, checkShell } from "./shell-test.js";
 import { checkShowcase } from "./showcase-test.js";
+import { checkStability } from "./stability-test.js";
 import { checkThemes } from "./theme-test.js";
 
 // The short way through the site that a reader takes, with the pages, dialogs
@@ -130,6 +131,7 @@ for (const check of [
   checkShell,
   checkLogo,
   checkLocalSwitch,
+  checkStability,
   checkRouter,
   checkThemes,
   checkShowcase,
