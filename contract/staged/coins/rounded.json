@@ -1,0 +1,103 @@
+{
+  "id": "coins",
+  "family": "rounded",
+  "author": "OpenAI Codex (AI)",
+  "origin": "I059 Original 24-unit rounded geometry for coins, composed in Python from the written brief. No external assets or adaptations. MIT reuse and modification permitted.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          2.5,
+          6
+        ],
+        [
+          "a",
+          6,
+          3,
+          0,
+          1,
+          0,
+          12,
+          0
+        ],
+        [
+          "a",
+          6,
+          3,
+          0,
+          1,
+          0,
+          -12,
+          0
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          2.5,
+          6
+        ],
+        [
+          "V",
+          16
+        ],
+        [
+          "Q",
+          2.5,
+          20,
+          9,
+          20
+        ],
+        [
+          "M",
+          2.5,
+          11
+        ],
+        [
+          "Q",
+          4,
+          14,
+          8,
+          14
+        ],
+        [
+          "M",
+          12,
+          16
+        ],
+        [
+          "a",
+          5,
+          5,
+          0,
+          1,
+          0,
+          10,
+          0
+        ],
+        [
+          "a",
+          5,
+          5,
+          0,
+          1,
+          0,
+          -10,
+          0
+        ],
+        [
+          "Z"
+        ]
+      ],
+      "fill": "none",
+      "stroke": "ink",
+      "stroke-width": 2,
+      "stroke-linecap": "round",
+      "stroke-linejoin": "round"
+    }
+  ]
+}

@@ -1,0 +1,173 @@
+{
+  "id": "barcode",
+  "family": "duotone",
+  "author": "OpenAI Codex (AI)",
+  "origin": "I059 Original 24-unit duotone geometry for barcode, composed in Python from the written brief. No external assets or adaptations. MIT reuse and modification permitted.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          3,
+          5
+        ],
+        [
+          "H",
+          21
+        ],
+        [
+          "q",
+          2,
+          0,
+          2,
+          2
+        ],
+        [
+          "V",
+          17
+        ],
+        [
+          "q",
+          0,
+          2,
+          -2,
+          2
+        ],
+        [
+          "H",
+          3
+        ],
+        [
+          "q",
+          -2,
+          0,
+          -2,
+          -2
+        ],
+        [
+          "V",
+          7
+        ],
+        [
+          "q",
+          0,
+          -2,
+          2,
+          -2
+        ],
+        [
+          "Z"
+        ]
+      ],
+      "fill": "ink",
+      "fill-rule": "evenodd",
+      "opacity": 0.34
+    },
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          3,
+          3
+        ],
+        [
+          "V",
+          21
+        ],
+        [
+          "M",
+          11,
+          3
+        ],
+        [
+          "V",
+          21
+        ],
+        [
+          "M",
+          17,
+          3
+        ],
+        [
+          "V",
+          21
+        ]
+      ],
+      "fill": "none",
+      "stroke": "ink",
+      "stroke-width": 2.1,
+      "stroke-linecap": "round",
+      "stroke-linejoin": "round"
+    },
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          6,
+          3
+        ],
+        [
+          "H",
+          8.5
+        ],
+        [
+          "V",
+          17
+        ],
+        [
+          "H",
+          6
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          13,
+          3
+        ],
+        [
+          "H",
+          15
+        ],
+        [
+          "V",
+          17
+        ],
+        [
+          "H",
+          13
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          19,
+          3
+        ],
+        [
+          "H",
+          22
+        ],
+        [
+          "V",
+          21
+        ],
+        [
+          "H",
+          19
+        ],
+        [
+          "Z"
+        ]
+      ],
+      "fill": "ink",
+      "fill-rule": "evenodd"
+    }
+  ]
+}

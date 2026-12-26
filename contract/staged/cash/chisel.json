@@ -1,0 +1,109 @@
+{
+  "id": "cash",
+  "family": "chisel",
+  "author": "OpenAI Codex (AI)",
+  "origin": "I059 Original 24-unit chisel geometry for cash, composed in Python from the written brief. No external assets or adaptations. MIT reuse and modification permitted.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          1,
+          8
+        ],
+        [
+          "L",
+          4,
+          5
+        ],
+        [
+          "H",
+          23
+        ],
+        [
+          "V",
+          16
+        ],
+        [
+          "L",
+          20,
+          19
+        ],
+        [
+          "H",
+          1
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          4,
+          9
+        ],
+        [
+          "L",
+          5,
+          8
+        ],
+        [
+          "H",
+          19
+        ],
+        [
+          "L",
+          20,
+          9
+        ],
+        [
+          "V",
+          15
+        ],
+        [
+          "L",
+          19,
+          16
+        ],
+        [
+          "H",
+          4
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          9.3,
+          12
+        ],
+        [
+          "a",
+          2.7,
+          3.6,
+          0,
+          1,
+          0,
+          5.4,
+          0
+        ],
+        [
+          "a",
+          2.7,
+          3.6,
+          0,
+          1,
+          0,
+          -5.4,
+          0
+        ],
+        [
+          "Z"
+        ]
+      ],
+      "fill": "ink",
+      "fill-rule": "evenodd"
+    }
+  ]
+}

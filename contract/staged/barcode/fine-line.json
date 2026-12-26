@@ -1,0 +1,150 @@
+{
+  "id": "barcode",
+  "family": "fine-line",
+  "author": "OpenAI Codex (AI)",
+  "origin": "I059 Original 24-unit fine-line geometry for barcode, composed in Python from the written brief. No external assets or adaptations. MIT reuse and modification permitted.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          2,
+          4
+        ],
+        [
+          "V",
+          20
+        ],
+        [
+          "M",
+          9,
+          4
+        ],
+        [
+          "V",
+          16
+        ],
+        [
+          "M",
+          16,
+          4
+        ],
+        [
+          "V",
+          16
+        ],
+        [
+          "M",
+          22,
+          4
+        ],
+        [
+          "V",
+          20
+        ]
+      ],
+      "fill": "none",
+      "stroke": "ink",
+      "stroke-width": 1.55,
+      "stroke-linecap": "square",
+      "stroke-linejoin": "miter"
+    },
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          5,
+          3
+        ],
+        [
+          "H",
+          7.5
+        ],
+        [
+          "V",
+          17
+        ],
+        [
+          "H",
+          5
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          11.5,
+          3
+        ],
+        [
+          "H",
+          14
+        ],
+        [
+          "V",
+          17
+        ],
+        [
+          "H",
+          11.5
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          18,
+          3
+        ],
+        [
+          "H",
+          20
+        ],
+        [
+          "V",
+          17
+        ],
+        [
+          "H",
+          18
+        ],
+        [
+          "Z"
+        ]
+      ],
+      "fill": "ink",
+      "fill-rule": "evenodd"
+    },
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          6,
+          20
+        ],
+        [
+          "H",
+          9
+        ],
+        [
+          "M",
+          13,
+          20
+        ],
+        [
+          "H",
+          17
+        ]
+      ],
+      "fill": "none",
+      "stroke": "ink",
+      "stroke-width": 1.55,
+      "stroke-linecap": "square",
+      "stroke-linejoin": "miter"
+    }
+  ]
+}

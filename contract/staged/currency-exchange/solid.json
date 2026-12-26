@@ -1,0 +1,160 @@
+{
+  "id": "currency-exchange",
+  "family": "solid",
+  "author": "OpenAI Codex (AI)",
+  "origin": "I059 Original 24-unit solid geometry for currency-exchange, composed in Python from the written brief. No external assets or adaptations. MIT reuse and modification permitted.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          7.5,
+          4
+        ],
+        [
+          "h",
+          -3
+        ],
+        [
+          "q",
+          -3,
+          0,
+          -1,
+          2.5
+        ],
+        [
+          "l",
+          4,
+          1
+        ],
+        [
+          "q",
+          2,
+          2.5,
+          -1,
+          2.5
+        ],
+        [
+          "h",
+          -3
+        ],
+        [
+          "M",
+          5.5,
+          2.5
+        ],
+        [
+          "v",
+          1.5
+        ],
+        [
+          "M",
+          5.5,
+          10
+        ],
+        [
+          "v",
+          1.5
+        ],
+        [
+          "M",
+          15,
+          13
+        ],
+        [
+          "l",
+          3,
+          4
+        ],
+        [
+          "l",
+          3,
+          -4
+        ],
+        [
+          "M",
+          18,
+          17
+        ],
+        [
+          "v",
+          4
+        ],
+        [
+          "M",
+          15.5,
+          18
+        ],
+        [
+          "h",
+          5
+        ]
+      ],
+      "fill": "none",
+      "stroke": "ink",
+      "stroke-width": 2.35,
+      "stroke-linecap": "round",
+      "stroke-linejoin": "round"
+    },
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          13,
+          6
+        ],
+        [
+          "H",
+          21
+        ],
+        [
+          "L",
+          18,
+          3
+        ],
+        [
+          "M",
+          21,
+          6
+        ],
+        [
+          "L",
+          18,
+          9
+        ],
+        [
+          "M",
+          11,
+          18
+        ],
+        [
+          "H",
+          3
+        ],
+        [
+          "L",
+          6,
+          15
+        ],
+        [
+          "M",
+          3,
+          18
+        ],
+        [
+          "L",
+          6,
+          21
+        ]
+      ],
+      "fill": "none",
+      "stroke": "ink",
+      "stroke-width": 3.05,
+      "stroke-linecap": "round",
+      "stroke-linejoin": "round"
+    }
+  ]
+}

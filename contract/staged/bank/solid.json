@@ -1,0 +1,167 @@
+{
+  "id": "bank",
+  "family": "solid",
+  "author": "OpenAI Codex (AI)",
+  "origin": "I059 Original 24-unit solid geometry for bank, composed in Python from the written brief. No external assets or adaptations. MIT reuse and modification permitted.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          2,
+          7
+        ],
+        [
+          "L",
+          10,
+          2
+        ],
+        [
+          "Q",
+          12,
+          1,
+          14,
+          2
+        ],
+        [
+          "L",
+          22,
+          7
+        ],
+        [
+          "Q",
+          24,
+          9,
+          21,
+          9
+        ],
+        [
+          "H",
+          3
+        ],
+        [
+          "Q",
+          0,
+          9,
+          2,
+          7
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          10.6,
+          6
+        ],
+        [
+          "a",
+          1.4,
+          1.4,
+          0,
+          1,
+          0,
+          2.8,
+          0
+        ],
+        [
+          "a",
+          1.4,
+          1.4,
+          0,
+          1,
+          0,
+          -2.8,
+          0
+        ],
+        [
+          "Z"
+        ]
+      ],
+      "fill": "ink",
+      "fill-rule": "evenodd"
+    },
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          4,
+          12
+        ],
+        [
+          "V",
+          17
+        ],
+        [
+          "M",
+          20,
+          12
+        ],
+        [
+          "V",
+          17
+        ],
+        [
+          "M",
+          2.8,
+          21
+        ],
+        [
+          "H",
+          21.2
+        ]
+      ],
+      "fill": "none",
+      "stroke": "ink",
+      "stroke-width": 3.05,
+      "stroke-linecap": "round",
+      "stroke-linejoin": "round"
+    },
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          9,
+          10.5
+        ],
+        [
+          "l",
+          3,
+          4
+        ],
+        [
+          "l",
+          3,
+          -4
+        ],
+        [
+          "M",
+          12,
+          14.5
+        ],
+        [
+          "v",
+          4
+        ],
+        [
+          "M",
+          9.5,
+          15.5
+        ],
+        [
+          "h",
+          5
+        ]
+      ],
+      "fill": "none",
+      "stroke": "ink",
+      "stroke-width": 2.0,
+      "stroke-linecap": "round",
+      "stroke-linejoin": "round"
+    }
+  ]
+}

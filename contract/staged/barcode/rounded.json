@@ -1,0 +1,74 @@
+{
+  "id": "barcode",
+  "family": "rounded",
+  "author": "OpenAI Codex (AI)",
+  "origin": "I059 Original 24-unit rounded geometry for barcode, composed in Python from the written brief. No external assets or adaptations. MIT reuse and modification permitted.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          3,
+          5
+        ],
+        [
+          "V",
+          19
+        ],
+        [
+          "M",
+          12,
+          5
+        ],
+        [
+          "V",
+          19
+        ],
+        [
+          "M",
+          21,
+          5
+        ],
+        [
+          "V",
+          19
+        ]
+      ],
+      "fill": "none",
+      "stroke": "ink",
+      "stroke-width": 2,
+      "stroke-linecap": "round",
+      "stroke-linejoin": "round"
+    },
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          7.5,
+          5
+        ],
+        [
+          "V",
+          16
+        ],
+        [
+          "M",
+          16.5,
+          5
+        ],
+        [
+          "V",
+          16
+        ]
+      ],
+      "fill": "none",
+      "stroke": "ink",
+      "stroke-width": 4.0,
+      "stroke-linecap": "round",
+      "stroke-linejoin": "round"
+    }
+  ]
+}

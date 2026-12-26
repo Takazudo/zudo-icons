@@ -1,0 +1,157 @@
+{
+  "id": "profit",
+  "family": "duotone",
+  "author": "OpenAI Codex (AI)",
+  "origin": "I059 Original 24-unit duotone geometry for profit, composed in Python from the written brief. No external assets or adaptations. MIT reuse and modification permitted.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          3,
+          10
+        ],
+        [
+          "L",
+          8,
+          4
+        ],
+        [
+          "L",
+          13,
+          8
+        ],
+        [
+          "L",
+          20,
+          2
+        ],
+        [
+          "V",
+          11
+        ],
+        [
+          "H",
+          3
+        ],
+        [
+          "Z"
+        ]
+      ],
+      "fill": "ink",
+      "fill-rule": "evenodd",
+      "opacity": 0.34
+    },
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          3,
+          10
+        ],
+        [
+          "L",
+          8,
+          4
+        ],
+        [
+          "L",
+          13,
+          8
+        ],
+        [
+          "L",
+          20,
+          2.5
+        ],
+        [
+          "M",
+          15,
+          2.5
+        ],
+        [
+          "H",
+          20
+        ],
+        [
+          "V",
+          8
+        ]
+      ],
+      "fill": "none",
+      "stroke": "ink",
+      "stroke-width": 2.1,
+      "stroke-linecap": "round",
+      "stroke-linejoin": "round"
+    },
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          5,
+          14
+        ],
+        [
+          "a",
+          7,
+          2,
+          0,
+          1,
+          0,
+          14,
+          0
+        ],
+        [
+          "a",
+          7,
+          2,
+          0,
+          1,
+          0,
+          -14,
+          0
+        ],
+        [
+          "Z"
+        ]
+      ],
+      "fill": "ink",
+      "fill-rule": "evenodd"
+    },
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          5,
+          18
+        ],
+        [
+          "Q",
+          12,
+          20,
+          19,
+          18
+        ],
+        [
+          "M",
+          6,
+          21.5
+        ],
+        [
+          "H",
+          18
+        ]
+      ],
+      "fill": "none",
+      "stroke": "ink",
+      "stroke-width": 2.1,
+      "stroke-linecap": "round",
+      "stroke-linejoin": "round"
+    }
+  ]
+}
