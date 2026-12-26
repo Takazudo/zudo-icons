@@ -1,0 +1,158 @@
+{
+  "id": "package-track",
+  "family": "solid",
+  "author": "OpenAI Codex (AI)",
+  "origin": "I061 Original 24-unit solid geometry for package-track composed by Codex and serialized with Python. No third-party sources or adaptations. Submitted for MIT use under the project instructions.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          2,
+          6
+        ],
+        [
+          "Q",
+          2,
+          2,
+          6,
+          2
+        ],
+        [
+          "H",
+          9
+        ],
+        [
+          "V",
+          8
+        ],
+        [
+          "L",
+          11,
+          7
+        ],
+        [
+          "L",
+          13,
+          8
+        ],
+        [
+          "V",
+          2
+        ],
+        [
+          "H",
+          16
+        ],
+        [
+          "Q",
+          20,
+          2,
+          20,
+          5
+        ],
+        [
+          "V",
+          7
+        ],
+        [
+          "Q",
+          6,
+          2,
+          6,
+          19
+        ],
+        [
+          "Q",
+          2,
+          19,
+          2,
+          16
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          8,
+          14
+        ],
+        [
+          "a",
+          6,
+          6,
+          0,
+          1,
+          0,
+          12,
+          0
+        ],
+        [
+          "a",
+          6,
+          6,
+          0,
+          1,
+          0,
+          -12,
+          0
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          10.5,
+          14
+        ],
+        [
+          "a",
+          3.5,
+          3.5,
+          0,
+          1,
+          0,
+          7.0,
+          0
+        ],
+        [
+          "a",
+          3.5,
+          3.5,
+          0,
+          1,
+          0,
+          -7.0,
+          0
+        ],
+        [
+          "Z"
+        ]
+      ],
+      "fill": "ink",
+      "fill-rule": "evenodd"
+    },
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          18,
+          18
+        ],
+        [
+          "L",
+          21.5,
+          21.5
+        ]
+      ],
+      "fill": "none",
+      "stroke": "ink",
+      "stroke-width": 3,
+      "stroke-linecap": "round",
+      "stroke-linejoin": "round"
+    }
+  ]
+}

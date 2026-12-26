@@ -1,0 +1,143 @@
+{
+  "id": "store-hours",
+  "family": "duotone",
+  "author": "OpenAI Codex (AI)",
+  "origin": "I061 Original 24-unit duotone geometry for store-hours composed by Codex and serialized with Python. No third-party sources or adaptations. Submitted for MIT use under the project instructions.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          3,
+          7
+        ],
+        [
+          "L",
+          6,
+          2
+        ],
+        [
+          "H",
+          18
+        ],
+        [
+          "L",
+          21,
+          7
+        ],
+        [
+          "V",
+          20
+        ],
+        [
+          "H",
+          3
+        ],
+        [
+          "Z"
+        ]
+      ],
+      "fill": "ink",
+      "fill-rule": "evenodd",
+      "opacity": 0.36
+    },
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          2.5,
+          8
+        ],
+        [
+          "L",
+          6,
+          3
+        ],
+        [
+          "H",
+          18
+        ],
+        [
+          "L",
+          21.5,
+          8
+        ],
+        [
+          "H",
+          2.5
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          4,
+          8
+        ],
+        [
+          "V",
+          19
+        ],
+        [
+          "M",
+          20,
+          8
+        ],
+        [
+          "V",
+          19
+        ],
+        [
+          "M",
+          6.5,
+          15.5
+        ],
+        [
+          "a",
+          5.5,
+          5.5,
+          0,
+          1,
+          0,
+          11.0,
+          0
+        ],
+        [
+          "a",
+          5.5,
+          5.5,
+          0,
+          1,
+          0,
+          -11.0,
+          0
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          12,
+          13
+        ],
+        [
+          "V",
+          15.5
+        ],
+        [
+          "L",
+          10,
+          17
+        ]
+      ],
+      "fill": "none",
+      "stroke": "ink",
+      "stroke-width": 2.1,
+      "stroke-linecap": "round",
+      "stroke-linejoin": "round"
+    }
+  ]
+}

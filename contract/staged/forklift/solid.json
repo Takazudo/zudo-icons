@@ -1,0 +1,175 @@
+{
+  "id": "forklift",
+  "family": "solid",
+  "author": "OpenAI Codex (AI)",
+  "origin": "I061 Original 24-unit solid geometry for forklift composed by Codex and serialized with Python. No third-party sources or adaptations. Submitted for MIT use under the project instructions.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          1,
+          15
+        ],
+        [
+          "V",
+          12
+        ],
+        [
+          "Q",
+          1,
+          9,
+          4,
+          9
+        ],
+        [
+          "V",
+          5
+        ],
+        [
+          "Q",
+          4,
+          2,
+          7,
+          2
+        ],
+        [
+          "H",
+          10
+        ],
+        [
+          "Q",
+          12,
+          2,
+          13,
+          6
+        ],
+        [
+          "L",
+          14,
+          10
+        ],
+        [
+          "V",
+          15
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          7,
+          5
+        ],
+        [
+          "V",
+          10
+        ],
+        [
+          "H",
+          11
+        ],
+        [
+          "L",
+          10,
+          5
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          1.5,
+          19
+        ],
+        [
+          "a",
+          3,
+          3,
+          0,
+          1,
+          0,
+          6,
+          0
+        ],
+        [
+          "a",
+          3,
+          3,
+          0,
+          1,
+          0,
+          -6,
+          0
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          9,
+          19
+        ],
+        [
+          "a",
+          3,
+          3,
+          0,
+          1,
+          0,
+          6,
+          0
+        ],
+        [
+          "a",
+          3,
+          3,
+          0,
+          1,
+          0,
+          -6,
+          0
+        ],
+        [
+          "Z"
+        ]
+      ],
+      "fill": "ink",
+      "fill-rule": "evenodd"
+    },
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          17.5,
+          4
+        ],
+        [
+          "V",
+          19
+        ],
+        [
+          "H",
+          21.5
+        ],
+        [
+          "M",
+          18,
+          12
+        ],
+        [
+          "H",
+          21
+        ]
+      ],
+      "fill": "none",
+      "stroke": "ink",
+      "stroke-width": 2.8,
+      "stroke-linecap": "round",
+      "stroke-linejoin": "round"
+    }
+  ]
+}

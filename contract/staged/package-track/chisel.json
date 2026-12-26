@@ -1,0 +1,168 @@
+{
+  "id": "package-track",
+  "family": "chisel",
+  "author": "OpenAI Codex (AI)",
+  "origin": "I061 Original 24-unit chisel geometry for package-track composed by Codex and serialized with Python. No third-party sources or adaptations. Submitted for MIT use under the project instructions.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          2,
+          7
+        ],
+        [
+          "L",
+          7,
+          2
+        ],
+        [
+          "H",
+          10
+        ],
+        [
+          "V",
+          7
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          12,
+          2
+        ],
+        [
+          "H",
+          16
+        ],
+        [
+          "L",
+          21,
+          7
+        ],
+        [
+          "H",
+          12
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          2,
+          9
+        ],
+        [
+          "H",
+          10
+        ],
+        [
+          "L",
+          7,
+          12
+        ],
+        [
+          "V",
+          20
+        ],
+        [
+          "H",
+          5
+        ],
+        [
+          "L",
+          2,
+          17
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          9,
+          12
+        ],
+        [
+          "L",
+          12,
+          9
+        ],
+        [
+          "H",
+          17
+        ],
+        [
+          "L",
+          20,
+          12
+        ],
+        [
+          "V",
+          17
+        ],
+        [
+          "L",
+          17,
+          20
+        ],
+        [
+          "H",
+          12
+        ],
+        [
+          "L",
+          9,
+          17
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          12,
+          12
+        ],
+        [
+          "V",
+          17
+        ],
+        [
+          "H",
+          17
+        ],
+        [
+          "V",
+          12
+        ],
+        [
+          "Z"
+        ]
+      ],
+      "fill": "ink",
+      "fill-rule": "evenodd"
+    },
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          18,
+          18
+        ],
+        [
+          "L",
+          22,
+          22
+        ]
+      ],
+      "fill": "none",
+      "stroke": "ink",
+      "stroke-width": 3,
+      "stroke-linecap": "butt",
+      "stroke-linejoin": "miter"
+    }
+  ]
+}

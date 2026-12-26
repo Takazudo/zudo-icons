@@ -1,0 +1,133 @@
+{
+  "id": "fulfillment-center",
+  "family": "solid",
+  "author": "OpenAI Codex (AI)",
+  "origin": "I061 Original 24-unit solid geometry for fulfillment-center composed by Codex and serialized with Python. No third-party sources or adaptations. Submitted for MIT use under the project instructions.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          2,
+          21
+        ],
+        [
+          "V",
+          9
+        ],
+        [
+          "Q",
+          2,
+          7,
+          4,
+          6
+        ],
+        [
+          "L",
+          10,
+          3
+        ],
+        [
+          "Q",
+          12,
+          2,
+          14,
+          3
+        ],
+        [
+          "L",
+          20,
+          6
+        ],
+        [
+          "Q",
+          22,
+          7,
+          22,
+          9
+        ],
+        [
+          "V",
+          21
+        ],
+        [
+          "H",
+          19
+        ],
+        [
+          "V",
+          12
+        ],
+        [
+          "Q",
+          19,
+          10,
+          17,
+          10
+        ],
+        [
+          "H",
+          7
+        ],
+        [
+          "Q",
+          5,
+          10,
+          5,
+          12
+        ],
+        [
+          "V",
+          21
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          7,
+          21
+        ],
+        [
+          "V",
+          14
+        ],
+        [
+          "H",
+          11
+        ],
+        [
+          "V",
+          21
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          13,
+          21
+        ],
+        [
+          "V",
+          14
+        ],
+        [
+          "H",
+          17
+        ],
+        [
+          "V",
+          21
+        ],
+        [
+          "Z"
+        ]
+      ],
+      "fill": "ink",
+      "fill-rule": "evenodd"
+    }
+  ]
+}

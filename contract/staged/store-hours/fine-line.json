@@ -1,0 +1,124 @@
+{
+  "id": "store-hours",
+  "family": "fine-line",
+  "author": "OpenAI Codex (AI)",
+  "origin": "I061 Original 24-unit fine-line geometry for store-hours composed by Codex and serialized with Python. No third-party sources or adaptations. Submitted for MIT use under the project instructions.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          3,
+          8
+        ],
+        [
+          "L",
+          5,
+          3
+        ],
+        [
+          "H",
+          19
+        ],
+        [
+          "L",
+          21,
+          8
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          8.9,
+          3.3
+        ],
+        [
+          "L",
+          8.1,
+          7.7
+        ],
+        [
+          "M",
+          15.1,
+          3.3
+        ],
+        [
+          "L",
+          15.9,
+          7.7
+        ],
+        [
+          "M",
+          4,
+          8
+        ],
+        [
+          "V",
+          20
+        ],
+        [
+          "H",
+          8
+        ],
+        [
+          "M",
+          20,
+          8
+        ],
+        [
+          "V",
+          10
+        ],
+        [
+          "M",
+          9.5,
+          16
+        ],
+        [
+          "a",
+          5.5,
+          5.5,
+          0,
+          1,
+          0,
+          11.0,
+          0
+        ],
+        [
+          "a",
+          5.5,
+          5.5,
+          0,
+          1,
+          0,
+          -11.0,
+          0
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          15,
+          13.5
+        ],
+        [
+          "V",
+          16
+        ],
+        [
+          "H",
+          17
+        ]
+      ],
+      "fill": "none",
+      "stroke": "ink",
+      "stroke-width": 1.55,
+      "stroke-linecap": "square",
+      "stroke-linejoin": "miter"
+    }
+  ]
+}

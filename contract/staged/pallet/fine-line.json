@@ -1,0 +1,110 @@
+{
+  "id": "pallet",
+  "family": "fine-line",
+  "author": "OpenAI Codex (AI)",
+  "origin": "I061 Original 24-unit fine-line geometry for pallet composed by Codex and serialized with Python. No third-party sources or adaptations. Submitted for MIT use under the project instructions.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          2,
+          12
+        ],
+        [
+          "L",
+          6,
+          5
+        ],
+        [
+          "H",
+          18
+        ],
+        [
+          "L",
+          22,
+          12
+        ],
+        [
+          "V",
+          19
+        ],
+        [
+          "H",
+          18
+        ],
+        [
+          "V",
+          15
+        ],
+        [
+          "H",
+          14
+        ],
+        [
+          "V",
+          19
+        ],
+        [
+          "H",
+          10
+        ],
+        [
+          "V",
+          15
+        ],
+        [
+          "H",
+          6
+        ],
+        [
+          "V",
+          19
+        ],
+        [
+          "H",
+          2
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          2,
+          12
+        ],
+        [
+          "H",
+          22
+        ],
+        [
+          "M",
+          8.1,
+          11.7
+        ],
+        [
+          "L",
+          9.9,
+          5.3
+        ],
+        [
+          "M",
+          15.9,
+          11.7
+        ],
+        [
+          "L",
+          14.1,
+          5.3
+        ]
+      ],
+      "fill": "none",
+      "stroke": "ink",
+      "stroke-width": 1.55,
+      "stroke-linecap": "square",
+      "stroke-linejoin": "miter"
+    }
+  ]
+}
