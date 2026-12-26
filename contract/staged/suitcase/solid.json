@@ -1,0 +1,134 @@
+{
+  "id": "suitcase",
+  "family": "solid",
+  "author": "OpenAI Codex (AI)",
+  "origin": "I067 Original 24-unit solid suitcase drawn in coordinates with Python JSON serialization. No third-party sources or adaptations. Offered under MIT.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          8,
+          7
+        ],
+        [
+          "V",
+          1
+        ],
+        [
+          "H",
+          16
+        ],
+        [
+          "V",
+          7
+        ],
+        [
+          "H",
+          14
+        ],
+        [
+          "V",
+          3
+        ],
+        [
+          "H",
+          10
+        ],
+        [
+          "V",
+          7
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          4,
+          11
+        ],
+        [
+          "Q",
+          4,
+          7,
+          8,
+          7
+        ],
+        [
+          "H",
+          16
+        ],
+        [
+          "Q",
+          20,
+          7,
+          20,
+          11
+        ],
+        [
+          "V",
+          16
+        ],
+        [
+          "Q",
+          20,
+          19,
+          17,
+          19
+        ],
+        [
+          "H",
+          7
+        ],
+        [
+          "Q",
+          4,
+          19,
+          4,
+          16
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          8,
+          11
+        ],
+        [
+          "H",
+          16
+        ],
+        [
+          "V",
+          13
+        ],
+        [
+          "H",
+          8
+        ],
+        [
+          "Z"
+        ]
+      ],
+      "fill": "ink",
+      "fill-rule": "evenodd"
+    },
+    {
+      "kind": "circle",
+      "cx": 8.0,
+      "cy": 21.4,
+      "r": 1.6,
+      "fill": "ink"
+    },
+    {
+      "kind": "circle",
+      "cx": 16.0,
+      "cy": 21.4,
+      "r": 1.6,
+      "fill": "ink"
+    }
+  ]
+}

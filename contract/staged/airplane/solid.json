@@ -1,0 +1,106 @@
+{
+  "id": "airplane",
+  "family": "solid",
+  "author": "OpenAI Codex (AI)",
+  "origin": "I067 Original 24-unit solid airplane drawn in coordinates with Python JSON serialization. No third-party sources or adaptations. Offered under MIT.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          12,
+          1
+        ],
+        [
+          "Q",
+          14.5,
+          1,
+          14.5,
+          8
+        ],
+        [
+          "L",
+          22,
+          12
+        ],
+        [
+          "Q",
+          24,
+          16,
+          21,
+          16
+        ],
+        [
+          "L",
+          14,
+          14
+        ],
+        [
+          "L",
+          13.5,
+          18
+        ],
+        [
+          "Q",
+          19,
+          22,
+          16,
+          23
+        ],
+        [
+          "L",
+          12,
+          22
+        ],
+        [
+          "L",
+          8,
+          23
+        ],
+        [
+          "Q",
+          5,
+          22,
+          10.5,
+          18
+        ],
+        [
+          "L",
+          10,
+          14
+        ],
+        [
+          "L",
+          3,
+          16
+        ],
+        [
+          "Q",
+          0,
+          16,
+          2,
+          12
+        ],
+        [
+          "L",
+          9.5,
+          8
+        ],
+        [
+          "Q",
+          9.5,
+          1,
+          12,
+          1
+        ],
+        [
+          "Z"
+        ]
+      ],
+      "fill": "ink",
+      "fill-rule": "evenodd"
+    }
+  ]
+}

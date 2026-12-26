@@ -1,0 +1,97 @@
+{
+  "id": "parking",
+  "family": "rounded",
+  "author": "OpenAI Codex (AI)",
+  "origin": "I067 Original 24-unit rounded parking drawn in coordinates with Python JSON serialization. No third-party sources or adaptations. Offered under MIT.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          8,
+          2
+        ],
+        [
+          "H",
+          16
+        ],
+        [
+          "Q",
+          22,
+          2,
+          22,
+          8
+        ],
+        [
+          "V",
+          16
+        ],
+        [
+          "Q",
+          22,
+          22,
+          16,
+          22
+        ],
+        [
+          "H",
+          8
+        ],
+        [
+          "Q",
+          2,
+          22,
+          2,
+          16
+        ],
+        [
+          "V",
+          8
+        ],
+        [
+          "Q",
+          2,
+          2,
+          8,
+          2
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          9,
+          17
+        ],
+        [
+          "V",
+          7
+        ],
+        [
+          "H",
+          13
+        ],
+        [
+          "C",
+          18,
+          7,
+          18,
+          13,
+          13,
+          13
+        ],
+        [
+          "H",
+          9
+        ]
+      ],
+      "fill": "none",
+      "stroke": "ink",
+      "stroke-width": 2,
+      "stroke-linecap": "round",
+      "stroke-linejoin": "round"
+    }
+  ]
+}

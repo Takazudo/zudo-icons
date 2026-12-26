@@ -1,0 +1,157 @@
+{
+  "id": "subway",
+  "family": "duotone",
+  "author": "OpenAI Codex (AI)",
+  "origin": "I067 Original 24-unit duotone subway drawn in coordinates with Python JSON serialization. No third-party sources or adaptations. Offered under MIT.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          2.2,
+          21
+        ],
+        [
+          "V",
+          12
+        ],
+        [
+          "A",
+          9.8,
+          9.8,
+          0,
+          0,
+          1,
+          21.8,
+          12
+        ],
+        [
+          "V",
+          21
+        ],
+        [
+          "Z"
+        ]
+      ],
+      "fill": "ink",
+      "fill-rule": "evenodd",
+      "opacity": 0.35
+    },
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          2.2,
+          20
+        ],
+        [
+          "V",
+          12
+        ],
+        [
+          "A",
+          9.8,
+          9.8,
+          0,
+          0,
+          1,
+          21.8,
+          12
+        ],
+        [
+          "V",
+          20
+        ],
+        [
+          "M",
+          8,
+          18
+        ],
+        [
+          "L",
+          6,
+          21.8
+        ],
+        [
+          "M",
+          16,
+          18
+        ],
+        [
+          "L",
+          18,
+          21.8
+        ]
+      ],
+      "fill": "none",
+      "stroke": "ink",
+      "stroke-width": 2.1,
+      "stroke-linecap": "round",
+      "stroke-linejoin": "round"
+    },
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          6,
+          18
+        ],
+        [
+          "V",
+          10
+        ],
+        [
+          "Q",
+          6,
+          8,
+          8,
+          8
+        ],
+        [
+          "H",
+          16
+        ],
+        [
+          "Q",
+          18,
+          8,
+          18,
+          10
+        ],
+        [
+          "V",
+          18
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          8,
+          10
+        ],
+        [
+          "H",
+          16
+        ],
+        [
+          "V",
+          14
+        ],
+        [
+          "H",
+          8
+        ],
+        [
+          "Z"
+        ]
+      ],
+      "fill": "ink",
+      "fill-rule": "evenodd"
+    }
+  ]
+}

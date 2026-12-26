@@ -1,0 +1,124 @@
+{
+  "id": "fuel-pump",
+  "family": "rounded",
+  "author": "OpenAI Codex (AI)",
+  "origin": "I067 Original 24-unit rounded fuel-pump drawn in coordinates with Python JSON serialization. No third-party sources or adaptations. Offered under MIT.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          2,
+          22
+        ],
+        [
+          "H",
+          15
+        ],
+        [
+          "M",
+          4,
+          22
+        ],
+        [
+          "V",
+          6
+        ],
+        [
+          "Q",
+          4,
+          3,
+          7,
+          3
+        ],
+        [
+          "H",
+          11
+        ],
+        [
+          "Q",
+          14,
+          3,
+          14,
+          6
+        ],
+        [
+          "V",
+          22
+        ],
+        [
+          "M",
+          14,
+          13
+        ],
+        [
+          "Q",
+          17,
+          13,
+          17,
+          16
+        ],
+        [
+          "Q",
+          17,
+          21,
+          21,
+          18
+        ],
+        [
+          "V",
+          9
+        ],
+        [
+          "L",
+          18,
+          5
+        ]
+      ],
+      "fill": "none",
+      "stroke": "ink",
+      "stroke-width": 2,
+      "stroke-linecap": "round",
+      "stroke-linejoin": "round"
+    },
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          6,
+          7
+        ],
+        [
+          "Q",
+          9,
+          4,
+          12,
+          7
+        ],
+        [
+          "V",
+          10
+        ],
+        [
+          "H",
+          6
+        ],
+        [
+          "Z"
+        ]
+      ],
+      "fill": "ink",
+      "fill-rule": "evenodd"
+    },
+    {
+      "kind": "circle",
+      "cx": 20.0,
+      "cy": 9.0,
+      "r": 1.9,
+      "fill": "ink"
+    }
+  ]
+}

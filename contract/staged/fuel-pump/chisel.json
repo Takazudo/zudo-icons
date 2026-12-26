@@ -1,0 +1,131 @@
+{
+  "id": "fuel-pump",
+  "family": "chisel",
+  "author": "OpenAI Codex (AI)",
+  "origin": "I067 Original 24-unit chisel fuel-pump drawn in coordinates with Python JSON serialization. No third-party sources or adaptations. Offered under MIT.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          2,
+          19
+        ],
+        [
+          "V",
+          5
+        ],
+        [
+          "L",
+          5,
+          2
+        ],
+        [
+          "H",
+          14
+        ],
+        [
+          "V",
+          19
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          5,
+          5
+        ],
+        [
+          "V",
+          10
+        ],
+        [
+          "H",
+          11
+        ],
+        [
+          "V",
+          5
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          1,
+          21
+        ],
+        [
+          "H",
+          15
+        ],
+        [
+          "V",
+          23
+        ],
+        [
+          "H",
+          1
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          16,
+          3
+        ],
+        [
+          "L",
+          23,
+          10
+        ],
+        [
+          "V",
+          18
+        ],
+        [
+          "L",
+          20,
+          21
+        ],
+        [
+          "H",
+          16
+        ],
+        [
+          "V",
+          14
+        ],
+        [
+          "H",
+          19
+        ],
+        [
+          "V",
+          18
+        ],
+        [
+          "H",
+          20
+        ],
+        [
+          "V",
+          12
+        ],
+        [
+          "H",
+          16
+        ],
+        [
+          "Z"
+        ]
+      ],
+      "fill": "ink",
+      "fill-rule": "evenodd"
+    }
+  ]
+}

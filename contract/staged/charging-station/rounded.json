@@ -1,0 +1,147 @@
+{
+  "id": "charging-station",
+  "family": "rounded",
+  "author": "OpenAI Codex (AI)",
+  "origin": "I067 Original 24-unit rounded charging-station drawn in coordinates with Python JSON serialization. No third-party sources or adaptations. Offered under MIT.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          3,
+          21
+        ],
+        [
+          "V",
+          7
+        ],
+        [
+          "Q",
+          3,
+          3,
+          7,
+          3
+        ],
+        [
+          "H",
+          9
+        ],
+        [
+          "Q",
+          13,
+          3,
+          13,
+          7
+        ],
+        [
+          "V",
+          21
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          13,
+          17
+        ],
+        [
+          "Q",
+          19,
+          22,
+          19,
+          14
+        ],
+        [
+          "M",
+          16,
+          9
+        ],
+        [
+          "H",
+          22
+        ],
+        [
+          "Q",
+          22,
+          14,
+          19,
+          14
+        ],
+        [
+          "Q",
+          16,
+          14,
+          16,
+          9
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          17,
+          5
+        ],
+        [
+          "V",
+          9
+        ],
+        [
+          "M",
+          21,
+          5
+        ],
+        [
+          "V",
+          9
+        ]
+      ],
+      "fill": "none",
+      "stroke": "ink",
+      "stroke-width": 2,
+      "stroke-linecap": "round",
+      "stroke-linejoin": "round"
+    },
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          10,
+          6
+        ],
+        [
+          "L",
+          5,
+          13
+        ],
+        [
+          "H",
+          8
+        ],
+        [
+          "L",
+          6,
+          18
+        ],
+        [
+          "L",
+          11,
+          11
+        ],
+        [
+          "H",
+          8
+        ],
+        [
+          "Z"
+        ]
+      ],
+      "fill": "ink",
+      "fill-rule": "evenodd"
+    }
+  ]
+}

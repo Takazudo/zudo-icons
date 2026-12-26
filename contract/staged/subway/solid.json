@@ -1,0 +1,158 @@
+{
+  "id": "subway",
+  "family": "solid",
+  "author": "OpenAI Codex (AI)",
+  "origin": "I067 Original 24-unit solid subway drawn in coordinates with Python JSON serialization. No third-party sources or adaptations. Offered under MIT.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          1,
+          20
+        ],
+        [
+          "V",
+          12
+        ],
+        [
+          "A",
+          11,
+          11,
+          0,
+          0,
+          1,
+          23,
+          12
+        ],
+        [
+          "V",
+          20
+        ],
+        [
+          "H",
+          20
+        ],
+        [
+          "V",
+          12
+        ],
+        [
+          "A",
+          8,
+          8,
+          0,
+          0,
+          0,
+          4,
+          12
+        ],
+        [
+          "V",
+          20
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          6,
+          11
+        ],
+        [
+          "Q",
+          6,
+          7,
+          12,
+          7
+        ],
+        [
+          "Q",
+          18,
+          7,
+          18,
+          11
+        ],
+        [
+          "V",
+          16
+        ],
+        [
+          "Q",
+          18,
+          19,
+          15,
+          19
+        ],
+        [
+          "H",
+          9
+        ],
+        [
+          "Q",
+          6,
+          19,
+          6,
+          16
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          9,
+          11
+        ],
+        [
+          "H",
+          15
+        ],
+        [
+          "V",
+          14
+        ],
+        [
+          "H",
+          9
+        ],
+        [
+          "Z"
+        ]
+      ],
+      "fill": "ink",
+      "fill-rule": "evenodd"
+    },
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          9,
+          19
+        ],
+        [
+          "L",
+          7,
+          21.4
+        ],
+        [
+          "M",
+          15,
+          19
+        ],
+        [
+          "L",
+          17,
+          21.4
+        ]
+      ],
+      "fill": "none",
+      "stroke": "ink",
+      "stroke-width": 3.05,
+      "stroke-linecap": "round",
+      "stroke-linejoin": "round"
+    }
+  ]
+}
