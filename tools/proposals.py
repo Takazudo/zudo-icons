@@ -150,8 +150,9 @@ def main():
     modes.add_argument('--review', type=Path, help='verify independent review records and derive receipt')
     modes.add_argument('--complete', action='store_true', help='require the pinned successor and all 6400')
     args = parser.parse_args()
-    legacy = catalog()
-    plan = ex.assignments(legacy)
+    if args.paths or args.registration or args.pr:
+        legacy = catalog()
+        plan = ex.assignments(legacy)
     if args.paths:
         for pair in sorted(plan.owned(args.paths)):
             print(ex.cell_path(pair))
@@ -172,8 +173,8 @@ def main():
         owner = art_diff(plan, *args.pr)
         if owner is None:
             return
-    config = design()
-    old, proposal = inspect_tree(legacy, owner)
+    old, proposal = inspect_tree(owner=owner)
+    config = design(proposal.inputs)
     if owner:
         sheet(owner, old, proposal, config, evidence())
         return

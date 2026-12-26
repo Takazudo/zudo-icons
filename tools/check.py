@@ -28,8 +28,10 @@ def read_json(source):
     return json.loads(source, object_pairs_hook=unique)
 
 
-def catalog():
-    rows = [read_json(line) for line in (CONTRACT / 'subjects.jsonl').read_text('utf8').splitlines()]
+def catalog(inputs=None):
+    path = CONTRACT / 'subjects.jsonl'
+    raw = path.read_bytes() if inputs is None else inputs[path]
+    rows = [read_json(line) for line in raw.decode('utf8').splitlines()]
     return validate_catalog(rows, LEGACY_BATCHES, IDENTITIES)
 
 
@@ -94,8 +96,9 @@ def composite(color, surface, alpha):
     return '#' + bytes(round(c * alpha + s * (1 - alpha)) for c, s in values).hex()
 
 
-def design():
-    source = (CONTRACT / 'design.json').read_bytes()
+def design(inputs=None):
+    path = CONTRACT / 'design.json'
+    source = path.read_bytes() if inputs is None else inputs[path]
     data = read_json(source)
     # Preserve the actual hue assigned to each slot, even if two hues pass contrast.
     assert hashlib.sha256(source).hexdigest() == '999e38345ab63dd7b943624bf57f46532c88478ea26a5b8ea0cb18da406b4d90'

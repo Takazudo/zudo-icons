@@ -4,6 +4,7 @@ from dataclasses import dataclass
 from hashlib import sha256
 import json
 from pathlib import Path
+from types import MappingProxyType
 import re
 
 from check import (CONTRACT, FAMILIES, LEGACY_BATCHES, identity_digest, read_json,
@@ -37,7 +38,7 @@ def snapshot(root=CONTRACT):
         assert not path.is_symlink(), path
         if not path.is_dir():
             files[path] = source(path)
-    return files
+    return MappingProxyType(files)
 
 
 def lines(raw):
@@ -60,8 +61,9 @@ class Plan:
         return pairs
 
 
-def assignments(legacy):
-    raw = source(DIRECTORY / 'assignments.txt')
+def assignments(legacy, inputs=None):
+    path = DIRECTORY / 'assignments.txt'
+    raw = source(path) if inputs is None else inputs[path]
     assert digest(raw) == PLAN, 'assignment drift'
     batches, owners = {}, {}
     for i, line in enumerate(raw.decode('ascii').splitlines()):
@@ -116,6 +118,9 @@ def registry(legacy, plan, inputs=None):
     assert not DIRECTORY.is_symlink()
     found = {p.name for p in DIRECTORY.iterdir()}
     assert found == required, f'unexpected or missing expansion files {found ^ required}'
+    if inputs is not None:
+        require_set({DIRECTORY / name for name in required},
+                    {p for p in inputs if DIRECTORY in p.parents})
     if REGISTRATION is None:
         return legacy, {}
     path = DIRECTORY / 'subjects.jsonl'
@@ -258,6 +263,9 @@ def inspect_proposals(legacy, plan, staged, owner=None, inputs=None):
             selections.append(dict(family=family, id=key, batch=plan.batches[key], owner=assigned,
                                    source='staged', sha256=digest(raw)))
             assert source(path) == raw, f'source drift {path}'
+    # A transient directory listing must never hide a captured proposal.
+    require_set({staged / key / (family + '.json') for family, key in cells},
+                {p for p in inputs if staged in p.parents and p.relative_to(staged).parts[0] not in previous})
     # Local writers only own their 50. Builds require every started assignment to be whole.
     if owner is not None:
         required = plan.owned(owner)
@@ -285,17 +293,17 @@ def receipt(proposal, reviews):
         assert re.fullmatch('[0-9a-f]{64}', row['evidenceSHA256'])
         assert isinstance(row['reviewer'], str) and row['reviewer'].strip() and row['reviewer'].isprintable()
         assert all(row[field] == 'accepted' for field in ('code', 'pixels', 'rights'))
-    return encode([dict(schema=1, previousReceipt=digest(source(CONTRACT / 'i06/receipt.json')),
-                        previousLedger=digest(source(CONTRACT / 'i06/selections.jsonl')),
+    return encode([dict(schema=1, previousReceipt=digest(proposal.inputs[proposal.root / 'i06/receipt.json']),
+                        previousLedger=digest(proposal.inputs[proposal.root / 'i06/selections.jsonl']),
                         plan=PLAN, registration=REGISTRATION, identities=IDENTITIES_640,
                         subjects=640, cells=6400, additions=digest(ledger), reviews=digest(reviews))])
 
 
 def verify_receipt(proposal):
     assert RECEIPT is not None, 'HOLD: no independently reviewed successor receipt'
-    assert source(DIRECTORY / 'selections.jsonl') == proposal.inventory(), 'selection drift'
-    reviews = source(DIRECTORY / 'reviews.jsonl')
-    if DIRECTORY / 'reviews.jsonl' in proposal.inputs:
-        assert proposal.inputs[DIRECTORY / 'reviews.jsonl'] == reviews, 'review source drift'
-    expected = receipt(proposal, reviews)
-    assert source(DIRECTORY / 'receipt.json') == expected and digest(expected) == RECEIPT, 'receipt drift'
+    # Only the snapshot that supplied the validated artwork may supply evidence.
+    # Filesystem reads in unchanged() can reject drift, never authorize admission.
+    inputs = proposal.inputs
+    assert inputs[DIRECTORY / 'selections.jsonl'] == proposal.inventory(), 'selection drift'
+    expected = receipt(proposal, inputs[DIRECTORY / 'reviews.jsonl'])
+    assert inputs[DIRECTORY / 'receipt.json'] == expected and digest(expected) == RECEIPT, 'receipt drift'

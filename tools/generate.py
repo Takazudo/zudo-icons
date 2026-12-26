@@ -96,11 +96,12 @@ def _legacy(subjects, inputs):
     return cells
 
 
-def inspect_tree(subjects, owner=None):
+def inspect_tree(subjects=None, owner=None):
     inputs = expansion.snapshot()
-    assert list(subjects.values()) == expansion.lines(inputs[CONTRACT / 'subjects.jsonl'])
-    assert subjects == catalog()
-    plan = expansion.assignments(subjects)
+    captured = catalog(inputs)
+    assert subjects is None or subjects == captured
+    subjects = captured
+    plan = expansion.assignments(subjects, inputs)
     proposal = expansion.inspect_proposals(subjects, plan, CONTRACT / 'staged', owner, inputs)
     legacy = _legacy(subjects, inputs)
     assert set(legacy) == {(f, k) for f in FAMILIES for k in subjects}
@@ -125,7 +126,7 @@ def admit(subjects):
 
 def successor():
     """Separate, fail-closed input for the future reviewed package migration."""
-    legacy, proposal = inspect_tree(catalog())
+    legacy, proposal = inspect_tree()
     expansion.verify_receipt(proposal)
     from proposals import review_sources
     review_sources(proposal, proposal.inputs[expansion.DIRECTORY / 'reviews.jsonl'])
@@ -167,8 +168,8 @@ def declarations(groups):
 
 
 def compile_package():
-    subjects, config = catalog(), design()
-    cells = admit(subjects)
+    cells, proposal = inspect_tree()
+    subjects, config = catalog(proposal.inputs), design(proposal.inputs)
     images = {f'{f}/{k}': svg(nodes) for (f, k), nodes in cells.items()}
     keys = list(subjects)
     groups = dict(Id=list(subjects), Family=FAMILIES, Drawable=keys)

@@ -1,5 +1,6 @@
 """Exercise the successor boundaries without adding any drawings or authorizing a release."""
 from pathlib import Path
+import shutil
 import subprocess
 import tempfile
 import unittest
@@ -213,6 +214,7 @@ class Expansion(unittest.TestCase):
     def test_review_sources(self):
         self.fixture()
         proposal = self.inspect()
+        proposal.inputs = dict(proposal.inputs)
         proposal.inputs.update(ex.snapshot())
         for path in self.staged.glob('*/*.json'):
             proposal.inputs[ex.CONTRACT / path.relative_to(self.root)] = path.read_bytes()
@@ -286,8 +288,83 @@ class Expansion(unittest.TestCase):
                 reviewed_receipt(proposal, path)
             verify.assert_called_once_with(proposal, original, self.root)
 
+    def test_successor_uses_captured_sources(self):
+        # A complete synthetic ledger and real Git commit. Only the drawing inspection
+        # is substituted. Admission still checks the exact Git blobs for all 80 owners.
+        for name in ('i06/receipt.json', 'i06/selections.jsonl', 'subjects.jsonl',
+                     'design.json', 'promotions.jsonl', 'candidates.jsonl',
+                     *(f'originals/{f}.jsonl' for f in ex.FAMILIES)):
+            path = self.root / name
+            path.parent.mkdir(exist_ok=True)
+            path.write_bytes(ex.source(ex.CONTRACT / name))
+        proposal = self.inspect()
+        for (family, key), owner in sorted(self.plan.owners.items()):
+            path = self.staged / key / (family + '.json')
+            path.parent.mkdir(exist_ok=True)
+            raw = ex.encode([dict(author='test fixture', id=key, family=family)])
+            path.write_bytes(raw)
+            proposal.cells[family, key] = []
+            proposal.selections.append(dict(family=family, id=key, batch=self.plan.batches[key],
+                                            owner=owner, source='staged', sha256=ex.digest(raw)))
+        legacy = {(family, key): [] for family in ex.FAMILIES for key in self.old}
+        with tempfile.TemporaryDirectory() as tmp, patch('proposals.ROOT', Path(tmp)), \
+                patch.object(ex, 'CONTRACT', self.root), \
+                patch.object(generate, 'inspect_tree', return_value=(legacy, proposal)):
+            shutil.copytree(self.root, Path(tmp) / 'contract')
+            git('init', '-q')
+            git('add', 'contract')
+            git('-c', 'user.name=Fixture', '-c', 'user.email=test@example.invalid',
+                'commit', '-qm', 'temporary snapshot test')
+            head = git('rev-parse', 'HEAD').strip()
+            proposal.inputs = ex.snapshot(self.root)
+            reviews = ex.encode([dict(owner=owner, head=head, reviewer='test', selectionSHA256=value,
+                                      inputsSHA256=binding(dependencies(proposal, owner)),
+                                      evidenceSHA256='2'*64, code='accepted', pixels='accepted', rights='accepted')
+                                 for owner, value in proposal.group_hashes().items()])
+            receipt = ex.receipt(proposal, reviews)
+            (self.directory / 'reviews.jsonl').write_bytes(reviews)
+            (self.directory / 'receipt.json').write_bytes(receipt)
+            (self.directory / 'selections.jsonl').write_bytes(proposal.inventory())
+            with patch.object(ex, 'RECEIPT', ex.digest(receipt)):
+                proposal.inputs = ex.snapshot(self.root)
+                subjects, cells = generate.successor()
+                self.assertEqual((len(subjects), len(cells)), (640, 6400))
+                read = Path.read_bytes
+                for name in ('expansion/selections.jsonl', 'expansion/receipt.json',
+                             'expansion/reviews.jsonl', 'i06/receipt.json', 'i06/selections.jsonl'):
+                    target = self.root / name
+                    valid = read(target)
+                    invalid = b'' if name.endswith('reviews.jsonl') else b'invalid'
+
+                    def transient(path):
+                        if path != target:
+                            return read(path)
+                        path.write_bytes(valid)
+                        try:
+                            return read(path)
+                        finally:
+                            path.write_bytes(invalid)
+
+                    with self.subTest(name=name):
+                        target.write_bytes(invalid)
+                        proposal.inputs = ex.snapshot(self.root)
+                        with patch.object(Path, 'read_bytes', transient):
+                            with self.assertRaisesRegex(AssertionError, "selection drift|receipt drift|expected exactly 80"):
+                                ex.verify_receipt(proposal)
+                            with self.assertRaisesRegex(AssertionError, "selection drift|receipt drift|expected exactly 80"):
+                                generate.successor()
+                        proposal.unchanged()
+                    target.write_bytes(valid)
+                proposal.inputs = ex.snapshot(self.root)
+                with patch.object(Path, 'read_bytes', side_effect=AssertionError('unexpected disk read')):
+                    self.assertEqual(ex.receipt(proposal, reviews), receipt)
+                    ex.verify_receipt(proposal)
+
     def test_full_ledger(self):
         # Only synthetic hashes, never actual artwork, reviews or a persistent receipt.
+        (self.root / 'i06').mkdir()
+        for name in ('receipt.json', 'selections.jsonl'):
+            shutil.copyfile(ex.CONTRACT / 'i06' / name, self.root / 'i06' / name)
         proposal = self.inspect()
         for (family, key), owner in sorted(self.plan.owners.items()):
             proposal.cells[family, key] = []
@@ -306,14 +383,17 @@ class Expansion(unittest.TestCase):
         ledger = self.directory / 'selections.jsonl'
         ledger.write_bytes(proposal.inventory())
         with patch.object(ex, 'RECEIPT', ex.digest(receipt)):
+            proposal.inputs = ex.snapshot(self.root)
             ex.verify_receipt(proposal)
             for bad in (proposal.selections[1:], proposal.selections + proposal.selections[:1],
                         [proposal.selections[1], *proposal.selections[1:]]):
                 ledger.write_bytes(ex.encode(bad))
+                proposal.inputs = ex.snapshot(self.root)
                 with self.assertRaisesRegex(AssertionError, 'selection drift'):
                     ex.verify_receipt(proposal)
             ledger.write_bytes(proposal.inventory())
             (self.directory / 'receipt.json').write_bytes(receipt + b'\n')
+            proposal.inputs = ex.snapshot(self.root)
             with self.assertRaisesRegex(AssertionError, 'receipt drift'):
                 ex.verify_receipt(proposal)
 
