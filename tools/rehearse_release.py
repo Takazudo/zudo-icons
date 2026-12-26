@@ -11,8 +11,8 @@ import tempfile
 import tarfile
 
 from release import NAME, digest, inventory, parse, require
-from check import package_paths
-from generate import admit, catalog
+from check import package_exports, package_paths
+from generate import successor
 import release_spec as spec
 
 URL = 'git+https://github.com/Takazudo/zudo-icons.git'
@@ -36,6 +36,7 @@ def source():
 
 def stable(root, private, release):
     require(digest(private.read_bytes()) == release.candidate, "private baseline")
+    count = 240 if release.candidate == spec.I06.read_text().strip() else 640
     dist = root / 'dist'
     with tarfile.open(private) as archive:
         for member in archive:
@@ -49,7 +50,7 @@ def stable(root, private, release):
                                 publishConfig=dict(access='public'))
                 raw = (json.dumps(manifest, indent=2) + '\n').encode()
             elif name == 'README.md':
-                raw = (b'# Zudo Icons\n\n240 bilingual subjects in ten families. '
+                raw = (f'# Zudo Icons\n\n{count} bilingual subjects in ten families. '.encode() +
                        b'Keep visible labels for decorative icons.\n\n' + raw.split(b'\n\n', 2)[2])
             path = dist / name
             path.parent.mkdir(exist_ok=True, parents=True)
@@ -85,13 +86,16 @@ def check(path, baseline, dry, release):
     if release.prepared:
         require(len(files) == release.files and len(pkg['exports']) == release.exports,
                 'inventory drift')
+    historical = release.candidate == spec.I06.read_text().strip()
+    paths = package_paths(historical=historical)
     require(
-            set(files) == set(baseline) == package_paths() and
+            set(files) == set(baseline) == paths and
             {k for k in files if files[k] != baseline[k]} == {'package.json', 'README.md'},
             'inventory drift')
     require(pkg['name'] == NAME and pkg['version'] == release.version and 'private' not in pkg
             and pkg['repository'] == dict(type='git', url=URL)
             and pkg['publishConfig'] == {'access': 'public'}, 'metadata')
+    require(pkg.get('exports') == package_exports(paths), 'export drift')
     sri = 'sha512-' + base64.b64encode(hashlib.sha512(raw).digest()).decode()
     total = sum(v['bytes'] for v in files.values())
     with tarfile.open(path) as archive:
@@ -143,7 +147,8 @@ def main():
     release, prepare = request(sys.argv[1:])
     state = source()
     require(run('npm', '--version') == '11.9.0', 'npm pin')
-    require(len(admit(catalog())) == 2400, 'selections')
+    subjects, cells = successor()
+    require(len(subjects) == 640 and len(cells) == 6400, 'selections')
     notes = release.notes.read_bytes()
     require(digest(notes) == release.manifest['notesSha256'], 'notes drift')
     private = Path('evidence/candidate.tgz')

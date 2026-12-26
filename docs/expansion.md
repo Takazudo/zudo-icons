@@ -2,7 +2,7 @@
 
 The [assignment table](../contract/expansion/assignments.txt) fixes 40 groups of ten IDs. Each line gives the batch, two assignment IDs and the subjects in source order. The first writer owns Fine line through Duotone, the second Folded through Prism, in [design order](../contract/design.json). Batches 16–35 each contain 20 subjects. The plan digest, ten families, original 240 identities and 80 disjoint sets of 50 paths are checked independently of the working tree.
 
-The package and site still use the original 240 subjects and 2,400 drawings. The original catalog stays at its historical path. Keep every i06 file, the seed records, the 2,250 older staged files, promotions and prior releases intact. The successor uses a separate registration and a supplemental ledger. Adding any of those files without its reviewed pin fails the build. No registration, drawing, ledger or review command switches the public set.
+The historical package and site use the original 240 subjects and 2,400 drawings. The expanded package build waits for admission. The original catalog stays at its historical path. Keep every i06 file, the seed records, the 2,250 older staged files, promotions and prior releases intact. The successor uses a separate registration and a supplemental ledger. Adding any of those files without its reviewed pin fails the build. No registration, drawing, ledger or review command switches the public set.
 
 ## Register the catalog once
 
@@ -45,6 +45,6 @@ python3 -B tools/proposals.py --complete
 
 ## Package and site migration
 
-The release stays on hold for this expansion. The current i06 archive continues to verify against its existing manifest. Task 24 must explicitly adopt `generate.successor()` and a separate new candidate pin from twice-clean builds. Update package descriptions, inventory, consumer and offline rehearsal checks together. With the current layout the independent targets are 19,232 files and 12,814 exports. Keep the old manifest chain and rehearse changed bytes under the nonpublishing development version.
+The release stays on hold for this expansion. The current i06 archive continues to verify against its existing manifest. Task 24 uses `generate.successor()` and requires a separate new candidate pin from two clean builds. See [package verification](package.md) for the isolated fixture and the steps after admission. With the current layout the independent targets are 19,232 files and 12,814 exports. Keep the old manifest chain and rehearse changed bytes under the nonpublishing development version.
 
 Task 25 must check all 640 gallery rows, search entries, recipes, localized copy, comparisons and no-script behavior on both mounts. With the existing routes the site would contain 694 assets before adding headers. Recheck the actual inventory and size limits. Task 26 verifies the exact integrated head and rehearsal. This procedure creates no release manifest, tag, publication or deployment.

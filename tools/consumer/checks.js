@@ -33,6 +33,11 @@ for (const family of Object.keys(design.families)) {
     base + root.slice(1) + "/registry"
   );
   const cells = expected.filter((c) => c.family === family);
+  assert.equal(cells.length, 640);
+  assert.deepEqual(
+    Object.keys(registry),
+    rows.map((row) => row.id),
+  );
   assert.deepEqual(Object.values(registry), cells);
   assert.deepEqual(
     await resolve({
@@ -72,6 +77,7 @@ for (const family of Object.keys(design.families)) {
     }
   }
 }
+assert.equal(paths.length, 12814);
 assert.deepEqual(Object.keys(manifest.exports), paths.sort());
 for (const row of rows) {
   assert(isId(row.id));
@@ -202,5 +208,5 @@ for (const suffix of [
   });
 writeFileSync("imports.json", JSON.stringify(paths, null, 2));
 console.log(
-  "All 2400 installed leaves, SVGs, registries, toSVG and both SSR projections passed",
+  "All 6400 installed leaves, SVGs, registries, toSVG and both SSR projections passed",
 );

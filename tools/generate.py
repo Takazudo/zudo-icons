@@ -14,7 +14,7 @@ if not __debug__:
     raise SystemExit('Python assertions required')
 
 TOOLS = ROOT / 'tools'
-DESCRIPTION = '240 semantic icon IDs, each drawn in ten visual families, as typed data and SVG files.'
+DESCRIPTION = '{count} semantic icon IDs, each drawn in ten visual families, as typed data and SVG files.'
 KEYWORDS = ['icons', 'icon-set', 'svg', 'svg-icons', 'typescript', 'esm', 'tree-shakeable']
 TEMPLATES = TOOLS / 'package'
 
@@ -119,13 +119,13 @@ def inspect_tree(subjects=None, owner=None):
 
 
 def admit(subjects):
-    """The current package always selects i06, regardless of staging progress."""
+    """Historical i06 selection for the original gallery and archive."""
     legacy, _ = inspect_tree(subjects)
     return legacy
 
 
 def successor():
-    """Separate, fail-closed input for the future reviewed package migration."""
+    """Only production input for the expanded package."""
     legacy, proposal = inspect_tree()
     expansion.verify_receipt(proposal)
     from proposals import review_sources
@@ -168,8 +168,19 @@ def declarations(groups):
 
 
 def compile_package():
-    cells, proposal = inspect_tree()
-    subjects, config = catalog(proposal.inputs), design(proposal.inputs)
+    subjects, cells = successor()
+    return _render(subjects, cells)
+
+
+def historical_package():
+    legacy, proposal = inspect_tree()
+    return _render(catalog(proposal.inputs), legacy, historical=True)
+
+
+def _render(subjects, cells, *, historical=False):
+    assert len(subjects) == (240 if historical else 640)
+    assert set(cells) == {(f, k) for f in FAMILIES for k in subjects}
+    config = design()
     images = {f'{f}/{k}': svg(nodes) for (f, k), nodes in cells.items()}
     keys = list(subjects)
     groups = dict(Id=list(subjects), Family=FAMILIES, Drawable=keys)
@@ -213,9 +224,10 @@ def compile_package():
                'export default registry;\n')
     files['loaders.js'] = '\n'.join(loaders) + '\n};\n'
     files['LICENSE'] = (ROOT / 'LICENSE').read_text()
-    files['README.md'] = (TEMPLATES / 'README.md').read_text()
+    files['README.md'] = (TEMPLATES / ('i06.md' if historical else 'README.md')).read_text()
     manifest = dict(name='@takazudo/zudo-icons', version='0.0.0-private.0', private=True,
-                    description=DESCRIPTION, keywords=KEYWORDS, homepage='https://zudo-icons.zudolab.dev/',
+                    description=DESCRIPTION.format(count=len(keys)),
+                    keywords=KEYWORDS, homepage='https://zudo-icons.zudolab.dev/',
                     bugs=dict(url='https://github.com/Takazudo/zudo-icons/issues'),
                     type='module', license='MIT', sideEffects=False,
                     # npm evaluates each entry against the whole tree: over 7,000 literal paths took over a minute.
@@ -224,15 +236,18 @@ def compile_package():
     return files
 
 
-if __name__ == '__main__':
-    files = compile_package()
+def write_package(files, out):
     # Only the local, disposable output tree can be replaced.
-    out = ROOT / 'dist'
-    if out.exists():
+    if out == ROOT / 'dist' and out.exists():
         shutil.rmtree(out)
+    out.mkdir()
     for name, text in sorted(files.items()):
         path = out / name
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(text, encoding='utf8', newline='\n')
         path.chmod(0o644)  # npm retains mode bits, including a restrictive caller umask.
     print(len(files), 'package files')
+
+
+if __name__ == '__main__':
+    write_package(compile_package(), ROOT / 'dist')
