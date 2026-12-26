@@ -19,7 +19,7 @@ PLAN = '746a8a9890c4a002ee81eab171dd8c40ea78ed8a4ed07226abff916bdc87c802'
 # Reviewed changes only. A missing pin forbids the corresponding files and phase.
 REGISTRATION = '096a7784f85c45415846692e00db62a50fc6f15e870f0fa82772b65bc7650c1f'
 IDENTITIES_640 = 'eff574781527d2ea9090e20cbb47a1115dffe2408979089751c0ceacb265aa25'
-RECEIPT = None
+RECEIPT = '38ebd4deca613aa1243564199cfe76885dd4ed7d1a8a36755dc12961a670acba'
 BATCHES = LEGACY_BATCHES | {str(n): 20 for n in range(16, 36)}
 
 
