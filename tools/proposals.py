@@ -16,13 +16,48 @@ def git(*args):
     return subprocess.check_output(['git', '--no-replace-objects', *args], cwd=ROOT).decode()
 
 
+def correction_inventory(plan, start, base, head):
+    assert ex.RECEIPT is None, 'corrections closed after admission'
+    registration = {'contract/expansion/assignments.txt': ex.PLAN,
+                    'contract/expansion/subjects.jsonl': ex.REGISTRATION}
+    proposed = {ex.cell_path(pair).as_posix() for pair in plan.owners}
+    assert len(proposed) == 4000
+    legacy = {ex.cell_path((family, key)).as_posix()
+              for key, row in catalog().items() if row['batch'] != '00'
+              for family in ex.FAMILIES}
+    expected = proposed | legacy | set(registration)
+    for commit in dict.fromkeys((start, base, head)):
+        tree = git('ls-tree', '-r', '-z', commit, '--', 'contract/staged', 'contract/expansion')
+        actual = set()
+        for entry in tree.split('\0')[:-1]:
+            meta, path = entry.split('\t', 1)
+            assert meta.startswith('100644 blob '), path
+            actual.add(path)
+        ex.require_set(expected, actual)
+        for path, pin in registration.items():
+            assert ex.digest(git('show', f'{commit}:{path}').encode()) == pin, path
+
+
 def art_diff(plan, branch, base, head):
     assert re.fullmatch('[a-f0-9]{40}', base) and re.fullmatch('[a-f0-9]{40}', head)
-    changed = git('diff', '--name-only', '--no-renames', '-z', f'{base}...{head}', '--').split('\0')[:-1]
+    for commit in (base, head):
+        assert git('cat-file', '-t', commit).strip() == 'commit', 'expected commit'
+    start, = git('merge-base', '--all', base, head).splitlines()
+    diff = git('diff', '--name-status', '--no-renames', '-z', start, head, '--').split('\0')[:-1]
+    statuses, changed = diff[::2], diff[1::2]
+    correction = re.fullmatch('art/(i[0-9]{3})-final-contrast', branch)
+    if correction:
+        owner = correction[1].upper()
+        owned = {ex.cell_path(pair).as_posix() for pair in plan.owned(owner)}
+        assert changed and set(changed) < owned, 'expected 1–49 owned paths only'
+        assert set(statuses) == {'M'}, 'corrections must modify existing files'
+        correction_inventory(plan, start, base, head)
+        return owner
     if branch.startswith('art/') or any(p.startswith('contract/staged/') for p in changed):
         assert re.fullmatch('art/i[0-9]{3}', branch), 'expected art/iNNN'
         owner = branch[4:].upper()
         ex.check_ownership(plan, owner, changed)
+        assert set(statuses) == {'A'}, 'expected 50 additions'
         return owner
 
 
