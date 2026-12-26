@@ -1,0 +1,106 @@
+{
+  "id": "pallet",
+  "family": "rounded",
+  "author": "OpenAI Codex (AI)",
+  "origin": "I061 Original 24-unit rounded geometry for pallet composed by Codex and serialized with Python. No third-party sources or adaptations. Submitted for MIT use under the project instructions.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          2,
+          12
+        ],
+        [
+          "Q",
+          2,
+          10,
+          4,
+          8
+        ],
+        [
+          "L",
+          6,
+          6
+        ],
+        [
+          "H",
+          18
+        ],
+        [
+          "L",
+          20,
+          8
+        ],
+        [
+          "Q",
+          22,
+          10,
+          22,
+          12
+        ],
+        [
+          "V",
+          18
+        ],
+        [
+          "H",
+          18
+        ],
+        [
+          "V",
+          14
+        ],
+        [
+          "H",
+          6
+        ],
+        [
+          "V",
+          18
+        ],
+        [
+          "H",
+          2
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          12,
+          14
+        ],
+        [
+          "V",
+          18
+        ],
+        [
+          "M",
+          3,
+          10
+        ],
+        [
+          "H",
+          21
+        ],
+        [
+          "M",
+          2,
+          18
+        ],
+        [
+          "H",
+          22
+        ]
+      ],
+      "fill": "none",
+      "stroke": "ink",
+      "stroke-width": 2,
+      "stroke-linecap": "round",
+      "stroke-linejoin": "round"
+    }
+  ]
+}

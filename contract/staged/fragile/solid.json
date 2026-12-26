@@ -1,0 +1,105 @@
+{
+  "id": "fragile",
+  "family": "solid",
+  "author": "OpenAI Codex (AI)",
+  "origin": "I061 Original 24-unit solid geometry for fragile composed by Codex and serialized with Python. No third-party sources or adaptations. Submitted for MIT use under the project instructions.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          5,
+          2
+        ],
+        [
+          "H",
+          13
+        ],
+        [
+          "L",
+          9,
+          9
+        ],
+        [
+          "H",
+          13
+        ],
+        [
+          "L",
+          11,
+          15
+        ],
+        [
+          "Q",
+          3,
+          14,
+          5,
+          2
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          16,
+          2
+        ],
+        [
+          "H",
+          19
+        ],
+        [
+          "Q",
+          21,
+          13,
+          14,
+          15
+        ],
+        [
+          "L",
+          17,
+          7
+        ],
+        [
+          "H",
+          13
+        ],
+        [
+          "Z"
+        ]
+      ],
+      "fill": "ink",
+      "fill-rule": "evenodd"
+    },
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          12,
+          15
+        ],
+        [
+          "V",
+          21
+        ],
+        [
+          "M",
+          7,
+          21
+        ],
+        [
+          "H",
+          17
+        ]
+      ],
+      "fill": "none",
+      "stroke": "ink",
+      "stroke-width": 2.8,
+      "stroke-linecap": "round",
+      "stroke-linejoin": "round"
+    }
+  ]
+}

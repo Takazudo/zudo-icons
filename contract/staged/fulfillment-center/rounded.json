@@ -1,0 +1,108 @@
+{
+  "id": "fulfillment-center",
+  "family": "rounded",
+  "author": "OpenAI Codex (AI)",
+  "origin": "I061 Original 24-unit rounded geometry for fulfillment-center composed by Codex and serialized with Python. No third-party sources or adaptations. Submitted for MIT use under the project instructions.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          2,
+          20
+        ],
+        [
+          "V",
+          10
+        ],
+        [
+          "Q",
+          2,
+          7,
+          5,
+          6
+        ],
+        [
+          "L",
+          12,
+          3
+        ],
+        [
+          "L",
+          19,
+          6
+        ],
+        [
+          "Q",
+          22,
+          7,
+          22,
+          10
+        ],
+        [
+          "V",
+          20
+        ],
+        [
+          "M",
+          6,
+          20
+        ],
+        [
+          "V",
+          15
+        ],
+        [
+          "Q",
+          6,
+          13,
+          8,
+          13
+        ],
+        [
+          "H",
+          16
+        ],
+        [
+          "Q",
+          18,
+          13,
+          18,
+          15
+        ],
+        [
+          "V",
+          20
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          12,
+          13
+        ],
+        [
+          "V",
+          20
+        ],
+        [
+          "M",
+          6,
+          9
+        ],
+        [
+          "H",
+          18
+        ]
+      ],
+      "fill": "none",
+      "stroke": "ink",
+      "stroke-width": 2,
+      "stroke-linecap": "round",
+      "stroke-linejoin": "round"
+    }
+  ]
+}

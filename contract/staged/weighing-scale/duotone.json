@@ -1,0 +1,138 @@
+{
+  "id": "weighing-scale",
+  "family": "duotone",
+  "author": "OpenAI Codex (AI)",
+  "origin": "I061 Original 24-unit duotone geometry for weighing-scale composed by Codex and serialized with Python. No third-party sources or adaptations. Submitted for MIT use under the project instructions.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          5,
+          15
+        ],
+        [
+          "a",
+          7,
+          7,
+          0,
+          1,
+          0,
+          14,
+          0
+        ],
+        [
+          "a",
+          7,
+          7,
+          0,
+          1,
+          0,
+          -14,
+          0
+        ],
+        [
+          "Z"
+        ]
+      ],
+      "fill": "ink",
+      "fill-rule": "evenodd",
+      "opacity": 0.36
+    },
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          3,
+          3
+        ],
+        [
+          "L",
+          6,
+          6
+        ],
+        [
+          "H",
+          18
+        ],
+        [
+          "L",
+          21,
+          3
+        ],
+        [
+          "M",
+          12,
+          6
+        ],
+        [
+          "V",
+          9
+        ],
+        [
+          "M",
+          4,
+          21
+        ],
+        [
+          "V",
+          17
+        ],
+        [
+          "A",
+          8,
+          8,
+          0,
+          0,
+          1,
+          20,
+          17
+        ],
+        [
+          "V",
+          21
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          12,
+          18
+        ],
+        [
+          "L",
+          15,
+          14
+        ],
+        [
+          "M",
+          8,
+          15
+        ],
+        [
+          "L",
+          9,
+          14
+        ],
+        [
+          "M",
+          12,
+          12
+        ],
+        [
+          "V",
+          13
+        ]
+      ],
+      "fill": "none",
+      "stroke": "ink",
+      "stroke-width": 2.1,
+      "stroke-linecap": "round",
+      "stroke-linejoin": "round"
+    }
+  ]
+}

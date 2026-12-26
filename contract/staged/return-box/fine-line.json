@@ -1,0 +1,96 @@
+{
+  "id": "return-box",
+  "family": "fine-line",
+  "author": "OpenAI Codex (AI)",
+  "origin": "I061 Original 24-unit fine-line geometry for return-box composed by Codex and serialized with Python. No third-party sources or adaptations. Submitted for MIT use under the project instructions.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          19,
+          9
+        ],
+        [
+          "V",
+          7
+        ],
+        [
+          "L",
+          16,
+          3
+        ],
+        [
+          "H",
+          6
+        ],
+        [
+          "L",
+          3,
+          7
+        ],
+        [
+          "V",
+          20
+        ],
+        [
+          "H",
+          19
+        ],
+        [
+          "V",
+          18
+        ],
+        [
+          "M",
+          3,
+          7
+        ],
+        [
+          "H",
+          19
+        ],
+        [
+          "M",
+          10,
+          3
+        ],
+        [
+          "V",
+          7
+        ],
+        [
+          "M",
+          22,
+          13
+        ],
+        [
+          "H",
+          9
+        ],
+        [
+          "M",
+          13,
+          9
+        ],
+        [
+          "L",
+          9,
+          13
+        ],
+        [
+          "L",
+          13,
+          17
+        ]
+      ],
+      "fill": "none",
+      "stroke": "ink",
+      "stroke-width": 1.55,
+      "stroke-linecap": "square",
+      "stroke-linejoin": "miter"
+    }
+  ]
+}
