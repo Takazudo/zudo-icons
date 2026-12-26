@@ -1,0 +1,117 @@
+{
+  "id": "anonymous",
+  "family": "rounded",
+  "author": "OpenAI Codex (AI)",
+  "origin": "I029 Original rounded anonymous geometry drawn in 24-unit coordinates by Codex and serialized with Python. No third-party source or modifications. MIT use and modification permitted.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          2,
+          11
+        ],
+        [
+          "Q",
+          12,
+          9,
+          22,
+          11
+        ],
+        [
+          "M",
+          5,
+          10
+        ],
+        [
+          "Q",
+          6,
+          1,
+          12,
+          4
+        ],
+        [
+          "Q",
+          18,
+          1,
+          19,
+          10
+        ],
+        [
+          "M",
+          3,
+          15
+        ],
+        [
+          "Q",
+          6,
+          13,
+          10,
+          15
+        ],
+        [
+          "Q",
+          10,
+          21,
+          6,
+          21
+        ],
+        [
+          "Q",
+          3,
+          21,
+          3,
+          15
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          21,
+          15
+        ],
+        [
+          "Q",
+          18,
+          13,
+          14,
+          15
+        ],
+        [
+          "Q",
+          14,
+          21,
+          18,
+          21
+        ],
+        [
+          "Q",
+          21,
+          21,
+          21,
+          15
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          10,
+          16
+        ],
+        [
+          "H",
+          14
+        ]
+      ],
+      "fill": "none",
+      "stroke": "ink",
+      "stroke-width": 2,
+      "stroke-linecap": "round",
+      "stroke-linejoin": "round"
+    }
+  ]
+}

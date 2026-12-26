@@ -1,0 +1,142 @@
+{
+  "id": "user-switch",
+  "family": "solid",
+  "author": "OpenAI Codex (AI)",
+  "origin": "I029 Original solid user-switch geometry drawn in 24-unit coordinates by Codex and serialized with Python. No third-party source or modifications. MIT use and modification permitted.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "circle",
+      "cx": 6.0,
+      "cy": 5.5,
+      "r": 3.9,
+      "fill": "ink"
+    },
+    {
+      "kind": "circle",
+      "cx": 18.0,
+      "cy": 18.5,
+      "r": 3.9,
+      "fill": "ink"
+    },
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          1,
+          15
+        ],
+        [
+          "Q",
+          2,
+          8,
+          11,
+          12
+        ],
+        [
+          "L",
+          12,
+          14
+        ],
+        [
+          "Q",
+          5,
+          13,
+          1,
+          15
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          23,
+          9
+        ],
+        [
+          "Q",
+          22,
+          16,
+          13,
+          12
+        ],
+        [
+          "L",
+          12,
+          10
+        ],
+        [
+          "Q",
+          19,
+          11,
+          23,
+          9
+        ],
+        [
+          "Z"
+        ]
+      ],
+      "fill": "ink",
+      "fill-rule": "evenodd"
+    },
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          13,
+          5
+        ],
+        [
+          "H",
+          21
+        ],
+        [
+          "L",
+          18,
+          2.5
+        ],
+        [
+          "M",
+          21,
+          5
+        ],
+        [
+          "L",
+          18,
+          8
+        ],
+        [
+          "M",
+          11,
+          19
+        ],
+        [
+          "H",
+          3
+        ],
+        [
+          "L",
+          6,
+          16
+        ],
+        [
+          "M",
+          3,
+          19
+        ],
+        [
+          "L",
+          6,
+          21.5
+        ]
+      ],
+      "fill": "none",
+      "stroke": "ink",
+      "stroke-width": 2.6,
+      "stroke-linecap": "round",
+      "stroke-linejoin": "round"
+    }
+  ]
+}

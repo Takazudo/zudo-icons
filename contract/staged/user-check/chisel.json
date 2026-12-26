@@ -1,0 +1,116 @@
+{
+  "id": "user-check",
+  "family": "chisel",
+  "author": "OpenAI Codex (AI)",
+  "origin": "I029 Original chisel user-check geometry drawn in 24-unit coordinates by Codex and serialized with Python. No third-party source or modifications. MIT use and modification permitted.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          3,
+          5
+        ],
+        [
+          "L",
+          6,
+          2
+        ],
+        [
+          "H",
+          9
+        ],
+        [
+          "L",
+          12,
+          5
+        ],
+        [
+          "V",
+          9
+        ],
+        [
+          "L",
+          10,
+          11
+        ],
+        [
+          "H",
+          5
+        ],
+        [
+          "L",
+          3,
+          9
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          1.5,
+          21
+        ],
+        [
+          "V",
+          17
+        ],
+        [
+          "L",
+          5.5,
+          13
+        ],
+        [
+          "H",
+          10
+        ],
+        [
+          "L",
+          14,
+          17
+        ],
+        [
+          "V",
+          19
+        ],
+        [
+          "L",
+          12,
+          21
+        ],
+        [
+          "Z"
+        ]
+      ],
+      "fill": "ink",
+      "fill-rule": "evenodd"
+    },
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          13.5,
+          9
+        ],
+        [
+          "L",
+          17,
+          12.5
+        ],
+        [
+          "L",
+          22,
+          5.5
+        ]
+      ],
+      "fill": "none",
+      "stroke": "ink",
+      "stroke-width": 2.9,
+      "stroke-linecap": "butt",
+      "stroke-linejoin": "miter"
+    }
+  ]
+}
