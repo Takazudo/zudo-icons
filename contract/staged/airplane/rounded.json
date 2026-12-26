@@ -2,7 +2,7 @@
   "id": "airplane",
   "family": "rounded",
   "author": "OpenAI Codex (AI)",
-  "origin": "I067 Original 24-unit rounded airplane drawn in coordinates with Python JSON serialization. No third-party sources or adaptations. Offered under MIT.",
+  "origin": "I067 Original 24-unit rounded airplane drawn in coordinates with Python JSON serialization. Redrew the tail as an open chevron to remove a pinhole. No third-party sources or adaptations. Offered under MIT.",
   "license": "MIT",
   "nodes": [
     {
@@ -41,27 +41,7 @@
         ],
         [
           "L",
-          13,
-          18
-        ],
-        [
-          "L",
-          16,
-          21
-        ],
-        [
-          "L",
           12,
-          20
-        ],
-        [
-          "L",
-          8,
-          21
-        ],
-        [
-          "L",
-          11,
           18
         ],
         [
@@ -97,6 +77,21 @@
         ],
         [
           "Z"
+        ],
+        [
+          "M",
+          8,
+          21
+        ],
+        [
+          "L",
+          12,
+          18
+        ],
+        [
+          "L",
+          16,
+          21
         ]
       ],
       "fill": "none",
