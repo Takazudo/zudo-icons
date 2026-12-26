@@ -1,0 +1,89 @@
+{
+  "id": "rename",
+  "family": "fine-line",
+  "author": "OpenAI Codex (AI)",
+  "origin": "I019 Original fine-line geometry for a text caret crossing an entry field. Coordinates composed directly on a 24-unit grid and serialized with Python. No external artwork or modified sources. Contributed under MIT with permission to modify and redistribute.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          11,
+          7
+        ],
+        [
+          "H",
+          2.5
+        ],
+        [
+          "V",
+          17
+        ],
+        [
+          "H",
+          11
+        ],
+        [
+          "M",
+          17,
+          7
+        ],
+        [
+          "H",
+          21.5
+        ],
+        [
+          "V",
+          17
+        ],
+        [
+          "H",
+          17
+        ],
+        [
+          "M",
+          14,
+          3
+        ],
+        [
+          "V",
+          21
+        ],
+        [
+          "M",
+          11,
+          3
+        ],
+        [
+          "H",
+          17
+        ],
+        [
+          "M",
+          11,
+          21
+        ],
+        [
+          "H",
+          17
+        ],
+        [
+          "M",
+          6,
+          12
+        ],
+        [
+          "H",
+          10
+        ]
+      ],
+      "fill": "none",
+      "stroke": "ink",
+      "stroke-width": 1.55,
+      "stroke-linecap": "square",
+      "stroke-linejoin": "miter"
+    }
+  ]
+}

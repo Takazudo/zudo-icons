@@ -1,0 +1,85 @@
+{
+  "id": "folder-add",
+  "family": "fine-line",
+  "author": "OpenAI Codex (AI)",
+  "origin": "I019 Original fine-line geometry for a tabbed pocket with a plus. Coordinates composed directly on a 24-unit grid and serialized with Python. No external artwork or modified sources. Contributed under MIT with permission to modify and redistribute.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          2.5,
+          20
+        ],
+        [
+          "V",
+          4
+        ],
+        [
+          "H",
+          9
+        ],
+        [
+          "L",
+          12,
+          7
+        ],
+        [
+          "H",
+          21.5
+        ],
+        [
+          "V",
+          20
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          3,
+          9
+        ],
+        [
+          "H",
+          8
+        ]
+      ],
+      "fill": "none",
+      "stroke": "ink",
+      "stroke-width": 1.55,
+      "stroke-linecap": "square",
+      "stroke-linejoin": "miter"
+    },
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          12,
+          10.5
+        ],
+        [
+          "V",
+          17
+        ],
+        [
+          "M",
+          8.75,
+          13.75
+        ],
+        [
+          "H",
+          15.25
+        ]
+      ],
+      "fill": "none",
+      "stroke": "ink",
+      "stroke-width": 2.0,
+      "stroke-linecap": "square",
+      "stroke-linejoin": "miter"
+    }
+  ]
+}

@@ -1,0 +1,155 @@
+{
+  "id": "shred",
+  "family": "solid",
+  "author": "OpenAI Codex (AI)",
+  "origin": "I019 Original solid geometry for a sheet fed into a cutter above loose strips. Coordinates composed directly on a 24-unit grid and serialized with Python. No external artwork or modified sources. Contributed under MIT with permission to modify and redistribute.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          6,
+          7
+        ],
+        [
+          "V",
+          4
+        ],
+        [
+          "Q",
+          6,
+          1,
+          9,
+          1
+        ],
+        [
+          "H",
+          15
+        ],
+        [
+          "Q",
+          18,
+          1,
+          18,
+          4
+        ],
+        [
+          "V",
+          7
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          1,
+          12
+        ],
+        [
+          "Q",
+          1,
+          8.5,
+          5,
+          8.5
+        ],
+        [
+          "H",
+          19
+        ],
+        [
+          "Q",
+          23,
+          8.5,
+          23,
+          12
+        ],
+        [
+          "V",
+          13
+        ],
+        [
+          "Q",
+          23,
+          16,
+          20,
+          16
+        ],
+        [
+          "H",
+          4
+        ],
+        [
+          "Q",
+          1,
+          16,
+          1,
+          13
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          5,
+          11
+        ],
+        [
+          "H",
+          19
+        ],
+        [
+          "V",
+          13.5
+        ],
+        [
+          "H",
+          5
+        ],
+        [
+          "Z"
+        ]
+      ],
+      "fill": "ink",
+      "fill-rule": "evenodd"
+    },
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          6,
+          16
+        ],
+        [
+          "V",
+          21
+        ],
+        [
+          "M",
+          12,
+          16
+        ],
+        [
+          "V",
+          19
+        ],
+        [
+          "M",
+          18,
+          16
+        ],
+        [
+          "V",
+          21.5
+        ]
+      ],
+      "fill": "none",
+      "stroke": "ink",
+      "stroke-width": 3.05,
+      "stroke-linecap": "round",
+      "stroke-linejoin": "round"
+    }
+  ]
+}

@@ -1,0 +1,127 @@
+{
+  "id": "shred",
+  "family": "rounded",
+  "author": "OpenAI Codex (AI)",
+  "origin": "I019 Original rounded geometry for a sheet fed into a cutter above loose strips. Coordinates composed directly on a 24-unit grid and serialized with Python. No external artwork or modified sources. Contributed under MIT with permission to modify and redistribute.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          7,
+          9
+        ],
+        [
+          "V",
+          5
+        ],
+        [
+          "Q",
+          7,
+          2.5,
+          10,
+          2.5
+        ],
+        [
+          "H",
+          14
+        ],
+        [
+          "Q",
+          17,
+          2.5,
+          17,
+          5
+        ],
+        [
+          "V",
+          9
+        ],
+        [
+          "M",
+          6,
+          9
+        ],
+        [
+          "H",
+          18
+        ],
+        [
+          "Q",
+          21.5,
+          9,
+          21.5,
+          12
+        ],
+        [
+          "Q",
+          21.5,
+          15,
+          18,
+          15
+        ],
+        [
+          "H",
+          6
+        ],
+        [
+          "Q",
+          2.5,
+          15,
+          2.5,
+          12
+        ],
+        [
+          "Q",
+          2.5,
+          9,
+          6,
+          9
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          7,
+          15
+        ],
+        [
+          "Q",
+          7,
+          19,
+          5,
+          20
+        ],
+        [
+          "M",
+          12,
+          15
+        ],
+        [
+          "V",
+          22
+        ],
+        [
+          "M",
+          17,
+          15
+        ],
+        [
+          "Q",
+          17,
+          18,
+          19,
+          19
+        ]
+      ],
+      "fill": "none",
+      "stroke": "ink",
+      "stroke-width": 2,
+      "stroke-linecap": "round",
+      "stroke-linejoin": "round"
+    }
+  ]
+}

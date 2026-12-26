@@ -1,0 +1,95 @@
+{
+  "id": "cut",
+  "family": "fine-line",
+  "author": "OpenAI Codex (AI)",
+  "origin": "I019 Original fine-line geometry for two scissor loops and crossing blades. Coordinates composed directly on a 24-unit grid and serialized with Python. No external artwork or modified sources. Contributed under MIT with permission to modify and redistribute.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          3,
+          6
+        ],
+        [
+          "A",
+          3.5,
+          3.5,
+          0,
+          1,
+          0,
+          10,
+          6
+        ],
+        [
+          "A",
+          3.5,
+          3.5,
+          0,
+          1,
+          0,
+          3,
+          6
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          3,
+          18
+        ],
+        [
+          "A",
+          3.5,
+          3.5,
+          0,
+          1,
+          0,
+          10,
+          18
+        ],
+        [
+          "A",
+          3.5,
+          3.5,
+          0,
+          1,
+          0,
+          3,
+          18
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          9,
+          8.5
+        ],
+        [
+          "L",
+          21,
+          20
+        ],
+        [
+          "M",
+          9,
+          15.5
+        ],
+        [
+          "L",
+          21,
+          4
+        ]
+      ],
+      "fill": "none",
+      "stroke": "ink",
+      "stroke-width": 1.55,
+      "stroke-linecap": "square",
+      "stroke-linejoin": "miter"
+    }
+  ]
+}

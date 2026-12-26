@@ -1,0 +1,77 @@
+{
+  "id": "folder-move",
+  "family": "fine-line",
+  "author": "OpenAI Codex (AI)",
+  "origin": "I019 Original fine-line geometry for a horizontal arrow exiting a folder. Coordinates composed directly on a 24-unit grid and serialized with Python. No external artwork or modified sources. Contributed under MIT with permission to modify and redistribute.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          17,
+          10
+        ],
+        [
+          "V",
+          7
+        ],
+        [
+          "H",
+          11
+        ],
+        [
+          "L",
+          8,
+          4
+        ],
+        [
+          "H",
+          2.5
+        ],
+        [
+          "V",
+          20
+        ],
+        [
+          "H",
+          17
+        ],
+        [
+          "V",
+          17
+        ],
+        [
+          "M",
+          8,
+          13.5
+        ],
+        [
+          "H",
+          21
+        ],
+        [
+          "L",
+          18,
+          10.5
+        ],
+        [
+          "M",
+          21,
+          13.5
+        ],
+        [
+          "L",
+          18,
+          16.5
+        ]
+      ],
+      "fill": "none",
+      "stroke": "ink",
+      "stroke-width": 1.55,
+      "stroke-linecap": "square",
+      "stroke-linejoin": "miter"
+    }
+  ]
+}

@@ -1,0 +1,130 @@
+{
+  "id": "paste-plain",
+  "family": "solid",
+  "author": "OpenAI Codex (AI)",
+  "origin": "I019 Original solid geometry for one drawn T below a clip. Coordinates composed directly on a 24-unit grid and serialized with Python. No external artwork or modified sources. Contributed under MIT with permission to modify and redistribute.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          3,
+          7
+        ],
+        [
+          "Q",
+          3,
+          4,
+          7,
+          4
+        ],
+        [
+          "Q",
+          7,
+          1,
+          12,
+          1
+        ],
+        [
+          "Q",
+          17,
+          1,
+          17,
+          4
+        ],
+        [
+          "Q",
+          21,
+          4,
+          21,
+          7
+        ],
+        [
+          "V",
+          19
+        ],
+        [
+          "Q",
+          21,
+          22,
+          18,
+          22
+        ],
+        [
+          "H",
+          6
+        ],
+        [
+          "Q",
+          3,
+          22,
+          3,
+          19
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          9,
+          4
+        ],
+        [
+          "V",
+          6
+        ],
+        [
+          "H",
+          15
+        ],
+        [
+          "V",
+          4
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          7,
+          9
+        ],
+        [
+          "V",
+          12
+        ],
+        [
+          "H",
+          10.5
+        ],
+        [
+          "V",
+          19
+        ],
+        [
+          "H",
+          13.5
+        ],
+        [
+          "V",
+          12
+        ],
+        [
+          "H",
+          17
+        ],
+        [
+          "V",
+          9
+        ],
+        [
+          "Z"
+        ]
+      ],
+      "fill": "ink",
+      "fill-rule": "evenodd"
+    }
+  ]
+}

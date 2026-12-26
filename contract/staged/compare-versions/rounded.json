@@ -1,0 +1,141 @@
+{
+  "id": "compare-versions",
+  "family": "rounded",
+  "author": "OpenAI Codex (AI)",
+  "origin": "I019 Original rounded geometry for two sheets with mismatched text lines. Coordinates composed directly on a 24-unit grid and serialized with Python. No external artwork or modified sources. Contributed under MIT with permission to modify and redistribute.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          7,
+          18
+        ],
+        [
+          "H",
+          5
+        ],
+        [
+          "Q",
+          2.5,
+          18,
+          2.5,
+          15
+        ],
+        [
+          "V",
+          5
+        ],
+        [
+          "Q",
+          2.5,
+          2.5,
+          5,
+          2.5
+        ],
+        [
+          "H",
+          12
+        ],
+        [
+          "Q",
+          15,
+          2.5,
+          15,
+          5
+        ],
+        [
+          "M",
+          6,
+          7
+        ],
+        [
+          "H",
+          10
+        ],
+        [
+          "M",
+          6,
+          11
+        ],
+        [
+          "H",
+          7
+        ],
+        [
+          "M",
+          10,
+          11
+        ],
+        [
+          "Q",
+          10,
+          8,
+          13,
+          8
+        ],
+        [
+          "H",
+          19
+        ],
+        [
+          "Q",
+          21.5,
+          8,
+          21.5,
+          11
+        ],
+        [
+          "V",
+          19
+        ],
+        [
+          "Q",
+          21.5,
+          21.5,
+          19,
+          21.5
+        ],
+        [
+          "H",
+          13
+        ],
+        [
+          "Q",
+          10,
+          21.5,
+          10,
+          19
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          13.5,
+          13
+        ],
+        [
+          "H",
+          16
+        ],
+        [
+          "M",
+          13.5,
+          17
+        ],
+        [
+          "H",
+          18
+        ]
+      ],
+      "fill": "none",
+      "stroke": "ink",
+      "stroke-width": 2,
+      "stroke-linecap": "round",
+      "stroke-linejoin": "round"
+    }
+  ]
+}
