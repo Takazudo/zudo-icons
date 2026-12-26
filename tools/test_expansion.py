@@ -66,15 +66,92 @@ class Expansion(unittest.TestCase):
         for bad in [paths[:-1], paths + ['tools/check.py'], [*paths[1:], paths[1]]]:
             with self.assertRaises(AssertionError):
                 ex.check_ownership(self.plan, 'I001', bad)
-        with patch('proposals.git', return_value='\0'.join(paths) + '\0'):
-            self.assertEqual(art_diff(self.plan, 'art/i001', '1'*40, '2'*40), 'I001')
-            for branch in ('art/i002', 'other', 'art/I001'):
-                with self.assertRaises(AssertionError):
-                    art_diff(self.plan, branch, '1'*40, '2'*40)
         plan = self.directory / 'assignments.txt'
         plan.write_bytes(plan.read_bytes().replace(b'align-top', b'other-key'))
         with self.assertRaisesRegex(AssertionError, 'assignment drift'):
             ex.assignments(self.old)
+
+    def test_art_pr_commits(self):
+        repo = self.root / 'repo'
+        repo.mkdir()
+        root = patch('proposals.ROOT', repo)
+        root.start()
+        self.addCleanup(root.stop)
+        git('init', '-q')
+        shutil.copytree(self.directory, repo / 'contract/expansion')
+        paths = sorted(ex.cell_path(p).as_posix() for p in self.plan.owned('I001'))
+        legacy = {(family, key) for key, row in self.old.items() if row['batch'] != '00'
+                  for family in ex.FAMILIES}
+        for pair in legacy | set(self.plan.owners):
+            path = repo / ex.cell_path(pair)
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text('original')
+        git('add', 'contract')
+
+        blob = git('hash-object', '-w', 'contract/expansion/assignments.txt').strip()
+
+        def commit(parent=None, edits=None, tree=None):
+            if parent:
+                git('read-tree', tree or parent)
+            for name, mode in (edits or {}).items():
+                if mode is None:
+                    git('update-index', '--force-remove', name)
+                else:
+                    git('update-index', '--add', '--cacheinfo', mode, blob, name)
+            return git('-c', 'user.name=Fixture', '-c', 'user.email=test@example.invalid',
+                       'commit-tree', git('write-tree').strip(), '-m', 'fixture',
+                       *(['-p', parent] if parent else [])).strip()
+
+        base = commit()
+        regular = '100644'
+        branch = 'art/i001-final-contrast'
+        edit = {paths[0]: regular}
+        head = commit(base, edit)
+        self.assertEqual(art_diff(self.plan, branch, base, head), 'I001')
+        self.assertIsNone(art_diff(self.plan, 'tools', base, commit(base, {'README.md': regular})))
+        missing = commit(base, dict.fromkeys(paths))
+        full = commit(missing, dict.fromkeys(paths, regular))
+        self.assertEqual(art_diff(self.plan, 'art/i001', missing, full), 'I001')
+
+        def reject(tip, name=branch, target=base):
+            with self.subTest(name=name, target=target, tip=tip), self.assertRaises(AssertionError):
+                art_diff(self.plan, name, target, tip)
+
+        for name in ('art/i002-final-contrast', 'art/i081-final-contrast', 'art/i001', 'tools',
+                     'art/I001-final-contrast', 'art/i01-final-contrast', branch + '-extra'):
+            reject(head, name)
+        for name in ('art/i002', 'other', 'art/I001'):
+            reject(full, name, missing)
+        reject(head, target=commit(base, {'contract/expansion/receipt.json': regular}))
+        reject(base)
+        reject(full, target=missing)
+        reject(git('rev-parse', head + '^{tree}').strip())
+        reject(blob)
+        reject('HEAD')
+        with self.assertRaises(subprocess.CalledProcessError):
+            art_diff(self.plan, branch, base, '0' * 40)
+        reject(head, target=blob)
+        with patch.object(ex, 'RECEIPT', 'a' * 64):
+            reject(head)
+        all_changed = commit(base, dict.fromkeys(paths, regular))
+        reject(all_changed)
+        reject(all_changed, 'art/i001')
+        other = ex.cell_path(next(iter(self.plan.owned('I002')))).as_posix()
+        for extra in ('README.md', 'contract/expansion/receipt.json', 'contract/subjects.jsonl',
+                      ex.cell_path(next(iter(legacy))).as_posix(), other):
+            reject(commit(base, {**edit, extra: regular}))
+        new = 'contract/staged/unknown/prism.json'
+        for edits in ({paths[0]: None}, {paths[0]: '120000'}, {paths[0]: '100755'},
+                      {new: regular}, {paths[0]: None, new: regular}, {**edit, other: None}):
+            reject(commit(base, edits))
+        for defect in ({other: None}, {other: '120000'}, {new: regular},
+                       {other: None, new: regular}, {'contract/expansion/receipt.json': regular},
+                       {'contract/expansion/subjects.jsonl': None}):
+            incomplete = commit(base, defect)
+            tip = commit(incomplete, edit)
+            reject(tip, target=incomplete)
+            # Even if the target has since restored the full tree, their merge base lacks it.
+            reject(tip, target=commit(incomplete, tree=base))
 
     def test_registration(self):
         expanded, _ = ex.registry(self.old, self.plan)
