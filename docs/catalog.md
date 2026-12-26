@@ -11,6 +11,6 @@
 
 ## Change the catalog
 
-- Correct labels and search terms in the existing record; the key stays the same. Because `contract/i06/receipt.json` pins the SHA-256 of `contract/subjects.jsonl` and `tools/generate.py` pins that receipt, a correction is a reviewed change that updates both pins together. A rename requires a documented, direct old-key alias to a live key, deprecation period, collision checks and migration notes. Removing a key or changing its meaning is breaking. Never recycle IDs or turn a local alias into a global redirect.
+- Keep keys stable when correcting labels and search terms. The i06 receipt pins the exact bytes of `contract/subjects.jsonl`. Preserve that history and use a separately reviewed successor for changes. See the [expansion procedure](expansion.md). A rename requires a documented, direct old-key alias to a live key, deprecation period, collision checks and migration notes. Removing a key or changing its meaning is breaking. Never recycle IDs or turn a local alias into a global redirect.
 - The identity checksum pins ID, batch and slot per line, with one space between fields and a final LF. Review any change to that mapping explicitly.
-- Every change to the catalog or artwork changes the packed bytes and therefore needs a new [release](../RELEASE.md).
+- Every admitted change to the catalog or artwork changes the packed bytes and therefore needs a new [release](../RELEASE.md).

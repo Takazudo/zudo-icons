@@ -7,7 +7,7 @@
     "build": "python3 -B tools/generate.py",
     "format:md": "mdx-formatter --write \"**/*.{md,mdx}\" \".claude/**/*.md\" \".agents/**/*.md\"",
     "format:md:check": "mdx-formatter --check \"**/*.{md,mdx}\" \".claude/**/*.md\" \".agents/**/*.md\"",
-    "test": "python3 -B tools/check.py && python3 -B tools/test_package.py && node tools/verify.js"
+    "test": "python3 -B tools/check.py && python3 -B tools/test_expansion.py && python3 -B tools/test_package.py && node tools/verify.js"
   },
   "devDependencies": {
     "@resvg/resvg-js": "2.6.2",

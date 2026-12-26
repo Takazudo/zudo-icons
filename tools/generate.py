@@ -6,6 +6,7 @@ import subprocess
 from pathlib import Path
 from xml.etree import ElementTree as ET
 
+import expansion
 from art import ARITY, TRANSFORMS, element, load_art, validate
 from check import CONTRACT, FAMILIES, ROOT, catalog, design, read_json
 
@@ -41,11 +42,6 @@ I06 = CONTRACT / 'i06'
 LEDGER = 'be40a007937c34b45378a896a5ba8e87d3095fa74826ec14ea3a10f6f89f4bc4'
 
 
-def digest(path):
-    assert path.is_file() and not path.is_symlink(), path
-    return hashlib.sha256(path.read_bytes()).hexdigest()
-
-
 def decisions(rows, subjects):
     pairs = [(f, k) for f in sorted(FAMILIES) for k in subjects]
     assert len(rows) == len(pairs) == 2400
@@ -57,30 +53,35 @@ def decisions(rows, subjects):
     assert hashlib.sha256(''.join(compact(r) + '\n' for r in rows).encode()).hexdigest() == LEDGER
 
 
-def admit(subjects):
+def _legacy(subjects, inputs):
+    def digest(path):
+        return expansion.digest(inputs[path])
+
     from staged import inspect
-    rows = list(map(read_json, (I06 / 'selections.jsonl').read_bytes().splitlines()))
+    assert not I06.is_symlink() and not (CONTRACT / 'originals').is_symlink()
+    assert digest(I06 / 'selections.jsonl') == LEDGER
+    assert digest(I06 / 'candidate.sha256') == 'aacd81c3002dbb240dbe4fbd5e20dcbe47f58a6995c5d5cb6b136fc6dfffcaf4'
+    rows = list(map(read_json, inputs[I06 / 'selections.jsonl'].splitlines()))
     decisions(rows, subjects)
     receipt = I06 / 'receipt.json'
     assert digest(receipt) == '3da3556277356ba1a81a04354b0eb5996c2267c7ea30d5e8099bee9d4c421f2f'
-    proof = read_json(receipt.read_bytes())
+    proof = read_json(inputs[receipt])
     for name, sha in proof['contractSHA256'].items():
         if name.startswith('contract/'):
             assert digest(ROOT / name) == sha
-    seeds = list(map(read_json, (CONTRACT / 'promotions.jsonl').read_bytes().splitlines()))
-    cells = promote(seeds, subjects, *load_art(CONTRACT, FAMILIES, subjects, read_json))
+    seeds = list(map(read_json, inputs[CONTRACT / 'promotions.jsonl'].splitlines()))
+    cells = promote(seeds, subjects, *load_art(CONTRACT, FAMILIES, subjects, read_json, inputs))
     staged = CONTRACT / 'staged'
-    assert {p.name for p in staged.iterdir()} == {k for k in subjects if subjects[k]['batch'] != '00'}
     for key, subject in subjects.items():
         if subject['batch'] != '00':
-            inspect(staged / key, subjects, subject['batch'], cells)
+            inspect(staged / key, subjects, subject['batch'], cells, inputs)
     for row in rows:
         family, key, source = row['family'], row['id'], row['source']
         if source == 'NEW-A':
             path = I06 / 'NEW-A.json'
             assert (family, key) == ('prism', 'team')
             assert digest(path) == proof['sourceSHA256']['NEW-A.json']
-            study = read_json(path.read_bytes())
+            study = read_json(inputs[path])
             assert (study['family'], study['id'], study['license']) == (family, key, 'MIT')
             validate(study['nodes'], family)
             cells[family, key] = study['nodes']
@@ -95,15 +96,61 @@ def admit(subjects):
     return cells
 
 
-def svg(nodes):
+def inspect_tree(subjects=None, owner=None):
+    inputs = expansion.snapshot()
+    captured = catalog(inputs)
+    assert subjects is None or subjects == captured
+    subjects = captured
+    plan = expansion.assignments(subjects, inputs)
+    proposal = expansion.inspect_proposals(subjects, plan, CONTRACT / 'staged', owner, inputs)
+    legacy = _legacy(subjects, inputs)
+    assert set(legacy) == {(f, k) for f in FAMILIES for k in subjects}
+    if expansion.RECEIPT is not None:
+        expansion.verify_receipt(proposal)
+    expansion.check_geometry(legacy, proposal.cells)
+    # A single mask index across old and pending cells, including the other writers.
+    try:
+        audit({f'{f}/{k}': svg(nodes) for (f, k), nodes in (legacy | proposal.cells).items()},
+              [f'{f}/{k}' for f, k in proposal.cells])
+    except subprocess.CalledProcessError as error:
+        raise ValueError(error.stderr.decode()) from error
+    proposal.unchanged()
+    return legacy, proposal
+
+
+def admit(subjects):
+    """The current package always selects i06, regardless of staging progress."""
+    legacy, _ = inspect_tree(subjects)
+    return legacy
+
+
+def successor():
+    """Separate, fail-closed input for the future reviewed package migration."""
+    legacy, proposal = inspect_tree()
+    expansion.verify_receipt(proposal)
+    from proposals import review_sources
+    review_sources(proposal, proposal.inputs[expansion.DIRECTORY / 'reviews.jsonl'])
+    proposal.unchanged()
+    cells = legacy | proposal.cells
+    assert len(cells) == 6400
+    assert set(cells) == {(f, k) for f in FAMILIES for k in proposal.subjects}
+    return proposal.subjects, cells
+
+
+def svg(nodes, colors=None):
     root = ET.Element('svg', xmlns='http://www.w3.org/2000/svg', viewBox='0 0 24 24', fill='none')
-    colors = dict.fromkeys(('spot', 'ink', 'hue'), 'currentColor')
+    if colors is None:
+        colors = dict.fromkeys(('spot', 'ink', 'hue'), 'currentColor')
     root.extend(element(node, colors) for node in nodes)
     return ET.tostring(root, encoding='unicode') + '\n'
 
 
-def audit(images):
-    subprocess.run(['node', TOOLS / 'extent.js'], input=compact(images).encode(), check=True, stderr=subprocess.PIPE)
+def audit(images, pending=()):
+    command = ['node', TOOLS / 'extent.js']
+    if pending:
+        command.append('--proposals')
+        images = dict(cells=images, pending=pending)
+    subprocess.run(command, input=compact(images).encode(), check=True, stderr=subprocess.PIPE)
 
 
 def declarations(groups):
@@ -121,14 +168,10 @@ def declarations(groups):
 
 
 def compile_package():
-    subjects, config = catalog(), design()
-    cells = admit(subjects)
+    cells, proposal = inspect_tree()
+    subjects, config = catalog(proposal.inputs), design(proposal.inputs)
     images = {f'{f}/{k}': svg(nodes) for (f, k), nodes in cells.items()}
-    try:
-        audit(images)
-    except subprocess.CalledProcessError as error:
-        raise ValueError(error.stderr.decode()) from error
-    keys = sorted({k for f, k in cells})
+    keys = list(subjects)
     groups = dict(Id=list(subjects), Family=FAMILIES, Drawable=keys)
     files, exports = {}, {}
 
