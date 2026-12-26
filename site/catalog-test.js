@@ -14,7 +14,7 @@ function pixels(svg) {
 }
 
 export function checkCatalog(root) {
-  assert.equal(subjects.length, 240);
+  assert.equal(subjects.length, 640);
   const client = readFileSync(root + "/client.js", "utf8");
   const comparisons = subjects.map(({ id, prismSlot }) => {
     const bytes = readFileSync(root + "/compare/" + id + ".json");
@@ -46,9 +46,9 @@ export function checkCatalog(root) {
         html.matchAll(/data-leaf="([^"]+)"/g),
         ([, value]) => JSON.parse(value.replaceAll("&quot;", '"')),
       );
-      assert.equal(leaves.length, 240);
-      assert.equal(rows.length, 240);
-      assert.equal(samples.length, 240);
+      assert.equal(leaves.length, 640);
+      assert.equal(rows.length, 640);
+      assert.equal(samples.length, 640);
       return { rows, samples, leaves };
     });
     for (const [index, { id, prismSlot }] of subjects.entries()) {
@@ -71,5 +71,5 @@ export function checkCatalog(root) {
       }
     }
   }
-  console.log("EN/JA row and detail raster parity passed for 2400 cells");
+  console.log("EN/JA row and detail raster parity passed for 6400 cells");
 }
