@@ -1,0 +1,97 @@
+{
+  "id": "user-block",
+  "family": "rounded",
+  "author": "OpenAI Codex (AI)",
+  "origin": "I029 Original rounded user-block geometry drawn in 24-unit coordinates by Codex and serialized with Python. No third-party source or modifications. MIT use and modification permitted.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          4,
+          6.5
+        ],
+        [
+          "a",
+          4,
+          4,
+          0,
+          1,
+          1,
+          8,
+          0
+        ],
+        [
+          "a",
+          4,
+          4,
+          0,
+          1,
+          1,
+          -8,
+          0
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          2.5,
+          20
+        ],
+        [
+          "Q",
+          3,
+          13,
+          9,
+          13
+        ],
+        [
+          "M",
+          10.2,
+          16
+        ],
+        [
+          "a",
+          5.8,
+          5.8,
+          0,
+          1,
+          1,
+          11.6,
+          0
+        ],
+        [
+          "a",
+          5.8,
+          5.8,
+          0,
+          1,
+          1,
+          -11.6,
+          0
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          12,
+          12
+        ],
+        [
+          "L",
+          20,
+          20
+        ]
+      ],
+      "fill": "none",
+      "stroke": "ink",
+      "stroke-width": 2,
+      "stroke-linecap": "round",
+      "stroke-linejoin": "round"
+    }
+  ]
+}

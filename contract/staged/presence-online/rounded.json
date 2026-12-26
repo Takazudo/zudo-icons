@@ -1,0 +1,123 @@
+{
+  "id": "presence-online",
+  "family": "rounded",
+  "author": "OpenAI Codex (AI)",
+  "origin": "I029 Original rounded presence-online geometry drawn in 24-unit coordinates by Codex and serialized with Python. No third-party source or modifications. MIT use and modification permitted.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          2.5,
+          20
+        ],
+        [
+          "Q",
+          3,
+          13,
+          8,
+          13
+        ],
+        [
+          "Q",
+          13,
+          13,
+          13.5,
+          20
+        ],
+        [
+          "M",
+          4,
+          6
+        ],
+        [
+          "Q",
+          4,
+          2.5,
+          8,
+          2.5
+        ],
+        [
+          "Q",
+          12,
+          2.5,
+          12,
+          6
+        ],
+        [
+          "V",
+          7
+        ],
+        [
+          "Q",
+          12,
+          11,
+          8,
+          11
+        ],
+        [
+          "Q",
+          4,
+          11,
+          4,
+          7
+        ],
+        [
+          "Z"
+        ]
+      ],
+      "fill": "none",
+      "stroke": "ink",
+      "stroke-width": 2,
+      "stroke-linecap": "round",
+      "stroke-linejoin": "round"
+    },
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          14,
+          10
+        ],
+        [
+          "a",
+          4,
+          4,
+          0,
+          1,
+          1,
+          8,
+          0
+        ],
+        [
+          "a",
+          4,
+          4,
+          0,
+          1,
+          1,
+          -8,
+          0
+        ],
+        [
+          "Z"
+        ]
+      ],
+      "fill": "none",
+      "stroke": "ink",
+      "stroke-width": 2,
+      "stroke-linecap": "round",
+      "stroke-linejoin": "round"
+    },
+    {
+      "kind": "circle",
+      "cx": 18.0,
+      "cy": 10.0,
+      "r": 1.55,
+      "fill": "ink"
+    }
+  ]
+}

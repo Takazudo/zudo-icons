@@ -1,0 +1,159 @@
+{
+  "id": "user-switch",
+  "family": "duotone",
+  "author": "OpenAI Codex (AI)",
+  "origin": "I029 Original duotone user-switch geometry drawn in 24-unit coordinates by Codex and serialized with Python. No third-party source or modifications. MIT use and modification permitted.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "circle",
+      "cx": 6.0,
+      "cy": 6.0,
+      "r": 3.6,
+      "fill": "ink"
+    },
+    {
+      "kind": "circle",
+      "cx": 18.0,
+      "cy": 18.0,
+      "r": 3.6,
+      "fill": "ink"
+    },
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          1,
+          14
+        ],
+        [
+          "L",
+          2,
+          11
+        ],
+        [
+          "H",
+          9
+        ],
+        [
+          "L",
+          11,
+          14
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          23,
+          10
+        ],
+        [
+          "L",
+          22,
+          13
+        ],
+        [
+          "H",
+          15
+        ],
+        [
+          "L",
+          13,
+          10
+        ],
+        [
+          "Z"
+        ]
+      ],
+      "fill": "ink",
+      "fill-rule": "evenodd",
+      "opacity": 0.42
+    },
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          2,
+          14
+        ],
+        [
+          "Q",
+          5,
+          10,
+          10,
+          13
+        ],
+        [
+          "M",
+          22,
+          10
+        ],
+        [
+          "Q",
+          19,
+          14,
+          14,
+          11
+        ],
+        [
+          "M",
+          13,
+          5
+        ],
+        [
+          "L",
+          21,
+          4.5
+        ],
+        [
+          "L",
+          17,
+          2.5
+        ],
+        [
+          "M",
+          21,
+          4.5
+        ],
+        [
+          "L",
+          18,
+          7
+        ],
+        [
+          "M",
+          11,
+          19
+        ],
+        [
+          "L",
+          3,
+          19.5
+        ],
+        [
+          "L",
+          7,
+          21.5
+        ],
+        [
+          "M",
+          3,
+          19.5
+        ],
+        [
+          "L",
+          6,
+          17
+        ]
+      ],
+      "fill": "none",
+      "stroke": "ink",
+      "stroke-width": 2.1,
+      "stroke-linecap": "round",
+      "stroke-linejoin": "round"
+    }
+  ]
+}

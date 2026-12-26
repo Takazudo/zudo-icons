@@ -1,0 +1,133 @@
+{
+  "id": "attendance",
+  "family": "duotone",
+  "author": "OpenAI Codex (AI)",
+  "origin": "I029 Original duotone attendance geometry drawn in 24-unit coordinates by Codex and serialized with Python. No third-party source or modifications. MIT use and modification permitted.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          3,
+          4
+        ],
+        [
+          "H",
+          21
+        ],
+        [
+          "V",
+          21
+        ],
+        [
+          "H",
+          3
+        ],
+        [
+          "Z"
+        ]
+      ],
+      "fill": "ink",
+      "fill-rule": "evenodd",
+      "opacity": 0.42
+    },
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          6,
+          4
+        ],
+        [
+          "H",
+          3
+        ],
+        [
+          "V",
+          21
+        ],
+        [
+          "H",
+          21
+        ],
+        [
+          "V",
+          4
+        ],
+        [
+          "H",
+          18
+        ],
+        [
+          "M",
+          6,
+          18
+        ],
+        [
+          "Q",
+          8,
+          14,
+          11,
+          18
+        ],
+        [
+          "M",
+          13,
+          13
+        ],
+        [
+          "L",
+          15,
+          15
+        ],
+        [
+          "L",
+          18,
+          10
+        ]
+      ],
+      "fill": "none",
+      "stroke": "ink",
+      "stroke-width": 2.1,
+      "stroke-linecap": "round",
+      "stroke-linejoin": "round"
+    },
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          8,
+          2
+        ],
+        [
+          "H",
+          16
+        ],
+        [
+          "V",
+          6
+        ],
+        [
+          "H",
+          8
+        ],
+        [
+          "Z"
+        ]
+      ],
+      "fill": "ink",
+      "fill-rule": "evenodd"
+    },
+    {
+      "kind": "circle",
+      "cx": 8.0,
+      "cy": 11.0,
+      "r": 2.4,
+      "fill": "ink"
+    }
+  ]
+}

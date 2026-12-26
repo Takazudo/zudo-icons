@@ -1,0 +1,126 @@
+{
+  "id": "attendance",
+  "family": "rounded",
+  "author": "OpenAI Codex (AI)",
+  "origin": "I029 Original rounded attendance geometry drawn in 24-unit coordinates by Codex and serialized with Python. No third-party source or modifications. MIT use and modification permitted.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          7,
+          4
+        ],
+        [
+          "H",
+          5
+        ],
+        [
+          "Q",
+          2,
+          4,
+          2,
+          7
+        ],
+        [
+          "V",
+          18
+        ],
+        [
+          "Q",
+          2,
+          21,
+          5,
+          21
+        ],
+        [
+          "H",
+          19
+        ],
+        [
+          "Q",
+          22,
+          21,
+          22,
+          18
+        ],
+        [
+          "V",
+          7
+        ],
+        [
+          "Q",
+          22,
+          4,
+          18,
+          4
+        ],
+        [
+          "H",
+          17
+        ],
+        [
+          "M",
+          9,
+          3
+        ],
+        [
+          "H",
+          15
+        ],
+        [
+          "V",
+          6
+        ],
+        [
+          "H",
+          9
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          5,
+          18
+        ],
+        [
+          "Q",
+          7.5,
+          13,
+          10,
+          18
+        ],
+        [
+          "M",
+          13,
+          14
+        ],
+        [
+          "L",
+          15,
+          16
+        ],
+        [
+          "L",
+          19,
+          10
+        ]
+      ],
+      "fill": "none",
+      "stroke": "ink",
+      "stroke-width": 2,
+      "stroke-linecap": "round",
+      "stroke-linejoin": "round"
+    },
+    {
+      "kind": "circle",
+      "cx": 7.5,
+      "cy": 11.0,
+      "r": 2.3,
+      "fill": "ink"
+    }
+  ]
+}
