@@ -1,0 +1,94 @@
+{
+  "id": "coffee",
+  "family": "rounded",
+  "author": "OpenAI Codex",
+  "origin": "I077 Original rounded coffee geometry designed by OpenAI Codex on a 24-unit grid. Coordinates and spacing composed directly and serialized with Python. No third-party sources or derivative modifications. Offered under MIT for use, modification and redistribution.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          2,
+          9
+        ],
+        [
+          "H",
+          16
+        ],
+        [
+          "Q",
+          16,
+          19,
+          9,
+          19
+        ],
+        [
+          "Q",
+          2,
+          19,
+          2,
+          9
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          16,
+          10
+        ],
+        [
+          "C",
+          24,
+          8,
+          24,
+          17,
+          15,
+          16
+        ],
+        [
+          "M",
+          5,
+          22
+        ],
+        [
+          "H",
+          14
+        ],
+        [
+          "M",
+          8,
+          6
+        ],
+        [
+          "C",
+          6,
+          4,
+          10,
+          4,
+          8,
+          2
+        ],
+        [
+          "M",
+          13,
+          6
+        ],
+        [
+          "Q",
+          11,
+          5,
+          13,
+          3
+        ]
+      ],
+      "fill": "none",
+      "stroke": "ink",
+      "stroke-linecap": "round",
+      "stroke-linejoin": "round",
+      "stroke-width": 2
+    }
+  ]
+}

@@ -5,14 +5,22 @@ import subprocess
 import tarfile
 import tempfile
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
-from check import package_paths
+import generate
+import release_spec as spec
+from check import package_paths, package_exports
 from staged import inspect
 from generate import CONTRACT, FAMILIES, ROOT, I06, decisions, audit, catalog, load_art, promote, read_json, svg, validate
 
 
 class Admission(unittest.TestCase):
+    def test_no_package_fallback(self):
+        with patch.object(generate, 'successor', side_effect=AssertionError('HOLD')), \
+                self.assertRaisesRegex(AssertionError, 'HOLD'):
+            generate.compile_package()
+
     def test_choice(self):
         subjects = catalog()
         sources = load_art(CONTRACT, FAMILIES, subjects, read_json)
@@ -89,16 +97,20 @@ def digest(data):
 
 
 def pack():
-    subprocess.run(['python3', '-B', 'tools/generate.py'], check=True)
-    out = ROOT / 'dist'
+    return pack_tree(generate.compile_package(), ROOT / 'dist')
+
+
+def pack_tree(files, out, *, historical=False):
+    generate.write_package(files, out)
     expected = {p.relative_to(out).as_posix(): p.read_bytes() for p in out.rglob('*') if p.is_file()}
-    manifest = json.loads(expected['package.json'])
-    assert len(expected) == 7232 and len(manifest['exports']) == 4814
+    manifest = read_json(expected['package.json'])
+    assert (len(expected), len(manifest['exports'])) == ((7232, 4814) if historical else (19232, 12814))
     assert manifest['private'] is True
-    allowed = package_paths()
+    allowed = package_paths(historical=historical)
+    assert manifest['exports'] == package_exports(allowed)
     assert set(expected) == allowed, set(expected) ^ allowed
     with tempfile.TemporaryDirectory() as tmp:
-        subprocess.run(['npm', 'pack', '--ignore-scripts', '--silent', '--pack-destination', tmp],
+        subprocess.run(['npm', 'pack', '--offline', '--ignore-scripts', '--silent', '--pack-destination', tmp],
                        cwd=out, check=True)
         archive, = Path(tmp).glob('*.tgz')
         inventory = {}
@@ -117,9 +129,9 @@ if __name__ == '__main__':
     if not unittest.TextTestRunner().run(unittest.defaultTestLoader.loadTestsFromTestCase(Admission)).wasSuccessful():
         raise SystemExit(1)
     archive, files = pack()
-    pin = (I06 / 'candidate.sha256').read_text().strip()
-    assert digest(archive) == pin, f'Unexpected candidate archive {digest(archive)}'
     assert (archive, files) == pack(), 'pack drift'
+    print('Reproduced successor SHA-256:', digest(archive))
+    assert digest(archive) == spec.private_pin(), 'Unexpected candidate archive'
     evidence = ROOT / 'evidence'
     evidence.mkdir(exist_ok=True)
     (evidence / 'candidate.tgz').write_bytes(archive)

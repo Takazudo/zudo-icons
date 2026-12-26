@@ -1,0 +1,83 @@
+{
+  "id": "shield-alert",
+  "family": "fine-line",
+  "author": "OpenAI Codex (AI)",
+  "origin": "I045 Original 24-unit fine-line geometry for shield-alert drawn by Codex with Python path serialization. No imported art or third-party modifications. Submitted for reuse and modification under MIT.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          3,
+          5
+        ],
+        [
+          "L",
+          12,
+          2
+        ],
+        [
+          "L",
+          21,
+          5
+        ],
+        [
+          "V",
+          11
+        ],
+        [
+          "Q",
+          21,
+          17,
+          12,
+          22
+        ],
+        [
+          "Q",
+          3,
+          17,
+          3,
+          11
+        ],
+        [
+          "Z"
+        ]
+      ],
+      "fill": "none",
+      "stroke": "ink",
+      "stroke-width": 1.55,
+      "stroke-linecap": "square",
+      "stroke-linejoin": "miter"
+    },
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          12,
+          7
+        ],
+        [
+          "V",
+          12
+        ],
+        [
+          "M",
+          12,
+          16
+        ],
+        [
+          "V",
+          16.2
+        ]
+      ],
+      "fill": "none",
+      "stroke": "ink",
+      "stroke-width": 2,
+      "stroke-linecap": "square",
+      "stroke-linejoin": "miter"
+    }
+  ]
+}

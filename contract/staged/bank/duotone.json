@@ -1,0 +1,159 @@
+{
+  "id": "bank",
+  "family": "duotone",
+  "author": "OpenAI Codex (AI)",
+  "origin": "I059 Original 24-unit duotone geometry for bank, composed in Python from the written brief. No external assets or adaptations. MIT reuse and modification permitted.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          3,
+          8
+        ],
+        [
+          "L",
+          12,
+          2
+        ],
+        [
+          "L",
+          21,
+          8
+        ],
+        [
+          "V",
+          21
+        ],
+        [
+          "H",
+          3
+        ],
+        [
+          "Z"
+        ]
+      ],
+      "fill": "ink",
+      "fill-rule": "evenodd",
+      "opacity": 0.34
+    },
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          2.5,
+          7
+        ],
+        [
+          "L",
+          12,
+          2.5
+        ],
+        [
+          "L",
+          21.5,
+          7
+        ],
+        [
+          "H",
+          2.5
+        ],
+        [
+          "M",
+          5,
+          7
+        ],
+        [
+          "V",
+          18
+        ],
+        [
+          "M",
+          19,
+          7
+        ],
+        [
+          "V",
+          18
+        ],
+        [
+          "M",
+          2.5,
+          21
+        ],
+        [
+          "H",
+          21.5
+        ]
+      ],
+      "fill": "none",
+      "stroke": "ink",
+      "stroke-width": 2.1,
+      "stroke-linecap": "round",
+      "stroke-linejoin": "round"
+    },
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          14,
+          11.5
+        ],
+        [
+          "h",
+          -3
+        ],
+        [
+          "q",
+          -3,
+          0,
+          -1,
+          2.5
+        ],
+        [
+          "l",
+          4,
+          1
+        ],
+        [
+          "q",
+          2,
+          2.5,
+          -1,
+          2.5
+        ],
+        [
+          "h",
+          -3
+        ],
+        [
+          "M",
+          12,
+          10.0
+        ],
+        [
+          "v",
+          1.5
+        ],
+        [
+          "M",
+          12,
+          17.5
+        ],
+        [
+          "v",
+          1.5
+        ]
+      ],
+      "fill": "none",
+      "stroke": "ink",
+      "stroke-width": 1.85,
+      "stroke-linecap": "round",
+      "stroke-linejoin": "round"
+    }
+  ]
+}

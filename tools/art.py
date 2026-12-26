@@ -109,13 +109,16 @@ def element(node, colors):
     return el
 
 
-def load_art(root, families, subjects, read_json):
+def load_art(root, families, subjects, read_json, inputs=None):
     sources = sorted((root / 'originals').iterdir())
     assert [p.name for p in sources] == sorted(f + '.jsonl' for f in families)
     sample = [k for k, row in subjects.items() if row['batch'] == '00']
     original, candidates = {}, {}
-    for path in [*sources, root / 'candidates.jsonl']:
-        rows = [read_json(line) for line in path.read_text('utf8').splitlines()]
+    paths = [*sources, root / 'candidates.jsonl']
+    if inputs is None:
+        inputs = {p: p.read_bytes() for p in paths}
+    for path in paths:
+        rows = [read_json(line) for line in inputs[path].decode('utf8').splitlines()]
         master = path in sources
         if master:
             assert [r['id'] for r in rows] == sample
@@ -127,8 +130,8 @@ def load_art(root, families, subjects, read_json):
             assert key not in dest and (master or key in original), key
             validate(row['nodes'], family)
             dest[key] = row['nodes']
-    assert hashlib.sha256(b''.join(p.read_bytes() for p in sources)).hexdigest() == ORIGINALS
-    assert hashlib.sha256((root / 'candidates.jsonl').read_bytes()).hexdigest() == CANDIDATES
+    assert hashlib.sha256(b''.join(inputs[p] for p in sources)).hexdigest() == ORIGINALS
+    assert hashlib.sha256(inputs[root / 'candidates.jsonl']).hexdigest() == CANDIDATES
     assert len(original) == 150 and len(candidates) == 7
     assert len({json.dumps(v, sort_keys=True) for v in original.values()}) == 147
     assert set(candidates) == {

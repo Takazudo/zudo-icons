@@ -1,0 +1,103 @@
+{
+  "id": "close-path",
+  "family": "reverse",
+  "author": "OpenAI Codex (AI)",
+  "origin": "I006 Original reverse geometry for close-path, composed in coordinates with Python. No external artwork or derivative modifications. Submitted for MIT use with project authorization.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          6,
+          1.5
+        ],
+        [
+          "H",
+          18
+        ],
+        [
+          "Q",
+          22.5,
+          1.5,
+          22.5,
+          6
+        ],
+        [
+          "V",
+          18
+        ],
+        [
+          "Q",
+          22.5,
+          22.5,
+          18,
+          22.5
+        ],
+        [
+          "H",
+          6
+        ],
+        [
+          "Q",
+          1.5,
+          22.5,
+          1.5,
+          18
+        ],
+        [
+          "V",
+          6
+        ],
+        [
+          "Q",
+          1.5,
+          1.5,
+          6,
+          1.5
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          4,
+          19
+        ],
+        [
+          "L",
+          12,
+          4
+        ],
+        [
+          "L",
+          20,
+          19
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          9,
+          14
+        ],
+        [
+          "H",
+          15
+        ],
+        [
+          "L",
+          12,
+          9
+        ],
+        [
+          "Z"
+        ]
+      ],
+      "fill": "ink",
+      "fill-rule": "evenodd"
+    }
+  ]
+}

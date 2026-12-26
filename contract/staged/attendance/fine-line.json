@@ -1,0 +1,112 @@
+{
+  "id": "attendance",
+  "family": "fine-line",
+  "author": "OpenAI Codex (AI)",
+  "origin": "I029 Original fine-line attendance geometry drawn in 24-unit coordinates by Codex and serialized with Python. No third-party source or modifications. MIT use and modification permitted.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          3,
+          4
+        ],
+        [
+          "H",
+          21
+        ],
+        [
+          "V",
+          21
+        ],
+        [
+          "H",
+          3
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          7,
+          2
+        ],
+        [
+          "V",
+          6
+        ],
+        [
+          "M",
+          17,
+          2
+        ],
+        [
+          "V",
+          6
+        ],
+        [
+          "M",
+          6,
+          11
+        ],
+        [
+          "a",
+          2,
+          2,
+          0,
+          1,
+          1,
+          4,
+          0
+        ],
+        [
+          "a",
+          2,
+          2,
+          0,
+          1,
+          1,
+          -4,
+          0
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          5,
+          18
+        ],
+        [
+          "Q",
+          8,
+          12,
+          11,
+          18
+        ],
+        [
+          "M",
+          13,
+          13
+        ],
+        [
+          "L",
+          15,
+          15
+        ],
+        [
+          "L",
+          19,
+          10
+        ]
+      ],
+      "fill": "none",
+      "stroke": "ink",
+      "stroke-width": 1.55,
+      "stroke-linecap": "square",
+      "stroke-linejoin": "miter"
+    }
+  ]
+}

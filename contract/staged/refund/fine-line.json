@@ -1,0 +1,95 @@
+{
+  "id": "refund",
+  "family": "fine-line",
+  "author": "OpenAI Codex (AI)",
+  "origin": "I059 Original 24-unit fine-line geometry for refund, composed in Python from the written brief. No external assets or adaptations. MIT reuse and modification permitted.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          2,
+          10
+        ],
+        [
+          "h",
+          20
+        ],
+        [
+          "v",
+          11
+        ],
+        [
+          "h",
+          -20
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          9,
+          15.5
+        ],
+        [
+          "a",
+          3,
+          3,
+          0,
+          1,
+          0,
+          6,
+          0
+        ],
+        [
+          "a",
+          3,
+          3,
+          0,
+          1,
+          0,
+          -6,
+          0
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          20,
+          7
+        ],
+        [
+          "V",
+          4
+        ],
+        [
+          "H",
+          6
+        ],
+        [
+          "M",
+          8,
+          2
+        ],
+        [
+          "L",
+          5,
+          4
+        ],
+        [
+          "L",
+          8,
+          7
+        ]
+      ],
+      "fill": "none",
+      "stroke": "ink",
+      "stroke-width": 1.55,
+      "stroke-linecap": "square",
+      "stroke-linejoin": "miter"
+    }
+  ]
+}

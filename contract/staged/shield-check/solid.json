@@ -1,0 +1,85 @@
+{
+  "id": "shield-check",
+  "family": "solid",
+  "author": "OpenAI Codex (AI)",
+  "origin": "I045 Original 24-unit solid geometry for shield-check drawn by Codex with Python path serialization. No imported art or third-party modifications. Submitted for reuse and modification under MIT.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          2,
+          5
+        ],
+        [
+          "Q",
+          8,
+          4,
+          12,
+          1.5
+        ],
+        [
+          "Q",
+          16,
+          4,
+          22,
+          5
+        ],
+        [
+          "Q",
+          22,
+          18,
+          12,
+          22.5
+        ],
+        [
+          "Q",
+          2,
+          18,
+          2,
+          5
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          5,
+          11
+        ],
+        [
+          "L",
+          7,
+          9
+        ],
+        [
+          "L",
+          11,
+          13
+        ],
+        [
+          "L",
+          17,
+          6
+        ],
+        [
+          "L",
+          19,
+          8
+        ],
+        [
+          "L",
+          11,
+          17
+        ],
+        [
+          "Z"
+        ]
+      ],
+      "fill": "ink",
+      "fill-rule": "evenodd"
+    }
+  ]
+}

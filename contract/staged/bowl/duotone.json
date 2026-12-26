@@ -1,0 +1,117 @@
+{
+  "id": "bowl",
+  "family": "duotone",
+  "author": "OpenAI Codex",
+  "origin": "I077 Original duotone bowl geometry designed by OpenAI Codex on a 24-unit grid. Coordinates and spacing composed directly and serialized with Python. No third-party sources or derivative modifications. Offered under MIT for use, modification and redistribution.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          2,
+          7
+        ],
+        [
+          "H",
+          22
+        ],
+        [
+          "Q",
+          20,
+          17,
+          12,
+          17
+        ],
+        [
+          "Q",
+          4,
+          17,
+          2,
+          7
+        ],
+        [
+          "Z"
+        ]
+      ],
+      "fill": "ink",
+      "fill-rule": "evenodd",
+      "opacity": 0.34
+    },
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          2,
+          7
+        ],
+        [
+          "H",
+          22
+        ],
+        [
+          "C",
+          20,
+          20,
+          4,
+          20,
+          2,
+          7
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          8,
+          16
+        ],
+        [
+          "V",
+          20
+        ],
+        [
+          "H",
+          16
+        ],
+        [
+          "V",
+          16
+        ]
+      ],
+      "fill": "none",
+      "stroke": "ink",
+      "stroke-linecap": "round",
+      "stroke-linejoin": "round",
+      "stroke-width": 2.1
+    },
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          5,
+          10
+        ],
+        [
+          "H",
+          12
+        ],
+        [
+          "Q",
+          9,
+          13,
+          5,
+          10
+        ],
+        [
+          "Z"
+        ]
+      ],
+      "fill": "ink",
+      "fill-rule": "evenodd"
+    }
+  ]
+}

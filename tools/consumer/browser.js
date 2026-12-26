@@ -287,6 +287,7 @@ try {
   await fixture("disabled", { enabled: false });
   assert.deepEqual(report.cases.absent, report.cases.disabled);
   for (const [name, family, ids] of [
+    ["expanded", "rounded", ["airplane", "airplane"]],
     ["single", "rounded", ["rocket"]],
     ["repeat", "rounded", ["rocket", "rocket"]],
     ["three", "rounded", assignments],

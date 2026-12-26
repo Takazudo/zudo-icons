@@ -1,0 +1,93 @@
+{
+  "id": "boolean-intersect",
+  "family": "folded",
+  "author": "OpenAI Codex (AI)",
+  "origin": "I006 Original folded geometry for boolean-intersect, composed in coordinates with Python. No external artwork or derivative modifications. Submitted for MIT use with project authorization.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          2,
+          5
+        ],
+        [
+          "L",
+          14,
+          3
+        ],
+        [
+          "L",
+          12,
+          17
+        ],
+        [
+          "L",
+          2,
+          19
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          12,
+          7
+        ],
+        [
+          "L",
+          22,
+          5
+        ],
+        [
+          "L",
+          20,
+          19
+        ],
+        [
+          "L",
+          10,
+          21
+        ],
+        [
+          "Z"
+        ]
+      ],
+      "fill": "ink",
+      "fill-rule": "evenodd",
+      "opacity": 0.48
+    },
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          8,
+          8
+        ],
+        [
+          "L",
+          15,
+          6
+        ],
+        [
+          "L",
+          14,
+          16
+        ],
+        [
+          "L",
+          7,
+          18
+        ],
+        [
+          "Z"
+        ]
+      ],
+      "fill": "ink",
+      "fill-rule": "evenodd"
+    }
+  ]
+}

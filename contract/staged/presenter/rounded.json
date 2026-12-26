@@ -1,0 +1,85 @@
+{
+  "id": "presenter",
+  "family": "rounded",
+  "author": "OpenAI Codex (AI)",
+  "origin": "I029 Original rounded presenter geometry drawn in 24-unit coordinates by Codex and serialized with Python. No third-party source or modifications. MIT use and modification permitted.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          3.2,
+          6.5
+        ],
+        [
+          "a",
+          3.8,
+          3.8,
+          0,
+          1,
+          1,
+          7.6,
+          0
+        ],
+        [
+          "a",
+          3.8,
+          3.8,
+          0,
+          1,
+          1,
+          -7.6,
+          0
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          2.5,
+          21
+        ],
+        [
+          "Q",
+          2.5,
+          8,
+          12,
+          14
+        ],
+        [
+          "Q",
+          15,
+          17,
+          18,
+          12
+        ],
+        [
+          "M",
+          11,
+          21
+        ],
+        [
+          "V",
+          17
+        ],
+        [
+          "M",
+          17,
+          13
+        ],
+        [
+          "L",
+          21,
+          3
+        ]
+      ],
+      "fill": "none",
+      "stroke": "ink",
+      "stroke-width": 2,
+      "stroke-linecap": "round",
+      "stroke-linejoin": "round"
+    }
+  ]
+}

@@ -1,0 +1,90 @@
+{
+  "id": "split-path",
+  "family": "copper",
+  "author": "OpenAI Codex (AI)",
+  "origin": "I006 Original copper geometry for split-path, composed in coordinates with Python. No external artwork or derivative modifications. Submitted for MIT use with project authorization.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          2.5,
+          5
+        ],
+        [
+          "Q",
+          3,
+          15,
+          8,
+          15
+        ],
+        [
+          "M",
+          16,
+          15
+        ],
+        [
+          "Q",
+          21,
+          15,
+          21.5,
+          5
+        ]
+      ],
+      "fill": "none",
+      "stroke": "ink",
+      "stroke-width": 2.4,
+      "stroke-linecap": "round",
+      "stroke-linejoin": "round"
+    },
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          6,
+          11
+        ],
+        [
+          "H",
+          10
+        ],
+        [
+          "V",
+          19
+        ],
+        [
+          "H",
+          6
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          14,
+          11
+        ],
+        [
+          "H",
+          18
+        ],
+        [
+          "V",
+          19
+        ],
+        [
+          "H",
+          14
+        ],
+        [
+          "Z"
+        ]
+      ],
+      "fill": "spot",
+      "fill-rule": "evenodd"
+    }
+  ]
+}

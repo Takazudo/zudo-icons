@@ -1,0 +1,238 @@
+{
+  "id": "audience",
+  "family": "duotone",
+  "author": "OpenAI Codex (AI)",
+  "origin": "I029 Original duotone audience geometry drawn in 24-unit coordinates by Codex and serialized with Python. No third-party source or modifications. MIT use and modification permitted.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          1.0,
+          5
+        ],
+        [
+          "a",
+          3.5,
+          3.5,
+          0,
+          1,
+          1,
+          7.0,
+          0
+        ],
+        [
+          "a",
+          3.5,
+          3.5,
+          0,
+          1,
+          1,
+          -7.0,
+          0
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          8.5,
+          5
+        ],
+        [
+          "a",
+          3.5,
+          3.5,
+          0,
+          1,
+          1,
+          7.0,
+          0
+        ],
+        [
+          "a",
+          3.5,
+          3.5,
+          0,
+          1,
+          1,
+          -7.0,
+          0
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          16.0,
+          5
+        ],
+        [
+          "a",
+          3.5,
+          3.5,
+          0,
+          1,
+          1,
+          7.0,
+          0
+        ],
+        [
+          "a",
+          3.5,
+          3.5,
+          0,
+          1,
+          1,
+          -7.0,
+          0
+        ],
+        [
+          "Z"
+        ]
+      ],
+      "fill": "ink",
+      "fill-rule": "evenodd",
+      "opacity": 0.42
+    },
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          1.85,
+          5
+        ],
+        [
+          "a",
+          2.65,
+          2.65,
+          0,
+          1,
+          1,
+          5.3,
+          0
+        ],
+        [
+          "a",
+          2.65,
+          2.65,
+          0,
+          1,
+          1,
+          -5.3,
+          0
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          9.35,
+          5
+        ],
+        [
+          "a",
+          2.65,
+          2.65,
+          0,
+          1,
+          1,
+          5.3,
+          0
+        ],
+        [
+          "a",
+          2.65,
+          2.65,
+          0,
+          1,
+          1,
+          -5.3,
+          0
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          16.85,
+          5
+        ],
+        [
+          "a",
+          2.65,
+          2.65,
+          0,
+          1,
+          1,
+          5.3,
+          0
+        ],
+        [
+          "a",
+          2.65,
+          2.65,
+          0,
+          1,
+          1,
+          -5.3,
+          0
+        ],
+        [
+          "Z"
+        ]
+      ],
+      "fill": "none",
+      "stroke": "ink",
+      "stroke-width": 1.8,
+      "stroke-linecap": "round",
+      "stroke-linejoin": "round"
+    },
+    {
+      "kind": "circle",
+      "cx": 8.0,
+      "cy": 14.0,
+      "r": 3.5,
+      "fill": "ink"
+    },
+    {
+      "kind": "circle",
+      "cx": 16.0,
+      "cy": 14.0,
+      "r": 3.5,
+      "fill": "ink"
+    },
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          2.5,
+          21
+        ],
+        [
+          "Q",
+          8,
+          17,
+          12,
+          21
+        ],
+        [
+          "Q",
+          16,
+          17,
+          21.5,
+          21
+        ]
+      ],
+      "fill": "none",
+      "stroke": "ink",
+      "stroke-width": 2.1,
+      "stroke-linecap": "round",
+      "stroke-linejoin": "round"
+    }
+  ]
+}

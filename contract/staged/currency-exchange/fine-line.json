@@ -1,0 +1,150 @@
+{
+  "id": "currency-exchange",
+  "family": "fine-line",
+  "author": "OpenAI Codex (AI)",
+  "origin": "I059 Original 24-unit fine-line geometry for currency-exchange, composed in Python from the written brief. No external assets or adaptations. MIT reuse and modification permitted.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          7,
+          4
+        ],
+        [
+          "h",
+          -3
+        ],
+        [
+          "q",
+          -3,
+          0,
+          -1,
+          2.5
+        ],
+        [
+          "l",
+          4,
+          1
+        ],
+        [
+          "q",
+          2,
+          2.5,
+          -1,
+          2.5
+        ],
+        [
+          "h",
+          -3
+        ],
+        [
+          "M",
+          5,
+          2.5
+        ],
+        [
+          "v",
+          1.5
+        ],
+        [
+          "M",
+          5,
+          10
+        ],
+        [
+          "v",
+          1.5
+        ],
+        [
+          "M",
+          15,
+          13
+        ],
+        [
+          "l",
+          3,
+          4
+        ],
+        [
+          "l",
+          3,
+          -4
+        ],
+        [
+          "M",
+          18,
+          17
+        ],
+        [
+          "v",
+          4
+        ],
+        [
+          "M",
+          15.5,
+          18
+        ],
+        [
+          "h",
+          5
+        ],
+        [
+          "M",
+          12,
+          5
+        ],
+        [
+          "H",
+          21
+        ],
+        [
+          "L",
+          18,
+          2
+        ],
+        [
+          "M",
+          21,
+          5
+        ],
+        [
+          "L",
+          18,
+          8
+        ],
+        [
+          "M",
+          12,
+          19
+        ],
+        [
+          "H",
+          3
+        ],
+        [
+          "L",
+          6,
+          16
+        ],
+        [
+          "M",
+          3,
+          19
+        ],
+        [
+          "L",
+          6,
+          22
+        ]
+      ],
+      "fill": "none",
+      "stroke": "ink",
+      "stroke-width": 1.55,
+      "stroke-linecap": "square",
+      "stroke-linejoin": "miter"
+    }
+  ]
+}

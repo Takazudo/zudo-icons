@@ -1,0 +1,85 @@
+{
+  "id": "cash",
+  "family": "fine-line",
+  "author": "OpenAI Codex (AI)",
+  "origin": "I059 Original 24-unit fine-line geometry for cash, composed in Python from the written brief. No external assets or adaptations. MIT reuse and modification permitted.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          2,
+          5
+        ],
+        [
+          "h",
+          20
+        ],
+        [
+          "v",
+          14
+        ],
+        [
+          "h",
+          -20
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          9,
+          12
+        ],
+        [
+          "a",
+          3,
+          4,
+          0,
+          1,
+          0,
+          6,
+          0
+        ],
+        [
+          "a",
+          3,
+          4,
+          0,
+          1,
+          0,
+          -6,
+          0
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          5,
+          11
+        ],
+        [
+          "V",
+          13
+        ],
+        [
+          "M",
+          19,
+          11
+        ],
+        [
+          "V",
+          13
+        ]
+      ],
+      "fill": "none",
+      "stroke": "ink",
+      "stroke-width": 1.55,
+      "stroke-linecap": "square",
+      "stroke-linejoin": "miter"
+    }
+  ]
+}

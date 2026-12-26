@@ -1,0 +1,141 @@
+{
+  "id": "auction",
+  "family": "duotone",
+  "author": "OpenAI Codex (AI)",
+  "origin": "I059 Original 24-unit duotone geometry for auction, composed in Python from the written brief. No external assets or adaptations. MIT reuse and modification permitted.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          3,
+          10
+        ],
+        [
+          "L",
+          11,
+          2
+        ],
+        [
+          "L",
+          17,
+          8
+        ],
+        [
+          "L",
+          9,
+          16
+        ],
+        [
+          "Z"
+        ]
+      ],
+      "fill": "ink",
+      "fill-rule": "evenodd",
+      "opacity": 0.34
+    },
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          4,
+          9
+        ],
+        [
+          "L",
+          10,
+          3
+        ],
+        [
+          "M",
+          10,
+          15
+        ],
+        [
+          "L",
+          16,
+          9
+        ],
+        [
+          "M",
+          3,
+          9
+        ],
+        [
+          "L",
+          10,
+          16
+        ],
+        [
+          "M",
+          10,
+          2
+        ],
+        [
+          "L",
+          17,
+          9
+        ],
+        [
+          "M",
+          13,
+          12
+        ],
+        [
+          "L",
+          21,
+          20
+        ]
+      ],
+      "fill": "none",
+      "stroke": "ink",
+      "stroke-width": 2.1,
+      "stroke-linecap": "round",
+      "stroke-linejoin": "round"
+    },
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          2,
+          22
+        ],
+        [
+          "V",
+          20
+        ],
+        [
+          "Q",
+          2,
+          18,
+          4,
+          18
+        ],
+        [
+          "H",
+          12
+        ],
+        [
+          "Q",
+          14,
+          18,
+          14,
+          20
+        ],
+        [
+          "V",
+          22
+        ],
+        [
+          "Z"
+        ]
+      ],
+      "fill": "ink",
+      "fill-rule": "evenodd"
+    }
+  ]
+}

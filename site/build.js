@@ -69,7 +69,26 @@ async function build() {
     });
   }
   const rows = subjects.filter((r) => isDrawable(r.id));
+  // Reject stale historical output and substitutions even at the right count.
+  const expected = ["subjects.jsonl", "expansion/subjects.jsonl"]
+    .flatMap((name) =>
+      readFileSync("contract/" + name, "utf8")
+        .trim()
+        .split("\n")
+        .map(JSON.parse),
+    )
+    .sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+  const metadata = ({ id, category, label, aliases, prismSlot }) => ({
+    id,
+    category,
+    label,
+    aliases,
+    prismSlot,
+  });
+  assert.equal(new Set(expected.map(({ id }) => id)).size, 640);
+  assert.deepEqual(rows.map(metadata), expected.map(metadata));
   const families = design.families;
+  assert.equal(Object.keys(families).length, 10);
   const ids = ["rocket", "book-open", "components", "rocket"];
   const guides = [];
   for (const variant of ["rounded", "folded", "off"]) {

@@ -1,0 +1,70 @@
+{
+  "id": "parking",
+  "family": "fine-line",
+  "author": "OpenAI Codex (AI)",
+  "origin": "I067 Original 24-unit fine-line parking drawn in coordinates with Python JSON serialization. No third-party sources or adaptations. Offered under MIT.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          3,
+          3
+        ],
+        [
+          "H",
+          21
+        ],
+        [
+          "V",
+          21
+        ],
+        [
+          "H",
+          3
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          9,
+          18
+        ],
+        [
+          "V",
+          7
+        ],
+        [
+          "H",
+          15
+        ],
+        [
+          "L",
+          17,
+          9
+        ],
+        [
+          "V",
+          12
+        ],
+        [
+          "L",
+          15,
+          14
+        ],
+        [
+          "H",
+          9
+        ]
+      ],
+      "fill": "none",
+      "stroke": "ink",
+      "stroke-width": 1.55,
+      "stroke-linecap": "square",
+      "stroke-linejoin": "miter"
+    }
+  ]
+}

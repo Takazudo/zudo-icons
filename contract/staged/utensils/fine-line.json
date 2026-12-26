@@ -1,0 +1,71 @@
+{
+  "id": "utensils",
+  "family": "fine-line",
+  "author": "OpenAI Codex",
+  "origin": "I077 Original fine-line utensils geometry designed by OpenAI Codex on a 24-unit grid. Coordinates and spacing composed directly and serialized with Python. No third-party sources or derivative modifications. Offered under MIT for use, modification and redistribution.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          3,
+          3
+        ],
+        [
+          "V",
+          10
+        ],
+        [
+          "L",
+          7,
+          13
+        ],
+        [
+          "L",
+          11,
+          10
+        ],
+        [
+          "V",
+          3
+        ],
+        [
+          "M",
+          7,
+          3
+        ],
+        [
+          "V",
+          21
+        ],
+        [
+          "M",
+          20,
+          21
+        ],
+        [
+          "V",
+          3
+        ],
+        [
+          "Q",
+          15,
+          5,
+          15,
+          14
+        ],
+        [
+          "H",
+          20
+        ]
+      ],
+      "fill": "none",
+      "stroke": "ink",
+      "stroke-linecap": "square",
+      "stroke-linejoin": "miter",
+      "stroke-width": 1.55
+    }
+  ]
+}

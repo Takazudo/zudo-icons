@@ -1,0 +1,142 @@
+{
+  "id": "vpn",
+  "family": "solid",
+  "author": "OpenAI Codex (AI)",
+  "origin": "I045 Original 24-unit solid geometry for vpn drawn by Codex with Python path serialization. Widened the shackle opening for compact sizes. No imported art or third-party modifications. Submitted for reuse and modification under MIT.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          4,
+          13
+        ],
+        [
+          "H",
+          20
+        ]
+      ],
+      "fill": "none",
+      "stroke": "ink",
+      "stroke-width": 3.05,
+      "stroke-linecap": "round",
+      "stroke-linejoin": "round"
+    },
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          9.15,
+          10
+        ],
+        [
+          "V",
+          7
+        ],
+        [
+          "A",
+          2.85,
+          2.85,
+          0,
+          0,
+          1,
+          14.85,
+          7
+        ],
+        [
+          "V",
+          10
+        ]
+      ],
+      "fill": "none",
+      "stroke": "ink",
+      "stroke-width": 2.25,
+      "stroke-linecap": "round",
+      "stroke-linejoin": "round"
+    },
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          2,
+          7
+        ],
+        [
+          "H",
+          6
+        ],
+        [
+          "V",
+          19
+        ],
+        [
+          "H",
+          2
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          18,
+          7
+        ],
+        [
+          "H",
+          22
+        ],
+        [
+          "V",
+          19
+        ],
+        [
+          "H",
+          18
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          8,
+          10
+        ],
+        [
+          "H",
+          16
+        ],
+        [
+          "V",
+          16
+        ],
+        [
+          "Q",
+          16,
+          18,
+          14,
+          18
+        ],
+        [
+          "H",
+          10
+        ],
+        [
+          "Q",
+          8,
+          18,
+          8,
+          16
+        ],
+        [
+          "Z"
+        ]
+      ],
+      "fill": "ink",
+      "fill-rule": "evenodd"
+    }
+  ]
+}

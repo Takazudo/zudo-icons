@@ -1,0 +1,119 @@
+{
+  "id": "pizza",
+  "family": "folded",
+  "author": "OpenAI Codex (AI)",
+  "origin": "I078 Original pizza geometry, angular paper planes. Authored directly in coordinates with a Python JSON helper. No third-party sources or adaptations. Use and modification permitted under MIT.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          2,
+          7
+        ],
+        [
+          "L",
+          10,
+          3
+        ],
+        [
+          "H",
+          17
+        ],
+        [
+          "L",
+          22,
+          7
+        ],
+        [
+          "L",
+          12,
+          22
+        ],
+        [
+          "Z"
+        ]
+      ],
+      "fill": "ink",
+      "fill-rule": "evenodd",
+      "opacity": 0.46
+    },
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          2,
+          7
+        ],
+        [
+          "L",
+          10,
+          3
+        ],
+        [
+          "H",
+          17
+        ],
+        [
+          "L",
+          22,
+          7
+        ],
+        [
+          "L",
+          13,
+          6
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          12,
+          22
+        ],
+        [
+          "L",
+          15,
+          8
+        ],
+        [
+          "L",
+          21,
+          9
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          7,
+          10
+        ],
+        [
+          "L",
+          10,
+          8
+        ],
+        [
+          "L",
+          12,
+          11
+        ],
+        [
+          "L",
+          9,
+          13
+        ],
+        [
+          "Z"
+        ]
+      ],
+      "fill": "ink",
+      "fill-rule": "evenodd"
+    }
+  ]
+}

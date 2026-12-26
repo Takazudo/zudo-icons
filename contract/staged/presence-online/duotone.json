@@ -1,0 +1,136 @@
+{
+  "id": "presence-online",
+  "family": "duotone",
+  "author": "OpenAI Codex (AI)",
+  "origin": "I029 Original duotone presence-online geometry drawn in 24-unit coordinates by Codex and serialized with Python. No third-party source or modifications. MIT use and modification permitted.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "circle",
+      "cx": 7.0,
+      "cy": 7.0,
+      "r": 4.6,
+      "fill": "ink"
+    },
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          2.5,
+          21
+        ],
+        [
+          "Q",
+          2.5,
+          13,
+          7,
+          13
+        ],
+        [
+          "Q",
+          13,
+          13,
+          14,
+          21
+        ],
+        [
+          "Z"
+        ]
+      ],
+      "fill": "ink",
+      "fill-rule": "evenodd",
+      "opacity": 0.42
+    },
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          2.5,
+          20
+        ],
+        [
+          "V",
+          18
+        ],
+        [
+          "Q",
+          2.5,
+          13,
+          7,
+          13
+        ],
+        [
+          "Q",
+          13,
+          13,
+          14,
+          21
+        ],
+        [
+          "H",
+          7
+        ]
+      ],
+      "fill": "none",
+      "stroke": "ink",
+      "stroke-width": 2.1,
+      "stroke-linecap": "round",
+      "stroke-linejoin": "round"
+    },
+    {
+      "kind": "circle",
+      "cx": 17.5,
+      "cy": 8.5,
+      "r": 4.5,
+      "fill": "ink",
+      "opacity": 0.42
+    },
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          13.1,
+          8.5
+        ],
+        [
+          "a",
+          4.4,
+          4.4,
+          0,
+          1,
+          1,
+          8.8,
+          0
+        ],
+        [
+          "a",
+          4.4,
+          4.4,
+          0,
+          1,
+          1,
+          -8.8,
+          0
+        ],
+        [
+          "Z"
+        ]
+      ],
+      "fill": "none",
+      "stroke": "ink",
+      "stroke-width": 2.1,
+      "stroke-linecap": "round",
+      "stroke-linejoin": "round"
+    },
+    {
+      "kind": "circle",
+      "cx": 17.5,
+      "cy": 8.5,
+      "r": 1.65,
+      "fill": "ink"
+    }
+  ]
+}

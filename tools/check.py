@@ -12,6 +12,7 @@ from art import load_art, validate
 ROOT = Path(__file__).resolve().parents[1]
 CONTRACT = ROOT / 'contract'
 IDENTITIES = '8e63b3b750e6d3be95868f834e852064570127cc4ce4d0938c25cec61dd929a6'
+LEGACY_BATCHES = {f'{i:02}': 15 for i in range(16)}
 FAMILIES = 'fine-line rounded chisel solid duotone folded pixel reverse copper prism'.split()
 
 
@@ -27,11 +28,22 @@ def read_json(source):
     return json.loads(source, object_pairs_hook=unique)
 
 
-def catalog():
-    rows = [read_json(line) for line in (CONTRACT / 'subjects.jsonl').read_text('utf8').splitlines()]
+def catalog(inputs=None):
+    path = CONTRACT / 'subjects.jsonl'
+    raw = path.read_bytes() if inputs is None else inputs[path]
+    rows = [read_json(line) for line in raw.decode('utf8').splitlines()]
+    return validate_catalog(rows, LEGACY_BATCHES, IDENTITIES)
+
+
+def identity_digest(subjects):
+    frozen = ''.join(f"{k} {r['batch']} {r['prismSlot']}\n" for k, r in subjects.items())
+    return hashlib.sha256(frozen.encode()).hexdigest()
+
+
+def validate_catalog(rows, batches, identities):
     subjects = unique((r['id'], r) for r in rows)
     assert list(subjects) == sorted(subjects)
-    assert Counter(r['batch'] for r in rows) == {f'{i:02}': 15 for i in range(16)}
+    assert Counter(r['batch'] for r in rows) == batches
     for key, row in subjects.items():
         assert set(row) == {'id', 'category', 'label', 'aliases', 'near', 'prismSlot', 'batch'}, key
         for slug in (key, row['category']):
@@ -41,27 +53,51 @@ def catalog():
         for lang, aliases in row['aliases'].items():
             assert isinstance(aliases, list) and len(aliases) >= 2, key
             terms = [row['label'][lang], *aliases]
-            assert all(t and t.strip() == t and t.isprintable() for t in terms), key
-            assert len({unicodedata.normalize('NFKC', t).casefold() for t in terms}) == len(terms), key
+            assert all(isinstance(t, str) and t and t.strip() == t and t.isprintable() for t in terms), key
+            assert len({' '.join(unicodedata.normalize('NFKC', t).casefold().split()) for t in terms}) == len(terms), key
         assert row['near'] and sorted(set(row['near'])) == row['near'], key
         for peer in row['near']:
-            assert key != peer and key in subjects[peer]['near'], key
-    frozen = ''.join(f"{k} {r['batch']} {r['prismSlot']}\n" for k, r in subjects.items())
-    assert hashlib.sha256(frozen.encode()).hexdigest() == IDENTITIES, 'identity mapping drift'
+            assert key != peer and peer in subjects and key in subjects[peer]['near'], key
+    assert identity_digest(subjects) == identities, 'identity mapping drift'
     return subjects
 
 
-def package_paths():
+def package_ids():
+    import expansion
+    legacy = catalog()
+    plan = expansion.assignments(legacy)
+    # Derive expected identities from the frozen assignment plan, independently
+    # of the registration and any selections used by the generator.
+    keys = sorted(legacy.keys() | plan.batches.keys())
+    assert len(keys) == 640
+    return keys
+
+
+def package_paths(*, historical=False):
     """Every path the package may ship, computed without the generator."""
+    keys = catalog() if historical else package_ids()
     paths = {'README.md', 'LICENSE', 'loaders.js', 'package.json'}
     modules = ['metadata', 'validate', 'build', 'svg']
     for family in FAMILIES:
         modules.append(f'styles/{family}/registry')
-        for key in catalog():
+        for key in keys:
             leaf = f'styles/{family}/icons/{key}'
             modules.append(leaf)
             paths.add(leaf + '.svg')
     return paths | {path + ext for path in modules for ext in ('.js', '.d.ts')}
+
+
+def package_exports(paths):
+    """Derive every literal public mapping and condition from the independent inventory."""
+    exports = {}
+    for path in paths:
+        if path.endswith('.svg'):
+            exports['./' + path] = './' + path
+        elif path.endswith('.d.ts'):
+            base = './' + path.removesuffix('.d.ts')
+            target = {'types': './' + path, 'import': base + '.js'}
+            exports[base] = {'node': target} if base == './build' else target
+    return exports
 
 
 def luminance(color):
@@ -85,8 +121,9 @@ def composite(color, surface, alpha):
     return '#' + bytes(round(c * alpha + s * (1 - alpha)) for c, s in values).hex()
 
 
-def design():
-    source = (CONTRACT / 'design.json').read_bytes()
+def design(inputs=None):
+    path = CONTRACT / 'design.json'
+    source = path.read_bytes() if inputs is None else inputs[path]
     data = read_json(source)
     # Preserve the actual hue assigned to each slot, even if two hues pass contrast.
     assert hashlib.sha256(source).hexdigest() == '999e38345ab63dd7b943624bf57f46532c88478ea26a5b8ea0cb18da406b4d90'
@@ -140,6 +177,7 @@ if __name__ == '__main__':
     reject_bad_inputs()
     rows = catalog()
     config = design()
-    print(len(rows), 'bilingual subjects,', len(FAMILIES), 'families')
+    print(len(rows), 'historical subjects,', len(FAMILIES), 'families')
+    print(len(package_ids()), 'planned package subjects')
     originals, candidates = load_art(CONTRACT, FAMILIES, rows, read_json)
     print(len(originals), 'originals and', len(candidates), 'candidates checked')

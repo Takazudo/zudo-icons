@@ -1,0 +1,101 @@
+{
+  "id": "bed",
+  "family": "prism",
+  "author": "OpenAI Codex (AI)",
+  "origin": "I078 Original bed geometry, offset wash and curved spine. Authored directly in coordinates with a Python JSON helper. No third-party sources or adaptations. Use and modification permitted under MIT.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          1,
+          11
+        ],
+        [
+          "H",
+          17
+        ],
+        [
+          "Q",
+          21,
+          11,
+          21,
+          19
+        ],
+        [
+          "H",
+          1
+        ],
+        [
+          "Z"
+        ]
+      ],
+      "fill": "hue",
+      "fill-rule": "evenodd",
+      "opacity": 0.32
+    },
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          3,
+          6
+        ],
+        [
+          "V",
+          19
+        ],
+        [
+          "M",
+          3,
+          15
+        ],
+        [
+          "H",
+          21
+        ],
+        [
+          "V",
+          19
+        ],
+        [
+          "M",
+          12,
+          15
+        ],
+        [
+          "V",
+          10
+        ],
+        [
+          "H",
+          17
+        ],
+        [
+          "Q",
+          21,
+          10,
+          21,
+          15
+        ],
+        [
+          "M",
+          7,
+          11
+        ],
+        [
+          "H",
+          8
+        ]
+      ],
+      "fill": "none",
+      "stroke": "hue",
+      "stroke-width": 2.65,
+      "stroke-linecap": "round",
+      "stroke-linejoin": "round"
+    }
+  ]
+}

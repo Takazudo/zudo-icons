@@ -1,0 +1,131 @@
+{
+  "id": "helicopter",
+  "family": "chisel",
+  "author": "OpenAI Codex (AI)",
+  "origin": "I067 Original 24-unit chisel helicopter drawn in coordinates with Python JSON serialization. No third-party sources or adaptations. Offered under MIT.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          5,
+          2
+        ],
+        [
+          "H",
+          23
+        ],
+        [
+          "L",
+          20,
+          5
+        ],
+        [
+          "H",
+          5
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          1,
+          7
+        ],
+        [
+          "H",
+          4
+        ],
+        [
+          "L",
+          7,
+          10
+        ],
+        [
+          "H",
+          9
+        ],
+        [
+          "L",
+          12,
+          7
+        ],
+        [
+          "H",
+          17
+        ],
+        [
+          "L",
+          23,
+          13
+        ],
+        [
+          "V",
+          17
+        ],
+        [
+          "H",
+          11
+        ],
+        [
+          "L",
+          8,
+          14
+        ],
+        [
+          "H",
+          1
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          14,
+          10
+        ],
+        [
+          "V",
+          14
+        ],
+        [
+          "H",
+          20
+        ],
+        [
+          "L",
+          16,
+          10
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          10,
+          19
+        ],
+        [
+          "H",
+          23
+        ],
+        [
+          "L",
+          20,
+          22
+        ],
+        [
+          "H",
+          7
+        ],
+        [
+          "Z"
+        ]
+      ],
+      "fill": "ink",
+      "fill-rule": "evenodd"
+    }
+  ]
+}

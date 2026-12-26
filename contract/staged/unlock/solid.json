@@ -1,0 +1,124 @@
+{
+  "id": "unlock",
+  "family": "solid",
+  "author": "OpenAI Codex (AI)",
+  "origin": "I045 Original 24-unit solid geometry for unlock drawn by Codex with Python path serialization. No imported art or third-party modifications. Submitted for reuse and modification under MIT.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          7,
+          13
+        ],
+        [
+          "V",
+          8
+        ],
+        [
+          "C",
+          7,
+          2,
+          16,
+          1,
+          19,
+          6
+        ]
+      ],
+      "fill": "none",
+      "stroke": "ink",
+      "stroke-width": 3.05,
+      "stroke-linecap": "round",
+      "stroke-linejoin": "round"
+    },
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          5,
+          11
+        ],
+        [
+          "H",
+          16
+        ],
+        [
+          "Q",
+          20,
+          11,
+          20,
+          15
+        ],
+        [
+          "V",
+          18
+        ],
+        [
+          "Q",
+          20,
+          22,
+          16,
+          22
+        ],
+        [
+          "H",
+          5
+        ],
+        [
+          "Q",
+          2,
+          22,
+          2,
+          18
+        ],
+        [
+          "V",
+          15
+        ],
+        [
+          "Q",
+          2,
+          11,
+          5,
+          11
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          9,
+          16.5
+        ],
+        [
+          "A",
+          2,
+          2,
+          0,
+          1,
+          1,
+          13,
+          16.5
+        ],
+        [
+          "A",
+          2,
+          2,
+          0,
+          1,
+          1,
+          9,
+          16.5
+        ],
+        [
+          "Z"
+        ]
+      ],
+      "fill": "ink",
+      "fill-rule": "evenodd"
+    }
+  ]
+}

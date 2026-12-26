@@ -1,0 +1,97 @@
+{
+  "id": "profit",
+  "family": "rounded",
+  "author": "OpenAI Codex (AI)",
+  "origin": "I059 Original 24-unit rounded geometry for profit, composed in Python from the written brief. No external assets or adaptations. MIT reuse and modification permitted.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          3,
+          10
+        ],
+        [
+          "Q",
+          6,
+          4,
+          11,
+          7
+        ],
+        [
+          "T",
+          21,
+          3
+        ],
+        [
+          "M",
+          15,
+          3
+        ],
+        [
+          "H",
+          21
+        ],
+        [
+          "V",
+          9
+        ],
+        [
+          "M",
+          4,
+          14.5
+        ],
+        [
+          "a",
+          7,
+          2.5,
+          0,
+          1,
+          0,
+          14,
+          0
+        ],
+        [
+          "a",
+          7,
+          2.5,
+          0,
+          1,
+          0,
+          -14,
+          0
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          4,
+          15
+        ],
+        [
+          "V",
+          18
+        ],
+        [
+          "Q",
+          11,
+          24,
+          18,
+          18
+        ],
+        [
+          "V",
+          15
+        ]
+      ],
+      "fill": "none",
+      "stroke": "ink",
+      "stroke-width": 2,
+      "stroke-linecap": "round",
+      "stroke-linejoin": "round"
+    }
+  ]
+}

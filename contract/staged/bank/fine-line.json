@@ -1,0 +1,114 @@
+{
+  "id": "bank",
+  "family": "fine-line",
+  "author": "OpenAI Codex (AI)",
+  "origin": "I059 Original 24-unit fine-line geometry for bank, composed in Python from the written brief. No external assets or adaptations. MIT reuse and modification permitted.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          3.5,
+          8
+        ],
+        [
+          "L",
+          12,
+          2
+        ],
+        [
+          "L",
+          20.5,
+          8
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          4,
+          11
+        ],
+        [
+          "V",
+          18
+        ],
+        [
+          "M",
+          20,
+          11
+        ],
+        [
+          "V",
+          18
+        ],
+        [
+          "M",
+          2,
+          21
+        ],
+        [
+          "H",
+          22
+        ],
+        [
+          "M",
+          14,
+          11.5
+        ],
+        [
+          "h",
+          -3
+        ],
+        [
+          "q",
+          -3,
+          0,
+          -1,
+          2.5
+        ],
+        [
+          "l",
+          4,
+          1
+        ],
+        [
+          "q",
+          2,
+          2.5,
+          -1,
+          2.5
+        ],
+        [
+          "h",
+          -3
+        ],
+        [
+          "M",
+          12,
+          10.0
+        ],
+        [
+          "v",
+          1.5
+        ],
+        [
+          "M",
+          12,
+          17.5
+        ],
+        [
+          "v",
+          1.5
+        ]
+      ],
+      "fill": "none",
+      "stroke": "ink",
+      "stroke-width": 1.55,
+      "stroke-linecap": "square",
+      "stroke-linejoin": "miter"
+    }
+  ]
+}

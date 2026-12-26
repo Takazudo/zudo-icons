@@ -1,0 +1,104 @@
+{
+  "id": "bottle",
+  "family": "chisel",
+  "author": "OpenAI Codex",
+  "origin": "I077 Original chisel bottle geometry designed by OpenAI Codex on a 24-unit grid. Coordinates and spacing composed directly and serialized with Python. No third-party sources or derivative modifications. Offered under MIT for use, modification and redistribution.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          8,
+          1
+        ],
+        [
+          "H",
+          16
+        ],
+        [
+          "V",
+          4
+        ],
+        [
+          "H",
+          8
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          9,
+          6
+        ],
+        [
+          "H",
+          15
+        ],
+        [
+          "V",
+          8
+        ],
+        [
+          "L",
+          19,
+          12
+        ],
+        [
+          "V",
+          14
+        ],
+        [
+          "H",
+          5
+        ],
+        [
+          "V",
+          12
+        ],
+        [
+          "L",
+          9,
+          8
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          5,
+          16
+        ],
+        [
+          "H",
+          19
+        ],
+        [
+          "V",
+          20
+        ],
+        [
+          "L",
+          17,
+          22
+        ],
+        [
+          "H",
+          7
+        ],
+        [
+          "L",
+          5,
+          20
+        ],
+        [
+          "Z"
+        ]
+      ],
+      "fill": "ink",
+      "fill-rule": "evenodd"
+    }
+  ]
+}

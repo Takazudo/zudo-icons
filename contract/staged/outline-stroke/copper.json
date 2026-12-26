@@ -1,0 +1,138 @@
+{
+  "id": "outline-stroke",
+  "family": "copper",
+  "author": "OpenAI Codex (AI)",
+  "origin": "I006 Original copper geometry for outline-stroke, composed in coordinates with Python. No external artwork or derivative modifications. Submitted for MIT use with project authorization.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          4,
+          7
+        ],
+        [
+          "H",
+          20
+        ],
+        [
+          "V",
+          17
+        ],
+        [
+          "H",
+          4
+        ],
+        [
+          "Z"
+        ]
+      ],
+      "fill": "none",
+      "stroke": "ink",
+      "stroke-width": 2.1,
+      "stroke-linecap": "round",
+      "stroke-linejoin": "round"
+    },
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          1,
+          7
+        ],
+        [
+          "L",
+          4,
+          4
+        ],
+        [
+          "L",
+          7,
+          7
+        ],
+        [
+          "L",
+          4,
+          10
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          17,
+          7
+        ],
+        [
+          "L",
+          20,
+          4
+        ],
+        [
+          "L",
+          23,
+          7
+        ],
+        [
+          "L",
+          20,
+          10
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          1,
+          17
+        ],
+        [
+          "L",
+          4,
+          14
+        ],
+        [
+          "L",
+          7,
+          17
+        ],
+        [
+          "L",
+          4,
+          20
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          17,
+          17
+        ],
+        [
+          "L",
+          20,
+          14
+        ],
+        [
+          "L",
+          23,
+          17
+        ],
+        [
+          "L",
+          20,
+          20
+        ],
+        [
+          "Z"
+        ]
+      ],
+      "fill": "spot",
+      "fill-rule": "evenodd"
+    }
+  ]
+}

@@ -1,0 +1,144 @@
+{
+  "id": "clipboard-history",
+  "family": "duotone",
+  "author": "OpenAI Codex (AI)",
+  "origin": "I019 Original duotone geometry for a clipped board with clock hands. Coordinates composed directly on a 24-unit grid and serialized with Python. No external artwork or modified sources. Contributed under MIT with permission to modify and redistribute.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          3,
+          5
+        ],
+        [
+          "H",
+          19
+        ],
+        [
+          "V",
+          18
+        ],
+        [
+          "L",
+          16,
+          21
+        ],
+        [
+          "H",
+          3
+        ],
+        [
+          "Z"
+        ]
+      ],
+      "fill": "ink",
+      "fill-rule": "evenodd",
+      "opacity": 0.32
+    },
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          7,
+          5
+        ],
+        [
+          "H",
+          3
+        ],
+        [
+          "V",
+          21
+        ],
+        [
+          "H",
+          8
+        ],
+        [
+          "M",
+          15,
+          5
+        ],
+        [
+          "H",
+          19
+        ],
+        [
+          "V",
+          7
+        ],
+        [
+          "M",
+          7,
+          3
+        ],
+        [
+          "H",
+          15
+        ],
+        [
+          "V",
+          7
+        ],
+        [
+          "H",
+          7
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          9,
+          15
+        ],
+        [
+          "A",
+          6.5,
+          6.5,
+          0,
+          1,
+          0,
+          22,
+          15
+        ],
+        [
+          "A",
+          6.5,
+          6.5,
+          0,
+          1,
+          0,
+          9,
+          15
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          15.5,
+          11.5
+        ],
+        [
+          "V",
+          15
+        ],
+        [
+          "L",
+          13,
+          17
+        ]
+      ],
+      "fill": "none",
+      "stroke": "ink",
+      "stroke-width": 2.1,
+      "stroke-linecap": "round",
+      "stroke-linejoin": "round"
+    }
+  ]
+}

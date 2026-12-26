@@ -1,0 +1,129 @@
+{
+  "id": "vpn",
+  "family": "rounded",
+  "author": "OpenAI Codex (AI)",
+  "origin": "I045 Original 24-unit rounded geometry for vpn drawn by Codex with Python path serialization. No imported art or third-party modifications. Submitted for reuse and modification under MIT.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          6,
+          14
+        ],
+        [
+          "H",
+          9
+        ],
+        [
+          "M",
+          15,
+          14
+        ],
+        [
+          "H",
+          18
+        ],
+        [
+          "M",
+          9,
+          11
+        ],
+        [
+          "H",
+          15
+        ],
+        [
+          "V",
+          17
+        ],
+        [
+          "H",
+          9
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          10,
+          11
+        ],
+        [
+          "V",
+          8
+        ],
+        [
+          "Q",
+          12,
+          4,
+          14,
+          8
+        ],
+        [
+          "V",
+          11
+        ],
+        [
+          "M",
+          2,
+          11
+        ],
+        [
+          "Q",
+          4,
+          7,
+          6,
+          11
+        ],
+        [
+          "V",
+          17
+        ],
+        [
+          "Q",
+          4,
+          21,
+          2,
+          17
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          18,
+          11
+        ],
+        [
+          "Q",
+          20,
+          7,
+          22,
+          11
+        ],
+        [
+          "V",
+          17
+        ],
+        [
+          "Q",
+          20,
+          21,
+          18,
+          17
+        ],
+        [
+          "Z"
+        ]
+      ],
+      "fill": "none",
+      "stroke": "ink",
+      "stroke-width": 2,
+      "stroke-linecap": "round",
+      "stroke-linejoin": "round"
+    }
+  ]
+}

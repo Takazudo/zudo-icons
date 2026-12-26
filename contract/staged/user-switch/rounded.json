@@ -1,0 +1,183 @@
+{
+  "id": "user-switch",
+  "family": "rounded",
+  "author": "OpenAI Codex (AI)",
+  "origin": "I029 Original rounded user-switch geometry drawn in 24-unit coordinates by Codex and serialized with Python. Redrawn as two upright inward-facing profiles with opposing arrows. No third-party source. MIT use and modification permitted.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          9,
+          10
+        ],
+        [
+          "L",
+          10.5,
+          11.5
+        ],
+        [
+          "L",
+          9,
+          12
+        ],
+        [
+          "Q",
+          9,
+          13.5,
+          6,
+          13.5
+        ],
+        [
+          "C",
+          2,
+          13.5,
+          2,
+          7.5,
+          6,
+          7.5
+        ],
+        [
+          "Q",
+          8.5,
+          7.5,
+          9,
+          10
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          2.5,
+          18
+        ],
+        [
+          "Q",
+          5,
+          15.5,
+          8,
+          17
+        ],
+        [
+          "M",
+          15,
+          10
+        ],
+        [
+          "L",
+          13.5,
+          11.5
+        ],
+        [
+          "L",
+          15,
+          12
+        ],
+        [
+          "Q",
+          15,
+          13.5,
+          18,
+          13.5
+        ],
+        [
+          "C",
+          22,
+          13.5,
+          22,
+          7.5,
+          18,
+          7.5
+        ],
+        [
+          "Q",
+          15.5,
+          7.5,
+          15,
+          10
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          21.5,
+          18
+        ],
+        [
+          "Q",
+          19,
+          15.5,
+          16,
+          17
+        ]
+      ],
+      "fill": "none",
+      "stroke": "ink",
+      "stroke-width": 2,
+      "stroke-linecap": "round",
+      "stroke-linejoin": "round"
+    },
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          6,
+          4
+        ],
+        [
+          "H",
+          16
+        ],
+        [
+          "L",
+          14,
+          2
+        ],
+        [
+          "M",
+          16,
+          4
+        ],
+        [
+          "L",
+          14,
+          6
+        ],
+        [
+          "M",
+          18,
+          20
+        ],
+        [
+          "H",
+          10
+        ],
+        [
+          "L",
+          12,
+          22
+        ],
+        [
+          "M",
+          10,
+          20
+        ],
+        [
+          "L",
+          12,
+          18
+        ]
+      ],
+      "fill": "none",
+      "stroke": "ink",
+      "stroke-width": 2,
+      "stroke-linecap": "round",
+      "stroke-linejoin": "round"
+    }
+  ]
+}

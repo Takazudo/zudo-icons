@@ -1,0 +1,128 @@
+{
+  "id": "helicopter",
+  "family": "rounded",
+  "author": "OpenAI Codex (AI)",
+  "origin": "I067 Original 24-unit rounded helicopter drawn in coordinates with Python JSON serialization. No third-party sources or adaptations. Offered under MIT.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          6,
+          4
+        ],
+        [
+          "H",
+          20
+        ],
+        [
+          "M",
+          13,
+          4
+        ],
+        [
+          "V",
+          8
+        ],
+        [
+          "M",
+          2,
+          8
+        ],
+        [
+          "L",
+          4,
+          13
+        ],
+        [
+          "H",
+          8
+        ],
+        [
+          "M",
+          8,
+          13
+        ],
+        [
+          "Q",
+          8,
+          8,
+          13,
+          8
+        ],
+        [
+          "Q",
+          21,
+          8,
+          22,
+          15
+        ],
+        [
+          "Q",
+          22,
+          17,
+          19,
+          17
+        ],
+        [
+          "H",
+          12
+        ],
+        [
+          "Q",
+          8,
+          17,
+          8,
+          13
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          16,
+          9
+        ],
+        [
+          "Q",
+          14,
+          14,
+          21,
+          14
+        ],
+        [
+          "M",
+          14,
+          17
+        ],
+        [
+          "V",
+          21
+        ],
+        [
+          "M",
+          9,
+          21
+        ],
+        [
+          "H",
+          19
+        ],
+        [
+          "Q",
+          21,
+          21,
+          22,
+          20
+        ]
+      ],
+      "fill": "none",
+      "stroke": "ink",
+      "stroke-width": 2,
+      "stroke-linecap": "round",
+      "stroke-linejoin": "round"
+    }
+  ]
+}

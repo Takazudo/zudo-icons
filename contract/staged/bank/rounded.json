@@ -1,0 +1,94 @@
+{
+  "id": "bank",
+  "family": "rounded",
+  "author": "OpenAI Codex (AI)",
+  "origin": "I059 Original 24-unit rounded geometry for bank, composed in Python from the written brief. No external assets or adaptations. MIT reuse and modification permitted.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          3,
+          8
+        ],
+        [
+          "Q",
+          12,
+          0,
+          21,
+          8
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          4,
+          12
+        ],
+        [
+          "V",
+          18
+        ],
+        [
+          "M",
+          20,
+          12
+        ],
+        [
+          "V",
+          18
+        ],
+        [
+          "M",
+          3,
+          21
+        ],
+        [
+          "H",
+          21
+        ],
+        [
+          "M",
+          9,
+          10.5
+        ],
+        [
+          "l",
+          3,
+          4
+        ],
+        [
+          "l",
+          3,
+          -4
+        ],
+        [
+          "M",
+          12,
+          14.5
+        ],
+        [
+          "v",
+          4
+        ],
+        [
+          "M",
+          9.5,
+          15.5
+        ],
+        [
+          "h",
+          5
+        ]
+      ],
+      "fill": "none",
+      "stroke": "ink",
+      "stroke-width": 2,
+      "stroke-linecap": "round",
+      "stroke-linejoin": "round"
+    }
+  ]
+}

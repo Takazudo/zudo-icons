@@ -1,0 +1,106 @@
+{
+  "id": "shred",
+  "family": "fine-line",
+  "author": "OpenAI Codex (AI)",
+  "origin": "I019 Original fine-line geometry for a sheet fed into a cutter above loose strips. Coordinates composed directly on a 24-unit grid and serialized with Python. No external artwork or modified sources. Contributed under MIT with permission to modify and redistribute.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          6,
+          9
+        ],
+        [
+          "V",
+          2.5
+        ],
+        [
+          "H",
+          15
+        ],
+        [
+          "L",
+          18,
+          5.5
+        ],
+        [
+          "V",
+          9
+        ],
+        [
+          "M",
+          3,
+          9
+        ],
+        [
+          "H",
+          21
+        ],
+        [
+          "V",
+          15
+        ],
+        [
+          "H",
+          3
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          6,
+          12
+        ],
+        [
+          "H",
+          18
+        ],
+        [
+          "M",
+          6,
+          15
+        ],
+        [
+          "V",
+          21
+        ],
+        [
+          "M",
+          10,
+          15
+        ],
+        [
+          "V",
+          19
+        ],
+        [
+          "M",
+          14,
+          15
+        ],
+        [
+          "V",
+          22
+        ],
+        [
+          "M",
+          18,
+          15
+        ],
+        [
+          "V",
+          20
+        ]
+      ],
+      "fill": "none",
+      "stroke": "ink",
+      "stroke-width": 1.55,
+      "stroke-linecap": "square",
+      "stroke-linejoin": "miter"
+    }
+  ]
+}

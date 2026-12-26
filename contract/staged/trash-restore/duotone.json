@@ -1,0 +1,116 @@
+{
+  "id": "trash-restore",
+  "family": "duotone",
+  "author": "OpenAI Codex (AI)",
+  "origin": "I019 Original duotone geometry for a return arrow rising from a waste bin. Coordinates composed directly on a 24-unit grid and serialized with Python. No external artwork or modified sources. Contributed under MIT with permission to modify and redistribute.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          4,
+          9
+        ],
+        [
+          "H",
+          20
+        ],
+        [
+          "L",
+          17,
+          21
+        ],
+        [
+          "H",
+          7
+        ],
+        [
+          "Z"
+        ]
+      ],
+      "fill": "ink",
+      "fill-rule": "evenodd",
+      "opacity": 0.32
+    },
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          3,
+          9
+        ],
+        [
+          "H",
+          9
+        ],
+        [
+          "M",
+          17,
+          9
+        ],
+        [
+          "H",
+          21
+        ],
+        [
+          "M",
+          5,
+          9
+        ],
+        [
+          "L",
+          7,
+          21
+        ],
+        [
+          "H",
+          17
+        ],
+        [
+          "L",
+          19,
+          9
+        ],
+        [
+          "M",
+          13,
+          16
+        ],
+        [
+          "Q",
+          16,
+          5,
+          7,
+          5
+        ],
+        [
+          "H",
+          3
+        ],
+        [
+          "M",
+          6,
+          2
+        ],
+        [
+          "L",
+          3,
+          5
+        ],
+        [
+          "L",
+          6,
+          8
+        ]
+      ],
+      "fill": "none",
+      "stroke": "ink",
+      "stroke-width": 2.1,
+      "stroke-linecap": "round",
+      "stroke-linejoin": "round"
+    }
+  ]
+}

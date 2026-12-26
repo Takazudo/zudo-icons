@@ -1,0 +1,107 @@
+{
+  "id": "passkey",
+  "family": "rounded",
+  "author": "OpenAI Codex (AI)",
+  "origin": "I045 Original 24-unit rounded geometry for passkey drawn by Codex with Python path serialization. No imported art or third-party modifications. Submitted for reuse and modification under MIT.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          3.5,
+          7
+        ],
+        [
+          "A",
+          4.5,
+          4.5,
+          0,
+          1,
+          1,
+          12.5,
+          7
+        ],
+        [
+          "A",
+          4.5,
+          4.5,
+          0,
+          1,
+          1,
+          3.5,
+          7
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          2,
+          19
+        ],
+        [
+          "Q",
+          3,
+          13,
+          8,
+          14
+        ],
+        [
+          "M",
+          11,
+          14
+        ],
+        [
+          "A",
+          3,
+          3,
+          0,
+          1,
+          1,
+          17,
+          14
+        ],
+        [
+          "A",
+          3,
+          3,
+          0,
+          1,
+          1,
+          11,
+          14
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          16,
+          16
+        ],
+        [
+          "L",
+          21,
+          21
+        ],
+        [
+          "M",
+          19,
+          19
+        ],
+        [
+          "L",
+          21,
+          17
+        ]
+      ],
+      "fill": "none",
+      "stroke": "ink",
+      "stroke-width": 2,
+      "stroke-linecap": "round",
+      "stroke-linejoin": "round"
+    }
+  ]
+}

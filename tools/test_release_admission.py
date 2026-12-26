@@ -33,15 +33,27 @@ class Admission(unittest.TestCase):
             old.mkdir()
             receipt = old / 'receipt.json'
             receipt.write_text('previous success')
-            with self.assertRaisesRegex(ValueError, 'expected --version'):
+            with patch.object(spec, 'target', return_value=spec.load('0.2.0')), \
+                    self.assertRaisesRegex(ValueError, 'expected --version'):
                 rehearsal.main()
             fresh, = set(Path(directory).iterdir()) - {old}
             self.assertFalse((fresh / 'receipt.json').exists())
             self.assertEqual(receipt.read_text(), 'previous success')
 
     def test_bad_archive(self):
-        with self.assertRaisesRegex(ValueError, 'stable digest'):
-            check(Path('evidence/candidate.tgz'), {}, {}, spec.load('0.1.0'))
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / 'invalid.tgz'
+            path.write_bytes(b'invalid archive')
+            with self.assertRaisesRegex(ValueError, 'stable digest'):
+                check(path, {}, {}, spec.load('0.1.0'))
+
+    def test_no_historical_fallback(self):
+        with tempfile.TemporaryDirectory() as tmp, patch.object(spec, 'PRIVATE', Path(tmp) / 'absent'):
+            with self.assertRaisesRegex(ValueError, 'HOLD'):
+                spec.target()
+        with patch.object(spec, 'PRIVATE', spec.I06):
+            with self.assertRaisesRegex(ValueError, 'historical candidate'):
+                spec.target()
 
     def test_archive_paths(self):
         release = spec.target(pin='0' * 64)

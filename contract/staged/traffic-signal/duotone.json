@@ -1,0 +1,184 @@
+{
+  "id": "traffic-signal",
+  "family": "duotone",
+  "author": "OpenAI Codex (AI)",
+  "origin": "I067 Original 24-unit duotone traffic-signal drawn in coordinates with Python JSON serialization. No third-party sources or adaptations. Offered under MIT.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          6,
+          3
+        ],
+        [
+          "H",
+          18
+        ],
+        [
+          "V",
+          21
+        ],
+        [
+          "H",
+          6
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          2,
+          5
+        ],
+        [
+          "H",
+          6
+        ],
+        [
+          "V",
+          10
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          22,
+          5
+        ],
+        [
+          "H",
+          18
+        ],
+        [
+          "V",
+          10
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          2,
+          13
+        ],
+        [
+          "H",
+          6
+        ],
+        [
+          "V",
+          18
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          22,
+          13
+        ],
+        [
+          "H",
+          18
+        ],
+        [
+          "V",
+          18
+        ],
+        [
+          "Z"
+        ]
+      ],
+      "fill": "ink",
+      "fill-rule": "evenodd",
+      "opacity": 0.35
+    },
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          8,
+          2.2
+        ],
+        [
+          "H",
+          16
+        ],
+        [
+          "Q",
+          18,
+          2.2,
+          18,
+          5
+        ],
+        [
+          "V",
+          19
+        ],
+        [
+          "Q",
+          18,
+          21.8,
+          16,
+          21.8
+        ],
+        [
+          "H",
+          8
+        ],
+        [
+          "Q",
+          6,
+          21.8,
+          6,
+          19
+        ],
+        [
+          "V",
+          5
+        ],
+        [
+          "Q",
+          6,
+          2.2,
+          8,
+          2.2
+        ],
+        [
+          "Z"
+        ]
+      ],
+      "fill": "none",
+      "stroke": "ink",
+      "stroke-width": 2.1,
+      "stroke-linecap": "round",
+      "stroke-linejoin": "round"
+    },
+    {
+      "kind": "circle",
+      "cx": 12.0,
+      "cy": 6.0,
+      "r": 2.0,
+      "fill": "ink"
+    },
+    {
+      "kind": "circle",
+      "cx": 12.0,
+      "cy": 12.0,
+      "r": 2.0,
+      "fill": "ink"
+    },
+    {
+      "kind": "circle",
+      "cx": 12.0,
+      "cy": 18.0,
+      "r": 2.0,
+      "fill": "ink"
+    }
+  ]
+}

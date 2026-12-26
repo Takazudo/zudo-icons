@@ -1,0 +1,126 @@
+{
+  "id": "cut",
+  "family": "duotone",
+  "author": "OpenAI Codex (AI)",
+  "origin": "I019 Original duotone geometry for two scissor loops and crossing blades. Coordinates composed directly on a 24-unit grid and serialized with Python. No external artwork or modified sources. Contributed under MIT with permission to modify and redistribute.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          3,
+          3
+        ],
+        [
+          "L",
+          12,
+          9
+        ],
+        [
+          "L",
+          21,
+          3
+        ],
+        [
+          "L",
+          12,
+          16
+        ],
+        [
+          "Z"
+        ]
+      ],
+      "fill": "ink",
+      "fill-rule": "evenodd",
+      "opacity": 0.32
+    },
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          3,
+          3
+        ],
+        [
+          "L",
+          15,
+          16
+        ],
+        [
+          "M",
+          21,
+          3
+        ],
+        [
+          "L",
+          9,
+          16
+        ],
+        [
+          "M",
+          2.5,
+          18
+        ],
+        [
+          "A",
+          3.75,
+          3.75,
+          0,
+          1,
+          0,
+          10,
+          18
+        ],
+        [
+          "A",
+          3.75,
+          3.75,
+          0,
+          1,
+          0,
+          2.5,
+          18
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          14,
+          18
+        ],
+        [
+          "A",
+          3.75,
+          3.75,
+          0,
+          1,
+          0,
+          21.5,
+          18
+        ],
+        [
+          "A",
+          3.75,
+          3.75,
+          0,
+          1,
+          0,
+          14,
+          18
+        ],
+        [
+          "Z"
+        ]
+      ],
+      "fill": "none",
+      "stroke": "ink",
+      "stroke-width": 2.1,
+      "stroke-linecap": "round",
+      "stroke-linejoin": "round"
+    }
+  ]
+}

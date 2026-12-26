@@ -1,0 +1,111 @@
+{
+  "id": "apple",
+  "family": "prism",
+  "author": "OpenAI Codex (AI)",
+  "origin": "I078 Original apple geometry, offset wash and curved spine. Authored directly in coordinates with a Python JSON helper. No third-party sources or adaptations. Use and modification permitted under MIT.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          2,
+          13
+        ],
+        [
+          "C",
+          2,
+          5,
+          14,
+          6,
+          16,
+          13
+        ],
+        [
+          "Q",
+          18,
+          22,
+          9,
+          22
+        ],
+        [
+          "Q",
+          2,
+          22,
+          2,
+          13
+        ],
+        [
+          "Z"
+        ]
+      ],
+      "fill": "hue",
+      "fill-rule": "evenodd",
+      "opacity": 0.32
+    },
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          12,
+          10
+        ],
+        [
+          "C",
+          4,
+          4,
+          2,
+          13,
+          6,
+          18
+        ],
+        [
+          "Q",
+          8,
+          22,
+          12,
+          19
+        ],
+        [
+          "C",
+          21,
+          25,
+          25,
+          4,
+          12,
+          10
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          11,
+          6
+        ],
+        [
+          "L",
+          9,
+          3
+        ],
+        [
+          "M",
+          15,
+          5
+        ],
+        [
+          "L",
+          18,
+          3
+        ]
+      ],
+      "fill": "none",
+      "stroke": "hue",
+      "stroke-width": 2.65,
+      "stroke-linecap": "round",
+      "stroke-linejoin": "round"
+    }
+  ]
+}

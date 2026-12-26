@@ -32,6 +32,23 @@ try {
       .map(JSON.parse);
   const choices = rows("i06/selections");
   assert.equal(choices.length, 2400);
+  // Reconstruct the union independently from the registration and staged files.
+  const subjects = rows("subjects").map(({ batch, ...row }) => row);
+  const legacy = new Map(subjects.map((row) => [row.id, row]));
+  const families = new Set(choices.map((cell) => cell.family));
+  assert.equal(families.size, 10);
+  for (const { batch, compare, ...row } of rows("expansion/subjects")) {
+    for (const id of row.near) legacy.get(id)?.near.push(row.id);
+    subjects.push(row);
+    for (const family of families)
+      choices.push({ family, id: row.id, source: "staged" });
+  }
+  for (const row of legacy.values()) row.near.sort();
+  const byId = (a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
+  subjects.sort(byId);
+  choices.sort(byId);
+  assert.equal(new Set(subjects.map((row) => row.id)).size, 640);
+  assert.equal(choices.length, 6400);
   const candidates = rows("candidates");
   const expected = choices.map(({ id, family, source }) => {
     const read = (path) => JSON.parse(readFileSync("contract/" + path, "utf8"));
@@ -50,7 +67,7 @@ try {
     join(cwd, "expected.json"),
     JSON.stringify({
       expected,
-      subjects: rows("subjects").map(({ batch, ...row }) => row),
+      subjects,
     }),
   );
   run("npm", ["ci", "--offline", "--ignore-scripts", "--no-audit"]);

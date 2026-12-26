@@ -1,0 +1,113 @@
+{
+  "id": "profit",
+  "family": "solid",
+  "author": "OpenAI Codex (AI)",
+  "origin": "I059 Original 24-unit solid geometry for profit, composed in Python from the written brief. No external assets or adaptations. MIT reuse and modification permitted.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          3,
+          10
+        ],
+        [
+          "L",
+          8,
+          5
+        ],
+        [
+          "L",
+          13,
+          9
+        ],
+        [
+          "L",
+          21,
+          3
+        ],
+        [
+          "M",
+          15,
+          3
+        ],
+        [
+          "H",
+          21
+        ],
+        [
+          "V",
+          9
+        ]
+      ],
+      "fill": "none",
+      "stroke": "ink",
+      "stroke-width": 3.05,
+      "stroke-linecap": "round",
+      "stroke-linejoin": "round"
+    },
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          3,
+          15
+        ],
+        [
+          "a",
+          8,
+          2.6,
+          0,
+          1,
+          0,
+          16,
+          0
+        ],
+        [
+          "a",
+          8,
+          2.6,
+          0,
+          1,
+          0,
+          -16,
+          0
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          3,
+          19
+        ],
+        [
+          "Q",
+          11,
+          21,
+          19,
+          19
+        ],
+        [
+          "V",
+          21
+        ],
+        [
+          "Q",
+          11,
+          24,
+          3,
+          20
+        ],
+        [
+          "Z"
+        ]
+      ],
+      "fill": "ink",
+      "fill-rule": "evenodd"
+    }
+  ]
+}

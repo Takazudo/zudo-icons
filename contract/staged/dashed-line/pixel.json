@@ -1,0 +1,76 @@
+{
+  "id": "dashed-line",
+  "family": "pixel",
+  "author": "OpenAI Codex (AI)",
+  "origin": "I006 Original pixel geometry for dashed-line, composed in coordinates with Python. No external artwork or derivative modifications. Submitted for MIT use with project authorization.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          1.5,
+          10.5
+        ],
+        [
+          "H",
+          7.5
+        ],
+        [
+          "V",
+          13.5
+        ],
+        [
+          "H",
+          1.5
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          9.0,
+          10.5
+        ],
+        [
+          "H",
+          15.0
+        ],
+        [
+          "V",
+          13.5
+        ],
+        [
+          "H",
+          9.0
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          16.5,
+          10.5
+        ],
+        [
+          "H",
+          22.5
+        ],
+        [
+          "V",
+          13.5
+        ],
+        [
+          "H",
+          16.5
+        ],
+        [
+          "Z"
+        ]
+      ],
+      "fill": "ink",
+      "fill-rule": "evenodd"
+    }
+  ]
+}

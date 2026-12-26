@@ -1,0 +1,143 @@
+{
+  "id": "shipping-label",
+  "family": "rounded",
+  "author": "OpenAI Codex (AI)",
+  "origin": "I061 Original 24-unit rounded geometry for shipping-label composed by Codex and serialized with Python. No third-party sources or adaptations. Submitted for MIT use under the project instructions.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          7,
+          2
+        ],
+        [
+          "H",
+          17
+        ],
+        [
+          "Q",
+          21,
+          2,
+          21,
+          6
+        ],
+        [
+          "V",
+          18
+        ],
+        [
+          "Q",
+          21,
+          22,
+          17,
+          22
+        ],
+        [
+          "H",
+          7
+        ],
+        [
+          "Q",
+          3,
+          22,
+          3,
+          18
+        ],
+        [
+          "V",
+          6
+        ],
+        [
+          "Q",
+          3,
+          2,
+          7,
+          2
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          7,
+          6
+        ],
+        [
+          "H",
+          13
+        ],
+        [
+          "M",
+          7,
+          10
+        ],
+        [
+          "H",
+          17
+        ],
+        [
+          "M",
+          7,
+          14
+        ],
+        [
+          "V",
+          18
+        ],
+        [
+          "M",
+          11,
+          14
+        ],
+        [
+          "V",
+          18
+        ],
+        [
+          "M",
+          17,
+          14
+        ],
+        [
+          "V",
+          18
+        ]
+      ],
+      "fill": "none",
+      "stroke": "ink",
+      "stroke-width": 2,
+      "stroke-linecap": "round",
+      "stroke-linejoin": "round"
+    },
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          13,
+          13
+        ],
+        [
+          "H",
+          15
+        ],
+        [
+          "V",
+          19
+        ],
+        [
+          "H",
+          13
+        ],
+        [
+          "Z"
+        ]
+      ],
+      "fill": "ink",
+      "fill-rule": "evenodd"
+    }
+  ]
+}

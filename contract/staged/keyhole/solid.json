@@ -1,0 +1,71 @@
+{
+  "id": "keyhole",
+  "family": "solid",
+  "author": "OpenAI Codex (AI)",
+  "origin": "I045 Original 24-unit solid geometry for keyhole drawn by Codex with Python path serialization. No imported art or third-party modifications. Submitted for reuse and modification under MIT.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          1.1999999999999993,
+          12
+        ],
+        [
+          "A",
+          10.8,
+          10.8,
+          0,
+          1,
+          1,
+          22.8,
+          12
+        ],
+        [
+          "A",
+          10.8,
+          10.8,
+          0,
+          1,
+          1,
+          1.1999999999999993,
+          12
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          10,
+          12
+        ],
+        [
+          "A",
+          4,
+          4,
+          0,
+          1,
+          1,
+          14,
+          12
+        ],
+        [
+          "L",
+          16.5,
+          19
+        ],
+        [
+          "H",
+          7.5
+        ],
+        [
+          "Z"
+        ]
+      ],
+      "fill": "ink",
+      "fill-rule": "evenodd"
+    }
+  ]
+}

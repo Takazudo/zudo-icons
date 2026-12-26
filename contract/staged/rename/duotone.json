@@ -1,0 +1,117 @@
+{
+  "id": "rename",
+  "family": "duotone",
+  "author": "OpenAI Codex (AI)",
+  "origin": "I019 Original duotone geometry for a text caret crossing an entry field. Coordinates composed directly on a 24-unit grid and serialized with Python. No external artwork or modified sources. Contributed under MIT with permission to modify and redistribute.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          3,
+          6
+        ],
+        [
+          "H",
+          21
+        ],
+        [
+          "V",
+          18
+        ],
+        [
+          "H",
+          3
+        ],
+        [
+          "Z"
+        ]
+      ],
+      "fill": "ink",
+      "fill-rule": "evenodd",
+      "opacity": 0.32
+    },
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          6,
+          6
+        ],
+        [
+          "H",
+          2.5
+        ],
+        [
+          "V",
+          18
+        ],
+        [
+          "H",
+          6
+        ],
+        [
+          "M",
+          14,
+          6
+        ],
+        [
+          "H",
+          21.5
+        ],
+        [
+          "V",
+          18
+        ],
+        [
+          "H",
+          14
+        ],
+        [
+          "M",
+          10,
+          3
+        ],
+        [
+          "V",
+          21
+        ],
+        [
+          "M",
+          7.5,
+          3
+        ],
+        [
+          "H",
+          12.5
+        ],
+        [
+          "M",
+          7.5,
+          21
+        ],
+        [
+          "H",
+          12.5
+        ],
+        [
+          "M",
+          14,
+          12
+        ],
+        [
+          "H",
+          18
+        ]
+      ],
+      "fill": "none",
+      "stroke": "ink",
+      "stroke-width": 2.1,
+      "stroke-linecap": "round",
+      "stroke-linejoin": "round"
+    }
+  ]
+}

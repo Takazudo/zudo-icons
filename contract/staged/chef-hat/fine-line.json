@@ -1,0 +1,91 @@
+{
+  "id": "chef-hat",
+  "family": "fine-line",
+  "author": "OpenAI Codex",
+  "origin": "I077 Original fine-line chef-hat geometry designed by OpenAI Codex on a 24-unit grid. Coordinates and spacing composed directly and serialized with Python. No third-party sources or derivative modifications. Offered under MIT for use, modification and redistribution.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          5,
+          14
+        ],
+        [
+          "C",
+          0,
+          13,
+          1,
+          5,
+          7,
+          6
+        ],
+        [
+          "C",
+          8,
+          1,
+          16,
+          1,
+          17,
+          6
+        ],
+        [
+          "C",
+          23,
+          5,
+          24,
+          13,
+          19,
+          14
+        ],
+        [
+          "V",
+          21
+        ],
+        [
+          "H",
+          5
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          5,
+          17
+        ],
+        [
+          "H",
+          19
+        ],
+        [
+          "M",
+          9,
+          13
+        ],
+        [
+          "L",
+          8,
+          10
+        ],
+        [
+          "M",
+          15,
+          13
+        ],
+        [
+          "L",
+          16,
+          10
+        ]
+      ],
+      "fill": "none",
+      "stroke": "ink",
+      "stroke-linecap": "square",
+      "stroke-linejoin": "miter",
+      "stroke-width": 1.55
+    }
+  ]
+}

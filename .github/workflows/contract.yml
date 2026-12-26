@@ -1,7 +1,7 @@
 name: Icon contracts
 on:
   pull_request:
-    branches: [main]
+    branches: [main, moya/icons-640-integration]
   push:
     branches: [main]
 
@@ -21,10 +21,19 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
           persist-credentials: false
+          fetch-depth: 0
       - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
       - run: npm ci --ignore-scripts
       - run: npm run format:md:check
       - run: npm exec -- playwright install chromium --only-shell
+      - name: Verify assignment ownership on integration PRs
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          if [[ "$GITHUB_BASE_REF" == "moya/icons-640-integration" ]]; then
+            python3 -B tools/proposals.py --pr "$GITHUB_HEAD_REF" "$BASE_SHA" "$HEAD_SHA"
+          fi
       - run: npm test
       - name: Verify offline stable-format rehearsal (no release)
         run: |

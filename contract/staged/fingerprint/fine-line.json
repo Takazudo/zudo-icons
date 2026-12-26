@@ -1,0 +1,91 @@
+{
+  "id": "fingerprint",
+  "family": "fine-line",
+  "author": "OpenAI Codex (AI)",
+  "origin": "I045 Original 24-unit fine-line geometry for fingerprint drawn by Codex with Python path serialization. No imported art or third-party modifications. Submitted for reuse and modification under MIT.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          3,
+          12
+        ],
+        [
+          "C",
+          3,
+          -1,
+          21,
+          -1,
+          21,
+          12
+        ],
+        [
+          "V",
+          15
+        ],
+        [
+          "M",
+          3,
+          16
+        ],
+        [
+          "V",
+          17
+        ],
+        [
+          "M",
+          6,
+          20
+        ],
+        [
+          "C",
+          8,
+          15,
+          5,
+          6,
+          12,
+          6
+        ],
+        [
+          "C",
+          19,
+          6,
+          16,
+          15,
+          19,
+          19
+        ],
+        [
+          "M",
+          12,
+          10
+        ],
+        [
+          "Q",
+          12,
+          18,
+          10,
+          21
+        ],
+        [
+          "M",
+          15,
+          16
+        ],
+        [
+          "L",
+          16,
+          21
+        ]
+      ],
+      "fill": "none",
+      "stroke": "ink",
+      "stroke-width": 1.55,
+      "stroke-linecap": "square",
+      "stroke-linejoin": "miter"
+    }
+  ]
+}

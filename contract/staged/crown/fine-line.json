@@ -1,0 +1,65 @@
+{
+  "id": "crown",
+  "family": "fine-line",
+  "author": "OpenAI Codex (AI)",
+  "origin": "I029 Original fine-line crown geometry drawn in 24-unit coordinates by Codex and serialized with Python. No third-party source or modifications. MIT use and modification permitted.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          3,
+          6
+        ],
+        [
+          "L",
+          8,
+          11
+        ],
+        [
+          "L",
+          12,
+          3
+        ],
+        [
+          "L",
+          16,
+          11
+        ],
+        [
+          "L",
+          21,
+          6
+        ],
+        [
+          "L",
+          19,
+          17
+        ],
+        [
+          "H",
+          5
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          5,
+          20
+        ],
+        [
+          "H",
+          19
+        ]
+      ],
+      "fill": "none",
+      "stroke": "ink",
+      "stroke-width": 1.55,
+      "stroke-linecap": "square",
+      "stroke-linejoin": "miter"
+    }
+  ]
+}

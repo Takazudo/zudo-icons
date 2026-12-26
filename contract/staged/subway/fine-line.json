@@ -1,0 +1,91 @@
+{
+  "id": "subway",
+  "family": "fine-line",
+  "author": "OpenAI Codex (AI)",
+  "origin": "I067 Original 24-unit fine-line subway drawn in coordinates with Python JSON serialization. No third-party sources or adaptations. Offered under MIT.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          2,
+          21
+        ],
+        [
+          "V",
+          12
+        ],
+        [
+          "A",
+          10,
+          10,
+          0,
+          0,
+          1,
+          22,
+          12
+        ],
+        [
+          "V",
+          21
+        ],
+        [
+          "M",
+          6,
+          18
+        ],
+        [
+          "V",
+          9
+        ],
+        [
+          "H",
+          18
+        ],
+        [
+          "V",
+          18
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          6,
+          14
+        ],
+        [
+          "H",
+          18
+        ],
+        [
+          "M",
+          9,
+          18
+        ],
+        [
+          "L",
+          6,
+          22
+        ],
+        [
+          "M",
+          15,
+          18
+        ],
+        [
+          "L",
+          18,
+          22
+        ]
+      ],
+      "fill": "none",
+      "stroke": "ink",
+      "stroke-width": 1.55,
+      "stroke-linecap": "square",
+      "stroke-linejoin": "miter"
+    }
+  ]
+}

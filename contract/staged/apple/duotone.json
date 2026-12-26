@@ -1,0 +1,124 @@
+{
+  "id": "apple",
+  "family": "duotone",
+  "author": "OpenAI Codex",
+  "origin": "I077 Original duotone apple geometry designed by OpenAI Codex on a 24-unit grid. Coordinates and spacing composed directly and serialized with Python. No third-party sources or derivative modifications. Offered under MIT for use, modification and redistribution.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          12,
+          8
+        ],
+        [
+          "C",
+          23,
+          3,
+          24,
+          18,
+          16,
+          21
+        ],
+        [
+          "L",
+          12,
+          20
+        ],
+        [
+          "Z"
+        ]
+      ],
+      "fill": "ink",
+      "fill-rule": "evenodd",
+      "opacity": 0.34
+    },
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          12,
+          8
+        ],
+        [
+          "C",
+          0,
+          3,
+          2,
+          19,
+          8,
+          21
+        ],
+        [
+          "L",
+          12,
+          20
+        ],
+        [
+          "L",
+          16,
+          21
+        ],
+        [
+          "C",
+          23,
+          19,
+          24,
+          3,
+          12,
+          8
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          12,
+          8
+        ],
+        [
+          "L",
+          10,
+          3
+        ]
+      ],
+      "fill": "none",
+      "stroke": "ink",
+      "stroke-linecap": "round",
+      "stroke-linejoin": "round",
+      "stroke-width": 2.1
+    },
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          13,
+          5
+        ],
+        [
+          "Q",
+          14,
+          0,
+          20,
+          2
+        ],
+        [
+          "Q",
+          18,
+          6,
+          13,
+          5
+        ],
+        [
+          "Z"
+        ]
+      ],
+      "fill": "ink",
+      "fill-rule": "evenodd"
+    }
+  ]
+}

@@ -1,0 +1,156 @@
+{
+  "id": "forklift",
+  "family": "rounded",
+  "author": "OpenAI Codex (AI)",
+  "origin": "I061 Original 24-unit rounded geometry for forklift composed by Codex and serialized with Python. No third-party sources or adaptations. Submitted for MIT use under the project instructions.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          3,
+          14
+        ],
+        [
+          "Q",
+          2,
+          10,
+          6,
+          10
+        ],
+        [
+          "V",
+          5
+        ],
+        [
+          "Q",
+          6,
+          3,
+          8,
+          3
+        ],
+        [
+          "H",
+          10
+        ],
+        [
+          "Q",
+          12,
+          3,
+          13,
+          7
+        ],
+        [
+          "L",
+          14,
+          12
+        ],
+        [
+          "H",
+          6
+        ],
+        [
+          "M",
+          16.5,
+          4
+        ],
+        [
+          "V",
+          19
+        ],
+        [
+          "H",
+          22
+        ],
+        [
+          "M",
+          16.5,
+          14
+        ],
+        [
+          "H",
+          21
+        ],
+        [
+          "M",
+          7,
+          17
+        ],
+        [
+          "H",
+          10
+        ]
+      ],
+      "fill": "none",
+      "stroke": "ink",
+      "stroke-width": 2,
+      "stroke-linecap": "round",
+      "stroke-linejoin": "round"
+    },
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          2,
+          18
+        ],
+        [
+          "a",
+          3,
+          3,
+          0,
+          1,
+          0,
+          6,
+          0
+        ],
+        [
+          "a",
+          3,
+          3,
+          0,
+          1,
+          0,
+          -6,
+          0
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          9,
+          18
+        ],
+        [
+          "a",
+          3,
+          3,
+          0,
+          1,
+          0,
+          6,
+          0
+        ],
+        [
+          "a",
+          3,
+          3,
+          0,
+          1,
+          0,
+          -6,
+          0
+        ],
+        [
+          "Z"
+        ]
+      ],
+      "fill": "ink",
+      "fill-rule": "evenodd"
+    }
+  ]
+}

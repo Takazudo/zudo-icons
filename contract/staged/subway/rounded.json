@@ -1,0 +1,114 @@
+{
+  "id": "subway",
+  "family": "rounded",
+  "author": "OpenAI Codex (AI)",
+  "origin": "I067 Original 24-unit rounded subway drawn in coordinates with Python JSON serialization. No third-party sources or adaptations. Offered under MIT.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          2,
+          20
+        ],
+        [
+          "V",
+          12
+        ],
+        [
+          "C",
+          2,
+          0,
+          22,
+          0,
+          22,
+          12
+        ],
+        [
+          "V",
+          20
+        ],
+        [
+          "M",
+          7,
+          12
+        ],
+        [
+          "Q",
+          7,
+          8,
+          12,
+          8
+        ],
+        [
+          "Q",
+          17,
+          8,
+          17,
+          12
+        ],
+        [
+          "V",
+          16
+        ],
+        [
+          "Q",
+          17,
+          18,
+          15,
+          18
+        ],
+        [
+          "H",
+          9
+        ],
+        [
+          "Q",
+          7,
+          18,
+          7,
+          16
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          9,
+          18
+        ],
+        [
+          "L",
+          7,
+          22
+        ],
+        [
+          "M",
+          15,
+          18
+        ],
+        [
+          "L",
+          17,
+          22
+        ],
+        [
+          "M",
+          7,
+          13
+        ],
+        [
+          "H",
+          17
+        ]
+      ],
+      "fill": "none",
+      "stroke": "ink",
+      "stroke-width": 2,
+      "stroke-linecap": "round",
+      "stroke-linejoin": "round"
+    }
+  ]
+}

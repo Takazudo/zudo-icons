@@ -1,0 +1,143 @@
+{
+  "id": "coffee",
+  "family": "duotone",
+  "author": "OpenAI Codex",
+  "origin": "I077 Original duotone coffee geometry designed by OpenAI Codex on a 24-unit grid. Coordinates and spacing composed directly and serialized with Python. No third-party sources or derivative modifications. Offered under MIT for use, modification and redistribution.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          3,
+          12
+        ],
+        [
+          "H",
+          16
+        ],
+        [
+          "L",
+          14,
+          18
+        ],
+        [
+          "L",
+          10,
+          20
+        ],
+        [
+          "L",
+          5,
+          18
+        ],
+        [
+          "Z"
+        ]
+      ],
+      "fill": "ink",
+      "fill-rule": "evenodd",
+      "opacity": 0.34
+    },
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          3,
+          8
+        ],
+        [
+          "H",
+          16
+        ],
+        [
+          "L",
+          15,
+          16
+        ],
+        [
+          "Q",
+          14,
+          20,
+          9,
+          20
+        ],
+        [
+          "Q",
+          4,
+          20,
+          4,
+          16
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          16,
+          9
+        ],
+        [
+          "Q",
+          22,
+          8,
+          22,
+          12
+        ],
+        [
+          "Q",
+          22,
+          16,
+          15,
+          15
+        ],
+        [
+          "M",
+          10,
+          5
+        ],
+        [
+          "Q",
+          8,
+          4,
+          10,
+          2
+        ]
+      ],
+      "fill": "none",
+      "stroke": "ink",
+      "stroke-linecap": "round",
+      "stroke-linejoin": "round",
+      "stroke-width": 2.1
+    },
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          3,
+          11
+        ],
+        [
+          "H",
+          16
+        ],
+        [
+          "V",
+          13
+        ],
+        [
+          "H",
+          3
+        ],
+        [
+          "Z"
+        ]
+      ],
+      "fill": "ink",
+      "fill-rule": "evenodd"
+    }
+  ]
+}

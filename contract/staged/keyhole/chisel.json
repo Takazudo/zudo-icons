@@ -1,0 +1,106 @@
+{
+  "id": "keyhole",
+  "family": "chisel",
+  "author": "OpenAI Codex (AI)",
+  "origin": "I045 Original 24-unit chisel geometry for keyhole drawn by Codex with Python path serialization. No imported art or third-party modifications. Submitted for reuse and modification under MIT.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          2,
+          8
+        ],
+        [
+          "L",
+          8,
+          2
+        ],
+        [
+          "H",
+          16
+        ],
+        [
+          "L",
+          22,
+          8
+        ],
+        [
+          "V",
+          16
+        ],
+        [
+          "L",
+          16,
+          22
+        ],
+        [
+          "H",
+          8
+        ],
+        [
+          "L",
+          2,
+          16
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          8,
+          8
+        ],
+        [
+          "L",
+          10,
+          6
+        ],
+        [
+          "H",
+          14
+        ],
+        [
+          "L",
+          16,
+          8
+        ],
+        [
+          "V",
+          11
+        ],
+        [
+          "L",
+          14,
+          13
+        ],
+        [
+          "L",
+          16,
+          18
+        ],
+        [
+          "H",
+          8
+        ],
+        [
+          "L",
+          10,
+          13
+        ],
+        [
+          "L",
+          8,
+          11
+        ],
+        [
+          "Z"
+        ]
+      ],
+      "fill": "ink",
+      "fill-rule": "evenodd"
+    }
+  ]
+}

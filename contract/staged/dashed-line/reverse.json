@@ -1,0 +1,137 @@
+{
+  "id": "dashed-line",
+  "family": "reverse",
+  "author": "OpenAI Codex (AI)",
+  "origin": "I006 Original reverse geometry for dashed-line, composed in coordinates with Python. No external artwork or derivative modifications. Submitted for MIT use with project authorization.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          6,
+          1.5
+        ],
+        [
+          "H",
+          18
+        ],
+        [
+          "Q",
+          22.5,
+          1.5,
+          22.5,
+          6
+        ],
+        [
+          "V",
+          18
+        ],
+        [
+          "Q",
+          22.5,
+          22.5,
+          18,
+          22.5
+        ],
+        [
+          "H",
+          6
+        ],
+        [
+          "Q",
+          1.5,
+          22.5,
+          1.5,
+          18
+        ],
+        [
+          "V",
+          6
+        ],
+        [
+          "Q",
+          1.5,
+          1.5,
+          6,
+          1.5
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          2.8,
+          16.5
+        ],
+        [
+          "L",
+          7.8,
+          13.5
+        ],
+        [
+          "L",
+          8.8,
+          15.5
+        ],
+        [
+          "L",
+          3.8,
+          18.5
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          9,
+          12.5
+        ],
+        [
+          "L",
+          14,
+          9.5
+        ],
+        [
+          "L",
+          15,
+          11.5
+        ],
+        [
+          "L",
+          10,
+          14.5
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          15.2,
+          8.5
+        ],
+        [
+          "L",
+          20.2,
+          5.5
+        ],
+        [
+          "L",
+          21.2,
+          7.5
+        ],
+        [
+          "L",
+          16.2,
+          10.5
+        ],
+        [
+          "Z"
+        ]
+      ],
+      "fill": "ink",
+      "fill-rule": "evenodd"
+    }
+  ]
+}

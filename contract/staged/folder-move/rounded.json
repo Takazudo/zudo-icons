@@ -1,0 +1,111 @@
+{
+  "id": "folder-move",
+  "family": "rounded",
+  "author": "OpenAI Codex (AI)",
+  "origin": "I019 Original rounded geometry for a horizontal arrow exiting a folder. Coordinates composed directly on a 24-unit grid and serialized with Python. No external artwork or modified sources. Contributed under MIT with permission to modify and redistribute.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          14,
+          20
+        ],
+        [
+          "H",
+          6
+        ],
+        [
+          "Q",
+          2.5,
+          20,
+          2.5,
+          16
+        ],
+        [
+          "V",
+          7
+        ],
+        [
+          "Q",
+          2.5,
+          4,
+          6,
+          4
+        ],
+        [
+          "H",
+          8
+        ],
+        [
+          "Q",
+          10,
+          4,
+          12,
+          7
+        ],
+        [
+          "H",
+          15
+        ],
+        [
+          "Q",
+          17,
+          7,
+          17,
+          8
+        ],
+        [
+          "M",
+          3,
+          10
+        ],
+        [
+          "H",
+          9
+        ]
+      ],
+      "fill": "none",
+      "stroke": "ink",
+      "stroke-width": 2,
+      "stroke-linecap": "round",
+      "stroke-linejoin": "round"
+    },
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          10,
+          14
+        ],
+        [
+          "H",
+          21.5
+        ],
+        [
+          "M",
+          18,
+          10.5
+        ],
+        [
+          "L",
+          21.5,
+          14
+        ],
+        [
+          "L",
+          18,
+          17.5
+        ]
+      ],
+      "fill": "none",
+      "stroke": "ink",
+      "stroke-width": 2.4,
+      "stroke-linecap": "round",
+      "stroke-linejoin": "round"
+    }
+  ]
+}

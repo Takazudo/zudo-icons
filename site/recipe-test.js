@@ -10,7 +10,11 @@ function records(path) {
     .split("\n")
     .map(JSON.parse);
 }
-const subjects = new Set(records("subjects.jsonl").map(({ id }) => id));
+const subjects = new Set(
+  [...records("subjects.jsonl"), ...records("expansion/subjects.jsonl")].map(
+    ({ id }) => id,
+  ),
+);
 const selections = new Map(
   records("i06/selections.jsonl").map((row) => [
     row.family + "/" + row.id,
