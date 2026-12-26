@@ -1,0 +1,121 @@
+{
+  "id": "coins",
+  "family": "fine-line",
+  "author": "OpenAI Codex (AI)",
+  "origin": "I059 Original 24-unit fine-line geometry for coins, composed in Python from the written brief. No external assets or adaptations. MIT reuse and modification permitted.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          2,
+          6
+        ],
+        [
+          "a",
+          6,
+          2.5,
+          0,
+          1,
+          0,
+          12,
+          0
+        ],
+        [
+          "a",
+          6,
+          2.5,
+          0,
+          1,
+          0,
+          -12,
+          0
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          2,
+          6
+        ],
+        [
+          "V",
+          17
+        ],
+        [
+          "Q",
+          2,
+          21,
+          10,
+          20
+        ],
+        [
+          "M",
+          2,
+          11
+        ],
+        [
+          "Q",
+          2,
+          14,
+          9,
+          14
+        ],
+        [
+          "M",
+          14,
+          6
+        ],
+        [
+          "V",
+          8
+        ],
+        [
+          "M",
+          12,
+          15.5
+        ],
+        [
+          "a",
+          5,
+          5.5,
+          0,
+          1,
+          0,
+          10,
+          0
+        ],
+        [
+          "a",
+          5,
+          5.5,
+          0,
+          1,
+          0,
+          -10,
+          0
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          17,
+          14
+        ],
+        [
+          "V",
+          17
+        ]
+      ],
+      "fill": "none",
+      "stroke": "ink",
+      "stroke-width": 1.55,
+      "stroke-linecap": "square",
+      "stroke-linejoin": "miter"
+    }
+  ]
+}

@@ -1,0 +1,111 @@
+{
+  "id": "auction",
+  "family": "solid",
+  "author": "OpenAI Codex (AI)",
+  "origin": "I059 Original 24-unit solid geometry for auction, composed in Python from the written brief. No external assets or adaptations. MIT reuse and modification permitted.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          3,
+          9
+        ],
+        [
+          "L",
+          9,
+          3
+        ],
+        [
+          "Q",
+          11,
+          1,
+          13,
+          3
+        ],
+        [
+          "L",
+          16,
+          6
+        ],
+        [
+          "Q",
+          18,
+          8,
+          16,
+          10
+        ],
+        [
+          "L",
+          10,
+          16
+        ],
+        [
+          "Q",
+          8,
+          18,
+          6,
+          16
+        ],
+        [
+          "L",
+          3,
+          13
+        ],
+        [
+          "Q",
+          1,
+          11,
+          3,
+          9
+        ],
+        [
+          "Z"
+        ]
+      ],
+      "fill": "ink",
+      "fill-rule": "evenodd"
+    },
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          12,
+          11
+        ],
+        [
+          "L",
+          20.8,
+          19.8
+        ]
+      ],
+      "fill": "none",
+      "stroke": "ink",
+      "stroke-width": 3.7,
+      "stroke-linecap": "round",
+      "stroke-linejoin": "round"
+    },
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          3,
+          21
+        ],
+        [
+          "H",
+          13
+        ]
+      ],
+      "fill": "none",
+      "stroke": "ink",
+      "stroke-width": 3.05,
+      "stroke-linecap": "round",
+      "stroke-linejoin": "round"
+    }
+  ]
+}

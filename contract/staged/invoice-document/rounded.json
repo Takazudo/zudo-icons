@@ -1,0 +1,122 @@
+{
+  "id": "invoice-document",
+  "family": "rounded",
+  "author": "OpenAI Codex (AI)",
+  "origin": "I059 Original 24-unit rounded geometry for invoice-document, composed in Python from the written brief. No external assets or adaptations. MIT reuse and modification permitted.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          7,
+          2
+        ],
+        [
+          "H",
+          17
+        ],
+        [
+          "q",
+          3,
+          0,
+          3,
+          3
+        ],
+        [
+          "V",
+          19
+        ],
+        [
+          "q",
+          0,
+          3,
+          -3,
+          3
+        ],
+        [
+          "H",
+          7
+        ],
+        [
+          "q",
+          -3,
+          0,
+          -3,
+          -3
+        ],
+        [
+          "V",
+          5
+        ],
+        [
+          "q",
+          0,
+          -3,
+          3,
+          -3
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          8,
+          6
+        ],
+        [
+          "H",
+          14
+        ],
+        [
+          "M",
+          8,
+          10
+        ],
+        [
+          "H",
+          8.3
+        ],
+        [
+          "M",
+          10,
+          11
+        ],
+        [
+          "l",
+          3,
+          4
+        ],
+        [
+          "l",
+          3,
+          -4
+        ],
+        [
+          "M",
+          13,
+          15
+        ],
+        [
+          "v",
+          4
+        ],
+        [
+          "M",
+          10.5,
+          16
+        ],
+        [
+          "h",
+          5
+        ]
+      ],
+      "fill": "none",
+      "stroke": "ink",
+      "stroke-width": 2,
+      "stroke-linecap": "round",
+      "stroke-linejoin": "round"
+    }
+  ]
+}

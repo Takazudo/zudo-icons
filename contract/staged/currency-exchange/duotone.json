@@ -1,0 +1,212 @@
+{
+  "id": "currency-exchange",
+  "family": "duotone",
+  "author": "OpenAI Codex (AI)",
+  "origin": "I059 Original 24-unit duotone geometry for currency-exchange, composed in Python from the written brief. No external assets or adaptations. MIT reuse and modification permitted.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          1,
+          7
+        ],
+        [
+          "a",
+          6,
+          6,
+          0,
+          1,
+          0,
+          12,
+          0
+        ],
+        [
+          "a",
+          6,
+          6,
+          0,
+          1,
+          0,
+          -12,
+          0
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          11,
+          17
+        ],
+        [
+          "a",
+          6,
+          6,
+          0,
+          1,
+          0,
+          12,
+          0
+        ],
+        [
+          "a",
+          6,
+          6,
+          0,
+          1,
+          0,
+          -12,
+          0
+        ],
+        [
+          "Z"
+        ]
+      ],
+      "fill": "ink",
+      "fill-rule": "evenodd",
+      "opacity": 0.34
+    },
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          9,
+          4
+        ],
+        [
+          "h",
+          -3
+        ],
+        [
+          "q",
+          -3,
+          0,
+          -1,
+          2.5
+        ],
+        [
+          "l",
+          4,
+          1
+        ],
+        [
+          "q",
+          2,
+          2.5,
+          -1,
+          2.5
+        ],
+        [
+          "h",
+          -3
+        ],
+        [
+          "M",
+          7,
+          2.5
+        ],
+        [
+          "v",
+          1.5
+        ],
+        [
+          "M",
+          7,
+          10
+        ],
+        [
+          "v",
+          1.5
+        ],
+        [
+          "M",
+          14,
+          13
+        ],
+        [
+          "l",
+          3,
+          4
+        ],
+        [
+          "l",
+          3,
+          -4
+        ],
+        [
+          "M",
+          17,
+          17
+        ],
+        [
+          "v",
+          4
+        ],
+        [
+          "M",
+          14.5,
+          18
+        ],
+        [
+          "h",
+          5
+        ],
+        [
+          "M",
+          15,
+          4
+        ],
+        [
+          "H",
+          21
+        ],
+        [
+          "V",
+          10
+        ],
+        [
+          "M",
+          21,
+          4
+        ],
+        [
+          "L",
+          15,
+          10
+        ],
+        [
+          "M",
+          9,
+          20
+        ],
+        [
+          "H",
+          3
+        ],
+        [
+          "V",
+          14
+        ],
+        [
+          "M",
+          3,
+          20
+        ],
+        [
+          "L",
+          9,
+          14
+        ]
+      ],
+      "fill": "none",
+      "stroke": "ink",
+      "stroke-width": 2.1,
+      "stroke-linecap": "round",
+      "stroke-linejoin": "round"
+    }
+  ]
+}

@@ -1,0 +1,170 @@
+{
+  "id": "currency-exchange",
+  "family": "chisel",
+  "author": "OpenAI Codex (AI)",
+  "origin": "I059 Original 24-unit chisel geometry for currency-exchange, composed in Python from the written brief. No external assets or adaptations. MIT reuse and modification permitted.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          9,
+          4
+        ],
+        [
+          "H",
+          3
+        ],
+        [
+          "V",
+          7
+        ],
+        [
+          "H",
+          8
+        ],
+        [
+          "V",
+          10
+        ],
+        [
+          "H",
+          2
+        ],
+        [
+          "M",
+          5.5,
+          2
+        ],
+        [
+          "V",
+          4
+        ],
+        [
+          "M",
+          5.5,
+          10
+        ],
+        [
+          "V",
+          12
+        ],
+        [
+          "M",
+          15,
+          13
+        ],
+        [
+          "l",
+          3,
+          4
+        ],
+        [
+          "l",
+          3,
+          -4
+        ],
+        [
+          "M",
+          18,
+          17
+        ],
+        [
+          "v",
+          4
+        ],
+        [
+          "M",
+          15.5,
+          18
+        ],
+        [
+          "h",
+          5
+        ]
+      ],
+      "fill": "none",
+      "stroke": "ink",
+      "stroke-width": 2.0,
+      "stroke-linecap": "butt",
+      "stroke-linejoin": "miter"
+    },
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          12,
+          4
+        ],
+        [
+          "H",
+          17
+        ],
+        [
+          "V",
+          1
+        ],
+        [
+          "L",
+          23,
+          6
+        ],
+        [
+          "L",
+          17,
+          11
+        ],
+        [
+          "V",
+          8
+        ],
+        [
+          "H",
+          12
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          12,
+          20
+        ],
+        [
+          "H",
+          7
+        ],
+        [
+          "V",
+          23
+        ],
+        [
+          "L",
+          1,
+          18
+        ],
+        [
+          "L",
+          7,
+          13
+        ],
+        [
+          "V",
+          16
+        ],
+        [
+          "H",
+          12
+        ],
+        [
+          "Z"
+        ]
+      ],
+      "fill": "ink",
+      "fill-rule": "evenodd"
+    }
+  ]
+}

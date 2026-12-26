@@ -1,0 +1,92 @@
+{
+  "id": "auction",
+  "family": "fine-line",
+  "author": "OpenAI Codex (AI)",
+  "origin": "I059 Original 24-unit fine-line geometry for auction, composed in Python from the written brief. No external assets or adaptations. MIT reuse and modification permitted.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          3,
+          10
+        ],
+        [
+          "L",
+          10,
+          3
+        ],
+        [
+          "L",
+          15,
+          8
+        ],
+        [
+          "L",
+          8,
+          15
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          2.6,
+          9.6
+        ],
+        [
+          "L",
+          8.4,
+          15.4
+        ],
+        [
+          "M",
+          9.6,
+          2.6
+        ],
+        [
+          "L",
+          15.4,
+          8.4
+        ],
+        [
+          "M",
+          12,
+          11
+        ],
+        [
+          "L",
+          21,
+          20
+        ],
+        [
+          "M",
+          3,
+          21
+        ],
+        [
+          "V",
+          18
+        ],
+        [
+          "H",
+          13
+        ],
+        [
+          "V",
+          21
+        ],
+        [
+          "Z"
+        ]
+      ],
+      "fill": "none",
+      "stroke": "ink",
+      "stroke-width": 1.55,
+      "stroke-linecap": "square",
+      "stroke-linejoin": "miter"
+    }
+  ]
+}

@@ -1,0 +1,137 @@
+{
+  "id": "refund",
+  "family": "rounded",
+  "author": "OpenAI Codex (AI)",
+  "origin": "I059 Original 24-unit rounded geometry for refund, composed in Python from the written brief. No external assets or adaptations. MIT reuse and modification permitted.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          5,
+          10
+        ],
+        [
+          "H",
+          19
+        ],
+        [
+          "q",
+          3,
+          0,
+          3,
+          3
+        ],
+        [
+          "V",
+          18
+        ],
+        [
+          "q",
+          0,
+          3,
+          -3,
+          3
+        ],
+        [
+          "H",
+          5
+        ],
+        [
+          "q",
+          -3,
+          0,
+          -3,
+          -3
+        ],
+        [
+          "V",
+          13
+        ],
+        [
+          "q",
+          0,
+          -3,
+          3,
+          -3
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          20,
+          7
+        ],
+        [
+          "Q",
+          18,
+          3,
+          12,
+          4
+        ],
+        [
+          "H",
+          5
+        ],
+        [
+          "L",
+          7,
+          2
+        ],
+        [
+          "M",
+          5,
+          4
+        ],
+        [
+          "L",
+          8,
+          7
+        ]
+      ],
+      "fill": "none",
+      "stroke": "ink",
+      "stroke-width": 2,
+      "stroke-linecap": "round",
+      "stroke-linejoin": "round"
+    },
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          8.7,
+          15.5
+        ],
+        [
+          "a",
+          3.3,
+          3.3,
+          0,
+          1,
+          0,
+          6.6,
+          0
+        ],
+        [
+          "a",
+          3.3,
+          3.3,
+          0,
+          1,
+          0,
+          -6.6,
+          0
+        ],
+        [
+          "Z"
+        ]
+      ],
+      "fill": "ink",
+      "fill-rule": "evenodd"
+    }
+  ]
+}

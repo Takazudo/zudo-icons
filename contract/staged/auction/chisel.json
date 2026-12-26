@@ -1,0 +1,121 @@
+{
+  "id": "auction",
+  "family": "chisel",
+  "author": "OpenAI Codex (AI)",
+  "origin": "I059 Original 24-unit chisel geometry for auction, composed in Python from the written brief. No external assets or adaptations. MIT reuse and modification permitted.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          2,
+          10
+        ],
+        [
+          "L",
+          10,
+          2
+        ],
+        [
+          "H",
+          12
+        ],
+        [
+          "L",
+          16,
+          6
+        ],
+        [
+          "V",
+          8
+        ],
+        [
+          "L",
+          8,
+          16
+        ],
+        [
+          "H",
+          6
+        ],
+        [
+          "L",
+          2,
+          12
+        ],
+        [
+          "Z"
+        ]
+      ],
+      "fill": "ink",
+      "fill-rule": "evenodd"
+    },
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          12,
+          10
+        ],
+        [
+          "L",
+          14,
+          8
+        ],
+        [
+          "L",
+          23,
+          17
+        ],
+        [
+          "L",
+          20,
+          20
+        ],
+        [
+          "L",
+          11,
+          11
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          1,
+          22
+        ],
+        [
+          "V",
+          20
+        ],
+        [
+          "L",
+          3,
+          18
+        ],
+        [
+          "H",
+          12
+        ],
+        [
+          "L",
+          15,
+          21
+        ],
+        [
+          "V",
+          22
+        ],
+        [
+          "Z"
+        ]
+      ],
+      "fill": "ink",
+      "fill-rule": "evenodd"
+    }
+  ]
+}

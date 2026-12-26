@@ -1,0 +1,185 @@
+{
+  "id": "qr-code",
+  "family": "fine-line",
+  "author": "OpenAI Codex (AI)",
+  "origin": "I059 Original 24-unit fine-line geometry for qr-code, composed in Python from the written brief. No external assets or adaptations. MIT reuse and modification permitted.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          2,
+          2
+        ],
+        [
+          "h",
+          7
+        ],
+        [
+          "v",
+          7
+        ],
+        [
+          "h",
+          -7
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          15,
+          2
+        ],
+        [
+          "h",
+          7
+        ],
+        [
+          "v",
+          7
+        ],
+        [
+          "h",
+          -7
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          2,
+          15
+        ],
+        [
+          "h",
+          7
+        ],
+        [
+          "v",
+          7
+        ],
+        [
+          "h",
+          -7
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          13,
+          13
+        ],
+        [
+          "H",
+          17
+        ],
+        [
+          "V",
+          17
+        ],
+        [
+          "H",
+          21
+        ],
+        [
+          "V",
+          21
+        ],
+        [
+          "M",
+          13,
+          18
+        ],
+        [
+          "V",
+          22
+        ],
+        [
+          "M",
+          21,
+          13
+        ],
+        [
+          "V",
+          14
+        ]
+      ],
+      "fill": "none",
+      "stroke": "ink",
+      "stroke-width": 1.55,
+      "stroke-linecap": "square",
+      "stroke-linejoin": "miter"
+    },
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          4.25,
+          4.25
+        ],
+        [
+          "h",
+          2.5
+        ],
+        [
+          "v",
+          2.5
+        ],
+        [
+          "h",
+          -2.5
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          17.25,
+          4.25
+        ],
+        [
+          "h",
+          2.5
+        ],
+        [
+          "v",
+          2.5
+        ],
+        [
+          "h",
+          -2.5
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          4.25,
+          17.25
+        ],
+        [
+          "h",
+          2.5
+        ],
+        [
+          "v",
+          2.5
+        ],
+        [
+          "h",
+          -2.5
+        ],
+        [
+          "Z"
+        ]
+      ],
+      "fill": "ink",
+      "fill-rule": "evenodd"
+    }
+  ]
+}

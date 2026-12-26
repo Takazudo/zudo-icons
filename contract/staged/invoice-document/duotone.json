@@ -1,0 +1,187 @@
+{
+  "id": "invoice-document",
+  "family": "duotone",
+  "author": "OpenAI Codex (AI)",
+  "origin": "I059 Original 24-unit duotone geometry for invoice-document, composed in Python from the written brief. No external assets or adaptations. MIT reuse and modification permitted.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          5,
+          2
+        ],
+        [
+          "H",
+          19
+        ],
+        [
+          "q",
+          1,
+          0,
+          1,
+          1
+        ],
+        [
+          "V",
+          21
+        ],
+        [
+          "q",
+          0,
+          1,
+          -1,
+          1
+        ],
+        [
+          "H",
+          5
+        ],
+        [
+          "q",
+          -1,
+          0,
+          -1,
+          -1
+        ],
+        [
+          "V",
+          3
+        ],
+        [
+          "q",
+          0,
+          -1,
+          1,
+          -1
+        ],
+        [
+          "Z"
+        ]
+      ],
+      "fill": "ink",
+      "fill-rule": "evenodd",
+      "opacity": 0.34
+    },
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          4,
+          19
+        ],
+        [
+          "V",
+          3
+        ],
+        [
+          "H",
+          20
+        ],
+        [
+          "V",
+          21
+        ],
+        [
+          "H",
+          8
+        ],
+        [
+          "M",
+          8,
+          7
+        ],
+        [
+          "H",
+          16
+        ],
+        [
+          "M",
+          8,
+          11
+        ],
+        [
+          "H",
+          9
+        ],
+        [
+          "M",
+          8,
+          15
+        ],
+        [
+          "H",
+          9
+        ]
+      ],
+      "fill": "none",
+      "stroke": "ink",
+      "stroke-width": 2.1,
+      "stroke-linecap": "round",
+      "stroke-linejoin": "round"
+    },
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          16.5,
+          11.3
+        ],
+        [
+          "h",
+          -3
+        ],
+        [
+          "q",
+          -3,
+          0,
+          -1,
+          2.5
+        ],
+        [
+          "l",
+          4,
+          1
+        ],
+        [
+          "q",
+          2,
+          2.5,
+          -1,
+          2.5
+        ],
+        [
+          "h",
+          -3
+        ],
+        [
+          "M",
+          14.5,
+          9.8
+        ],
+        [
+          "v",
+          1.5
+        ],
+        [
+          "M",
+          14.5,
+          17.3
+        ],
+        [
+          "v",
+          1.5
+        ]
+      ],
+      "fill": "none",
+      "stroke": "ink",
+      "stroke-width": 1.85,
+      "stroke-linecap": "round",
+      "stroke-linejoin": "round"
+    }
+  ]
+}

@@ -1,0 +1,107 @@
+{
+  "id": "auction",
+  "family": "rounded",
+  "author": "OpenAI Codex (AI)",
+  "origin": "I059 Original 24-unit rounded geometry for auction, composed in Python from the written brief. No external assets or adaptations. MIT reuse and modification permitted.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          4,
+          11
+        ],
+        [
+          "L",
+          11,
+          4
+        ],
+        [
+          "L",
+          15,
+          8
+        ],
+        [
+          "L",
+          8,
+          15
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          3,
+          10
+        ],
+        [
+          "L",
+          9,
+          16
+        ],
+        [
+          "M",
+          10,
+          3
+        ],
+        [
+          "L",
+          16,
+          9
+        ]
+      ],
+      "fill": "none",
+      "stroke": "ink",
+      "stroke-width": 2,
+      "stroke-linecap": "round",
+      "stroke-linejoin": "round"
+    },
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          12.5,
+          11.5
+        ],
+        [
+          "L",
+          21,
+          19
+        ]
+      ],
+      "fill": "none",
+      "stroke": "ink",
+      "stroke-width": 2.8,
+      "stroke-linecap": "round",
+      "stroke-linejoin": "round"
+    },
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          2,
+          21
+        ],
+        [
+          "Q",
+          7,
+          17,
+          13,
+          21
+        ],
+        [
+          "Z"
+        ]
+      ],
+      "fill": "none",
+      "stroke": "ink",
+      "stroke-width": 2,
+      "stroke-linecap": "round",
+      "stroke-linejoin": "round"
+    }
+  ]
+}
