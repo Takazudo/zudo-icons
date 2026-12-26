@@ -202,8 +202,10 @@ async function checkReturn(browser, base) {
     await page.goBack({ waitUntil: "commit" });
     await back.seen;
     // Scrolling on while the Gallery loads must not replace its position.
+    // zfb-runtime 10.2.0 keeps the Back entry's saved scroll while it loads.
     await page.evaluate(() => scrollTo(0, 300));
-    await page.waitForFunction(() => history.state.scrollY === 300);
+    await page.waitForFunction(() => scrollY === 300);
+    assert.equal(await page.evaluate(() => history.state.scrollY), y);
     back.release();
     await page.waitForSelector("#gallery.interactive");
     await kept();
