@@ -262,6 +262,11 @@ def inspect(release):
         package=NAME,
         version=release.version,
     )
+    if release.version == "0.3.0":
+        same(wf, id=457782564)
+        same(parse(data), publisher="68adae6949d03ace486626bd9ca6264a8d11afa86e96571a3675421adfd946f9")
+        require(recovery_intent(api("commits/" + sha), sha), "recovery merge")
+        binding["recovery"] = recovery_evidence(release, data)
     return data, canonical(binding)
 
 
@@ -375,6 +380,93 @@ def verify_merge_owner(commit, sha):
     same(pr["base"]["repo"], full_name=REPO, id=RID)
     same(pr["head"], sha=commit["parents"][1]["sha"])
     same(pr["merged_by"], login="Takazudo", id=128233)
+    return pr
+
+
+# Temporary exception for #287 only. Remove after recovery, keeping the history fix.
+ORIGINAL = "ae1430a07d046af3df392e94ad1928175764d363"
+ORIGINAL_TREE = "e93c1b0ee6a88630ac77c4173b8c0ae71d860bcd"
+ORIGINAL_CI = 52001182014
+FAILED = 52002882774
+FAILED_JOB = 160787106652
+ORIGINAL_ARTIFACT = 17933022135
+ORIGINAL_ZIP = "sha256:51e87528937abcc5612eb382e8b2793cb9539c0d5b8a600420ae73f2fea95e8e"
+
+
+def recovery_intent(commit, sha):
+    """Only the immediate two-parent successor of #285 can be considered."""
+    same(commit, sha=sha)
+    parents = commit["parents"]
+    paths = {FLOW, "RELEASE.md", "tools/icons_release.py", "tools/test_icons_release.py"}
+    return (len(parents) == 2 and parents[0]["sha"] == ORIGINAL
+            and len(commit["files"]) == len(paths)
+            and {f["filename"]: f["status"] for f in commit["files"]} == dict.fromkeys(paths, "modified"))
+
+
+def recovery_owners(commit, sha, release):
+    # Only prepare has pull-requests: read. Its output binds both merges to this run.
+    recovery = verify_merge_owner(commit, sha)
+    same(recovery, number=287)
+    same(recovery["head"], ref="fix/icons-030-preclaim-recovery")
+    same(recovery["head"]["repo"], full_name=REPO, id=RID)
+    head = api("git/commits/" + recovery["head"]["sha"])
+    same(head["tree"], sha=commit["commit"]["tree"]["sha"])
+    original = api("commits/" + ORIGINAL)
+    same(original["commit"]["tree"], sha=ORIGINAL_TREE)
+    require(release_intent(original, ORIGINAL, release), "original release merge")
+    same(verify_merge_owner(original, ORIGINAL), number=285)
+
+
+def recovery_evidence(release, data):
+    """Recheck the original first attempts in every job that consumes the binding."""
+    require(release.prepared and release.version == "0.3.0", "recovery version")
+    require(release.digest == "b52b2e6ad3b3a6e851b5a453d73809762adc91c562a138fb2be849acb8f8ce81",
+            "recovery manifest")
+    require(release.candidate == "9f81c890d7ac3e32ddf60d04a18b2a0802fc8c753422ed0df6b512469280a7d5",
+            "recovery candidate")
+    require(release.sha256 == "415f9c2d78e247107249aac974e8fceb623379f60e79bdef89d1b6c283b48af7",
+            "recovery archive")
+    ci = api(f"actions/runs/{ORIGINAL_CI}")
+    failed = api(f"actions/runs/{FAILED}")
+    for run in (ci, failed):
+        for field in ("repository", "head_repository"):
+            same(run[field], id=RID, full_name=REPO)
+        same(run, head_branch="main", head_sha=ORIGINAL, run_attempt=1, status="completed")
+        same(run["head_commit"], id=ORIGINAL, tree_id=ORIGINAL_TREE)
+    same(ci, id=ORIGINAL_CI, workflow_id=456734661, path=CI, event="push", conclusion="success")
+    same(failed, id=FAILED, workflow_id=457782564, path=FLOW, event="workflow_run", conclusion="failure")
+    require(timestamp(ci["updated_at"]) <= timestamp(failed["created_at"]), "recovery order")
+
+    jobs = api(f"actions/runs/{FAILED}/attempts/1/jobs")
+    expected = dict(gate="success", prepare="failure", claim="skipped", submit="skipped",
+                    verify="skipped", finalize="skipped")
+    same(jobs, total_count=len(expected))
+    require(len(jobs["jobs"]) == len(expected) and
+            {j["name"]: j["conclusion"] for j in jobs["jobs"]} == expected, "pre-claim failure")
+    for job in jobs["jobs"]:
+        same(job, run_id=FAILED, run_attempt=1, head_sha=ORIGINAL, status="completed")
+        if job["name"] == "prepare":
+            same(job, id=FAILED_JOB)
+            failures = [s["name"] for s in job["steps"] if s["conclusion"] == "failure"]
+            require(failures == ["Run npm test"], "prepare failure")
+        elif job["conclusion"] == "skipped":
+            same(job, steps=[])
+
+    artifacts = api(f"actions/runs/{ORIGINAL_CI}/artifacts")
+    same(artifacts, total_count=1)
+    (meta,) = artifacts["artifacts"]
+    same(meta, id=ORIGINAL_ARTIFACT, name="icon-evidence-" + ORIGINAL, digest=ORIGINAL_ZIP,
+         expired=False, size_in_bytes=920454)
+    same(meta["workflow_run"], id=ORIGINAL_CI, head_sha=ORIGINAL, head_branch="main",
+         repository_id=RID, head_repository_id=RID)
+    original = archive(api(f"actions/artifacts/{ORIGINAL_ARTIFACT}/zip", binary=True), meta)
+    # Only source identity and the publisher checkout configuration may differ.
+    expected_proof = dict(parse(data), commit=ORIGINAL, tree=ORIGINAL_TREE,
+                          publisher="9c99788c022640f9eed2a85939417a8c0d7c661b853302b713cad97496b7fd95")
+    require(original == json.dumps(expected_proof, sort_keys=True).encode(), "original reports")
+    return dict(source=ORIGINAL, tree=ORIGINAL_TREE, ci=ORIGINAL_CI, artifact=ORIGINAL_ARTIFACT,
+                archive=ORIGINAL_ZIP, proof=digest(original), failed=FAILED, prepare=FAILED_JOB,
+                candidate=release.candidate, releasePr=285, recoveryPr=287)
 
 
 def tag_policy():
@@ -588,10 +680,16 @@ def prepare(release):
         return
     sha = ENV["GITHUB_SHA"]
     commit = api(f"commits/{sha}")
-    if not release_intent(commit, sha, release):
+    if release.version == "0.3.0":
+        if not recovery_intent(commit, sha):
+            print("HOLD: not the one-shot recovery merge")
+            return
+        recovery_owners(commit, sha, release)
+    elif release_intent(commit, sha, release):
+        verify_merge_owner(commit, sha)
+    else:
         print("HOLD: this main commit did not merge the matching release manifest and notes")
         return
-    verify_merge_owner(commit, sha)
     data, binding = inspect(release)
     require(data == proof(release), "independent reports")
     output("binding", digest(binding.encode()))
