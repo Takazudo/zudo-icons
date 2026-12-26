@@ -1,3 +1,4 @@
+import { inventory } from "./admission.js";
 import { checkPaint } from "./paint-test.js";
 import { checkLoading } from "./loading-test.js";
 import { checkLocalSwitch } from "./local-switch-test.js";
@@ -28,6 +29,7 @@ import {
 import { design, subjects } from "../dist/metadata.js";
 import { resolve } from "../dist/build.js";
 const root = "evidence/site";
+assert.equal(Object.keys(inventory(root)).length, 694);
 checkCatalog(root);
 const tsApi = new API();
 function guard(source) {
@@ -150,7 +152,7 @@ try {
     await plain.goto(mount + locale + "browse/rounded/");
     assert.equal(
       await results(plain, locale).getByRole("listitem").count(),
-      240,
+      640,
     );
     assert(await plain.locator("#search-privacy").isHidden());
     await checkCurrent(plain.locator("#plain"), "Rounded");
@@ -300,10 +302,26 @@ try {
         const links = await plain
           .locator("li a")
           .evaluateAll((as) => as.map((a) => a.hash));
-        assert.equal(links.length, 240);
+        assert.equal(links.length, 640);
         assert.deepEqual(
           links,
           subjects.map(({ id }) => "#icon-" + id),
+        );
+        const language = lang ? "ja" : "en";
+        const cards = await plain
+          .locator("li[data-terms]")
+          .evaluateAll((items) =>
+            items.map((item) => [
+              item.querySelector("b").textContent,
+              JSON.parse(item.dataset.terms),
+            ]),
+          );
+        assert.deepEqual(
+          cards,
+          subjects.map(({ id, label, aliases, category }) => [
+            label[language],
+            [id, Object.values(label), Object.values(aliases).flat(), category],
+          ]),
         );
         const keywords = await plain
           .locator("#details article .keywords")
@@ -339,7 +357,7 @@ try {
         for (const hash of links) {
           await plain.goto(mount + path + hash);
           // Scope the twelve links to the actual fragment target. A page-wide
-          // :has() on every navigation repeatedly scans all 240 detail panels.
+          // :has() on every navigation repeatedly scans all 640 detail panels.
           const match = await plain.evaluate((hash) => {
             const targets = document.querySelectorAll(hash);
             const article = targets[0]?.closest("article");
@@ -354,7 +372,7 @@ try {
         }
         console.log(path, total);
       }
-    assert.equal(total, 4800);
+    assert.equal(total, 12800);
     console.log("direct script-free subjects", mount, total);
   }
   const p = await browser.newPage();
@@ -490,8 +508,8 @@ try {
       console.log(mode, ratios);
       assert(Math.min(...ratios) >= 4.5);
       for (const width of [
-        320, 360, 390, 619, 620, 621, 760, 761, 779, 780, 781, 920, 921, 1023,
-        1024, 1025, 1279, 1280, 1281,
+        320, 360, 375, 390, 619, 620, 621, 760, 761, 779, 780, 781, 920, 921,
+        1023, 1024, 1025, 1279, 1280, 1281, 1440,
       ]) {
         await p.setViewportSize({ width, height: 930 });
         await p.evaluate(() => scrollTo(0, 0));
@@ -544,7 +562,7 @@ try {
     await p.keyboard.press("Tab");
     assert.equal(
       await p.evaluate(() => document.activeElement.id),
-      "row-rotate",
+      "row-rollback",
     );
     console.log("native Back, Tab continuation and canonical order passed");
   }
@@ -1103,6 +1121,31 @@ try {
   async function checkFilters() {
     for (const lang of ["", "ja/"]) {
       await p.setViewportSize({ width: 1440, height: 960 });
+      await p.goto(url + lang + "browse/pixel/");
+      const category = p.locator("#category");
+      for (const key of new Set(subjects.map((row) => row.category))) {
+        await category.selectOption(key);
+        assert.deepEqual(
+          await p
+            .locator("li[data-terms]:not([hidden]) code")
+            .allTextContents(),
+          subjects.filter((row) => row.category === key).map(({ id }) => id),
+        );
+      }
+      await category.selectOption("navigation");
+      await p.locator("#search").fill(lang ? "飛行機" : "Passenger airplane");
+      await p.locator("#row-airplane").press("Enter");
+      await p.reload();
+      await p.locator("#icon-airplane:visible").waitFor();
+      assert.equal(await category.inputValue(), "navigation");
+      assert.equal(
+        await p.inputValue("#search"),
+        lang ? "飛行機" : "Passenger airplane",
+      );
+      await p.locator("article:visible .compare-styles").click();
+      await p.locator("#quick .choice").first().waitFor();
+      assert.equal(await p.locator("#quick .choice").count(), 10);
+      await p.keyboard.press("Escape");
       await p.goto(url + lang + "browse/pixel/#icon-headphones");
       await p.locator("#category").selectOption("media");
       await p.locator("#mono").click();
@@ -1123,7 +1166,7 @@ try {
       await p.waitForFunction(
         () =>
           document.querySelectorAll("li[data-terms]:not([hidden])").length ===
-          240,
+          640,
       );
       assert.equal(await p.inputValue("#category"), "");
       await p.locator("#search").fill("synth");
@@ -1196,7 +1239,7 @@ try {
   const input = p.locator("input[type=search]");
   await input.dispatchEvent("compositionstart");
   await input.fill("はじめ");
-  assert.equal(await p.locator("li[data-terms]:visible").count(), 240);
+  assert.equal(await p.locator("li[data-terms]:visible").count(), 640);
   await input.dispatchEvent("compositionend");
   await input.fill("はじめに");
   assert.equal(await p.locator("li[data-terms]:visible").count(), 1);

@@ -295,7 +295,7 @@ async function checkWithoutClient(browser, base) {
         .evaluateAll(
           (articles) => articles.filter((el) => el.checkVisibility()).length,
         ),
-      240,
+      640,
     );
     assert.equal(await page.locator("#tools").isVisible(), false);
     await page.close();

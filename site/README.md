@@ -37,3 +37,30 @@ The build writes ignored files into `evidence/site/`. The preview serves them at
 - `/guide/creating-icons/` in both languages uses [the bilingual recipes](recipes.json). Edit a rule there once. `node site/recipe-test.js` checks its references against reviewed artwork.
 - Code samples are highlighted at build time with the ZFB Markdown highlighter and shipped as plain HTML.
 - `node site/exports-test.js` checks the SVG, JSX and TSX exports, and `node site/social-test.js` checks page metadata.
+
+## Test the proposed 640-subject site
+
+The production build is on hold until independent successor review. With dependencies and browsers installed, run `python3 -B site/test_fixture.py` from the checkout. Change into the printed temporary directory and run the following commands there.
+
+```sh
+node site/test.js
+node site/engines-test.js firefox
+node site/engines-test.js webkit
+```
+
+The fixture validates the staged inventory and substitutes it in memory at the package API for one compilation. It copies the site into a fresh temporary directory and links back to the checkout for dependencies and inputs. The checkout's package and site output stay untouched. Discard the directory after testing. Never use fixture output for admission, upload or release. Once review is complete, rerun the production build, all three browser suites, asset checks and CI dry run on the reviewed commit.
+
+The site checks reconcile both subject files in ASCII ID order, including bilingual labels, aliases, categories and Prism slots. Expect 640 comparisons, 44 HTML documents and ten other assets (694 files before `_headers`). Each mount has 12,800 script-free gallery links across two languages and ten styles.
+
+### Layout reference
+
+Compare Prism on the same browser and fonts against main at `3b94806b47a28afb730e543f965e0c4a33eb87e5`. In Chromium 161.0.8219.4, paired English and Japanese screenshots in light and dark modes with and without scripting showed the following measurements in CSS pixels. Light used the root mount and dark used `/demo/`. The grid origin, width, column count, font sizes, line heights and weights matched in all 32 pairs. No horizontal page or card overflow was observed. Longer labels wrap naturally. At 375 px the first English row grew from 112 to 124 px with “Passenger airplane”.
+
+| Viewport | Grid width with JS / without JS | Columns with JS / without JS | Heading / label / ID font size |
+| --- | --- | --- | --- |
+| 375 | 345 / 345 | 3 / 3 | 32 / 13.44 / 12 |
+| 920 | 846.39 / 846.39 | 7 / 7 | 32.2 / 14.64 / 12.96 |
+| 921 | 471.31 / 847.31 | 4 / 7 | 32.24 / 14.64 / 12.96 |
+| 1440 | 868.8 / 1324.8 | 6 / 9 | 50.4 / 14.64 / 12.96 |
+
+For the search placeholder, details and selected row, measured text contrast was 6.35, 13.44 and 11.05 to 1 in light mode and 8.26, 15.36 and 11.83 to 1 in dark mode. The automated minimum for these samples is 4.5 to 1. These measurements cover the local fixture only. Independent visual review and production screenshots remain pending.
