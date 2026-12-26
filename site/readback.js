@@ -40,6 +40,8 @@ export async function readback(base, receipt, { signal } = {}) {
     const response = await fetch(base + path, {
       redirect: "error",
       credentials: "omit",
+      // Cloudflare injects its analytics script only when a client accepts HTML.
+      headers: name.endsWith(".html") ? { accept: "text/html" } : {},
       signal: AbortSignal.any([
         AbortSignal.timeout(15000),
         ...(signal ? [signal] : []),
