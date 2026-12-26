@@ -1,0 +1,86 @@
+{
+  "id": "cup-water",
+  "family": "chisel",
+  "author": "OpenAI Codex",
+  "origin": "I077 Original chisel cup-water geometry designed by OpenAI Codex on a 24-unit grid. Coordinates and spacing composed directly and serialized with Python. No third-party sources or derivative modifications. Offered under MIT for use, modification and redistribution.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          3,
+          2
+        ],
+        [
+          "H",
+          21
+        ],
+        [
+          "L",
+          20,
+          9
+        ],
+        [
+          "H",
+          17
+        ],
+        [
+          "L",
+          18,
+          5
+        ],
+        [
+          "H",
+          6
+        ],
+        [
+          "L",
+          7,
+          9
+        ],
+        [
+          "H",
+          4
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          4,
+          11
+        ],
+        [
+          "H",
+          20
+        ],
+        [
+          "L",
+          18,
+          20
+        ],
+        [
+          "L",
+          16,
+          22
+        ],
+        [
+          "H",
+          8
+        ],
+        [
+          "L",
+          6,
+          20
+        ],
+        [
+          "Z"
+        ]
+      ],
+      "fill": "ink",
+      "fill-rule": "evenodd"
+    }
+  ]
+}

@@ -1,0 +1,116 @@
+{
+  "id": "apple",
+  "family": "rounded",
+  "author": "OpenAI Codex",
+  "origin": "I077 Original rounded apple geometry designed by OpenAI Codex on a 24-unit grid. Coordinates and spacing composed directly and serialized with Python. No third-party sources or derivative modifications. Offered under MIT for use, modification and redistribution.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          12,
+          9
+        ],
+        [
+          "C",
+          2,
+          2,
+          -1,
+          15,
+          7,
+          21
+        ],
+        [
+          "C",
+          9,
+          23,
+          10,
+          20,
+          12,
+          20
+        ],
+        [
+          "C",
+          15,
+          20,
+          15,
+          23,
+          18,
+          20
+        ],
+        [
+          "C",
+          25,
+          12,
+          20,
+          4,
+          12,
+          9
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          12,
+          9
+        ],
+        [
+          "Q",
+          11,
+          5,
+          8,
+          4
+        ],
+        [
+          "M",
+          7,
+          12
+        ],
+        [
+          "Q",
+          6,
+          14,
+          8,
+          16
+        ]
+      ],
+      "fill": "none",
+      "stroke": "ink",
+      "stroke-linecap": "round",
+      "stroke-linejoin": "round",
+      "stroke-width": 2
+    },
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          12,
+          6
+        ],
+        [
+          "Q",
+          13,
+          1,
+          18,
+          2
+        ],
+        [
+          "Q",
+          17,
+          6,
+          12,
+          6
+        ],
+        [
+          "Z"
+        ]
+      ],
+      "fill": "ink",
+      "fill-rule": "evenodd"
+    }
+  ]
+}

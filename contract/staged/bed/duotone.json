@@ -1,0 +1,141 @@
+{
+  "id": "bed",
+  "family": "duotone",
+  "author": "OpenAI Codex",
+  "origin": "I077 Original duotone bed geometry designed by OpenAI Codex on a 24-unit grid. Coordinates and spacing composed directly and serialized with Python. No third-party sources or derivative modifications. Offered under MIT for use, modification and redistribution.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          3,
+          12
+        ],
+        [
+          "H",
+          12
+        ],
+        [
+          "V",
+          8
+        ],
+        [
+          "H",
+          19
+        ],
+        [
+          "L",
+          22,
+          11
+        ],
+        [
+          "V",
+          16
+        ],
+        [
+          "H",
+          3
+        ],
+        [
+          "Z"
+        ]
+      ],
+      "fill": "ink",
+      "fill-rule": "evenodd",
+      "opacity": 0.34
+    },
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          2,
+          5
+        ],
+        [
+          "V",
+          19
+        ],
+        [
+          "M",
+          2,
+          16
+        ],
+        [
+          "H",
+          22
+        ],
+        [
+          "V",
+          12
+        ],
+        [
+          "Q",
+          22,
+          8,
+          18,
+          8
+        ],
+        [
+          "H",
+          12
+        ],
+        [
+          "V",
+          16
+        ],
+        [
+          "M",
+          22,
+          16
+        ],
+        [
+          "V",
+          19
+        ],
+        [
+          "M",
+          2,
+          12
+        ],
+        [
+          "H",
+          12
+        ]
+      ],
+      "fill": "none",
+      "stroke": "ink",
+      "stroke-linecap": "round",
+      "stroke-linejoin": "round",
+      "stroke-width": 2.1
+    },
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          4,
+          10
+        ],
+        [
+          "Q",
+          5,
+          5,
+          10,
+          7
+        ],
+        [
+          "V",
+          10
+        ],
+        [
+          "Z"
+        ]
+      ],
+      "fill": "ink",
+      "fill-rule": "evenodd"
+    }
+  ]
+}

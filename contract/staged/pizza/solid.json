@@ -1,0 +1,135 @@
+{
+  "id": "pizza",
+  "family": "solid",
+  "author": "OpenAI Codex",
+  "origin": "I077 Original solid pizza geometry designed by OpenAI Codex on a 24-unit grid. Coordinates and spacing composed directly and serialized with Python. No third-party sources or derivative modifications. Offered under MIT for use, modification and redistribution.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          2,
+          7
+        ],
+        [
+          "Q",
+          0,
+          5,
+          5,
+          3
+        ],
+        [
+          "Q",
+          12,
+          0,
+          19,
+          3
+        ],
+        [
+          "Q",
+          24,
+          5,
+          22,
+          7
+        ],
+        [
+          "Q",
+          12,
+          1,
+          2,
+          7
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          3,
+          9
+        ],
+        [
+          "Q",
+          12,
+          4,
+          21,
+          9
+        ],
+        [
+          "L",
+          14,
+          21
+        ],
+        [
+          "Q",
+          12,
+          24,
+          10,
+          21
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          8,
+          11
+        ],
+        [
+          "A",
+          2,
+          2,
+          0,
+          1,
+          0,
+          12,
+          11
+        ],
+        [
+          "A",
+          2,
+          2,
+          0,
+          1,
+          0,
+          8,
+          11
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          12,
+          15
+        ],
+        [
+          "A",
+          1.6,
+          1.6,
+          0,
+          1,
+          0,
+          15.2,
+          15
+        ],
+        [
+          "A",
+          1.6,
+          1.6,
+          0,
+          1,
+          0,
+          12,
+          15
+        ],
+        [
+          "Z"
+        ]
+      ],
+      "fill": "ink",
+      "fill-rule": "evenodd"
+    }
+  ]
+}

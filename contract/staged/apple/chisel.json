@@ -1,0 +1,130 @@
+{
+  "id": "apple",
+  "family": "chisel",
+  "author": "OpenAI Codex",
+  "origin": "I077 Original chisel apple geometry designed by OpenAI Codex on a 24-unit grid. Coordinates and spacing composed directly and serialized with Python. No third-party sources or derivative modifications. Offered under MIT for use, modification and redistribution.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          2,
+          10
+        ],
+        [
+          "L",
+          5,
+          7
+        ],
+        [
+          "H",
+          9
+        ],
+        [
+          "L",
+          12,
+          10
+        ],
+        [
+          "L",
+          15,
+          7
+        ],
+        [
+          "H",
+          20
+        ],
+        [
+          "L",
+          22,
+          9
+        ],
+        [
+          "V",
+          16
+        ],
+        [
+          "L",
+          16,
+          22
+        ],
+        [
+          "H",
+          13
+        ],
+        [
+          "V",
+          18
+        ],
+        [
+          "H",
+          11
+        ],
+        [
+          "V",
+          22
+        ],
+        [
+          "H",
+          7
+        ],
+        [
+          "L",
+          2,
+          17
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          11,
+          7
+        ],
+        [
+          "L",
+          6,
+          2
+        ],
+        [
+          "H",
+          10
+        ],
+        [
+          "L",
+          13,
+          5
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          14,
+          5
+        ],
+        [
+          "L",
+          18,
+          1
+        ],
+        [
+          "H",
+          22
+        ],
+        [
+          "L",
+          18,
+          5
+        ],
+        [
+          "Z"
+        ]
+      ],
+      "fill": "ink",
+      "fill-rule": "evenodd"
+    }
+  ]
+}

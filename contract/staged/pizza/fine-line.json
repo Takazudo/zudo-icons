@@ -1,0 +1,65 @@
+{
+  "id": "pizza",
+  "family": "fine-line",
+  "author": "OpenAI Codex",
+  "origin": "I077 Original fine-line pizza geometry designed by OpenAI Codex on a 24-unit grid. Coordinates and spacing composed directly and serialized with Python. No third-party sources or derivative modifications. Offered under MIT for use, modification and redistribution.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          3,
+          6
+        ],
+        [
+          "Q",
+          12,
+          1,
+          21,
+          6
+        ],
+        [
+          "L",
+          12,
+          21
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          5,
+          9
+        ],
+        [
+          "Q",
+          12,
+          4,
+          19,
+          9
+        ]
+      ],
+      "fill": "none",
+      "stroke": "ink",
+      "stroke-linecap": "square",
+      "stroke-linejoin": "miter",
+      "stroke-width": 1.55
+    },
+    {
+      "kind": "circle",
+      "cx": 10.0,
+      "cy": 10.0,
+      "r": 1.35,
+      "fill": "ink"
+    },
+    {
+      "kind": "circle",
+      "cx": 14.0,
+      "cy": 13.0,
+      "r": 1.35,
+      "fill": "ink"
+    }
+  ]
+}

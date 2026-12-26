@@ -1,0 +1,134 @@
+{
+  "id": "coffee",
+  "family": "solid",
+  "author": "OpenAI Codex",
+  "origin": "I077 Original solid coffee geometry designed by OpenAI Codex on a 24-unit grid. Coordinates and spacing composed directly and serialized with Python. No third-party sources or derivative modifications. Offered under MIT for use, modification and redistribution.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          2,
+          10
+        ],
+        [
+          "Q",
+          2,
+          8,
+          4,
+          8
+        ],
+        [
+          "H",
+          18
+        ],
+        [
+          "C",
+          24,
+          8,
+          24,
+          18,
+          16,
+          18
+        ],
+        [
+          "Q",
+          15,
+          21,
+          11,
+          21
+        ],
+        [
+          "H",
+          8
+        ],
+        [
+          "Q",
+          2,
+          21,
+          2,
+          15
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          16,
+          11
+        ],
+        [
+          "V",
+          15
+        ],
+        [
+          "C",
+          21,
+          15,
+          21,
+          11,
+          18,
+          11
+        ],
+        [
+          "Z"
+        ]
+      ],
+      "fill": "ink",
+      "fill-rule": "evenodd"
+    },
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          6,
+          6
+        ],
+        [
+          "Q",
+          4,
+          4,
+          8,
+          1
+        ],
+        [
+          "Q",
+          7,
+          4,
+          9,
+          6
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          11,
+          6
+        ],
+        [
+          "Q",
+          10,
+          3,
+          14,
+          1
+        ],
+        [
+          "Q",
+          13,
+          4,
+          14,
+          6
+        ],
+        [
+          "Z"
+        ]
+      ],
+      "fill": "ink",
+      "fill-rule": "evenodd"
+    }
+  ]
+}

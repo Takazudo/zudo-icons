@@ -1,0 +1,92 @@
+{
+  "id": "bed",
+  "family": "rounded",
+  "author": "OpenAI Codex",
+  "origin": "I077 Original rounded bed geometry designed by OpenAI Codex on a 24-unit grid. Coordinates and spacing composed directly and serialized with Python. No third-party sources or derivative modifications. Offered under MIT for use, modification and redistribution.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          2,
+          6
+        ],
+        [
+          "V",
+          19
+        ],
+        [
+          "M",
+          2,
+          16
+        ],
+        [
+          "H",
+          22
+        ],
+        [
+          "V",
+          19
+        ],
+        [
+          "M",
+          2,
+          13
+        ],
+        [
+          "H",
+          12
+        ],
+        [
+          "V",
+          9
+        ],
+        [
+          "H",
+          17
+        ],
+        [
+          "Q",
+          22,
+          9,
+          22,
+          14
+        ],
+        [
+          "V",
+          16
+        ],
+        [
+          "M",
+          5,
+          13
+        ],
+        [
+          "V",
+          10
+        ],
+        [
+          "Q",
+          5,
+          7,
+          8,
+          8
+        ],
+        [
+          "Q",
+          10,
+          8,
+          10,
+          13
+        ]
+      ],
+      "fill": "none",
+      "stroke": "ink",
+      "stroke-linecap": "round",
+      "stroke-linejoin": "round",
+      "stroke-width": 2
+    }
+  ]
+}
