@@ -355,6 +355,16 @@ class Protocol(unittest.TestCase):
         for command in ("npm test", "rehearse_release.py --active", "icons_release.py prepare"):
             self.assertIn(command, prepare)
 
+    def test_source_reviews_have_history_in_each_pack_job(self):
+        # npm test, rebuild and the registry install check all call successor().
+        jobs = Path(r.FLOW).read_text().split("\n  gate:\n")[1]
+        for name, following in (("prepare", "claim"), ("submit", "verify"), ("verify", "finalize")):
+            with self.subTest(job=name):
+                job = jobs.split(f"\n  {name}:\n")[1].split(f"\n  {following}:\n")[0]
+                checkout = job.split("      - uses: actions/checkout@")[1].split("      - ")[0]
+                self.assertIn("          fetch-depth: 0\n", checkout)
+                self.assertIn("          persist-credentials: false\n", checkout)
+
     def test_release_intent(self):
         sha = "a" * 40
         parents = [{"sha": "b" * 40}, {"sha": "c" * 40}]
