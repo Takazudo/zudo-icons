@@ -1,0 +1,104 @@
+{
+  "id": "bread",
+  "family": "prism",
+  "author": "OpenAI Codex (AI)",
+  "origin": "I078 Original bread geometry, offset wash and curved spine. Authored directly in coordinates with a Python JSON helper. No third-party sources or adaptations. Use and modification permitted under MIT.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          1,
+          14
+        ],
+        [
+          "Q",
+          1,
+          7,
+          10,
+          7
+        ],
+        [
+          "Q",
+          18,
+          7,
+          18,
+          20
+        ],
+        [
+          "H",
+          4
+        ],
+        [
+          "Q",
+          1,
+          20,
+          1,
+          14
+        ],
+        [
+          "Z"
+        ]
+      ],
+      "fill": "hue",
+      "fill-rule": "evenodd",
+      "opacity": 0.32
+    },
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          4,
+          17
+        ],
+        [
+          "C",
+          0,
+          6,
+          20,
+          0,
+          21,
+          13
+        ],
+        [
+          "Q",
+          22,
+          16,
+          19,
+          17
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          8,
+          8
+        ],
+        [
+          "L",
+          10,
+          12
+        ],
+        [
+          "M",
+          14,
+          6
+        ],
+        [
+          "L",
+          16,
+          10
+        ]
+      ],
+      "fill": "none",
+      "stroke": "hue",
+      "stroke-width": 2.65,
+      "stroke-linecap": "round",
+      "stroke-linejoin": "round"
+    }
+  ]
+}

@@ -1,0 +1,89 @@
+{
+  "id": "cup-water",
+  "family": "prism",
+  "author": "OpenAI Codex (AI)",
+  "origin": "I078 Original cup-water geometry, offset wash and curved spine. Authored directly in coordinates with a Python JSON helper. No third-party sources or adaptations. Use and modification permitted under MIT.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          2,
+          7
+        ],
+        [
+          "Q",
+          9,
+          13,
+          18,
+          7
+        ],
+        [
+          "L",
+          16,
+          22
+        ],
+        [
+          "H",
+          6
+        ],
+        [
+          "Z"
+        ]
+      ],
+      "fill": "hue",
+      "fill-rule": "evenodd",
+      "opacity": 0.32
+    },
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          4,
+          4
+        ],
+        [
+          "L",
+          7,
+          20
+        ],
+        [
+          "H",
+          17
+        ],
+        [
+          "L",
+          20,
+          4
+        ],
+        [
+          "M",
+          6,
+          10
+        ],
+        [
+          "Q",
+          9,
+          8,
+          12,
+          10
+        ],
+        [
+          "Q",
+          15,
+          12,
+          18,
+          10
+        ]
+      ],
+      "fill": "none",
+      "stroke": "hue",
+      "stroke-width": 2.65,
+      "stroke-linecap": "round",
+      "stroke-linejoin": "round"
+    }
+  ]
+}

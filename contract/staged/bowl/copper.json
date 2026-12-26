@@ -1,0 +1,85 @@
+{
+  "id": "bowl",
+  "family": "copper",
+  "author": "OpenAI Codex (AI)",
+  "origin": "I078 Original bowl geometry, contour with a separate accent. Authored directly in coordinates with a Python JSON helper. No third-party sources or adaptations. Use and modification permitted under MIT.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          2.5,
+          7
+        ],
+        [
+          "H",
+          21.5
+        ],
+        [
+          "C",
+          21,
+          20,
+          3,
+          20,
+          2.5,
+          7
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          9,
+          17
+        ],
+        [
+          "L",
+          8,
+          20
+        ],
+        [
+          "H",
+          16
+        ],
+        [
+          "L",
+          15,
+          17
+        ]
+      ],
+      "fill": "none",
+      "stroke": "ink",
+      "stroke-width": 2.05,
+      "stroke-linecap": "round",
+      "stroke-linejoin": "round"
+    },
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          6,
+          10
+        ],
+        [
+          "H",
+          18
+        ],
+        [
+          "Q",
+          12,
+          17,
+          6,
+          10
+        ],
+        [
+          "Z"
+        ]
+      ],
+      "fill": "spot",
+      "fill-rule": "evenodd"
+    }
+  ]
+}

@@ -1,0 +1,121 @@
+{
+  "id": "cup-water",
+  "family": "reverse",
+  "author": "OpenAI Codex (AI)",
+  "origin": "I078 Original cup-water geometry, knockouts in a rounded tile. Authored directly in coordinates with a Python JSON helper. No third-party sources or adaptations. Use and modification permitted under MIT.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          6,
+          1.5
+        ],
+        [
+          "H",
+          18
+        ],
+        [
+          "Q",
+          22.5,
+          1.5,
+          22.5,
+          6
+        ],
+        [
+          "V",
+          18
+        ],
+        [
+          "Q",
+          22.5,
+          22.5,
+          18,
+          22.5
+        ],
+        [
+          "H",
+          6
+        ],
+        [
+          "Q",
+          1.5,
+          22.5,
+          1.5,
+          18
+        ],
+        [
+          "V",
+          6
+        ],
+        [
+          "Q",
+          1.5,
+          1.5,
+          6,
+          1.5
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          5,
+          4
+        ],
+        [
+          "H",
+          19
+        ],
+        [
+          "L",
+          17,
+          20
+        ],
+        [
+          "H",
+          7
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          7.5,
+          6
+        ],
+        [
+          "L",
+          8,
+          10
+        ],
+        [
+          "Q",
+          10,
+          12,
+          12,
+          10
+        ],
+        [
+          "Q",
+          14,
+          8,
+          16,
+          10
+        ],
+        [
+          "L",
+          16.5,
+          6
+        ],
+        [
+          "Z"
+        ]
+      ],
+      "fill": "ink",
+      "fill-rule": "evenodd"
+    }
+  ]
+}

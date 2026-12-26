@@ -1,0 +1,107 @@
+{
+  "id": "bread",
+  "family": "copper",
+  "author": "OpenAI Codex (AI)",
+  "origin": "I078 Original bread geometry, contour with a separate accent. Authored directly in coordinates with a Python JSON helper. No third-party sources or adaptations. Use and modification permitted under MIT.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          2.5,
+          14
+        ],
+        [
+          "C",
+          2.5,
+          3,
+          21.5,
+          2,
+          21.5,
+          14
+        ],
+        [
+          "Q",
+          22,
+          19,
+          18,
+          19
+        ],
+        [
+          "H",
+          6
+        ],
+        [
+          "Q",
+          2,
+          19,
+          2.5,
+          14
+        ],
+        [
+          "Z"
+        ]
+      ],
+      "fill": "none",
+      "stroke": "ink",
+      "stroke-width": 2.05,
+      "stroke-linecap": "round",
+      "stroke-linejoin": "round"
+    },
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          6,
+          10
+        ],
+        [
+          "L",
+          8,
+          9
+        ],
+        [
+          "L",
+          10,
+          14
+        ],
+        [
+          "L",
+          8,
+          15
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          11,
+          9
+        ],
+        [
+          "L",
+          13,
+          8
+        ],
+        [
+          "L",
+          15,
+          13
+        ],
+        [
+          "L",
+          13,
+          14
+        ],
+        [
+          "Z"
+        ]
+      ],
+      "fill": "spot",
+      "fill-rule": "evenodd"
+    }
+  ]
+}

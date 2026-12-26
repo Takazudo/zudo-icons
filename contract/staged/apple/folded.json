@@ -1,0 +1,169 @@
+{
+  "id": "apple",
+  "family": "folded",
+  "author": "OpenAI Codex (AI)",
+  "origin": "I078 Original apple geometry, angular paper planes. Authored directly in coordinates with a Python JSON helper. No third-party sources or adaptations. Use and modification permitted under MIT.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          2,
+          10
+        ],
+        [
+          "L",
+          7,
+          6
+        ],
+        [
+          "L",
+          12,
+          9
+        ],
+        [
+          "L",
+          18,
+          6
+        ],
+        [
+          "L",
+          22,
+          11
+        ],
+        [
+          "L",
+          19,
+          19
+        ],
+        [
+          "L",
+          15,
+          22
+        ],
+        [
+          "L",
+          12,
+          20
+        ],
+        [
+          "L",
+          8,
+          22
+        ],
+        [
+          "L",
+          4,
+          18
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          13,
+          6
+        ],
+        [
+          "L",
+          15,
+          1
+        ],
+        [
+          "H",
+          21
+        ],
+        [
+          "L",
+          18,
+          5
+        ],
+        [
+          "Z"
+        ]
+      ],
+      "fill": "ink",
+      "fill-rule": "evenodd",
+      "opacity": 0.46
+    },
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          12,
+          9
+        ],
+        [
+          "L",
+          18,
+          6
+        ],
+        [
+          "L",
+          22,
+          11
+        ],
+        [
+          "L",
+          19,
+          19
+        ],
+        [
+          "L",
+          15,
+          22
+        ],
+        [
+          "L",
+          12,
+          20
+        ],
+        [
+          "L",
+          8,
+          22
+        ],
+        [
+          "L",
+          4,
+          18
+        ],
+        [
+          "L",
+          17,
+          12
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          10,
+          8
+        ],
+        [
+          "L",
+          7,
+          2
+        ],
+        [
+          "H",
+          10
+        ],
+        [
+          "L",
+          12,
+          9
+        ],
+        [
+          "Z"
+        ]
+      ],
+      "fill": "ink",
+      "fill-rule": "evenodd"
+    }
+  ]
+}

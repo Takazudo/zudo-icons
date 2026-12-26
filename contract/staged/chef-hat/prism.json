@@ -1,0 +1,105 @@
+{
+  "id": "chef-hat",
+  "family": "prism",
+  "author": "OpenAI Codex (AI)",
+  "origin": "I078 Original chef-hat geometry, offset wash and curved spine. Authored directly in coordinates with a Python JSON helper. No third-party sources or adaptations. Use and modification permitted under MIT.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          2,
+          13
+        ],
+        [
+          "C",
+          -1,
+          7,
+          7,
+          3,
+          13,
+          7
+        ],
+        [
+          "L",
+          16,
+          22
+        ],
+        [
+          "H",
+          4
+        ],
+        [
+          "Z"
+        ]
+      ],
+      "fill": "hue",
+      "fill-rule": "evenodd",
+      "opacity": 0.32
+    },
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          6,
+          20
+        ],
+        [
+          "V",
+          13
+        ],
+        [
+          "C",
+          1,
+          13,
+          1,
+          6,
+          7,
+          6
+        ],
+        [
+          "C",
+          10,
+          1,
+          15,
+          1,
+          17,
+          6
+        ],
+        [
+          "C",
+          23,
+          6,
+          23,
+          13,
+          18,
+          13
+        ],
+        [
+          "V",
+          20
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          6,
+          16
+        ],
+        [
+          "H",
+          18
+        ]
+      ],
+      "fill": "none",
+      "stroke": "hue",
+      "stroke-width": 2.65,
+      "stroke-linecap": "round",
+      "stroke-linejoin": "round"
+    }
+  ]
+}

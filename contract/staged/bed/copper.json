@@ -1,0 +1,107 @@
+{
+  "id": "bed",
+  "family": "copper",
+  "author": "OpenAI Codex (AI)",
+  "origin": "I078 Original bed geometry, contour with a separate accent. Authored directly in coordinates with a Python JSON helper. No third-party sources or adaptations. Use and modification permitted under MIT.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          2.5,
+          5
+        ],
+        [
+          "V",
+          20
+        ],
+        [
+          "M",
+          2.5,
+          15
+        ],
+        [
+          "H",
+          21.5
+        ],
+        [
+          "V",
+          20
+        ],
+        [
+          "M",
+          11,
+          15
+        ],
+        [
+          "V",
+          9
+        ],
+        [
+          "H",
+          17
+        ],
+        [
+          "Q",
+          21.5,
+          9,
+          21.5,
+          15
+        ],
+        [
+          "M",
+          3,
+          18
+        ],
+        [
+          "H",
+          21
+        ]
+      ],
+      "fill": "none",
+      "stroke": "ink",
+      "stroke-width": 2.05,
+      "stroke-linecap": "round",
+      "stroke-linejoin": "round"
+    },
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          5,
+          9
+        ],
+        [
+          "Q",
+          5,
+          8,
+          7,
+          8
+        ],
+        [
+          "Q",
+          9,
+          8,
+          9,
+          10
+        ],
+        [
+          "V",
+          13
+        ],
+        [
+          "H",
+          5
+        ],
+        [
+          "Z"
+        ]
+      ],
+      "fill": "spot",
+      "fill-rule": "evenodd"
+    }
+  ]
+}
