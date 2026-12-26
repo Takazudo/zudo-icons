@@ -2,7 +2,7 @@
   "id": "vpn",
   "family": "solid",
   "author": "OpenAI Codex (AI)",
-  "origin": "I045 Original 24-unit solid geometry for vpn drawn by Codex with Python path serialization. No imported art or third-party modifications. Submitted for reuse and modification under MIT.",
+  "origin": "I045 Original 24-unit solid geometry for vpn drawn by Codex with Python path serialization. Widened the shackle opening for compact sizes. No imported art or third-party modifications. Submitted for reuse and modification under MIT.",
   "license": "MIT",
   "nodes": [
     {
@@ -16,10 +16,20 @@
         [
           "H",
           20
-        ],
+        ]
+      ],
+      "fill": "none",
+      "stroke": "ink",
+      "stroke-width": 3.05,
+      "stroke-linecap": "round",
+      "stroke-linejoin": "round"
+    },
+    {
+      "kind": "path",
+      "d": [
         [
           "M",
-          10,
+          9.15,
           10
         ],
         [
@@ -28,12 +38,12 @@
         ],
         [
           "A",
-          2,
-          2,
+          2.85,
+          2.85,
+          0,
           0,
           1,
-          1,
-          14,
+          14.85,
           7
         ],
         [
@@ -43,7 +53,7 @@
       ],
       "fill": "none",
       "stroke": "ink",
-      "stroke-width": 3.05,
+      "stroke-width": 2.25,
       "stroke-linecap": "round",
       "stroke-linejoin": "round"
     },
