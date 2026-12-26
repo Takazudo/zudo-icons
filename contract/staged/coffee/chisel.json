@@ -1,0 +1,135 @@
+{
+  "id": "coffee",
+  "family": "chisel",
+  "author": "OpenAI Codex",
+  "origin": "I077 Original chisel coffee geometry designed by OpenAI Codex on a 24-unit grid. Coordinates and spacing composed directly and serialized with Python. No third-party sources or derivative modifications. Offered under MIT for use, modification and redistribution.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          2,
+          9
+        ],
+        [
+          "H",
+          16
+        ],
+        [
+          "V",
+          18
+        ],
+        [
+          "L",
+          13,
+          21
+        ],
+        [
+          "H",
+          5
+        ],
+        [
+          "L",
+          2,
+          18
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          18,
+          9
+        ],
+        [
+          "H",
+          21
+        ],
+        [
+          "L",
+          23,
+          11
+        ],
+        [
+          "V",
+          15
+        ],
+        [
+          "L",
+          20,
+          18
+        ],
+        [
+          "H",
+          16
+        ],
+        [
+          "V",
+          15
+        ],
+        [
+          "H",
+          19
+        ],
+        [
+          "L",
+          20,
+          14
+        ],
+        [
+          "V",
+          12
+        ],
+        [
+          "H",
+          18
+        ],
+        [
+          "Z"
+        ]
+      ],
+      "fill": "ink",
+      "fill-rule": "evenodd"
+    },
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          6,
+          7
+        ],
+        [
+          "V",
+          5
+        ],
+        [
+          "L",
+          9,
+          2
+        ],
+        [
+          "M",
+          12,
+          7
+        ],
+        [
+          "V",
+          4
+        ],
+        [
+          "L",
+          14,
+          2
+        ]
+      ],
+      "fill": "none",
+      "stroke": "ink",
+      "stroke-linecap": "butt",
+      "stroke-linejoin": "miter",
+      "stroke-width": 2.9
+    }
+  ]
+}

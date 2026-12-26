@@ -1,0 +1,73 @@
+{
+  "id": "bowl",
+  "family": "fine-line",
+  "author": "OpenAI Codex",
+  "origin": "I077 Original fine-line bowl geometry designed by OpenAI Codex on a 24-unit grid. Coordinates and spacing composed directly and serialized with Python. No third-party sources or derivative modifications. Offered under MIT for use, modification and redistribution.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          2,
+          8
+        ],
+        [
+          "H",
+          22
+        ],
+        [
+          "Q",
+          20,
+          17,
+          12,
+          17
+        ],
+        [
+          "Q",
+          4,
+          17,
+          2,
+          8
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          9,
+          17
+        ],
+        [
+          "L",
+          8,
+          20
+        ],
+        [
+          "H",
+          16
+        ],
+        [
+          "L",
+          15,
+          17
+        ],
+        [
+          "M",
+          3,
+          11
+        ],
+        [
+          "H",
+          21
+        ]
+      ],
+      "fill": "none",
+      "stroke": "ink",
+      "stroke-linecap": "square",
+      "stroke-linejoin": "miter",
+      "stroke-width": 1.55
+    }
+  ]
+}

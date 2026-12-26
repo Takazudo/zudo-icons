@@ -1,0 +1,100 @@
+{
+  "id": "bottle",
+  "family": "rounded",
+  "author": "OpenAI Codex",
+  "origin": "I077 Original rounded bottle geometry designed by OpenAI Codex on a 24-unit grid. Coordinates and spacing composed directly and serialized with Python. No third-party sources or derivative modifications. Offered under MIT for use, modification and redistribution.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          9,
+          3
+        ],
+        [
+          "H",
+          15
+        ],
+        [
+          "M",
+          10,
+          6
+        ],
+        [
+          "V",
+          8
+        ],
+        [
+          "C",
+          10,
+          10,
+          6,
+          10,
+          6,
+          14
+        ],
+        [
+          "V",
+          19
+        ],
+        [
+          "Q",
+          6,
+          22,
+          9,
+          22
+        ],
+        [
+          "H",
+          15
+        ],
+        [
+          "Q",
+          18,
+          22,
+          18,
+          19
+        ],
+        [
+          "V",
+          14
+        ],
+        [
+          "C",
+          18,
+          10,
+          14,
+          10,
+          14,
+          8
+        ],
+        [
+          "V",
+          6
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          10,
+          13
+        ],
+        [
+          "Q",
+          8,
+          14,
+          9,
+          17
+        ]
+      ],
+      "fill": "none",
+      "stroke": "ink",
+      "stroke-linecap": "round",
+      "stroke-linejoin": "round",
+      "stroke-width": 2
+    }
+  ]
+}

@@ -1,0 +1,100 @@
+{
+  "id": "apple",
+  "family": "fine-line",
+  "author": "OpenAI Codex",
+  "origin": "I077 Original fine-line apple geometry designed by OpenAI Codex on a 24-unit grid. Coordinates and spacing composed directly and serialized with Python. No third-party sources or derivative modifications. Offered under MIT for use, modification and redistribution.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          12,
+          8
+        ],
+        [
+          "C",
+          1,
+          2,
+          1,
+          17,
+          7,
+          21
+        ],
+        [
+          "Q",
+          9,
+          22,
+          12,
+          21
+        ],
+        [
+          "Q",
+          16,
+          23,
+          19,
+          19
+        ],
+        [
+          "C",
+          24,
+          8,
+          18,
+          5,
+          12,
+          8
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          12,
+          8
+        ],
+        [
+          "Q",
+          12,
+          4,
+          9,
+          2
+        ]
+      ],
+      "fill": "none",
+      "stroke": "ink",
+      "stroke-linecap": "square",
+      "stroke-linejoin": "miter",
+      "stroke-width": 1.55
+    },
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          13,
+          6
+        ],
+        [
+          "Q",
+          13,
+          1,
+          19,
+          1
+        ],
+        [
+          "Q",
+          19,
+          6,
+          13,
+          6
+        ],
+        [
+          "Z"
+        ]
+      ],
+      "fill": "ink",
+      "fill-rule": "evenodd"
+    }
+  ]
+}

@@ -1,0 +1,105 @@
+{
+  "id": "bed",
+  "family": "chisel",
+  "author": "OpenAI Codex",
+  "origin": "I077 Original chisel bed geometry designed by OpenAI Codex on a 24-unit grid. Coordinates and spacing composed directly and serialized with Python. No third-party sources or derivative modifications. Offered under MIT for use, modification and redistribution.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          1,
+          4
+        ],
+        [
+          "H",
+          4
+        ],
+        [
+          "V",
+          14
+        ],
+        [
+          "H",
+          23
+        ],
+        [
+          "V",
+          20
+        ],
+        [
+          "H",
+          20
+        ],
+        [
+          "V",
+          17
+        ],
+        [
+          "H",
+          4
+        ],
+        [
+          "V",
+          20
+        ],
+        [
+          "H",
+          1
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          6,
+          8
+        ],
+        [
+          "H",
+          11
+        ],
+        [
+          "V",
+          12
+        ],
+        [
+          "H",
+          6
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          13,
+          7
+        ],
+        [
+          "H",
+          19
+        ],
+        [
+          "L",
+          23,
+          11
+        ],
+        [
+          "V",
+          12
+        ],
+        [
+          "H",
+          13
+        ],
+        [
+          "Z"
+        ]
+      ],
+      "fill": "ink",
+      "fill-rule": "evenodd"
+    }
+  ]
+}

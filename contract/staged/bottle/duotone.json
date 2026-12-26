@@ -1,0 +1,138 @@
+{
+  "id": "bottle",
+  "family": "duotone",
+  "author": "OpenAI Codex",
+  "origin": "I077 Original duotone bottle geometry designed by OpenAI Codex on a 24-unit grid. Coordinates and spacing composed directly and serialized with Python. No third-party sources or derivative modifications. Offered under MIT for use, modification and redistribution.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          6,
+          15
+        ],
+        [
+          "L",
+          17.3,
+          11
+        ],
+        [
+          "V",
+          21
+        ],
+        [
+          "H",
+          6
+        ],
+        [
+          "Z"
+        ]
+      ],
+      "fill": "ink",
+      "fill-rule": "evenodd",
+      "opacity": 0.34
+    },
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          9,
+          5
+        ],
+        [
+          "V",
+          8
+        ],
+        [
+          "Q",
+          5,
+          10,
+          6,
+          14
+        ],
+        [
+          "V",
+          20
+        ],
+        [
+          "Q",
+          6,
+          22,
+          8,
+          22
+        ],
+        [
+          "H",
+          16
+        ],
+        [
+          "Q",
+          18,
+          22,
+          18,
+          20
+        ],
+        [
+          "V",
+          13
+        ],
+        [
+          "Q",
+          18,
+          10,
+          15,
+          8
+        ],
+        [
+          "V",
+          5
+        ],
+        [
+          "M",
+          6,
+          15
+        ],
+        [
+          "L",
+          17.3,
+          11
+        ]
+      ],
+      "fill": "none",
+      "stroke": "ink",
+      "stroke-linecap": "round",
+      "stroke-linejoin": "round",
+      "stroke-width": 2.1
+    },
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          8,
+          1
+        ],
+        [
+          "H",
+          16
+        ],
+        [
+          "V",
+          5
+        ],
+        [
+          "H",
+          8
+        ],
+        [
+          "Z"
+        ]
+      ],
+      "fill": "ink",
+      "fill-rule": "evenodd"
+    }
+  ]
+}

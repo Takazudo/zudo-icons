@@ -1,0 +1,110 @@
+{
+  "id": "bed",
+  "family": "solid",
+  "author": "OpenAI Codex",
+  "origin": "I077 Original solid bed geometry designed by OpenAI Codex on a 24-unit grid. Coordinates and spacing composed directly and serialized with Python. No third-party sources or derivative modifications. Offered under MIT for use, modification and redistribution.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          1,
+          6
+        ],
+        [
+          "Q",
+          3,
+          3,
+          4,
+          6
+        ],
+        [
+          "V",
+          13
+        ],
+        [
+          "H",
+          12
+        ],
+        [
+          "V",
+          8
+        ],
+        [
+          "H",
+          18
+        ],
+        [
+          "Q",
+          23,
+          8,
+          23,
+          13
+        ],
+        [
+          "V",
+          19
+        ],
+        [
+          "Q",
+          21,
+          22,
+          20,
+          19
+        ],
+        [
+          "V",
+          17
+        ],
+        [
+          "H",
+          4
+        ],
+        [
+          "V",
+          19
+        ],
+        [
+          "Q",
+          2,
+          22,
+          1,
+          19
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          5,
+          9
+        ],
+        [
+          "Q",
+          5,
+          7,
+          8,
+          7
+        ],
+        [
+          "Q",
+          11,
+          7,
+          11,
+          11
+        ],
+        [
+          "H",
+          5
+        ],
+        [
+          "Z"
+        ]
+      ],
+      "fill": "ink",
+      "fill-rule": "evenodd"
+    }
+  ]
+}

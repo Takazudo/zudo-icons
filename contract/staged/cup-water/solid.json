@@ -1,0 +1,114 @@
+{
+  "id": "cup-water",
+  "family": "solid",
+  "author": "OpenAI Codex",
+  "origin": "I077 Original solid cup-water geometry designed by OpenAI Codex on a 24-unit grid. Coordinates and spacing composed directly and serialized with Python. No third-party sources or derivative modifications. Offered under MIT for use, modification and redistribution.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          3,
+          4
+        ],
+        [
+          "Q",
+          3,
+          2,
+          5,
+          2
+        ],
+        [
+          "H",
+          19
+        ],
+        [
+          "Q",
+          21,
+          2,
+          21,
+          4
+        ],
+        [
+          "L",
+          18,
+          19
+        ],
+        [
+          "Q",
+          17,
+          22,
+          15,
+          22
+        ],
+        [
+          "H",
+          9
+        ],
+        [
+          "Q",
+          7,
+          22,
+          6,
+          19
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          6,
+          5
+        ],
+        [
+          "L",
+          7,
+          11
+        ],
+        [
+          "C",
+          10,
+          7,
+          14,
+          13,
+          17,
+          10
+        ],
+        [
+          "L",
+          18,
+          5
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          10,
+          14
+        ],
+        [
+          "Q",
+          8,
+          14,
+          9,
+          17
+        ],
+        [
+          "Q",
+          11,
+          20,
+          12,
+          18
+        ],
+        [
+          "Z"
+        ]
+      ],
+      "fill": "ink",
+      "fill-rule": "evenodd"
+    }
+  ]
+}

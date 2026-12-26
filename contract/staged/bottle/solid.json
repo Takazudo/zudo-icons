@@ -1,0 +1,126 @@
+{
+  "id": "bottle",
+  "family": "solid",
+  "author": "OpenAI Codex",
+  "origin": "I077 Original solid bottle geometry designed by OpenAI Codex on a 24-unit grid. Coordinates and spacing composed directly and serialized with Python. No third-party sources or derivative modifications. Offered under MIT for use, modification and redistribution.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          8,
+          2
+        ],
+        [
+          "Q",
+          8,
+          1,
+          10,
+          1
+        ],
+        [
+          "H",
+          14
+        ],
+        [
+          "Q",
+          16,
+          1,
+          16,
+          2
+        ],
+        [
+          "V",
+          4
+        ],
+        [
+          "H",
+          8
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          9,
+          6
+        ],
+        [
+          "H",
+          15
+        ],
+        [
+          "C",
+          15,
+          11,
+          19,
+          8,
+          19,
+          14
+        ],
+        [
+          "V",
+          19
+        ],
+        [
+          "Q",
+          19,
+          23,
+          15,
+          23
+        ],
+        [
+          "H",
+          9
+        ],
+        [
+          "Q",
+          5,
+          23,
+          5,
+          19
+        ],
+        [
+          "V",
+          14
+        ],
+        [
+          "C",
+          5,
+          8,
+          9,
+          11,
+          9,
+          6
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          8,
+          13
+        ],
+        [
+          "V",
+          18
+        ],
+        [
+          "H",
+          16
+        ],
+        [
+          "V",
+          13
+        ],
+        [
+          "Z"
+        ]
+      ],
+      "fill": "ink",
+      "fill-rule": "evenodd"
+    }
+  ]
+}
