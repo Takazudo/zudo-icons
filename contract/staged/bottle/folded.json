@@ -1,0 +1,138 @@
+{
+  "id": "bottle",
+  "family": "folded",
+  "author": "OpenAI Codex (AI)",
+  "origin": "I078 Original bottle geometry, angular paper planes revised with opaque neck and shoulders connected to the cap. Authored directly in coordinates with a Python JSON helper. No third-party sources or adaptations. Use and modification permitted under MIT.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          9,
+          6
+        ],
+        [
+          "H",
+          15
+        ],
+        [
+          "L",
+          19,
+          10
+        ],
+        [
+          "V",
+          22
+        ],
+        [
+          "H",
+          5
+        ],
+        [
+          "V",
+          10
+        ],
+        [
+          "Z"
+        ]
+      ],
+      "fill": "ink",
+      "fill-rule": "evenodd",
+      "opacity": 0.36
+    },
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          8,
+          1
+        ],
+        [
+          "H",
+          16
+        ],
+        [
+          "V",
+          4
+        ],
+        [
+          "H",
+          14
+        ],
+        [
+          "V",
+          6
+        ],
+        [
+          "H",
+          15
+        ],
+        [
+          "L",
+          19,
+          10
+        ],
+        [
+          "V",
+          22
+        ],
+        [
+          "H",
+          5
+        ],
+        [
+          "L",
+          17,
+          10
+        ],
+        [
+          "H",
+          5
+        ],
+        [
+          "L",
+          9,
+          6
+        ],
+        [
+          "H",
+          10
+        ],
+        [
+          "V",
+          4
+        ],
+        [
+          "H",
+          8
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          5,
+          11
+        ],
+        [
+          "L",
+          12,
+          12
+        ],
+        [
+          "L",
+          5,
+          16
+        ],
+        [
+          "Z"
+        ]
+      ],
+      "fill": "ink",
+      "fill-rule": "evenodd"
+    }
+  ]
+}

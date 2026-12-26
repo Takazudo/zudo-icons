@@ -1,0 +1,100 @@
+{
+  "id": "apple",
+  "family": "copper",
+  "author": "OpenAI Codex (AI)",
+  "origin": "I078 Original apple geometry, contour with a separate accent. Authored directly in coordinates with a Python JSON helper. No third-party sources or adaptations. Use and modification permitted under MIT.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          12,
+          9
+        ],
+        [
+          "C",
+          2,
+          3,
+          0,
+          16,
+          7,
+          21
+        ],
+        [
+          "Q",
+          9,
+          22,
+          12,
+          20
+        ],
+        [
+          "Q",
+          15,
+          22,
+          17,
+          21
+        ],
+        [
+          "C",
+          24,
+          16,
+          22,
+          3,
+          12,
+          9
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          12,
+          9
+        ],
+        [
+          "Q",
+          12,
+          5,
+          9,
+          3
+        ]
+      ],
+      "fill": "none",
+      "stroke": "ink",
+      "stroke-width": 2.05,
+      "stroke-linecap": "round",
+      "stroke-linejoin": "round"
+    },
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          13,
+          6
+        ],
+        [
+          "Q",
+          13,
+          1,
+          20,
+          1
+        ],
+        [
+          "Q",
+          20,
+          6,
+          13,
+          6
+        ],
+        [
+          "Z"
+        ]
+      ],
+      "fill": "spot",
+      "fill-rule": "evenodd"
+    }
+  ]
+}

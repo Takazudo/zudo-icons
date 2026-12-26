@@ -1,0 +1,174 @@
+{
+  "id": "utensils",
+  "family": "folded",
+  "author": "OpenAI Codex (AI)",
+  "origin": "I078 Original utensils geometry, angular paper planes revised with opaque fork tines joined to the grip. Authored directly in coordinates with a Python JSON helper. No third-party sources or adaptations. Use and modification permitted under MIT.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          2,
+          8
+        ],
+        [
+          "H",
+          12
+        ],
+        [
+          "V",
+          10
+        ],
+        [
+          "L",
+          7,
+          14
+        ],
+        [
+          "L",
+          2,
+          10
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          15,
+          8
+        ],
+        [
+          "L",
+          21,
+          2
+        ],
+        [
+          "V",
+          22
+        ],
+        [
+          "H",
+          17
+        ],
+        [
+          "V",
+          14
+        ],
+        [
+          "H",
+          14
+        ],
+        [
+          "Z"
+        ]
+      ],
+      "fill": "ink",
+      "fill-rule": "evenodd",
+      "opacity": 0.36
+    },
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          2,
+          2
+        ],
+        [
+          "H",
+          4
+        ],
+        [
+          "V",
+          8
+        ],
+        [
+          "H",
+          6
+        ],
+        [
+          "V",
+          2
+        ],
+        [
+          "H",
+          8
+        ],
+        [
+          "V",
+          8
+        ],
+        [
+          "H",
+          10
+        ],
+        [
+          "V",
+          2
+        ],
+        [
+          "H",
+          12
+        ],
+        [
+          "V",
+          10
+        ],
+        [
+          "L",
+          9,
+          13
+        ],
+        [
+          "V",
+          22
+        ],
+        [
+          "H",
+          5
+        ],
+        [
+          "V",
+          11
+        ],
+        [
+          "L",
+          2,
+          10
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          14,
+          14
+        ],
+        [
+          "L",
+          21,
+          2
+        ],
+        [
+          "V",
+          22
+        ],
+        [
+          "H",
+          18
+        ],
+        [
+          "V",
+          14
+        ],
+        [
+          "Z"
+        ]
+      ],
+      "fill": "ink",
+      "fill-rule": "evenodd"
+    }
+  ]
+}

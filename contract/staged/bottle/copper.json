@@ -1,0 +1,115 @@
+{
+  "id": "bottle",
+  "family": "copper",
+  "author": "OpenAI Codex (AI)",
+  "origin": "I078 Original bottle geometry, contour with a separate accent. Authored directly in coordinates with a Python JSON helper. No third-party sources or adaptations. Use and modification permitted under MIT.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          9,
+          7
+        ],
+        [
+          "V",
+          8
+        ],
+        [
+          "C",
+          9,
+          10,
+          6,
+          10,
+          6,
+          13
+        ],
+        [
+          "V",
+          20
+        ],
+        [
+          "Q",
+          6,
+          22,
+          8,
+          22
+        ],
+        [
+          "H",
+          16
+        ],
+        [
+          "Q",
+          18,
+          22,
+          18,
+          20
+        ],
+        [
+          "V",
+          13
+        ],
+        [
+          "C",
+          18,
+          10,
+          15,
+          10,
+          15,
+          8
+        ],
+        [
+          "V",
+          7
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          7,
+          13
+        ],
+        [
+          "H",
+          17
+        ]
+      ],
+      "fill": "none",
+      "stroke": "ink",
+      "stroke-width": 2.05,
+      "stroke-linecap": "round",
+      "stroke-linejoin": "round"
+    },
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          8,
+          2
+        ],
+        [
+          "H",
+          16
+        ],
+        [
+          "V",
+          5
+        ],
+        [
+          "H",
+          8
+        ],
+        [
+          "Z"
+        ]
+      ],
+      "fill": "spot",
+      "fill-rule": "evenodd"
+    }
+  ]
+}

@@ -1,0 +1,114 @@
+{
+  "id": "pizza",
+  "family": "copper",
+  "author": "OpenAI Codex (AI)",
+  "origin": "I078 Original pizza geometry, contour with a separate accent. Authored directly in coordinates with a Python JSON helper. No third-party sources or adaptations. Use and modification permitted under MIT.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          3,
+          7
+        ],
+        [
+          "Q",
+          12,
+          1,
+          21,
+          7
+        ],
+        [
+          "L",
+          12,
+          21
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          5,
+          10
+        ],
+        [
+          "Q",
+          12,
+          5,
+          19,
+          10
+        ]
+      ],
+      "fill": "none",
+      "stroke": "ink",
+      "stroke-width": 2.05,
+      "stroke-linecap": "round",
+      "stroke-linejoin": "round"
+    },
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          8,
+          12
+        ],
+        [
+          "a",
+          1.6,
+          1.6,
+          0,
+          1,
+          0,
+          3.2,
+          0
+        ],
+        [
+          "a",
+          1.6,
+          1.6,
+          0,
+          1,
+          0,
+          -3.2,
+          0
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          12,
+          13.5
+        ],
+        [
+          "a",
+          1.15,
+          1.15,
+          0,
+          1,
+          0,
+          2.3,
+          0
+        ],
+        [
+          "a",
+          1.15,
+          1.15,
+          0,
+          1,
+          0,
+          -2.3,
+          0
+        ],
+        [
+          "Z"
+        ]
+      ],
+      "fill": "spot",
+      "fill-rule": "evenodd"
+    }
+  ]
+}

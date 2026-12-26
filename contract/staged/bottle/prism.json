@@ -1,0 +1,111 @@
+{
+  "id": "bottle",
+  "family": "prism",
+  "author": "OpenAI Codex (AI)",
+  "origin": "I078 Original bottle geometry, offset wash and curved spine. Authored directly in coordinates with a Python JSON helper. No third-party sources or adaptations. Use and modification permitted under MIT.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          3,
+          12
+        ],
+        [
+          "Q",
+          3,
+          8,
+          12,
+          8
+        ],
+        [
+          "H",
+          15
+        ],
+        [
+          "V",
+          22
+        ],
+        [
+          "H",
+          3
+        ],
+        [
+          "Z"
+        ]
+      ],
+      "fill": "hue",
+      "fill-rule": "evenodd",
+      "opacity": 0.32
+    },
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          10,
+          6
+        ],
+        [
+          "V",
+          8
+        ],
+        [
+          "Q",
+          10,
+          9,
+          8,
+          11
+        ],
+        [
+          "V",
+          20
+        ],
+        [
+          "H",
+          18
+        ],
+        [
+          "V",
+          11
+        ],
+        [
+          "Q",
+          15,
+          9,
+          15,
+          8
+        ],
+        [
+          "V",
+          6
+        ],
+        [
+          "M",
+          10,
+          3
+        ],
+        [
+          "H",
+          16
+        ],
+        [
+          "M",
+          9,
+          15
+        ],
+        [
+          "H",
+          17
+        ]
+      ],
+      "fill": "none",
+      "stroke": "hue",
+      "stroke-width": 2.65,
+      "stroke-linecap": "round",
+      "stroke-linejoin": "round"
+    }
+  ]
+}

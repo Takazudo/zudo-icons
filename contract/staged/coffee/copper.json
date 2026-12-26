@@ -1,0 +1,152 @@
+{
+  "id": "coffee",
+  "family": "copper",
+  "author": "OpenAI Codex (AI)",
+  "origin": "I078 Original coffee geometry, contour with a separate accent. Authored directly in coordinates with a Python JSON helper. No third-party sources or adaptations. Use and modification permitted under MIT.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          3,
+          9
+        ],
+        [
+          "H",
+          16
+        ],
+        [
+          "V",
+          14
+        ],
+        [
+          "Q",
+          16,
+          19,
+          11,
+          19
+        ],
+        [
+          "H",
+          8
+        ],
+        [
+          "Q",
+          3,
+          19,
+          3,
+          14
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          16,
+          10
+        ],
+        [
+          "H",
+          18
+        ],
+        [
+          "Q",
+          22,
+          10,
+          21,
+          13
+        ],
+        [
+          "Q",
+          20,
+          16,
+          16,
+          16
+        ],
+        [
+          "M",
+          3,
+          22
+        ],
+        [
+          "H",
+          18
+        ]
+      ],
+      "fill": "none",
+      "stroke": "ink",
+      "stroke-width": 2.05,
+      "stroke-linecap": "round",
+      "stroke-linejoin": "round"
+    },
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          6,
+          7
+        ],
+        [
+          "C",
+          3,
+          4,
+          8,
+          4,
+          6,
+          1
+        ],
+        [
+          "H",
+          9
+        ],
+        [
+          "C",
+          11,
+          4,
+          6,
+          4,
+          9,
+          7
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          12,
+          7
+        ],
+        [
+          "C",
+          9,
+          4,
+          14,
+          4,
+          12,
+          1
+        ],
+        [
+          "H",
+          15
+        ],
+        [
+          "C",
+          17,
+          4,
+          12,
+          4,
+          15,
+          7
+        ],
+        [
+          "Z"
+        ]
+      ],
+      "fill": "spot",
+      "fill-rule": "evenodd"
+    }
+  ]
+}

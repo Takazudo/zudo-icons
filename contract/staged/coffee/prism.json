@@ -1,0 +1,108 @@
+{
+  "id": "coffee",
+  "family": "prism",
+  "author": "OpenAI Codex (AI)",
+  "origin": "I078 Original coffee geometry, offset wash and curved spine. Authored directly in coordinates with a Python JSON helper. No third-party sources or adaptations. Use and modification permitted under MIT.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          1,
+          12
+        ],
+        [
+          "H",
+          15
+        ],
+        [
+          "V",
+          22
+        ],
+        [
+          "H",
+          8
+        ],
+        [
+          "Q",
+          1,
+          22,
+          1,
+          12
+        ],
+        [
+          "Z"
+        ]
+      ],
+      "fill": "hue",
+      "fill-rule": "evenodd",
+      "opacity": 0.32
+    },
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          3,
+          9
+        ],
+        [
+          "H",
+          16
+        ],
+        [
+          "Q",
+          16,
+          20,
+          10,
+          20
+        ],
+        [
+          "Q",
+          4,
+          20,
+          3,
+          9
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          16,
+          10
+        ],
+        [
+          "C",
+          23,
+          8,
+          23,
+          16,
+          15,
+          16
+        ],
+        [
+          "M",
+          9,
+          6
+        ],
+        [
+          "C",
+          6,
+          4,
+          12,
+          4,
+          10,
+          2.5
+        ]
+      ],
+      "fill": "none",
+      "stroke": "hue",
+      "stroke-width": 2.65,
+      "stroke-linecap": "round",
+      "stroke-linejoin": "round"
+    }
+  ]
+}
