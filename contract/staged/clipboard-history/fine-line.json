@@ -1,0 +1,111 @@
+{
+  "id": "clipboard-history",
+  "family": "fine-line",
+  "author": "OpenAI Codex (AI)",
+  "origin": "I019 Original fine-line geometry for a clipped board with clock hands. Coordinates composed directly on a 24-unit grid and serialized with Python. No external artwork or modified sources. Contributed under MIT with permission to modify and redistribute.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          8,
+          4
+        ],
+        [
+          "H",
+          3
+        ],
+        [
+          "V",
+          21
+        ],
+        [
+          "H",
+          10
+        ],
+        [
+          "M",
+          16,
+          4
+        ],
+        [
+          "H",
+          20
+        ],
+        [
+          "V",
+          8
+        ],
+        [
+          "M",
+          8,
+          2.5
+        ],
+        [
+          "H",
+          16
+        ],
+        [
+          "V",
+          7
+        ],
+        [
+          "H",
+          8
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          10,
+          15.5
+        ],
+        [
+          "A",
+          6,
+          6,
+          0,
+          1,
+          0,
+          22,
+          15.5
+        ],
+        [
+          "A",
+          6,
+          6,
+          0,
+          1,
+          0,
+          10,
+          15.5
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          16,
+          12
+        ],
+        [
+          "V",
+          15.5
+        ],
+        [
+          "L",
+          18.5,
+          17
+        ]
+      ],
+      "fill": "none",
+      "stroke": "ink",
+      "stroke-width": 1.55,
+      "stroke-linecap": "square",
+      "stroke-linejoin": "miter"
+    }
+  ]
+}

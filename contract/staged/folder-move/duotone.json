@@ -1,0 +1,110 @@
+{
+  "id": "folder-move",
+  "family": "duotone",
+  "author": "OpenAI Codex (AI)",
+  "origin": "I019 Original duotone geometry for a horizontal arrow exiting a folder. Coordinates composed directly on a 24-unit grid and serialized with Python. No external artwork or modified sources. Contributed under MIT with permission to modify and redistribute.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          2.5,
+          8
+        ],
+        [
+          "H",
+          16
+        ],
+        [
+          "V",
+          20
+        ],
+        [
+          "H",
+          2.5
+        ],
+        [
+          "Z"
+        ]
+      ],
+      "fill": "ink",
+      "fill-rule": "evenodd",
+      "opacity": 0.32
+    },
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          16,
+          18
+        ],
+        [
+          "V",
+          20
+        ],
+        [
+          "H",
+          2.5
+        ],
+        [
+          "V",
+          4
+        ],
+        [
+          "H",
+          8
+        ],
+        [
+          "L",
+          12,
+          8
+        ],
+        [
+          "H",
+          16
+        ],
+        [
+          "M",
+          3,
+          8
+        ],
+        [
+          "H",
+          12
+        ],
+        [
+          "M",
+          8,
+          13
+        ],
+        [
+          "H",
+          21.5
+        ],
+        [
+          "M",
+          17.5,
+          9
+        ],
+        [
+          "L",
+          21.5,
+          13
+        ],
+        [
+          "L",
+          17.5,
+          17
+        ]
+      ],
+      "fill": "none",
+      "stroke": "ink",
+      "stroke-width": 2.1,
+      "stroke-linecap": "round",
+      "stroke-linejoin": "round"
+    }
+  ]
+}

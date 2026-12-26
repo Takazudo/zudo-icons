@@ -1,0 +1,99 @@
+{
+  "id": "cut",
+  "family": "rounded",
+  "author": "OpenAI Codex (AI)",
+  "origin": "I019 Original rounded geometry for two scissor loops and crossing blades. Coordinates composed directly on a 24-unit grid and serialized with Python. No external artwork or modified sources. Contributed under MIT with permission to modify and redistribute.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          6,
+          14
+        ],
+        [
+          "A",
+          3.5,
+          3.5,
+          0,
+          1,
+          0,
+          6,
+          21
+        ],
+        [
+          "A",
+          3.5,
+          3.5,
+          0,
+          1,
+          0,
+          6,
+          14
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          18,
+          14
+        ],
+        [
+          "A",
+          3.5,
+          3.5,
+          0,
+          1,
+          0,
+          18,
+          21
+        ],
+        [
+          "A",
+          3.5,
+          3.5,
+          0,
+          1,
+          0,
+          18,
+          14
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          8.5,
+          15
+        ],
+        [
+          "Q",
+          15,
+          9,
+          18,
+          3
+        ],
+        [
+          "M",
+          15.5,
+          15
+        ],
+        [
+          "Q",
+          9,
+          9,
+          6,
+          3
+        ]
+      ],
+      "fill": "none",
+      "stroke": "ink",
+      "stroke-width": 2,
+      "stroke-linecap": "round",
+      "stroke-linejoin": "round"
+    }
+  ]
+}

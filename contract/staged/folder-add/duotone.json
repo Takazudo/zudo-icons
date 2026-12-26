@@ -1,0 +1,135 @@
+{
+  "id": "folder-add",
+  "family": "duotone",
+  "author": "OpenAI Codex (AI)",
+  "origin": "I019 Original duotone geometry for a tabbed pocket with a plus. Coordinates composed directly on a 24-unit grid and serialized with Python. No external artwork or modified sources. Contributed under MIT with permission to modify and redistribute.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          2.5,
+          4
+        ],
+        [
+          "H",
+          9
+        ],
+        [
+          "L",
+          12,
+          7
+        ],
+        [
+          "H",
+          21
+        ],
+        [
+          "L",
+          20,
+          10
+        ],
+        [
+          "H",
+          5
+        ],
+        [
+          "L",
+          3.5,
+          19
+        ],
+        [
+          "Z"
+        ]
+      ],
+      "fill": "ink",
+      "fill-rule": "evenodd",
+      "opacity": 0.32
+    },
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          4,
+          20
+        ],
+        [
+          "L",
+          2.5,
+          4
+        ],
+        [
+          "H",
+          9
+        ],
+        [
+          "L",
+          12,
+          7
+        ],
+        [
+          "H",
+          20
+        ],
+        [
+          "M",
+          4,
+          20
+        ],
+        [
+          "L",
+          6,
+          10
+        ],
+        [
+          "H",
+          22
+        ],
+        [
+          "L",
+          20,
+          20
+        ],
+        [
+          "Z"
+        ]
+      ],
+      "fill": "none",
+      "stroke": "ink",
+      "stroke-width": 2.1,
+      "stroke-linecap": "round",
+      "stroke-linejoin": "round"
+    },
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          13,
+          12.5
+        ],
+        [
+          "V",
+          17.5
+        ],
+        [
+          "M",
+          10.5,
+          15
+        ],
+        [
+          "H",
+          15.5
+        ]
+      ],
+      "fill": "none",
+      "stroke": "ink",
+      "stroke-width": 2.4,
+      "stroke-linecap": "round",
+      "stroke-linejoin": "round"
+    }
+  ]
+}

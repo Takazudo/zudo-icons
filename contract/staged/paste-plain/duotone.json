@@ -1,0 +1,144 @@
+{
+  "id": "paste-plain",
+  "family": "duotone",
+  "author": "OpenAI Codex (AI)",
+  "origin": "I019 Original duotone geometry for one drawn T below a clip. Coordinates composed directly on a 24-unit grid and serialized with Python. No external artwork or modified sources. Contributed under MIT with permission to modify and redistribute.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          4,
+          5
+        ],
+        [
+          "H",
+          20
+        ],
+        [
+          "V",
+          18
+        ],
+        [
+          "H",
+          4
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          8,
+          3
+        ],
+        [
+          "H",
+          16
+        ],
+        [
+          "V",
+          7
+        ],
+        [
+          "H",
+          8
+        ],
+        [
+          "Z"
+        ]
+      ],
+      "fill": "ink",
+      "fill-rule": "evenodd",
+      "opacity": 0.32
+    },
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          8,
+          5
+        ],
+        [
+          "H",
+          4
+        ],
+        [
+          "V",
+          21
+        ],
+        [
+          "H",
+          17
+        ],
+        [
+          "L",
+          20,
+          18
+        ],
+        [
+          "V",
+          5
+        ],
+        [
+          "H",
+          16
+        ],
+        [
+          "M",
+          8,
+          3
+        ],
+        [
+          "H",
+          16
+        ],
+        [
+          "V",
+          7
+        ],
+        [
+          "H",
+          8
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          8.5,
+          11
+        ],
+        [
+          "H",
+          15.5
+        ],
+        [
+          "M",
+          12,
+          11
+        ],
+        [
+          "V",
+          17
+        ],
+        [
+          "M",
+          10,
+          17
+        ],
+        [
+          "H",
+          14
+        ]
+      ],
+      "fill": "none",
+      "stroke": "ink",
+      "stroke-width": 2.1,
+      "stroke-linecap": "round",
+      "stroke-linejoin": "round"
+    }
+  ]
+}

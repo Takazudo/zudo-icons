@@ -1,0 +1,143 @@
+{
+  "id": "shred",
+  "family": "duotone",
+  "author": "OpenAI Codex (AI)",
+  "origin": "I019 Original duotone geometry for a sheet fed into a cutter above loose strips. Coordinates composed directly on a 24-unit grid and serialized with Python. No external artwork or modified sources. Contributed under MIT with permission to modify and redistribute.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          3,
+          8
+        ],
+        [
+          "H",
+          21
+        ],
+        [
+          "V",
+          15
+        ],
+        [
+          "H",
+          3
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          6,
+          15
+        ],
+        [
+          "H",
+          18
+        ],
+        [
+          "V",
+          20
+        ],
+        [
+          "H",
+          6
+        ],
+        [
+          "Z"
+        ]
+      ],
+      "fill": "ink",
+      "fill-rule": "evenodd",
+      "opacity": 0.32
+    },
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          6,
+          8
+        ],
+        [
+          "V",
+          2.5
+        ],
+        [
+          "H",
+          18
+        ],
+        [
+          "V",
+          8
+        ],
+        [
+          "M",
+          3,
+          8
+        ],
+        [
+          "H",
+          21
+        ],
+        [
+          "V",
+          15
+        ],
+        [
+          "H",
+          3
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          7,
+          11.5
+        ],
+        [
+          "H",
+          17
+        ],
+        [
+          "M",
+          7,
+          15
+        ],
+        [
+          "L",
+          6,
+          21
+        ],
+        [
+          "M",
+          12,
+          15
+        ],
+        [
+          "L",
+          11,
+          19
+        ],
+        [
+          "M",
+          17,
+          15
+        ],
+        [
+          "L",
+          16,
+          22
+        ]
+      ],
+      "fill": "none",
+      "stroke": "ink",
+      "stroke-width": 2.1,
+      "stroke-linecap": "round",
+      "stroke-linejoin": "round"
+    }
+  ]
+}

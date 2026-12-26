@@ -1,0 +1,100 @@
+{
+  "id": "folder-move",
+  "family": "chisel",
+  "author": "OpenAI Codex (AI)",
+  "origin": "I019 Original chisel geometry for a horizontal arrow exiting a folder. Coordinates composed directly on a 24-unit grid and serialized with Python. No external artwork or modified sources. Contributed under MIT with permission to modify and redistribute.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          1,
+          3
+        ],
+        [
+          "H",
+          8
+        ],
+        [
+          "L",
+          11,
+          6
+        ],
+        [
+          "H",
+          16
+        ],
+        [
+          "V",
+          10
+        ],
+        [
+          "H",
+          6
+        ],
+        [
+          "V",
+          17
+        ],
+        [
+          "H",
+          16
+        ],
+        [
+          "V",
+          21
+        ],
+        [
+          "H",
+          4
+        ],
+        [
+          "L",
+          1,
+          18
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          8,
+          12
+        ],
+        [
+          "H",
+          18
+        ],
+        [
+          "V",
+          9
+        ],
+        [
+          "L",
+          23,
+          13.5
+        ],
+        [
+          "L",
+          18,
+          18
+        ],
+        [
+          "V",
+          15
+        ],
+        [
+          "H",
+          8
+        ],
+        [
+          "Z"
+        ]
+      ],
+      "fill": "ink",
+      "fill-rule": "evenodd"
+    }
+  ]
+}
