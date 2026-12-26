@@ -2,7 +2,7 @@
   "id": "utensils",
   "family": "folded",
   "author": "OpenAI Codex (AI)",
-  "origin": "I078 Original utensils geometry, angular paper planes. Authored directly in coordinates with a Python JSON helper. No third-party sources or adaptations. Use and modification permitted under MIT.",
+  "origin": "I078 Original utensils geometry, angular paper planes revised with opaque fork tines joined to the grip. Authored directly in coordinates with a Python JSON helper. No third-party sources or adaptations. Use and modification permitted under MIT.",
   "license": "MIT",
   "nodes": [
     {
@@ -11,39 +11,7 @@
         [
           "M",
           2,
-          2
-        ],
-        [
-          "H",
-          4
-        ],
-        [
-          "V",
           8
-        ],
-        [
-          "H",
-          6
-        ],
-        [
-          "V",
-          2
-        ],
-        [
-          "H",
-          8
-        ],
-        [
-          "V",
-          8
-        ],
-        [
-          "H",
-          10
-        ],
-        [
-          "V",
-          2
         ],
         [
           "H",
@@ -98,20 +66,55 @@
       ],
       "fill": "ink",
       "fill-rule": "evenodd",
-      "opacity": 0.46
+      "opacity": 0.36
     },
     {
       "kind": "path",
       "d": [
         [
           "M",
-          5,
-          11
+          2,
+          2
         ],
         [
-          "L",
-          12,
+          "H",
+          4
+        ],
+        [
+          "V",
           8
+        ],
+        [
+          "H",
+          6
+        ],
+        [
+          "V",
+          2
+        ],
+        [
+          "H",
+          8
+        ],
+        [
+          "V",
+          8
+        ],
+        [
+          "H",
+          10
+        ],
+        [
+          "V",
+          2
+        ],
+        [
+          "H",
+          12
+        ],
+        [
+          "V",
+          10
         ],
         [
           "L",
@@ -125,6 +128,15 @@
         [
           "H",
           5
+        ],
+        [
+          "V",
+          11
+        ],
+        [
+          "L",
+          2,
+          10
         ],
         [
           "Z"

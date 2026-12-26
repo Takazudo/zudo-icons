@@ -2,7 +2,7 @@
   "id": "bottle",
   "family": "folded",
   "author": "OpenAI Codex (AI)",
-  "origin": "I078 Original bottle geometry, angular paper planes. Authored directly in coordinates with a Python JSON helper. No third-party sources or adaptations. Use and modification permitted under MIT.",
+  "origin": "I078 Original bottle geometry, angular paper planes revised with opaque neck and shoulders connected to the cap. Authored directly in coordinates with a Python JSON helper. No third-party sources or adaptations. Use and modification permitted under MIT.",
   "license": "MIT",
   "nodes": [
     {
@@ -40,7 +40,7 @@
       ],
       "fill": "ink",
       "fill-rule": "evenodd",
-      "opacity": 0.46
+      "opacity": 0.36
     },
     {
       "kind": "path",
@@ -60,15 +60,15 @@
         ],
         [
           "H",
-          8
+          14
         ],
         [
-          "Z"
+          "V",
+          6
         ],
         [
-          "M",
-          5,
-          22
+          "H",
+          15
         ],
         [
           "L",
@@ -78,6 +78,36 @@
         [
           "V",
           22
+        ],
+        [
+          "H",
+          5
+        ],
+        [
+          "L",
+          17,
+          10
+        ],
+        [
+          "H",
+          5
+        ],
+        [
+          "L",
+          9,
+          6
+        ],
+        [
+          "H",
+          10
+        ],
+        [
+          "V",
+          4
+        ],
+        [
+          "H",
+          8
         ],
         [
           "Z"
