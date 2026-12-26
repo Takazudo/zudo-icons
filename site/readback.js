@@ -18,8 +18,7 @@ export function assertLiveOrigin(base) {
   assert.equal(base, origin, "expected the canonical gallery origin");
 }
 
-// An edge still serving the previous version can return its old bytes or its
-// old _headers policy.
+// The previous version may lack a new asset or serve old bytes or headers.
 class StaleEdgeResponse extends Error {}
 
 export async function readback(base, receipt, { signal } = {}) {
@@ -47,6 +46,10 @@ export async function readback(base, receipt, { signal } = {}) {
         ...(signal ? [signal] : []),
       ]),
     });
+    if (status === 200 && response.status === 404) {
+      await response.body?.cancel();
+      throw new StaleEdgeResponse(`Expected 200 at ${path}, got 404`);
+    }
     assert.equal(response.status, status, path);
     const type = response.headers.get("content-type")?.split(";")[0];
     assert(
@@ -127,8 +130,7 @@ export async function assertCompressed(base) {
   }
 }
 
-// The activated Worker can take time to reach the edge. Retry only old
-// bytes or an old cache policy until the timeout, and only after a successful live deploy.
+// After a successful deploy, retry the entire readback under one deadline.
 export async function waitForReadback(
   base,
   receipt,

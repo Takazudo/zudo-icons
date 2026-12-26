@@ -12,7 +12,7 @@ Pull requests build and verify the site without credentials. A push to `main` ru
 
 - The checkout must still be the tip of `main`, and the Worker, domain and preview flags must match the expected target. The log records the active version for rollback.
 - Every page and asset is read back from the public host and compared with the build receipt by SHA-256, along with status, type and headers. Pages are requested with `Accept: text/html`, as a browser does, because Cloudflare injects its Web Analytics script only then. The `zudolab.dev` zone has a Configuration Rule that disables Real User Monitoring for this hostname only; other sites in the zone keep it. The [page digests](README.md#contracts) in the client script depend on these bytes.
-- Old bytes or an old cache policy are retried for up to two minutes, because edge locations take time to converge. Any other mismatch fails at once.
+- An edge may still serve old bytes, apply the previous cache policy or return 404 for a new asset that should return 200. In those cases the entire readback restarts under a single two-minute deadline. Any other mismatch, including an unexpected status on a localized 404 check, fails at once.
 - A large page, the script and the stylesheet must arrive compressed. `no-transform` in `_headers` would also prevent rewriting, but it disables compression, so the readback is what detects injected HTML.
 
 If a deploy fails, disable auto-deploy, inspect the live version, then revert the commit or roll back the Worker to the recorded version. A timeout does not prove that nothing was deployed, so read back before retrying. Never bypass Cloudflare restrictions.
