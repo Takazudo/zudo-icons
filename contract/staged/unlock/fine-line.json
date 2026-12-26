@@ -1,0 +1,66 @@
+{
+  "id": "unlock",
+  "family": "fine-line",
+  "author": "OpenAI Codex (AI)",
+  "origin": "I045 Original 24-unit fine-line geometry for unlock drawn by Codex with Python path serialization. No imported art or third-party modifications. Submitted for reuse and modification under MIT.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          3,
+          11
+        ],
+        [
+          "H",
+          18
+        ],
+        [
+          "V",
+          21
+        ],
+        [
+          "H",
+          3
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          7,
+          11
+        ],
+        [
+          "V",
+          7
+        ],
+        [
+          "C",
+          7,
+          1,
+          17,
+          1,
+          17,
+          7
+        ],
+        [
+          "M",
+          10.5,
+          15
+        ],
+        [
+          "V",
+          17
+        ]
+      ],
+      "fill": "none",
+      "stroke": "ink",
+      "stroke-width": 1.55,
+      "stroke-linecap": "square",
+      "stroke-linejoin": "miter"
+    }
+  ]
+}

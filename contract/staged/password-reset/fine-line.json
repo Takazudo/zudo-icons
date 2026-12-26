@@ -1,0 +1,78 @@
+{
+  "id": "password-reset",
+  "family": "fine-line",
+  "author": "OpenAI Codex (AI)",
+  "origin": "I045 Original 24-unit fine-line geometry for password-reset drawn by Codex with Python path serialization. No imported art or third-party modifications. Submitted for reuse and modification under MIT.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "circle",
+      "cx": 5,
+      "cy": 6,
+      "r": 1.8,
+      "fill": "ink"
+    },
+    {
+      "kind": "circle",
+      "cx": 12,
+      "cy": 6,
+      "r": 1.8,
+      "fill": "ink"
+    },
+    {
+      "kind": "circle",
+      "cx": 19,
+      "cy": 6,
+      "r": 1.8,
+      "fill": "ink"
+    },
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          4,
+          15
+        ],
+        [
+          "H",
+          16
+        ],
+        [
+          "A",
+          3,
+          3,
+          0,
+          0,
+          1,
+          16,
+          21
+        ],
+        [
+          "H",
+          10
+        ],
+        [
+          "M",
+          7,
+          11
+        ],
+        [
+          "L",
+          3,
+          15
+        ],
+        [
+          "L",
+          7,
+          19
+        ]
+      ],
+      "fill": "none",
+      "stroke": "ink",
+      "stroke-width": 1.55,
+      "stroke-linecap": "square",
+      "stroke-linejoin": "miter"
+    }
+  ]
+}

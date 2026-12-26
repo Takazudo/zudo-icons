@@ -1,0 +1,156 @@
+{
+  "id": "passkey",
+  "family": "duotone",
+  "author": "OpenAI Codex (AI)",
+  "origin": "I045 Original 24-unit duotone geometry for passkey drawn by Codex with Python path serialization. No imported art or third-party modifications. Submitted for reuse and modification under MIT.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          4,
+          7
+        ],
+        [
+          "A",
+          4,
+          4,
+          0,
+          1,
+          1,
+          12,
+          7
+        ],
+        [
+          "A",
+          4,
+          4,
+          0,
+          1,
+          1,
+          4,
+          7
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          2,
+          20
+        ],
+        [
+          "Q",
+          2,
+          13,
+          9,
+          13
+        ],
+        [
+          "L",
+          12,
+          20
+        ],
+        [
+          "Z"
+        ]
+      ],
+      "fill": "ink",
+      "fill-rule": "evenodd",
+      "opacity": 0.36
+    },
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          4,
+          7
+        ],
+        [
+          "A",
+          4,
+          4,
+          0,
+          1,
+          1,
+          12,
+          7
+        ],
+        [
+          "A",
+          4,
+          4,
+          0,
+          1,
+          1,
+          4,
+          7
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          2,
+          20
+        ],
+        [
+          "Q",
+          2,
+          13,
+          9,
+          13
+        ],
+        [
+          "M",
+          11,
+          17
+        ],
+        [
+          "A",
+          3,
+          3,
+          0,
+          1,
+          1,
+          17,
+          17
+        ],
+        [
+          "A",
+          3,
+          3,
+          0,
+          1,
+          1,
+          11,
+          17
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          17,
+          17
+        ],
+        [
+          "H",
+          22
+        ],
+        [
+          "V",
+          20
+        ]
+      ],
+      "fill": "none",
+      "stroke": "ink",
+      "stroke-width": 2.1,
+      "stroke-linecap": "round",
+      "stroke-linejoin": "round"
+    }
+  ]
+}

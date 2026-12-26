@@ -1,0 +1,99 @@
+{
+  "id": "unlock",
+  "family": "duotone",
+  "author": "OpenAI Codex (AI)",
+  "origin": "I045 Original 24-unit duotone geometry for unlock drawn by Codex with Python path serialization. No imported art or third-party modifications. Submitted for reuse and modification under MIT.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          3,
+          11
+        ],
+        [
+          "H",
+          19
+        ],
+        [
+          "V",
+          21
+        ],
+        [
+          "H",
+          3
+        ],
+        [
+          "Z"
+        ]
+      ],
+      "fill": "ink",
+      "fill-rule": "evenodd",
+      "opacity": 0.36
+    },
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          7,
+          11
+        ],
+        [
+          "V",
+          8
+        ],
+        [
+          "C",
+          7,
+          1,
+          20,
+          0,
+          21,
+          7
+        ],
+        [
+          "M",
+          3,
+          11
+        ],
+        [
+          "H",
+          19
+        ],
+        [
+          "V",
+          18
+        ],
+        [
+          "L",
+          16,
+          21
+        ],
+        [
+          "H",
+          3
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          11,
+          15
+        ],
+        [
+          "V",
+          17
+        ]
+      ],
+      "fill": "none",
+      "stroke": "ink",
+      "stroke-width": 2.1,
+      "stroke-linecap": "round",
+      "stroke-linejoin": "round"
+    }
+  ]
+}

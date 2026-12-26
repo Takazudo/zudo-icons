@@ -1,0 +1,76 @@
+{
+  "id": "password-reset",
+  "family": "rounded",
+  "author": "OpenAI Codex (AI)",
+  "origin": "I045 Original 24-unit rounded geometry for password-reset drawn by Codex with Python path serialization. No imported art or third-party modifications. Submitted for reuse and modification under MIT.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          4,
+          9
+        ],
+        [
+          "C",
+          0,
+          1,
+          24,
+          -2,
+          21,
+          13
+        ],
+        [
+          "Q",
+          20,
+          20,
+          11,
+          20
+        ],
+        [
+          "M",
+          7,
+          5
+        ],
+        [
+          "L",
+          4,
+          10
+        ],
+        [
+          "L",
+          2,
+          5
+        ]
+      ],
+      "fill": "none",
+      "stroke": "ink",
+      "stroke-width": 2,
+      "stroke-linecap": "round",
+      "stroke-linejoin": "round"
+    },
+    {
+      "kind": "circle",
+      "cx": 8,
+      "cy": 14,
+      "r": 1.5,
+      "fill": "ink"
+    },
+    {
+      "kind": "circle",
+      "cx": 13,
+      "cy": 14,
+      "r": 1.5,
+      "fill": "ink"
+    },
+    {
+      "kind": "circle",
+      "cx": 18,
+      "cy": 14,
+      "r": 1.5,
+      "fill": "ink"
+    }
+  ]
+}

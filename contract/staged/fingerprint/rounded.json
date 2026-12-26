@@ -1,0 +1,89 @@
+{
+  "id": "fingerprint",
+  "family": "rounded",
+  "author": "OpenAI Codex (AI)",
+  "origin": "I045 Original 24-unit rounded geometry for fingerprint drawn by Codex with Python path serialization. No imported art or third-party modifications. Submitted for reuse and modification under MIT.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          3,
+          10
+        ],
+        [
+          "C",
+          5,
+          -1,
+          21,
+          0,
+          21,
+          12
+        ],
+        [
+          "M",
+          4,
+          18
+        ],
+        [
+          "C",
+          6,
+          15,
+          4,
+          7,
+          11,
+          7
+        ],
+        [
+          "M",
+          15,
+          8
+        ],
+        [
+          "C",
+          19,
+          10,
+          16,
+          16,
+          20,
+          18
+        ],
+        [
+          "M",
+          8,
+          21
+        ],
+        [
+          "C",
+          11,
+          17,
+          8,
+          11,
+          12,
+          11
+        ],
+        [
+          "Q",
+          14,
+          11,
+          14,
+          15
+        ],
+        [
+          "Q",
+          14,
+          19,
+          16,
+          21
+        ]
+      ],
+      "fill": "none",
+      "stroke": "ink",
+      "stroke-width": 2,
+      "stroke-linecap": "round",
+      "stroke-linejoin": "round"
+    }
+  ]
+}
