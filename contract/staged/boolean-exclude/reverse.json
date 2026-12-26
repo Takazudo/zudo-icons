@@ -1,0 +1,116 @@
+{
+  "id": "boolean-exclude",
+  "family": "reverse",
+  "author": "OpenAI Codex (AI)",
+  "origin": "I006 Original reverse geometry for boolean-exclude, composed in coordinates with Python. No external artwork or derivative modifications. Submitted for MIT use with project authorization.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          6,
+          1.5
+        ],
+        [
+          "H",
+          18
+        ],
+        [
+          "Q",
+          22.5,
+          1.5,
+          22.5,
+          6
+        ],
+        [
+          "V",
+          18
+        ],
+        [
+          "Q",
+          22.5,
+          22.5,
+          18,
+          22.5
+        ],
+        [
+          "H",
+          6
+        ],
+        [
+          "Q",
+          1.5,
+          22.5,
+          1.5,
+          18
+        ],
+        [
+          "V",
+          6
+        ],
+        [
+          "Q",
+          1.5,
+          1.5,
+          6,
+          1.5
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          12,
+          6
+        ],
+        [
+          "C",
+          1,
+          1,
+          1,
+          23,
+          12,
+          18
+        ],
+        [
+          "Q",
+          6,
+          12,
+          12,
+          6
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          12,
+          6
+        ],
+        [
+          "C",
+          23,
+          1,
+          23,
+          23,
+          12,
+          18
+        ],
+        [
+          "Q",
+          18,
+          12,
+          12,
+          6
+        ],
+        [
+          "Z"
+        ]
+      ],
+      "fill": "ink",
+      "fill-rule": "evenodd"
+    }
+  ]
+}

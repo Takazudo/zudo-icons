@@ -1,0 +1,81 @@
+{
+  "id": "boolean-subtract",
+  "family": "prism",
+  "author": "OpenAI Codex (AI)",
+  "origin": "I006 Original prism geometry for boolean-subtract, composed in coordinates with Python. No external artwork or derivative modifications. Submitted for MIT use with project authorization.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          2,
+          5
+        ],
+        [
+          "Q",
+          2,
+          2,
+          5,
+          2
+        ],
+        [
+          "H",
+          19
+        ],
+        [
+          "Q",
+          5,
+          9,
+          19,
+          19
+        ],
+        [
+          "H",
+          2
+        ],
+        [
+          "Z"
+        ]
+      ],
+      "fill": "hue",
+      "fill-rule": "evenodd",
+      "opacity": 0.32
+    },
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          16,
+          4
+        ],
+        [
+          "A",
+          9,
+          9,
+          0,
+          1,
+          0,
+          21,
+          16
+        ],
+        [
+          "C",
+          12,
+          20,
+          8,
+          8,
+          16,
+          4
+        ],
+        [
+          "Z"
+        ]
+      ],
+      "fill": "hue",
+      "fill-rule": "evenodd"
+    }
+  ]
+}
