@@ -1,0 +1,135 @@
+{
+  "id": "firewall",
+  "family": "duotone",
+  "author": "OpenAI Codex (AI)",
+  "origin": "I045 Original 24-unit duotone geometry for firewall drawn by Codex with Python path serialization. No imported art or third-party modifications. Submitted for reuse and modification under MIT.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          2,
+          12
+        ],
+        [
+          "H",
+          22
+        ],
+        [
+          "V",
+          21
+        ],
+        [
+          "H",
+          2
+        ],
+        [
+          "Z"
+        ]
+      ],
+      "fill": "ink",
+      "fill-rule": "evenodd",
+      "opacity": 0.36
+    },
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          7,
+          10
+        ],
+        [
+          "Q",
+          5,
+          7,
+          9,
+          4
+        ],
+        [
+          "L",
+          10,
+          7
+        ],
+        [
+          "Q",
+          13,
+          5,
+          13,
+          1
+        ],
+        [
+          "Q",
+          20,
+          6,
+          17,
+          10
+        ],
+        [
+          "Z"
+        ]
+      ],
+      "fill": "ink",
+      "fill-rule": "evenodd"
+    },
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          3,
+          13
+        ],
+        [
+          "H",
+          21
+        ],
+        [
+          "V",
+          21
+        ],
+        [
+          "H",
+          3
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          3,
+          17
+        ],
+        [
+          "H",
+          21
+        ],
+        [
+          "M",
+          9,
+          13
+        ],
+        [
+          "V",
+          17
+        ],
+        [
+          "M",
+          15,
+          17
+        ],
+        [
+          "V",
+          21
+        ]
+      ],
+      "fill": "none",
+      "stroke": "ink",
+      "stroke-width": 2.1,
+      "stroke-linecap": "round",
+      "stroke-linejoin": "round"
+    }
+  ]
+}

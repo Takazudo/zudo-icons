@@ -1,0 +1,113 @@
+{
+  "id": "passkey",
+  "family": "fine-line",
+  "author": "OpenAI Codex (AI)",
+  "origin": "I045 Original 24-unit fine-line geometry for passkey drawn by Codex with Python path serialization. No imported art or third-party modifications. Submitted for reuse and modification under MIT.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          5,
+          7
+        ],
+        [
+          "A",
+          4,
+          4,
+          0,
+          1,
+          1,
+          13,
+          7
+        ],
+        [
+          "A",
+          4,
+          4,
+          0,
+          1,
+          1,
+          5,
+          7
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          3,
+          20
+        ],
+        [
+          "V",
+          17
+        ],
+        [
+          "Q",
+          3,
+          14,
+          7,
+          14
+        ],
+        [
+          "H",
+          9
+        ],
+        [
+          "M",
+          16,
+          16
+        ],
+        [
+          "H",
+          22
+        ],
+        [
+          "M",
+          20,
+          16
+        ],
+        [
+          "V",
+          19
+        ],
+        [
+          "M",
+          10,
+          16
+        ],
+        [
+          "A",
+          3,
+          3,
+          0,
+          1,
+          1,
+          16,
+          16
+        ],
+        [
+          "A",
+          3,
+          3,
+          0,
+          1,
+          1,
+          10,
+          16
+        ],
+        [
+          "Z"
+        ]
+      ],
+      "fill": "none",
+      "stroke": "ink",
+      "stroke-width": 1.55,
+      "stroke-linecap": "square",
+      "stroke-linejoin": "miter"
+    }
+  ]
+}

@@ -1,0 +1,60 @@
+{
+  "id": "keyhole",
+  "family": "rounded",
+  "author": "OpenAI Codex (AI)",
+  "origin": "I045 Original 24-unit rounded geometry for keyhole drawn by Codex with Python path serialization. No imported art or third-party modifications. Submitted for reuse and modification under MIT.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          10,
+          11
+        ],
+        [
+          "A",
+          5,
+          5,
+          0,
+          1,
+          1,
+          14,
+          11
+        ],
+        [
+          "L",
+          17,
+          19
+        ],
+        [
+          "Q",
+          18,
+          22,
+          15,
+          22
+        ],
+        [
+          "H",
+          9
+        ],
+        [
+          "Q",
+          6,
+          22,
+          7,
+          19
+        ],
+        [
+          "Z"
+        ]
+      ],
+      "fill": "none",
+      "stroke": "ink",
+      "stroke-width": 2,
+      "stroke-linecap": "round",
+      "stroke-linejoin": "round"
+    }
+  ]
+}

@@ -1,0 +1,94 @@
+{
+  "id": "two-factor",
+  "family": "rounded",
+  "author": "OpenAI Codex (AI)",
+  "origin": "I045 Original 24-unit rounded geometry for two-factor drawn by Codex with Python path serialization. No imported art or third-party modifications. Submitted for reuse and modification under MIT.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          9,
+          2
+        ],
+        [
+          "H",
+          15
+        ],
+        [
+          "Q",
+          19,
+          2,
+          19,
+          6
+        ],
+        [
+          "V",
+          18
+        ],
+        [
+          "Q",
+          19,
+          22,
+          15,
+          22
+        ],
+        [
+          "H",
+          9
+        ],
+        [
+          "Q",
+          5,
+          22,
+          5,
+          18
+        ],
+        [
+          "V",
+          6
+        ],
+        [
+          "Q",
+          5,
+          2,
+          9,
+          2
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          10,
+          5
+        ],
+        [
+          "H",
+          14
+        ]
+      ],
+      "fill": "none",
+      "stroke": "ink",
+      "stroke-width": 2,
+      "stroke-linecap": "round",
+      "stroke-linejoin": "round"
+    },
+    {
+      "kind": "circle",
+      "cx": 12,
+      "cy": 10,
+      "r": 2,
+      "fill": "ink"
+    },
+    {
+      "kind": "circle",
+      "cx": 12,
+      "cy": 16,
+      "r": 2,
+      "fill": "ink"
+    }
+  ]
+}

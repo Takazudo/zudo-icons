@@ -1,0 +1,68 @@
+{
+  "id": "fingerprint",
+  "family": "solid",
+  "author": "OpenAI Codex (AI)",
+  "origin": "I045 Original 24-unit solid geometry for fingerprint drawn by Codex with Python path serialization. No imported art or third-party modifications. Submitted for reuse and modification under MIT.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          3,
+          14
+        ],
+        [
+          "C",
+          1,
+          0,
+          19,
+          -2,
+          21,
+          10
+        ],
+        [
+          "M",
+          6,
+          20
+        ],
+        [
+          "C",
+          10,
+          16,
+          5,
+          8,
+          12,
+          8
+        ],
+        [
+          "C",
+          18,
+          8,
+          14,
+          16,
+          20,
+          18
+        ],
+        [
+          "M",
+          12,
+          13
+        ],
+        [
+          "Q",
+          12,
+          18,
+          11,
+          21
+        ]
+      ],
+      "fill": "none",
+      "stroke": "ink",
+      "stroke-width": 2.8,
+      "stroke-linecap": "round",
+      "stroke-linejoin": "round"
+    }
+  ]
+}

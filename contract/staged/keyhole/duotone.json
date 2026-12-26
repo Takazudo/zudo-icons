@@ -1,0 +1,82 @@
+{
+  "id": "keyhole",
+  "family": "duotone",
+  "author": "OpenAI Codex (AI)",
+  "origin": "I045 Original 24-unit duotone geometry for keyhole drawn by Codex with Python path serialization. No imported art or third-party modifications. Submitted for reuse and modification under MIT.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          2,
+          12
+        ],
+        [
+          "A",
+          10,
+          10,
+          0,
+          1,
+          1,
+          22,
+          12
+        ],
+        [
+          "A",
+          10,
+          10,
+          0,
+          1,
+          1,
+          2,
+          12
+        ],
+        [
+          "Z"
+        ]
+      ],
+      "fill": "ink",
+      "fill-rule": "evenodd",
+      "opacity": 0.36
+    },
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          10,
+          11
+        ],
+        [
+          "A",
+          4,
+          4,
+          0,
+          1,
+          1,
+          14,
+          11
+        ],
+        [
+          "L",
+          16,
+          18
+        ],
+        [
+          "H",
+          8
+        ],
+        [
+          "Z"
+        ]
+      ],
+      "fill": "none",
+      "stroke": "ink",
+      "stroke-width": 2.1,
+      "stroke-linecap": "round",
+      "stroke-linejoin": "round"
+    }
+  ]
+}

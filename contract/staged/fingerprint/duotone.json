@@ -1,0 +1,104 @@
+{
+  "id": "fingerprint",
+  "family": "duotone",
+  "author": "OpenAI Codex (AI)",
+  "origin": "I045 Original 24-unit duotone geometry for fingerprint drawn by Codex with Python path serialization. No imported art or third-party modifications. Submitted for reuse and modification under MIT.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          2,
+          12
+        ],
+        [
+          "A",
+          10,
+          10,
+          0,
+          1,
+          1,
+          22,
+          12
+        ],
+        [
+          "Z"
+        ]
+      ],
+      "fill": "ink",
+      "fill-rule": "evenodd",
+      "opacity": 0.36
+    },
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          3,
+          14
+        ],
+        [
+          "C",
+          2,
+          0,
+          21,
+          -1,
+          21,
+          13
+        ],
+        [
+          "M",
+          5,
+          19
+        ],
+        [
+          "C",
+          9,
+          16,
+          4,
+          8,
+          12,
+          8
+        ],
+        [
+          "C",
+          18,
+          8,
+          15,
+          16,
+          20,
+          18
+        ],
+        [
+          "M",
+          12,
+          12
+        ],
+        [
+          "Q",
+          12,
+          18,
+          9,
+          21
+        ],
+        [
+          "M",
+          15,
+          19
+        ],
+        [
+          "L",
+          16,
+          21
+        ]
+      ],
+      "fill": "none",
+      "stroke": "ink",
+      "stroke-width": 2.1,
+      "stroke-linecap": "round",
+      "stroke-linejoin": "round"
+    }
+  ]
+}

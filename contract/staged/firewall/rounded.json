@@ -1,0 +1,138 @@
+{
+  "id": "firewall",
+  "family": "rounded",
+  "author": "OpenAI Codex (AI)",
+  "origin": "I045 Original 24-unit rounded geometry for firewall drawn by Codex with Python path serialization. No imported art or third-party modifications. Submitted for reuse and modification under MIT.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          5,
+          12
+        ],
+        [
+          "H",
+          19
+        ],
+        [
+          "Q",
+          22,
+          12,
+          22,
+          15
+        ],
+        [
+          "V",
+          18
+        ],
+        [
+          "Q",
+          22,
+          21,
+          19,
+          21
+        ],
+        [
+          "H",
+          5
+        ],
+        [
+          "Q",
+          2,
+          21,
+          2,
+          18
+        ],
+        [
+          "V",
+          15
+        ],
+        [
+          "Q",
+          2,
+          12,
+          5,
+          12
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          3,
+          16.5
+        ],
+        [
+          "H",
+          21
+        ],
+        [
+          "M",
+          7,
+          12
+        ],
+        [
+          "V",
+          16
+        ],
+        [
+          "M",
+          17,
+          12
+        ],
+        [
+          "V",
+          16
+        ],
+        [
+          "M",
+          12,
+          17
+        ],
+        [
+          "V",
+          21
+        ],
+        [
+          "M",
+          7,
+          12
+        ],
+        [
+          "Q",
+          5,
+          10,
+          8,
+          6
+        ],
+        [
+          "L",
+          10,
+          8
+        ],
+        [
+          "Q",
+          13,
+          6,
+          12,
+          2
+        ],
+        [
+          "Q",
+          21,
+          7,
+          17,
+          12
+        ]
+      ],
+      "fill": "none",
+      "stroke": "ink",
+      "stroke-width": 2,
+      "stroke-linecap": "round",
+      "stroke-linejoin": "round"
+    }
+  ]
+}

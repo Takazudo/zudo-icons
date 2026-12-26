@@ -1,0 +1,81 @@
+{
+  "id": "keyhole",
+  "family": "fine-line",
+  "author": "OpenAI Codex (AI)",
+  "origin": "I045 Original 24-unit fine-line geometry for keyhole drawn by Codex with Python path serialization. No imported art or third-party modifications. Submitted for reuse and modification under MIT.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          2,
+          12
+        ],
+        [
+          "A",
+          10,
+          10,
+          0,
+          1,
+          1,
+          22,
+          12
+        ],
+        [
+          "A",
+          10,
+          10,
+          0,
+          1,
+          1,
+          2,
+          12
+        ],
+        [
+          "Z"
+        ]
+      ],
+      "fill": "none",
+      "stroke": "ink",
+      "stroke-width": 1.55,
+      "stroke-linecap": "square",
+      "stroke-linejoin": "miter"
+    },
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          10,
+          12
+        ],
+        [
+          "A",
+          3.6,
+          3.6,
+          0,
+          1,
+          1,
+          14,
+          12
+        ],
+        [
+          "L",
+          16,
+          18
+        ],
+        [
+          "H",
+          8
+        ],
+        [
+          "Z"
+        ]
+      ],
+      "fill": "ink",
+      "fill-rule": "evenodd"
+    }
+  ]
+}

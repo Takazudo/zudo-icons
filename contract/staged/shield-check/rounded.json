@@ -1,0 +1,84 @@
+{
+  "id": "shield-check",
+  "family": "rounded",
+  "author": "OpenAI Codex (AI)",
+  "origin": "I045 Original 24-unit rounded geometry for shield-check drawn by Codex with Python path serialization. No imported art or third-party modifications. Submitted for reuse and modification under MIT.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          4,
+          6
+        ],
+        [
+          "Q",
+          9,
+          5,
+          12,
+          2
+        ],
+        [
+          "Q",
+          15,
+          5,
+          20,
+          6
+        ],
+        [
+          "C",
+          21,
+          15,
+          18,
+          19,
+          12,
+          22
+        ],
+        [
+          "C",
+          6,
+          19,
+          3,
+          15,
+          4,
+          6
+        ],
+        [
+          "Z"
+        ]
+      ],
+      "fill": "none",
+      "stroke": "ink",
+      "stroke-width": 2,
+      "stroke-linecap": "round",
+      "stroke-linejoin": "round"
+    },
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          8,
+          12
+        ],
+        [
+          "L",
+          11,
+          15
+        ],
+        [
+          "L",
+          16,
+          9
+        ]
+      ],
+      "fill": "none",
+      "stroke": "ink",
+      "stroke-width": 2,
+      "stroke-linecap": "round",
+      "stroke-linejoin": "round"
+    }
+  ]
+}

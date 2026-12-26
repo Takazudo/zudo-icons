@@ -1,0 +1,120 @@
+{
+  "id": "vpn",
+  "family": "fine-line",
+  "author": "OpenAI Codex (AI)",
+  "origin": "I045 Original 24-unit fine-line geometry for vpn drawn by Codex with Python path serialization. No imported art or third-party modifications. Submitted for reuse and modification under MIT.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          2,
+          7
+        ],
+        [
+          "H",
+          6
+        ],
+        [
+          "V",
+          18
+        ],
+        [
+          "H",
+          2
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          18,
+          7
+        ],
+        [
+          "H",
+          22
+        ],
+        [
+          "V",
+          18
+        ],
+        [
+          "H",
+          18
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          6,
+          13
+        ],
+        [
+          "H",
+          9
+        ],
+        [
+          "M",
+          15,
+          13
+        ],
+        [
+          "H",
+          18
+        ],
+        [
+          "M",
+          9,
+          10
+        ],
+        [
+          "H",
+          15
+        ],
+        [
+          "V",
+          16
+        ],
+        [
+          "H",
+          9
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          10,
+          10
+        ],
+        [
+          "V",
+          8
+        ],
+        [
+          "A",
+          2,
+          2,
+          0,
+          0,
+          1,
+          14,
+          8
+        ],
+        [
+          "V",
+          10
+        ]
+      ],
+      "fill": "none",
+      "stroke": "ink",
+      "stroke-width": 1.55,
+      "stroke-linecap": "square",
+      "stroke-linejoin": "miter"
+    }
+  ]
+}

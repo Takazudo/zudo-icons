@@ -1,0 +1,104 @@
+{
+  "id": "firewall",
+  "family": "fine-line",
+  "author": "OpenAI Codex (AI)",
+  "origin": "I045 Original 24-unit fine-line geometry for firewall drawn by Codex with Python path serialization. No imported art or third-party modifications. Submitted for reuse and modification under MIT.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          2,
+          12
+        ],
+        [
+          "H",
+          22
+        ],
+        [
+          "V",
+          21
+        ],
+        [
+          "H",
+          2
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          2,
+          16.5
+        ],
+        [
+          "H",
+          22
+        ],
+        [
+          "M",
+          12,
+          12
+        ],
+        [
+          "V",
+          16
+        ],
+        [
+          "M",
+          7,
+          17
+        ],
+        [
+          "V",
+          21
+        ],
+        [
+          "M",
+          17,
+          17
+        ],
+        [
+          "V",
+          21
+        ],
+        [
+          "M",
+          6,
+          12
+        ],
+        [
+          "Q",
+          5,
+          9,
+          8,
+          6
+        ],
+        [
+          "L",
+          10,
+          8
+        ],
+        [
+          "L",
+          13,
+          2
+        ],
+        [
+          "Q",
+          19,
+          7,
+          18,
+          12
+        ]
+      ],
+      "fill": "none",
+      "stroke": "ink",
+      "stroke-width": 1.55,
+      "stroke-linecap": "square",
+      "stroke-linejoin": "miter"
+    }
+  ]
+}

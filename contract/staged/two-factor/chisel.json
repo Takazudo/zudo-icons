@@ -1,0 +1,118 @@
+{
+  "id": "two-factor",
+  "family": "chisel",
+  "author": "OpenAI Codex (AI)",
+  "origin": "I045 Original 24-unit chisel geometry for two-factor drawn by Codex with Python path serialization. No imported art or third-party modifications. Submitted for reuse and modification under MIT.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          4,
+          5
+        ],
+        [
+          "L",
+          7,
+          2
+        ],
+        [
+          "H",
+          20
+        ],
+        [
+          "V",
+          8
+        ],
+        [
+          "H",
+          17
+        ],
+        [
+          "V",
+          5
+        ],
+        [
+          "H",
+          7
+        ],
+        [
+          "V",
+          19
+        ],
+        [
+          "H",
+          17
+        ],
+        [
+          "V",
+          16
+        ],
+        [
+          "H",
+          20
+        ],
+        [
+          "V",
+          19
+        ],
+        [
+          "L",
+          17,
+          22
+        ],
+        [
+          "H",
+          4
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          9,
+          10
+        ],
+        [
+          "H",
+          13
+        ],
+        [
+          "V",
+          14
+        ],
+        [
+          "H",
+          9
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          16,
+          10
+        ],
+        [
+          "H",
+          20
+        ],
+        [
+          "V",
+          14
+        ],
+        [
+          "H",
+          16
+        ],
+        [
+          "Z"
+        ]
+      ],
+      "fill": "ink",
+      "fill-rule": "evenodd"
+    }
+  ]
+}

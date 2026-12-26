@@ -1,0 +1,99 @@
+{
+  "id": "password-reset",
+  "family": "duotone",
+  "author": "OpenAI Codex (AI)",
+  "origin": "I045 Original 24-unit duotone geometry for password-reset drawn by Codex with Python path serialization. No imported art or third-party modifications. Submitted for reuse and modification under MIT.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          2,
+          3
+        ],
+        [
+          "H",
+          22
+        ],
+        [
+          "V",
+          11
+        ],
+        [
+          "H",
+          2
+        ],
+        [
+          "Z"
+        ]
+      ],
+      "fill": "ink",
+      "fill-rule": "evenodd",
+      "opacity": 0.36
+    },
+    {
+      "kind": "circle",
+      "cx": 6,
+      "cy": 7,
+      "r": 2,
+      "fill": "ink"
+    },
+    {
+      "kind": "circle",
+      "cx": 12,
+      "cy": 7,
+      "r": 2,
+      "fill": "ink"
+    },
+    {
+      "kind": "circle",
+      "cx": 18,
+      "cy": 7,
+      "r": 2,
+      "fill": "ink"
+    },
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          8,
+          12
+        ],
+        [
+          "L",
+          3,
+          16
+        ],
+        [
+          "L",
+          8,
+          21
+        ],
+        [
+          "M",
+          4,
+          16
+        ],
+        [
+          "H",
+          16
+        ],
+        [
+          "Q",
+          21,
+          16,
+          21,
+          11
+        ]
+      ],
+      "fill": "none",
+      "stroke": "ink",
+      "stroke-width": 2.1,
+      "stroke-linecap": "round",
+      "stroke-linejoin": "round"
+    }
+  ]
+}

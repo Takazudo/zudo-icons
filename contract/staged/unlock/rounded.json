@@ -1,0 +1,96 @@
+{
+  "id": "unlock",
+  "family": "rounded",
+  "author": "OpenAI Codex (AI)",
+  "origin": "I045 Original 24-unit rounded geometry for unlock drawn by Codex with Python path serialization. No imported art or third-party modifications. Submitted for reuse and modification under MIT.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          6,
+          12
+        ],
+        [
+          "V",
+          8
+        ],
+        [
+          "C",
+          6,
+          1,
+          15,
+          1,
+          18,
+          6
+        ],
+        [
+          "M",
+          6,
+          12
+        ],
+        [
+          "H",
+          15
+        ],
+        [
+          "Q",
+          19,
+          12,
+          19,
+          16
+        ],
+        [
+          "V",
+          17
+        ],
+        [
+          "Q",
+          19,
+          21,
+          15,
+          21
+        ],
+        [
+          "H",
+          6
+        ],
+        [
+          "Q",
+          2,
+          21,
+          2,
+          17
+        ],
+        [
+          "V",
+          16
+        ],
+        [
+          "Q",
+          2,
+          12,
+          6,
+          12
+        ],
+        [
+          "Z"
+        ]
+      ],
+      "fill": "none",
+      "stroke": "ink",
+      "stroke-width": 2,
+      "stroke-linecap": "round",
+      "stroke-linejoin": "round"
+    },
+    {
+      "kind": "circle",
+      "cx": 10.5,
+      "cy": 16.5,
+      "r": 1.6,
+      "fill": "ink"
+    }
+  ]
+}
