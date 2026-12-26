@@ -46,3 +46,22 @@ jobs:
           path: evidence/i07/
           retention-days: 7
           if-no-files-found: error
+  engines:
+    name: ${{ matrix.engine }}-checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [webkit, firefox]
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
+      - run: npm ci --ignore-scripts
+      - run: npm exec -- playwright install --with-deps ${{ matrix.engine }}
+      - run: npm run build
+      - run: node site/build.js
+      - run: node site/engines-test.js ${{ matrix.engine }}

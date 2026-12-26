@@ -571,6 +571,28 @@ function Articles(data) {
       </p>,
     );
     section(
+      "svg",
+      t("Render SVG", "SVG の描画"),
+      <>
+        <p>
+          {t(
+            "From version 0.2.0, toSVG returns one drawing as an SVG string that follows the text color. Set size in pixels, and accent to color the Copper and Prism details.",
+            "バージョン 0.2.0 以降では、toSVG が図形を SVG の文字列に変換します。色は文字色を継承します。size でピクセル単位の大きさを、accent で Copper と Prism の差し色を指定できます。",
+          )}
+        </p>
+        {listing(
+          "JavaScript",
+          'import rocket from "@takazudo/zudo-icons/styles/prism/icons/rocket";\nimport { toSVG } from "@takazudo/zudo-icons/svg";\n\ntoSVG(rocket, { size: 18, accent: "#1359ad" });',
+        )}
+        <p>
+          {t(
+            "The SVG is hidden from assistive technology, so keep a visible label beside it.",
+            "SVG は支援技術から隠されるため、横に説明のテキストを添えてください。",
+          )}
+        </p>
+      </>,
+    );
+    section(
       "resolve",
       t("Build-time resolution", "ビルド時の解決"),
       <>

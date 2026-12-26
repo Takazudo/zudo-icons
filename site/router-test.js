@@ -164,15 +164,13 @@ export async function checkRouter(browser, base) {
     },
     { times: 2 },
   );
-  const reload = p.waitForRequest(
-    (r) => r.isNavigationRequest() && r.url() === deep.split("#")[0],
-    { timeout: 10000 },
-  );
+  const reload = p.waitForEvent("load", { timeout: 10000 });
   await p.goBack();
   await reload;
   await p.waitForSelector("#icon-rocket:visible");
   assert.equal(p.url(), deep);
-  assert.equal(stale, 1);
+  // Once through the HTTP cache and once past it.
+  assert.equal(stale, 2);
   await p.close();
   const plain = await browser.newPage({ javaScriptEnabled: false });
   await plain.goto(base);

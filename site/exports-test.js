@@ -120,6 +120,12 @@ try {
     await page.evaluate(() => window.copied),
     "https://test.invalid/demo/browse/prism/?icon=brush&q=brush&mono=1#icon-brush",
   );
+  const status = page.locator(".export-status");
+  assert.equal(await status.textContent(), "Copied link");
+  await page.evaluate(() => (document.documentElement.lang = "ja"));
+  await page.locator('[data-act="copy:Link"]').click();
+  assert.equal(await status.textContent(), "リンクをコピーしました");
+  await page.evaluate(() => (document.documentElement.lang = "en"));
   await page.locator("summary").click();
   const example = cases.find(
     (c) => c.family === "prism" && c.theme === "dark" && c.mono,

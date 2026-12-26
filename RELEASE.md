@@ -54,13 +54,15 @@ Check these for the initial setup or after actual drift only.
 
 The owner merges with a regular merge commit from the Takazudo GitHub account. A squash, a rebase, a merge by another account or bot, or a commit that changes anything besides the new manifest and notes does not publish. Updating the branch from `main` first is fine.
 
+From this merge until **Publish Icons** has finished, merge nothing else to `main`. A newer push cancels the CI run that starts the release or makes the release stop, and a later push does not publish that manifest.
+
 The first successful Icon contracts run on `main` then starts `publish-icons.yml`:
 
 1. **gate** (read only) stops within about a minute when there is nothing to publish. It can only stop work.
 2. **prepare** (read only) rebuilds the archive and binds it to the exact CI run, artifact, tag policy and registry state.
 3. **claim** (contents write) creates the attempt marker, the version tag and a draft release.
 4. **submit** (OIDC only) publishes the archive once with provenance.
-5. **verify** (read only) downloads the published package and checks its bytes, `latest`, signed provenance and a clean install. It waits up to ten minutes for the registry to show the version. Wrong data or an authorization error stops it at once.
+5. **verify** (read only) downloads the published package and checks its bytes, `latest`, signed provenance and a clean install. It waits up to 20 minutes for the registry to show the version. Wrong data or an authorization error stops it at once.
 6. **finalize** (contents write) publishes the draft release.
 
 No job holds both contents write and OIDC. Afterwards record the run, release and registry integrity in the release's tracking issue.

@@ -8,6 +8,7 @@ import type {
 import { isDrawable } from "@takazudo/zudo-icons/validate";
 import { subjects } from "@takazudo/zudo-icons/metadata";
 import { resolve } from "@takazudo/zudo-icons/build";
+import { toSVG } from "@takazudo/zudo-icons/svg";
 import rocket from "@takazudo/zudo-icons/styles/rounded/icons/rocket";
 import registry from "@takazudo/zudo-icons/styles/folded/registry";
 const a: Leaf<"rounded", "rocket"> = rocket;
@@ -18,6 +19,13 @@ for (const row of subjects)
   if (isDrawable(row.id))
     resolve({ enabled: true, family: "rounded", ids: [row.id] });
 const k: Drawable = id;
+const svg: string = toSVG(a);
+toSVG(b, { size: 18, accent: "#1359ad" });
+resolve().then((leaves) => leaves.map((leaf) => toSVG(leaf)));
+// @ts-expect-error size belongs in the options object
+toSVG(a, 32);
+// @ts-expect-error unknown option
+toSVG(a, { color: "red" });
 // @ts-expect-error unknown ID
 const invalid: Drawable = "unknown-subject";
 // @ts-expect-error unknown family

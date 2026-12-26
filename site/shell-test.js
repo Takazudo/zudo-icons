@@ -49,7 +49,11 @@ export async function checkGithub(page, lang) {
     ["20", "20", "0 0 24 24", "currentColor", "true", 1, githubMark, 20, 20],
   );
   const box = await link.boundingBox();
-  assert.deepEqual([box.width, box.height], [40, 40]);
+  // Firefox reports 40.00002.
+  assert.deepEqual(
+    [box.width, box.height].map((side) => +side.toFixed(2)),
+    [40, 40],
+  );
   const tools = await page.locator("header .tools").boundingBox();
   assert(box.x >= tools.x && box.x + box.width <= tools.x + tools.width + 0.5);
   assert(box.y >= tools.y && box.y + box.height <= tools.y + tools.height);
@@ -161,12 +165,15 @@ export async function checkShell(browser, base) {
     }
     await page.goto(base + "browse/fine-line/");
     await page.locator("#row-rocket").press("Enter");
+    // The keyboard goes on in the details. A click keeps its place in the list.
     if (width <= 920) {
-      await page.waitForSelector("#gallery-detail[open]");
+      await page.waitForSelector("#gallery-detail[open] #icon-rocket:focus");
       await page.keyboard.press("Escape");
       await page.waitForSelector("#row-rocket:focus");
     } else {
-      await page.waitForSelector("#details #icon-rocket:visible");
+      await page.waitForSelector("#details #icon-rocket:focus");
+      await page.locator("#row-heart").click();
+      await page.waitForSelector("#details #icon-heart:not(:focus)");
       await page.evaluate(() => scrollBy(0, 600));
       const detail = await page.locator("#details").boundingBox();
       assert(
@@ -178,6 +185,93 @@ export async function checkShell(browser, base) {
       );
     }
   }
+  // The header covers the top of the window, where the browser puts the target
+  // of a link and the next control on the way back.
+  await page.setViewportSize({ width: 390, height: 700 });
+  await page.goto(base + "guide/using-icons/");
+  await page.locator("[data-syntax]").first().waitFor();
+  await page.locator("a.skip").press("Enter");
+  await page.waitForSelector("main:focus");
+  assert.equal(await page.evaluate(() => scrollY), 0);
+  const controls = page.locator("main :is(a, button, pre, summary):visible");
+  await page.locator("footer a").first().focus();
+  for (const control of (await controls.all()).reverse()) {
+    await page.keyboard.press("Shift+Tab");
+    const [name, focused, bottom, header] = await control.evaluate((el) => [
+      el.innerText,
+      el === document.activeElement,
+      el.getBoundingClientRect().bottom,
+      document.querySelector("header").getBoundingClientRect().bottom,
+    ]);
+    assert(focused, name);
+    assert(bottom > header, `${name} ends at ${bottom}`);
+  }
+  // On paper nothing scrolls, and a fixed link would show on every page.
+  await page.goto(base + "guide/");
+  await page.emulateMedia({ media: "print" });
+  assert.deepEqual(
+    await page.evaluate(() => [
+      document.querySelector("a.skip").checkVisibility(),
+      Array.from(document.querySelectorAll(".reader pre")).some(
+        (el) => el.scrollHeight > el.clientHeight,
+      ),
+    ]),
+    [false, false],
+  );
+  // A name on two lines stays in the middle of its tile.
+  await page.emulateMedia({ media: null });
+  await page.setViewportSize({ width: 360, height: 700 });
+  for (const prefix of ["", "ja/"]) {
+    await page.goto(base + prefix + "browse/fine-line/");
+    const wrapped = await page
+      .locator(".item :is(b, code)")
+      .evaluateAll((names) =>
+        names.flatMap((name) => {
+          const tile = name.parentElement.getBoundingClientRect();
+          const text = name.firstChild;
+          const range = new Range();
+          const lines = [];
+          for (let i = 0; i < text.length; i++) {
+            if (text.data[i] === " ") continue;
+            range.setStart(text, i);
+            range.setEnd(text, i + 1);
+            const { top, left, right } = range.getBoundingClientRect();
+            if (lines.at(-1)?.top !== top)
+              lines.push({ top, left, start: text.data.slice(i) });
+            lines.at(-1).right = right;
+          }
+          if (lines.length < 2) return [];
+          return lines.map(({ start, left, right }) => ({
+            start,
+            offset: (left + right - tile.left - tile.right) / 2,
+          }));
+        }),
+      );
+    assert(wrapped.length > 0);
+    for (const { start, offset } of wrapped) {
+      assert(Math.abs(offset) < 2, `${start} is ${offset} px off center`);
+      assert.doesNotMatch(start, /^[ァィゥェォッャュョー]/);
+    }
+  }
+  // The page ends before these sections reach the top of a tall window.
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  const marked = (hasText) =>
+    page.locator(".outline [aria-current]", { hasText }).waitFor();
+  async function choose(hasText) {
+    await page.locator(".outline a", { hasText }).click();
+    await marked(hasText);
+  }
+  await page.goto(base + "credits/");
+  await choose("Artwork & source");
+  await page.goto(base + "concept/");
+  await choose("Copper");
+  await choose("Prism");
+  await page.goBack();
+  await marked("Copper");
+  await page.evaluate(() => scrollTo(0, 0));
+  await marked("Fine line");
+  await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
+  await marked("Prism");
   assert.deepEqual(errors, []);
   await page.close();
   console.log("ZFB history, responsive navigation, keyboard and focus passed");

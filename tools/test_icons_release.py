@@ -235,6 +235,12 @@ class Protocol(unittest.TestCase):
                 registry.wait_for_registry("binding", self.release)
         read.assert_called_once_with(registry.DOCUMENT)
 
+    def test_archive_not_requested_before_it_is_listed(self):
+        with patch.object(registry, "fetch", return_value=json.dumps(self.package()).encode()) as read:
+            with self.assertRaisesRegex(registry.RegistryPending, "metadata not visible"):
+                registry.registry("binding", self.release)
+        read.assert_called_once_with(registry.DOCUMENT)
+
     def test_release_listing_pages(self):
         full = [dict(tag_name="v0.0.%d" % i) for i in range(100)]
         with patch.object(r, "api", side_effect=[full, full, [dict(tag_name="v0.2.0")]]) as gh:
