@@ -1,6 +1,7 @@
 """Exercise the successor boundaries without adding any drawings or authorizing a release."""
 from pathlib import Path
 import shutil
+import sys
 import subprocess
 import tempfile
 import unittest
@@ -287,6 +288,23 @@ class Expansion(unittest.TestCase):
             with self.assertRaisesRegex(AssertionError, 'review source drift'):
                 reviewed_receipt(proposal, path)
             verify.assert_called_once_with(proposal, original, self.root)
+
+    def test_full_scale(self):
+        # Never inherit proposed artwork, reviews or pins from the working tree.
+        source = ex.CONTRACT.parent
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / '.scale-fixture').touch()
+            shutil.copytree(source / 'tools', root / 'tools', ignore=shutil.ignore_patterns('__pycache__'))
+            (root / 'node_modules').symlink_to(source / 'node_modules', target_is_directory=True)
+            contract = root / 'contract'
+            shutil.copytree(ex.CONTRACT, contract, ignore=shutil.ignore_patterns('staged', 'expansion'))
+            (contract / 'expansion').mkdir()
+            shutil.copyfile(ex.CONTRACT / 'expansion/assignments.txt', contract / 'expansion/assignments.txt')
+            for key, row in self.old.items():
+                if row['batch'] != '00':
+                    shutil.copytree(ex.CONTRACT / 'staged' / key, contract / 'staged' / key)
+            subprocess.run([sys.executable, '-B', 'tools/test_scale.py'], cwd=root, check=True, timeout=300)
 
     def test_successor_uses_captured_sources(self):
         # A complete synthetic ledger and real Git commit. Only the drawing inspection

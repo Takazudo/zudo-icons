@@ -75,6 +75,10 @@ if (import.meta.main) {
       const prior = masks.get(hash);
       assert(!prior, `duplicate ${prior} ${key} at ${size}`);
       masks.set(hash, key);
+      // Let Node finalize native raster buffers between batches. The mask
+      // index must span the entire size, including every earlier batch.
+      if (masks.size % 128 === 0)
+        await new Promise((done) => setImmediate(done));
     }
   }
 }
