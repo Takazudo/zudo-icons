@@ -2,7 +2,7 @@
   "id": "user-switch",
   "family": "rounded",
   "author": "OpenAI Codex (AI)",
-  "origin": "I029 Original rounded user-switch geometry drawn in 24-unit coordinates by Codex and serialized with Python. No third-party source or modifications. MIT use and modification permitted.",
+  "origin": "I029 Original rounded user-switch geometry drawn in 24-unit coordinates by Codex and serialized with Python. Redrawn as two upright inward-facing profiles with opposing arrows. No third-party source. MIT use and modification permitted.",
   "license": "MIT",
   "nodes": [
     {
@@ -10,117 +10,167 @@
       "d": [
         [
           "M",
-          2.7,
-          6
-        ],
-        [
-          "a",
-          3.3,
-          3.3,
-          0,
-          1,
-          1,
-          6.6,
-          0
-        ],
-        [
-          "a",
-          3.3,
-          3.3,
-          0,
-          1,
-          1,
-          -6.6,
-          0
-        ],
-        [
-          "Z"
-        ],
-        [
-          "M",
-          14.7,
-          18
-        ],
-        [
-          "a",
-          3.3,
-          3.3,
-          0,
-          1,
-          1,
-          6.6,
-          0
-        ],
-        [
-          "a",
-          3.3,
-          3.3,
-          0,
-          1,
-          1,
-          -6.6,
-          0
-        ],
-        [
-          "Z"
-        ],
-        [
-          "M",
-          2,
-          15
-        ],
-        [
-          "Q",
-          4,
-          10,
-          10,
-          13
-        ],
-        [
-          "M",
-          22,
-          9
-        ],
-        [
-          "Q",
-          20,
-          14,
-          14,
-          11
-        ],
-        [
-          "M",
-          13,
-          6
-        ],
-        [
-          "Q",
-          16,
-          4,
-          21,
-          5
+          9,
+          10
         ],
         [
           "L",
+          10.5,
+          11.5
+        ],
+        [
+          "L",
+          9,
+          12
+        ],
+        [
+          "Q",
+          9,
+          13.5,
+          6,
+          13.5
+        ],
+        [
+          "C",
+          2,
+          13.5,
+          2,
+          7.5,
+          6,
+          7.5
+        ],
+        [
+          "Q",
+          8.5,
+          7.5,
+          9,
+          10
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          2.5,
+          18
+        ],
+        [
+          "Q",
+          5,
+          15.5,
+          8,
+          17
+        ],
+        [
+          "M",
+          15,
+          10
+        ],
+        [
+          "L",
+          13.5,
+          11.5
+        ],
+        [
+          "L",
+          15,
+          12
+        ],
+        [
+          "Q",
+          15,
+          13.5,
           18,
+          13.5
+        ],
+        [
+          "C",
+          22,
+          13.5,
+          22,
+          7.5,
+          18,
+          7.5
+        ],
+        [
+          "Q",
+          15.5,
+          7.5,
+          15,
+          10
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          21.5,
+          18
+        ],
+        [
+          "Q",
+          19,
+          15.5,
+          16,
+          17
+        ]
+      ],
+      "fill": "none",
+      "stroke": "ink",
+      "stroke-width": 2,
+      "stroke-linecap": "round",
+      "stroke-linejoin": "round"
+    },
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          6,
+          4
+        ],
+        [
+          "H",
+          16
+        ],
+        [
+          "L",
+          14,
           2
         ],
         [
           "M",
-          11,
-          18
-        ],
-        [
-          "Q",
-          8,
-          20,
-          3,
-          19
+          16,
+          4
         ],
         [
           "L",
-          6,
+          14,
+          6
+        ],
+        [
+          "M",
+          18,
+          20
+        ],
+        [
+          "H",
+          10
+        ],
+        [
+          "L",
+          12,
           22
+        ],
+        [
+          "M",
+          10,
+          20
+        ],
+        [
+          "L",
+          12,
+          18
         ]
       ],
       "fill": "none",
