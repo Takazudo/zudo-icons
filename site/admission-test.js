@@ -87,11 +87,14 @@ let cacheOverride;
 let wrongFontType = false;
 let staleApiResponses = 0;
 let apiRequests = 0;
+let statusOverride;
+let requests = [];
 let compress;
 let uncompressedPath;
 let injectBeacon = false;
 const server = createServer((req, res) => {
   const path = new URL(req.url, "http://localhost").pathname;
+  requests?.push(path);
   const name = path.slice(1) + (path.endsWith("/") ? "index.html" : "");
   const found = Object.hasOwn(receipt.files, name) && name !== "_headers";
   const file = found
@@ -109,7 +112,9 @@ const server = createServer((req, res) => {
     path !== uncompressedPath &&
     req.headers["accept-encoding"].split(", ").includes(compress);
   if (encoded) res.setHeader("Content-Encoding", compress);
-  res.writeHead(found ? 200 : 404, { "content-type": type });
+  res.writeHead(statusOverride?.(path) ?? (found ? 200 : 404), {
+    "content-type": type,
+  });
   if (path === "/api/") {
     apiRequests++;
     if (staleApiResponses > 0) {
@@ -133,6 +138,8 @@ const base = "http://127.0.0.1:" + server.address().port;
 try {
   assert.throws(() => assertLiveOrigin(base), /canonical gallery origin/);
   await readback(base, receipt);
+  const fullPass = requests;
+  requests = undefined;
   wrongFontType = true;
   await assert.rejects(readback(base, receipt), /jost-variable\.woff2/);
   wrongFontType = false;
@@ -165,12 +172,48 @@ try {
   const changed = structuredClone(receipt);
   changed.files["api/index.html"].sha256 = "0".repeat(64);
   await assert.rejects(readback(base, changed), /\/api\//);
-  // An old edge response must trigger a complete fresh readback, not a
-  // successful result from just the first path that happens to converge.
-  const before = apiRequests;
+  // Reproduce an old API page followed by an edge missing a new comparison.
+  const beach = "/compare/beach.json";
+  assert(fullPass.indexOf(beach) > fullPass.indexOf("/api/"));
+  let missing = true;
+  statusOverride = (path) => {
+    if (path === beach && missing) {
+      missing = false;
+      return 404;
+    }
+  };
+  requests = [];
   staleApiResponses = 1;
   await waitForReadback(base, receipt, { intervalMs: 0 });
-  assert.equal(apiRequests - before, 2);
+  assert.deepEqual(requests, [
+    ...fullPass.slice(0, fullPass.indexOf("/api/") + 1),
+    ...fullPass.slice(0, fullPass.indexOf(beach) + 1),
+    ...fullPass,
+  ]);
+  requests = undefined;
+  const beforeMissing = apiRequests;
+  statusOverride = (path) => (path === "/api/" ? 404 : undefined);
+  await assert.rejects(
+    waitForReadback(base, receipt, { timeoutMs: 1000, intervalMs: 650 }),
+    /Expected 200 at \/api\/, got 404/,
+  );
+  assert(apiRequests - beforeMissing >= 2);
+  // Even a one-off wrong status outside this case must fail immediately.
+  for (const [target, status] of [
+    ["/browse/unknown/", 200],
+    ["/api/", 503],
+  ]) {
+    let failures = 0;
+    statusOverride = (path) => {
+      if (path === target && failures++ === 0) return status;
+    };
+    await assert.rejects(waitForReadback(base, receipt, { intervalMs: 0 }), {
+      code: "ERR_ASSERTION",
+      actual: status,
+      message: new RegExp(target),
+    });
+  }
+  statusOverride = undefined;
   staleApiResponses = Infinity;
   await assert.rejects(
     waitForReadback(base, receipt, { timeoutMs: 1000, intervalMs: 1000 }),
