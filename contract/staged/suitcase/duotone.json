@@ -1,0 +1,107 @@
+{
+  "id": "suitcase",
+  "family": "duotone",
+  "author": "OpenAI Codex (AI)",
+  "origin": "I067 Original 24-unit duotone suitcase drawn in coordinates with Python JSON serialization. No third-party sources or adaptations. Offered under MIT.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          5,
+          9
+        ],
+        [
+          "H",
+          19
+        ],
+        [
+          "V",
+          19
+        ],
+        [
+          "H",
+          5
+        ],
+        [
+          "Z"
+        ]
+      ],
+      "fill": "ink",
+      "fill-rule": "evenodd",
+      "opacity": 0.35
+    },
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          5,
+          9
+        ],
+        [
+          "H",
+          19
+        ],
+        [
+          "V",
+          19
+        ],
+        [
+          "H",
+          5
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          9,
+          9
+        ],
+        [
+          "V",
+          2.2
+        ],
+        [
+          "H",
+          15
+        ],
+        [
+          "V",
+          9
+        ],
+        [
+          "M",
+          12,
+          9
+        ],
+        [
+          "V",
+          19
+        ]
+      ],
+      "fill": "none",
+      "stroke": "ink",
+      "stroke-width": 2.1,
+      "stroke-linecap": "round",
+      "stroke-linejoin": "round"
+    },
+    {
+      "kind": "circle",
+      "cx": 8.0,
+      "cy": 21.5,
+      "r": 1.5,
+      "fill": "ink"
+    },
+    {
+      "kind": "circle",
+      "cx": 16.0,
+      "cy": 21.5,
+      "r": 1.5,
+      "fill": "ink"
+    }
+  ]
+}

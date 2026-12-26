@@ -1,0 +1,126 @@
+{
+  "id": "parking",
+  "family": "solid",
+  "author": "OpenAI Codex (AI)",
+  "origin": "I067 Original 24-unit solid parking drawn in coordinates with Python JSON serialization. No third-party sources or adaptations. Offered under MIT.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          6,
+          2
+        ],
+        [
+          "H",
+          18
+        ],
+        [
+          "Q",
+          22,
+          2,
+          22,
+          6
+        ],
+        [
+          "V",
+          18
+        ],
+        [
+          "Q",
+          22,
+          22,
+          18,
+          22
+        ],
+        [
+          "H",
+          6
+        ],
+        [
+          "Q",
+          2,
+          22,
+          2,
+          18
+        ],
+        [
+          "V",
+          6
+        ],
+        [
+          "Q",
+          2,
+          2,
+          6,
+          2
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          8,
+          6
+        ],
+        [
+          "V",
+          18
+        ],
+        [
+          "H",
+          11
+        ],
+        [
+          "V",
+          15
+        ],
+        [
+          "H",
+          13
+        ],
+        [
+          "C",
+          20,
+          15,
+          20,
+          6,
+          13,
+          6
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          11,
+          9
+        ],
+        [
+          "H",
+          13
+        ],
+        [
+          "C",
+          15.5,
+          9,
+          15.5,
+          12,
+          13,
+          12
+        ],
+        [
+          "H",
+          11
+        ],
+        [
+          "Z"
+        ]
+      ],
+      "fill": "ink",
+      "fill-rule": "evenodd"
+    }
+  ]
+}

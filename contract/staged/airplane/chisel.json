@@ -1,0 +1,99 @@
+{
+  "id": "airplane",
+  "family": "chisel",
+  "author": "OpenAI Codex (AI)",
+  "origin": "I067 Original 24-unit chisel airplane drawn in coordinates with Python JSON serialization. No third-party sources or adaptations. Offered under MIT.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          10,
+          3
+        ],
+        [
+          "L",
+          12,
+          1
+        ],
+        [
+          "L",
+          14,
+          3
+        ],
+        [
+          "V",
+          8
+        ],
+        [
+          "L",
+          23,
+          13
+        ],
+        [
+          "V",
+          16
+        ],
+        [
+          "L",
+          14,
+          13
+        ],
+        [
+          "V",
+          17
+        ],
+        [
+          "H",
+          10
+        ],
+        [
+          "V",
+          13
+        ],
+        [
+          "L",
+          1,
+          16
+        ],
+        [
+          "V",
+          13
+        ],
+        [
+          "L",
+          10,
+          8
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          9,
+          19
+        ],
+        [
+          "H",
+          15
+        ],
+        [
+          "L",
+          19,
+          23
+        ],
+        [
+          "H",
+          5
+        ],
+        [
+          "Z"
+        ]
+      ],
+      "fill": "ink",
+      "fill-rule": "evenodd"
+    }
+  ]
+}

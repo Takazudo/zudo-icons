@@ -1,0 +1,136 @@
+{
+  "id": "parking",
+  "family": "chisel",
+  "author": "OpenAI Codex (AI)",
+  "origin": "I067 Original 24-unit chisel parking drawn in coordinates with Python JSON serialization. No third-party sources or adaptations. Offered under MIT.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          2,
+          6
+        ],
+        [
+          "L",
+          6,
+          2
+        ],
+        [
+          "H",
+          22
+        ],
+        [
+          "V",
+          10
+        ],
+        [
+          "H",
+          19
+        ],
+        [
+          "V",
+          5
+        ],
+        [
+          "H",
+          5
+        ],
+        [
+          "V",
+          19
+        ],
+        [
+          "H",
+          19
+        ],
+        [
+          "V",
+          13
+        ],
+        [
+          "H",
+          22
+        ],
+        [
+          "V",
+          18
+        ],
+        [
+          "L",
+          18,
+          22
+        ],
+        [
+          "H",
+          2
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          8,
+          7
+        ],
+        [
+          "H",
+          15
+        ],
+        [
+          "L",
+          17,
+          9
+        ],
+        [
+          "V",
+          12
+        ],
+        [
+          "L",
+          15,
+          14
+        ],
+        [
+          "H",
+          11
+        ],
+        [
+          "V",
+          17
+        ],
+        [
+          "H",
+          8
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          11,
+          9
+        ],
+        [
+          "V",
+          12
+        ],
+        [
+          "H",
+          14
+        ],
+        [
+          "V",
+          9
+        ],
+        [
+          "Z"
+        ]
+      ],
+      "fill": "ink",
+      "fill-rule": "evenodd"
+    }
+  ]
+}

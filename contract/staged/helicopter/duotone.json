@@ -1,0 +1,167 @@
+{
+  "id": "helicopter",
+  "family": "duotone",
+  "author": "OpenAI Codex (AI)",
+  "origin": "I067 Original 24-unit duotone helicopter drawn in coordinates with Python JSON serialization. No third-party sources or adaptations. Offered under MIT.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          9,
+          8
+        ],
+        [
+          "H",
+          16
+        ],
+        [
+          "Q",
+          20,
+          9,
+          22,
+          16
+        ],
+        [
+          "H",
+          9
+        ],
+        [
+          "Z"
+        ]
+      ],
+      "fill": "ink",
+      "fill-rule": "evenodd",
+      "opacity": 0.35
+    },
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          5,
+          3
+        ],
+        [
+          "H",
+          21
+        ],
+        [
+          "M",
+          12,
+          3
+        ],
+        [
+          "V",
+          8
+        ],
+        [
+          "M",
+          2.2,
+          8
+        ],
+        [
+          "V",
+          14
+        ],
+        [
+          "M",
+          2.2,
+          11
+        ],
+        [
+          "L",
+          9,
+          13
+        ],
+        [
+          "M",
+          9,
+          8
+        ],
+        [
+          "H",
+          15
+        ],
+        [
+          "Q",
+          20,
+          8,
+          21.8,
+          16
+        ],
+        [
+          "H",
+          9
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          13,
+          16
+        ],
+        [
+          "L",
+          11,
+          20
+        ],
+        [
+          "M",
+          17,
+          16
+        ],
+        [
+          "L",
+          19,
+          20
+        ],
+        [
+          "M",
+          8,
+          20
+        ],
+        [
+          "H",
+          21
+        ]
+      ],
+      "fill": "none",
+      "stroke": "ink",
+      "stroke-width": 2.1,
+      "stroke-linecap": "round",
+      "stroke-linejoin": "round"
+    },
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          14,
+          8
+        ],
+        [
+          "L",
+          16,
+          16
+        ],
+        [
+          "H",
+          9
+        ],
+        [
+          "V",
+          8
+        ],
+        [
+          "Z"
+        ]
+      ],
+      "fill": "ink",
+      "fill-rule": "evenodd"
+    }
+  ]
+}

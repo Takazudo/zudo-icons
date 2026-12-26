@@ -1,0 +1,122 @@
+{
+  "id": "ferry",
+  "family": "fine-line",
+  "author": "OpenAI Codex (AI)",
+  "origin": "I067 Original 24-unit fine-line ferry drawn in coordinates with Python JSON serialization. No third-party sources or adaptations. Offered under MIT.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          3,
+          18
+        ],
+        [
+          "L",
+          2,
+          13
+        ],
+        [
+          "H",
+          22
+        ],
+        [
+          "L",
+          18,
+          18
+        ],
+        [
+          "H",
+          3
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          5,
+          13
+        ],
+        [
+          "V",
+          7
+        ],
+        [
+          "H",
+          18
+        ],
+        [
+          "V",
+          13
+        ],
+        [
+          "M",
+          8,
+          7
+        ],
+        [
+          "V",
+          4
+        ],
+        [
+          "H",
+          14
+        ],
+        [
+          "V",
+          7
+        ],
+        [
+          "M",
+          2,
+          21
+        ],
+        [
+          "Q",
+          5,
+          19,
+          8,
+          21
+        ],
+        [
+          "T",
+          14,
+          21
+        ],
+        [
+          "T",
+          20,
+          21
+        ]
+      ],
+      "fill": "none",
+      "stroke": "ink",
+      "stroke-width": 1.55,
+      "stroke-linecap": "square",
+      "stroke-linejoin": "miter"
+    },
+    {
+      "kind": "circle",
+      "cx": 8.0,
+      "cy": 10.0,
+      "r": 1.0,
+      "fill": "ink"
+    },
+    {
+      "kind": "circle",
+      "cx": 12.0,
+      "cy": 10.0,
+      "r": 1.0,
+      "fill": "ink"
+    },
+    {
+      "kind": "circle",
+      "cx": 16.0,
+      "cy": 10.0,
+      "r": 1.0,
+      "fill": "ink"
+    }
+  ]
+}

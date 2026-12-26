@@ -1,0 +1,117 @@
+{
+  "id": "tram",
+  "family": "chisel",
+  "author": "OpenAI Codex (AI)",
+  "origin": "I067 Original 24-unit chisel tram drawn in coordinates with Python JSON serialization. No third-party sources or adaptations. Offered under MIT.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          7,
+          1
+        ],
+        [
+          "H",
+          18
+        ],
+        [
+          "L",
+          14,
+          5
+        ],
+        [
+          "H",
+          10
+        ],
+        [
+          "L",
+          12,
+          3
+        ],
+        [
+          "H",
+          7
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          4,
+          10
+        ],
+        [
+          "L",
+          7,
+          7
+        ],
+        [
+          "H",
+          20
+        ],
+        [
+          "V",
+          17
+        ],
+        [
+          "L",
+          18,
+          19
+        ],
+        [
+          "H",
+          4
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          7,
+          10
+        ],
+        [
+          "V",
+          14
+        ],
+        [
+          "H",
+          17
+        ],
+        [
+          "V",
+          10
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          7,
+          20
+        ],
+        [
+          "H",
+          17
+        ],
+        [
+          "L",
+          20,
+          23
+        ],
+        [
+          "H",
+          4
+        ],
+        [
+          "Z"
+        ]
+      ],
+      "fill": "ink",
+      "fill-rule": "evenodd"
+    }
+  ]
+}

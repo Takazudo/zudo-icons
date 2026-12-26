@@ -1,0 +1,131 @@
+{
+  "id": "tram",
+  "family": "duotone",
+  "author": "OpenAI Codex (AI)",
+  "origin": "I067 Original 24-unit duotone tram drawn in coordinates with Python JSON serialization. No third-party sources or adaptations. Offered under MIT.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          4,
+          7
+        ],
+        [
+          "H",
+          20
+        ],
+        [
+          "V",
+          14
+        ],
+        [
+          "H",
+          4
+        ],
+        [
+          "Z"
+        ]
+      ],
+      "fill": "ink",
+      "fill-rule": "evenodd",
+      "opacity": 0.35
+    },
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          8,
+          2.2
+        ],
+        [
+          "H",
+          16
+        ],
+        [
+          "L",
+          11,
+          7
+        ],
+        [
+          "M",
+          4,
+          7
+        ],
+        [
+          "H",
+          20
+        ],
+        [
+          "V",
+          16
+        ],
+        [
+          "Q",
+          20,
+          19,
+          17,
+          19
+        ],
+        [
+          "H",
+          7
+        ],
+        [
+          "Q",
+          4,
+          19,
+          4,
+          16
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          4,
+          14
+        ],
+        [
+          "H",
+          20
+        ],
+        [
+          "M",
+          10,
+          16.5
+        ],
+        [
+          "H",
+          14
+        ],
+        [
+          "M",
+          8,
+          19
+        ],
+        [
+          "V",
+          21.8
+        ],
+        [
+          "M",
+          16,
+          19
+        ],
+        [
+          "V",
+          21.8
+        ]
+      ],
+      "fill": "none",
+      "stroke": "ink",
+      "stroke-width": 2.1,
+      "stroke-linecap": "round",
+      "stroke-linejoin": "round"
+    }
+  ]
+}

@@ -1,0 +1,193 @@
+{
+  "id": "ferry",
+  "family": "solid",
+  "author": "OpenAI Codex (AI)",
+  "origin": "I067 Original 24-unit solid ferry drawn in coordinates with Python JSON serialization. No third-party sources or adaptations. Offered under MIT.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          9,
+          2
+        ],
+        [
+          "H",
+          15
+        ],
+        [
+          "V",
+          5
+        ],
+        [
+          "H",
+          16
+        ],
+        [
+          "Q",
+          20,
+          5,
+          20,
+          9
+        ],
+        [
+          "V",
+          12
+        ],
+        [
+          "H",
+          4
+        ],
+        [
+          "V",
+          9
+        ],
+        [
+          "Q",
+          4,
+          5,
+          8,
+          5
+        ],
+        [
+          "H",
+          9
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          7,
+          7
+        ],
+        [
+          "V",
+          10
+        ],
+        [
+          "H",
+          9.5
+        ],
+        [
+          "V",
+          7
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          11,
+          7
+        ],
+        [
+          "V",
+          10
+        ],
+        [
+          "H",
+          13.5
+        ],
+        [
+          "V",
+          7
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          15,
+          7
+        ],
+        [
+          "V",
+          10
+        ],
+        [
+          "H",
+          17.5
+        ],
+        [
+          "V",
+          7
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          1,
+          13.5
+        ],
+        [
+          "H",
+          23
+        ],
+        [
+          "Q",
+          21,
+          18,
+          17,
+          18
+        ],
+        [
+          "H",
+          6
+        ],
+        [
+          "Q",
+          2,
+          18,
+          1,
+          13.5
+        ],
+        [
+          "Z"
+        ]
+      ],
+      "fill": "ink",
+      "fill-rule": "evenodd"
+    },
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          3,
+          21.4
+        ],
+        [
+          "Q",
+          5,
+          20,
+          7,
+          21
+        ],
+        [
+          "T",
+          12,
+          21
+        ],
+        [
+          "T",
+          17,
+          21
+        ],
+        [
+          "T",
+          21,
+          21
+        ]
+      ],
+      "fill": "none",
+      "stroke": "ink",
+      "stroke-width": 3.05,
+      "stroke-linecap": "round",
+      "stroke-linejoin": "round"
+    }
+  ]
+}
