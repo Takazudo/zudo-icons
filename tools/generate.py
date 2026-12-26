@@ -6,6 +6,7 @@ import subprocess
 from pathlib import Path
 from xml.etree import ElementTree as ET
 
+import expansion
 from art import ARITY, TRANSFORMS, element, load_art, validate
 from check import CONTRACT, FAMILIES, ROOT, catalog, design, read_json
 
@@ -57,8 +58,11 @@ def decisions(rows, subjects):
     assert hashlib.sha256(''.join(compact(r) + '\n' for r in rows).encode()).hexdigest() == LEDGER
 
 
-def admit(subjects):
+def _legacy(subjects):
     from staged import inspect
+    assert not I06.is_symlink() and not (CONTRACT / 'originals').is_symlink()
+    assert digest(I06 / 'selections.jsonl') == LEDGER
+    assert digest(I06 / 'candidate.sha256') == 'aacd81c3002dbb240dbe4fbd5e20dcbe47f58a6995c5d5cb6b136fc6dfffcaf4'
     rows = list(map(read_json, (I06 / 'selections.jsonl').read_bytes().splitlines()))
     decisions(rows, subjects)
     receipt = I06 / 'receipt.json'
@@ -70,7 +74,6 @@ def admit(subjects):
     seeds = list(map(read_json, (CONTRACT / 'promotions.jsonl').read_bytes().splitlines()))
     cells = promote(seeds, subjects, *load_art(CONTRACT, FAMILIES, subjects, read_json))
     staged = CONTRACT / 'staged'
-    assert {p.name for p in staged.iterdir()} == {k for k in subjects if subjects[k]['batch'] != '00'}
     for key, subject in subjects.items():
         if subject['batch'] != '00':
             inspect(staged / key, subjects, subject['batch'], cells)
@@ -95,15 +98,54 @@ def admit(subjects):
     return cells
 
 
-def svg(nodes):
+def inspect_tree(subjects, owner=None):
+    assert subjects == catalog()
+    plan = expansion.assignments(subjects)
+    proposal = expansion.inspect_proposals(subjects, plan, CONTRACT / 'staged', owner)
+    legacy = _legacy(subjects)
+    assert set(legacy) == {(f, k) for f in FAMILIES for k in subjects}
+    if expansion.RECEIPT is not None:
+        expansion.verify_receipt(proposal)
+    expansion.check_geometry(legacy, proposal.cells)
+    # A single mask index across old and pending cells, including the other writers.
+    try:
+        audit({f'{f}/{k}': svg(nodes) for (f, k), nodes in (legacy | proposal.cells).items()},
+              [f'{f}/{k}' for f, k in proposal.cells])
+    except subprocess.CalledProcessError as error:
+        raise ValueError(error.stderr.decode()) from error
+    return legacy, proposal
+
+
+def admit(subjects):
+    """The current package always selects i06, regardless of staging progress."""
+    legacy, _ = inspect_tree(subjects)
+    return legacy
+
+
+def successor():
+    """Separate, fail-closed input for the future reviewed package migration."""
+    legacy, proposal = inspect_tree(catalog())
+    expansion.verify_receipt(proposal)
+    cells = legacy | proposal.cells
+    assert len(cells) == 6400
+    assert set(cells) == {(f, k) for f in FAMILIES for k in proposal.subjects}
+    return proposal.subjects, cells
+
+
+def svg(nodes, colors=None):
     root = ET.Element('svg', xmlns='http://www.w3.org/2000/svg', viewBox='0 0 24 24', fill='none')
-    colors = dict.fromkeys(('spot', 'ink', 'hue'), 'currentColor')
+    if colors is None:
+        colors = dict.fromkeys(('spot', 'ink', 'hue'), 'currentColor')
     root.extend(element(node, colors) for node in nodes)
     return ET.tostring(root, encoding='unicode') + '\n'
 
 
-def audit(images):
-    subprocess.run(['node', TOOLS / 'extent.js'], input=compact(images).encode(), check=True, stderr=subprocess.PIPE)
+def audit(images, pending=()):
+    command = ['node', TOOLS / 'extent.js']
+    if pending:
+        command.append('--proposals')
+        images = dict(cells=images, pending=pending)
+    subprocess.run(command, input=compact(images).encode(), check=True, stderr=subprocess.PIPE)
 
 
 def declarations(groups):
@@ -124,11 +166,7 @@ def compile_package():
     subjects, config = catalog(), design()
     cells = admit(subjects)
     images = {f'{f}/{k}': svg(nodes) for (f, k), nodes in cells.items()}
-    try:
-        audit(images)
-    except subprocess.CalledProcessError as error:
-        raise ValueError(error.stderr.decode()) from error
-    keys = sorted({k for f, k in cells})
+    keys = list(subjects)
     groups = dict(Id=list(subjects), Family=FAMILIES, Drawable=keys)
     files, exports = {}, {}
 

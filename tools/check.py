@@ -12,6 +12,7 @@ from art import load_art, validate
 ROOT = Path(__file__).resolve().parents[1]
 CONTRACT = ROOT / 'contract'
 IDENTITIES = '8e63b3b750e6d3be95868f834e852064570127cc4ce4d0938c25cec61dd929a6'
+LEGACY_BATCHES = {f'{i:02}': 15 for i in range(16)}
 FAMILIES = 'fine-line rounded chisel solid duotone folded pixel reverse copper prism'.split()
 
 
@@ -29,9 +30,18 @@ def read_json(source):
 
 def catalog():
     rows = [read_json(line) for line in (CONTRACT / 'subjects.jsonl').read_text('utf8').splitlines()]
+    return validate_catalog(rows, LEGACY_BATCHES, IDENTITIES)
+
+
+def identity_digest(subjects):
+    frozen = ''.join(f"{k} {r['batch']} {r['prismSlot']}\n" for k, r in subjects.items())
+    return hashlib.sha256(frozen.encode()).hexdigest()
+
+
+def validate_catalog(rows, batches, identities):
     subjects = unique((r['id'], r) for r in rows)
     assert list(subjects) == sorted(subjects)
-    assert Counter(r['batch'] for r in rows) == {f'{i:02}': 15 for i in range(16)}
+    assert Counter(r['batch'] for r in rows) == batches
     for key, row in subjects.items():
         assert set(row) == {'id', 'category', 'label', 'aliases', 'near', 'prismSlot', 'batch'}, key
         for slug in (key, row['category']):
@@ -41,13 +51,12 @@ def catalog():
         for lang, aliases in row['aliases'].items():
             assert isinstance(aliases, list) and len(aliases) >= 2, key
             terms = [row['label'][lang], *aliases]
-            assert all(t and t.strip() == t and t.isprintable() for t in terms), key
-            assert len({unicodedata.normalize('NFKC', t).casefold() for t in terms}) == len(terms), key
+            assert all(isinstance(t, str) and t and t.strip() == t and t.isprintable() for t in terms), key
+            assert len({' '.join(unicodedata.normalize('NFKC', t).casefold().split()) for t in terms}) == len(terms), key
         assert row['near'] and sorted(set(row['near'])) == row['near'], key
         for peer in row['near']:
-            assert key != peer and key in subjects[peer]['near'], key
-    frozen = ''.join(f"{k} {r['batch']} {r['prismSlot']}\n" for k, r in subjects.items())
-    assert hashlib.sha256(frozen.encode()).hexdigest() == IDENTITIES, 'identity mapping drift'
+            assert key != peer and peer in subjects and key in subjects[peer]['near'], key
+    assert identity_digest(subjects) == identities, 'identity mapping drift'
     return subjects
 
 
