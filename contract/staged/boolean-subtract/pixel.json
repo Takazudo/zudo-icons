@@ -1,0 +1,84 @@
+{
+  "id": "boolean-subtract",
+  "family": "pixel",
+  "author": "OpenAI Codex (AI)",
+  "origin": "I006 Original pixel geometry for boolean-subtract, composed in coordinates with Python. No external artwork or derivative modifications. Submitted for MIT use with project authorization.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          3.0,
+          3.0
+        ],
+        [
+          "H",
+          19.5
+        ],
+        [
+          "V",
+          4.5
+        ],
+        [
+          "H",
+          16.5
+        ],
+        [
+          "V",
+          6.0
+        ],
+        [
+          "H",
+          13.5
+        ],
+        [
+          "V",
+          9.0
+        ],
+        [
+          "H",
+          12.0
+        ],
+        [
+          "V",
+          13.5
+        ],
+        [
+          "H",
+          13.5
+        ],
+        [
+          "V",
+          16.5
+        ],
+        [
+          "H",
+          16.5
+        ],
+        [
+          "V",
+          18.0
+        ],
+        [
+          "H",
+          21.0
+        ],
+        [
+          "V",
+          21.0
+        ],
+        [
+          "H",
+          3.0
+        ],
+        [
+          "Z"
+        ]
+      ],
+      "fill": "ink",
+      "fill-rule": "evenodd"
+    }
+  ]
+}

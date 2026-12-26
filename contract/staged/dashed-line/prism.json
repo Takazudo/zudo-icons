@@ -1,0 +1,150 @@
+{
+  "id": "dashed-line",
+  "family": "prism",
+  "author": "OpenAI Codex (AI)",
+  "origin": "I006 Original prism geometry for dashed-line, composed in coordinates with Python. No external artwork or derivative modifications. Submitted for MIT use with project authorization.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          1,
+          11
+        ],
+        [
+          "H",
+          7
+        ],
+        [
+          "V",
+          16
+        ],
+        [
+          "H",
+          1
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          9,
+          11
+        ],
+        [
+          "H",
+          15
+        ],
+        [
+          "V",
+          16
+        ],
+        [
+          "H",
+          9
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          17,
+          11
+        ],
+        [
+          "H",
+          23
+        ],
+        [
+          "V",
+          16
+        ],
+        [
+          "H",
+          17
+        ],
+        [
+          "Z"
+        ]
+      ],
+      "fill": "hue",
+      "fill-rule": "evenodd",
+      "opacity": 0.32
+    },
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          1,
+          14
+        ],
+        [
+          "L",
+          3,
+          9
+        ],
+        [
+          "H",
+          7
+        ],
+        [
+          "L",
+          5,
+          14
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          9,
+          14
+        ],
+        [
+          "L",
+          11,
+          9
+        ],
+        [
+          "H",
+          15
+        ],
+        [
+          "L",
+          13,
+          14
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          17,
+          14
+        ],
+        [
+          "L",
+          19,
+          9
+        ],
+        [
+          "H",
+          23
+        ],
+        [
+          "L",
+          21,
+          14
+        ],
+        [
+          "Z"
+        ]
+      ],
+      "fill": "hue",
+      "fill-rule": "evenodd"
+    }
+  ]
+}

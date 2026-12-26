@@ -1,0 +1,98 @@
+{
+  "id": "boolean-intersect",
+  "family": "prism",
+  "author": "OpenAI Codex (AI)",
+  "origin": "I006 Original prism geometry for boolean-intersect, composed in coordinates with Python. No external artwork or derivative modifications. Submitted for MIT use with project authorization.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          2,
+          8
+        ],
+        [
+          "Q",
+          2,
+          4,
+          6,
+          4
+        ],
+        [
+          "H",
+          13
+        ],
+        [
+          "V",
+          17
+        ],
+        [
+          "H",
+          2
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          11,
+          7
+        ],
+        [
+          "H",
+          22
+        ],
+        [
+          "V",
+          20
+        ],
+        [
+          "H",
+          15
+        ],
+        [
+          "Q",
+          11,
+          20,
+          11,
+          16
+        ],
+        [
+          "Z"
+        ]
+      ],
+      "fill": "hue",
+      "fill-rule": "evenodd",
+      "opacity": 0.32
+    },
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          8,
+          7
+        ],
+        [
+          "H",
+          16
+        ],
+        [
+          "V",
+          17
+        ],
+        [
+          "H",
+          8
+        ],
+        [
+          "Z"
+        ]
+      ],
+      "fill": "hue",
+      "fill-rule": "evenodd"
+    }
+  ]
+}

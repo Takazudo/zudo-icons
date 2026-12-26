@@ -1,0 +1,150 @@
+{
+  "id": "split-path",
+  "family": "prism",
+  "author": "OpenAI Codex (AI)",
+  "origin": "I006 Original prism geometry for split-path, composed in coordinates with Python. No external artwork or derivative modifications. Submitted for MIT use with project authorization.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          1,
+          4
+        ],
+        [
+          "L",
+          10,
+          12
+        ],
+        [
+          "V",
+          21
+        ],
+        [
+          "L",
+          1,
+          12
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          23,
+          4
+        ],
+        [
+          "L",
+          14,
+          12
+        ],
+        [
+          "V",
+          21
+        ],
+        [
+          "L",
+          23,
+          12
+        ],
+        [
+          "Z"
+        ]
+      ],
+      "fill": "hue",
+      "fill-rule": "evenodd",
+      "opacity": 0.32
+    },
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          3,
+          7
+        ],
+        [
+          "L",
+          8,
+          15
+        ],
+        [
+          "M",
+          21,
+          7
+        ],
+        [
+          "L",
+          16,
+          15
+        ]
+      ],
+      "fill": "none",
+      "stroke": "hue",
+      "stroke-width": 3.0,
+      "stroke-linecap": "round",
+      "stroke-linejoin": "round"
+    },
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          4,
+          15
+        ],
+        [
+          "L",
+          8,
+          11
+        ],
+        [
+          "L",
+          10,
+          13
+        ],
+        [
+          "V",
+          19
+        ],
+        [
+          "H",
+          6
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          20,
+          15
+        ],
+        [
+          "L",
+          16,
+          11
+        ],
+        [
+          "L",
+          14,
+          13
+        ],
+        [
+          "V",
+          19
+        ],
+        [
+          "H",
+          18
+        ],
+        [
+          "Z"
+        ]
+      ],
+      "fill": "hue",
+      "fill-rule": "evenodd"
+    }
+  ]
+}

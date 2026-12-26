@@ -1,0 +1,67 @@
+{
+  "id": "boolean-subtract",
+  "family": "copper",
+  "author": "OpenAI Codex (AI)",
+  "origin": "I006 Original copper geometry for boolean-subtract, composed in coordinates with Python. No external artwork or derivative modifications. Submitted for MIT use with project authorization.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          3,
+          3
+        ],
+        [
+          "H",
+          17
+        ],
+        [
+          "C",
+          7,
+          6,
+          9,
+          18,
+          21,
+          17
+        ],
+        [
+          "V",
+          21
+        ],
+        [
+          "H",
+          3
+        ],
+        [
+          "Z"
+        ]
+      ],
+      "fill": "ink",
+      "fill-rule": "evenodd"
+    },
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          20,
+          6
+        ],
+        [
+          "Q",
+          14,
+          9,
+          20,
+          13
+        ]
+      ],
+      "fill": "none",
+      "stroke": "spot",
+      "stroke-width": 2.2,
+      "stroke-linecap": "round",
+      "stroke-linejoin": "round"
+    }
+  ]
+}

@@ -1,0 +1,158 @@
+{
+  "id": "outline-stroke",
+  "family": "prism",
+  "author": "OpenAI Codex (AI)",
+  "origin": "I006 Original prism geometry for outline-stroke, composed in coordinates with Python. No external artwork or derivative modifications. Submitted for MIT use with project authorization.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          2,
+          8
+        ],
+        [
+          "L",
+          22,
+          3
+        ],
+        [
+          "V",
+          16
+        ],
+        [
+          "L",
+          2,
+          21
+        ],
+        [
+          "Z"
+        ]
+      ],
+      "fill": "hue",
+      "fill-rule": "evenodd",
+      "opacity": 0.32
+    },
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          4,
+          9
+        ],
+        [
+          "L",
+          20,
+          5
+        ],
+        [
+          "V",
+          15
+        ],
+        [
+          "L",
+          4,
+          19
+        ],
+        [
+          "Z"
+        ]
+      ],
+      "fill": "none",
+      "stroke": "hue",
+      "stroke-width": 2.65,
+      "stroke-linecap": "round",
+      "stroke-linejoin": "round"
+    },
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          1,
+          6
+        ],
+        [
+          "H",
+          7
+        ],
+        [
+          "V",
+          12
+        ],
+        [
+          "H",
+          1
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          17,
+          2
+        ],
+        [
+          "H",
+          23
+        ],
+        [
+          "V",
+          8
+        ],
+        [
+          "H",
+          17
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          1,
+          16
+        ],
+        [
+          "H",
+          7
+        ],
+        [
+          "V",
+          22
+        ],
+        [
+          "H",
+          1
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          17,
+          12
+        ],
+        [
+          "H",
+          23
+        ],
+        [
+          "V",
+          18
+        ],
+        [
+          "H",
+          17
+        ],
+        [
+          "Z"
+        ]
+      ],
+      "fill": "hue",
+      "fill-rule": "evenodd"
+    }
+  ]
+}

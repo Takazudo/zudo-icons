@@ -1,0 +1,106 @@
+{
+  "id": "boolean-exclude",
+  "family": "folded",
+  "author": "OpenAI Codex (AI)",
+  "origin": "I006 Original folded geometry for boolean-exclude, composed in coordinates with Python. No external artwork or derivative modifications. Submitted for MIT use with project authorization.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          2,
+          5
+        ],
+        [
+          "L",
+          10,
+          3
+        ],
+        [
+          "L",
+          7,
+          12
+        ],
+        [
+          "L",
+          2,
+          20
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          14,
+          5
+        ],
+        [
+          "L",
+          22,
+          3
+        ],
+        [
+          "L",
+          17,
+          12
+        ],
+        [
+          "Z"
+        ]
+      ],
+      "fill": "ink",
+      "fill-rule": "evenodd",
+      "opacity": 0.48
+    },
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          2,
+          20
+        ],
+        [
+          "L",
+          7,
+          12
+        ],
+        [
+          "L",
+          10,
+          19
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          14,
+          21
+        ],
+        [
+          "L",
+          17,
+          12
+        ],
+        [
+          "L",
+          22,
+          3
+        ],
+        [
+          "L",
+          22,
+          19
+        ],
+        [
+          "Z"
+        ]
+      ],
+      "fill": "ink",
+      "fill-rule": "evenodd"
+    }
+  ]
+}

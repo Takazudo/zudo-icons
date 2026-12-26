@@ -1,0 +1,92 @@
+{
+  "id": "dashed-line",
+  "family": "copper",
+  "author": "OpenAI Codex (AI)",
+  "origin": "I006 Original copper geometry for dashed-line, composed in coordinates with Python. No external artwork or derivative modifications. Submitted for MIT use with project authorization.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          1,
+          17.3
+        ],
+        [
+          "L",
+          6,
+          14.3
+        ],
+        [
+          "L",
+          7,
+          16.3
+        ],
+        [
+          "L",
+          2,
+          19.3
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          17,
+          7.7
+        ],
+        [
+          "L",
+          22,
+          4.7
+        ],
+        [
+          "L",
+          23,
+          6.7
+        ],
+        [
+          "L",
+          18,
+          9.7
+        ],
+        [
+          "Z"
+        ]
+      ],
+      "fill": "ink",
+      "fill-rule": "evenodd"
+    },
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          9,
+          12.5
+        ],
+        [
+          "L",
+          14,
+          9.5
+        ],
+        [
+          "L",
+          15,
+          11.5
+        ],
+        [
+          "L",
+          10,
+          14.5
+        ],
+        [
+          "Z"
+        ]
+      ],
+      "fill": "spot",
+      "fill-rule": "evenodd"
+    }
+  ]
+}

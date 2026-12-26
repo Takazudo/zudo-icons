@@ -1,0 +1,88 @@
+{
+  "id": "boolean-exclude",
+  "family": "pixel",
+  "author": "OpenAI Codex (AI)",
+  "origin": "I006 Original pixel geometry for boolean-exclude, composed in coordinates with Python. No external artwork or derivative modifications. Submitted for MIT use with project authorization.",
+  "license": "MIT",
+  "nodes": [
+    {
+      "kind": "path",
+      "d": [
+        [
+          "M",
+          1.5,
+          6.0
+        ],
+        [
+          "H",
+          10.5
+        ],
+        [
+          "V",
+          9.0
+        ],
+        [
+          "H",
+          7.5
+        ],
+        [
+          "V",
+          15.0
+        ],
+        [
+          "H",
+          10.5
+        ],
+        [
+          "V",
+          18.0
+        ],
+        [
+          "H",
+          1.5
+        ],
+        [
+          "Z"
+        ],
+        [
+          "M",
+          22.5,
+          6.0
+        ],
+        [
+          "H",
+          13.5
+        ],
+        [
+          "V",
+          9.0
+        ],
+        [
+          "H",
+          16.5
+        ],
+        [
+          "V",
+          15.0
+        ],
+        [
+          "H",
+          13.5
+        ],
+        [
+          "V",
+          18.0
+        ],
+        [
+          "H",
+          22.5
+        ],
+        [
+          "Z"
+        ]
+      ],
+      "fill": "ink",
+      "fill-rule": "evenodd"
+    }
+  ]
+}
