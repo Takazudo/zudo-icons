@@ -204,11 +204,25 @@ function report(steady) {
   };
 }
 
-export async function checkLocalSwitch(browser, base) {
-  for (const [prefix, motion, scheme, fallback] of [
-    ["", "no-preference", "dark", false],
-    ["ja/", "reduce", "light", true],
-  ]) {
+// Give each locale its own browser in the engine tour. Both runs compare
+// every grid SVG with the destination after each style change.
+export const switchChecks = [
+  function checkEnglishSwitch(browser, base) {
+    return checkLocalSwitch(browser, base, [english]);
+  },
+  function checkJapaneseSwitch(browser, base) {
+    return checkLocalSwitch(browser, base, [japanese]);
+  },
+];
+const english = ["", "no-preference", "dark", false];
+const japanese = ["ja/", "reduce", "light", true];
+
+export async function checkLocalSwitch(
+  browser,
+  base,
+  cases = [english, japanese],
+) {
+  for (const [prefix, motion, scheme, fallback] of cases) {
     const p = await browser.newPage({
       viewport: { width: 1440, height: 900 },
       reducedMotion: motion,
@@ -240,11 +254,23 @@ export async function checkLocalSwitch(browser, base) {
     const style = (name) =>
       panel.locator(".style-links [data-style=" + name + "]");
     const loader = p.locator(".preview-loader");
-    const expected = (family) =>
-      readFileSync(
+    // Keep the full grid and all asserted panels in the reference document.
+    // Avoid sending several megabytes of unrelated detail markup over
+    // Playwright on every comparison. The live page has all 640 panels.
+    const expected = (family, ids) => {
+      const panels = new Set();
+      const source = readFileSync(
         "evidence/site/" + prefix + "browse/" + family + "/index.html",
         "utf8",
-      );
+      ).replace(/<article\b.*?<\/article>/gs, (article) => {
+        const [, id] = article.match(/<h2 id="icon-([^"]+)"/);
+        panels.add(id);
+        return ids.includes(id) ? article : "";
+      });
+      assert.equal(panels.size, 640);
+      for (const id of ids) assert(panels.has(id), id);
+      return source;
+    };
     async function stationary(steady) {
       assert.deepEqual(await p.evaluate(report, steady), {
         frames: true,
@@ -322,10 +348,10 @@ export async function checkLocalSwitch(browser, base) {
               page.querySelector("#plain h2").textContent,
             document.querySelectorAll("#error").length === 1,
             document.querySelectorAll("#gallery-detail").length === 1,
-            document.querySelectorAll("#details article").length === 240,
+            document.querySelectorAll("#details article").length === 640,
           ];
         },
-        { source: expected(family), family, ids },
+        { source: expected(family, ids), family, ids },
       );
       assert.deepEqual(result, Array(result.length).fill(true), family);
     }
@@ -337,7 +363,7 @@ export async function checkLocalSwitch(browser, base) {
           const article = page.getElementById("icon-" + id).closest("article");
           return [article.dataset.leaf, article.dataset.slot];
         },
-        { source: expected(family), id },
+        { source: expected(family, [id]), id },
       );
       for (const format of ["SVG", "JSX", "TSX", "Import"]) {
         await panel

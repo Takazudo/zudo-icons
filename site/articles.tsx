@@ -219,8 +219,8 @@ function Articles(data) {
       <>
         <p>
           {t(
-            "All ten styles share the same 240 IDs. Switch styles below and watch how the drawings change while their names stay the same.",
-            "10のスタイルで共通の240種類の ID を使います。下のメニューで切り替えると、ID はそのままで絵柄だけが変わります。",
+            "All ten styles share the same 640 IDs. Switch styles below and watch how the drawings change while their names stay the same.",
+            "10のスタイルで共通の640種類の ID を使います。下のメニューで切り替えると、ID はそのままで絵柄だけが変わります。",
           )}
         </p>
         {study()}
@@ -565,8 +565,8 @@ function Articles(data) {
       t("Drawings & registries", "図形とレジストリ"),
       <p>
         {t(
-          "A drawing contains family, id, viewBox and ordered nodes. A registry maps all 240 IDs in one style to their drawings.",
-          "図形には family、id、viewBox、順序付きの nodes が含まれます。レジストリは1スタイル分の全240件を ID に対応付けます。",
+          "A drawing contains family, id, viewBox and ordered nodes. A registry maps all 640 IDs in one style to their drawings.",
+          "図形には family、id、viewBox、順序付きの nodes が含まれます。レジストリは1スタイル分の全640件を ID に対応付けます。",
         )}
       </p>,
     );

@@ -62,17 +62,42 @@ def validate_catalog(rows, batches, identities):
     return subjects
 
 
-def package_paths():
+def package_ids():
+    import expansion
+    legacy = catalog()
+    plan = expansion.assignments(legacy)
+    # Derive expected identities from the frozen assignment plan, independently
+    # of the registration and any selections used by the generator.
+    keys = sorted(legacy.keys() | plan.batches.keys())
+    assert len(keys) == 640
+    return keys
+
+
+def package_paths(*, historical=False):
     """Every path the package may ship, computed without the generator."""
+    keys = catalog() if historical else package_ids()
     paths = {'README.md', 'LICENSE', 'loaders.js', 'package.json'}
     modules = ['metadata', 'validate', 'build', 'svg']
     for family in FAMILIES:
         modules.append(f'styles/{family}/registry')
-        for key in catalog():
+        for key in keys:
             leaf = f'styles/{family}/icons/{key}'
             modules.append(leaf)
             paths.add(leaf + '.svg')
     return paths | {path + ext for path in modules for ext in ('.js', '.d.ts')}
+
+
+def package_exports(paths):
+    """Derive every literal public mapping and condition from the independent inventory."""
+    exports = {}
+    for path in paths:
+        if path.endswith('.svg'):
+            exports['./' + path] = './' + path
+        elif path.endswith('.d.ts'):
+            base = './' + path.removesuffix('.d.ts')
+            target = {'types': './' + path, 'import': base + '.js'}
+            exports[base] = {'node': target} if base == './build' else target
+    return exports
 
 
 def luminance(color):
@@ -152,6 +177,7 @@ if __name__ == '__main__':
     reject_bad_inputs()
     rows = catalog()
     config = design()
-    print(len(rows), 'bilingual subjects,', len(FAMILIES), 'families')
+    print(len(rows), 'historical subjects,', len(FAMILIES), 'families')
+    print(len(package_ids()), 'planned package subjects')
     originals, candidates = load_art(CONTRACT, FAMILIES, rows, read_json)
     print(len(originals), 'originals and', len(candidates), 'candidates checked')
