@@ -1,5 +1,6 @@
 """Read-only proposal checks. The only written files are ignored review evidence."""
 import argparse
+import hashlib
 import json
 from pathlib import Path
 import re
@@ -12,7 +13,7 @@ from generate import inspect_tree, successor, svg
 
 
 def git(*args):
-    return subprocess.check_output(['git', *args], cwd=ROOT).decode()
+    return subprocess.check_output(['git', '--no-replace-objects', *args], cwd=ROOT).decode()
 
 
 def art_diff(plan, branch, base, head):
@@ -25,20 +26,75 @@ def art_diff(plan, branch, base, head):
         return owner
 
 
-def review_sources(plan, path):
-    """Before proposing a receipt, compare each reviewed Git tree and its external evidence."""
-    for review in ex.lines(ex.source(path)):
+def dependencies(proposal, owner):
+    """Resolve the actual selected legacy sources, including seed overrides."""
+    paths = {'design.json', 'subjects.jsonl', 'expansion/assignments.txt',
+             'expansion/subjects.jsonl', 'i06/receipt.json', 'i06/selections.jsonl',
+             'promotions.jsonl'}
+    selected = {(r['family'], r['id']): r['source']
+                for r in ex.lines(proposal.inputs[ex.CONTRACT / 'i06/selections.jsonl'])}
+    for family, key in proposal.plan.owned(owner):
+        paths.add(f'staged/{key}/{family}.json')
+        peer = proposal.comparisons[key]
+        if peer in proposal.plan.batches:
+            assert (family, peer) in proposal.cells, 'missing-new-comparator'
+            choice = 'staged'
+        else:
+            choice = selected[family, peer]
+        paths.add({'staged': f'staged/{peer}/{family}.json', 'candidate': 'candidates.jsonl',
+                   'original': f'originals/{family}.jsonl', 'NEW-A': 'i06/NEW-A.json'}[choice])
+    return {'contract/' + path: proposal.inputs[ex.CONTRACT / path] for path in sorted(paths)}
+
+
+def binding(inputs):
+    return ex.digest(ex.encode([[name, ex.digest(data)] for name, data in sorted(inputs.items())]))
+
+
+def check_commit(head, inputs):
+    assert re.fullmatch('[0-9a-f]{40}', head)
+    assert git('cat-file', '-t', head).strip() == 'commit', 'review requires a commit'
+    tree = git('ls-tree', '-r', '-z', head, '--', *inputs)
+    actual = {}
+    for line in tree.split('\0')[:-1]:
+        meta, name = line.split('\t', 1)
+        actual[name] = meta
+    for name, raw in inputs.items():
+        blob = hashlib.sha1(f'blob {len(raw)}\0'.encode() + raw).hexdigest()
+        assert actual.get(name) == '100644 blob ' + blob, f'missing or stale review input {name}'
+
+
+def review_sources(proposal, reviews, directory=None):
+    proofs = {}
+    for review in ex.lines(reviews):
         owner = review['owner']
-        paths = sorted(ex.cell_path(pair).as_posix() for pair in plan.owned(owner))
-        expected = git('hash-object', '--no-filters', '--', *paths).splitlines()
-        tree = git('ls-tree', '-r', review['head'], '--', *paths)
-        records = [line.split() for line in tree.splitlines()]
-        assert records == [['100644', 'blob', sha, name] for name, sha in zip(paths, expected)], owner
-        proof = ex.source(path.parent / (owner + '.evidence'))
-        assert proof.strip() and ex.digest(proof) == review['evidenceSHA256'], owner
-        for name in paths:
-            author = ex.read_json(ex.source(ROOT / name))['author']
+        inputs = dependencies(proposal, owner)
+        check_commit(review['head'], inputs)
+        assert review['inputsSHA256'] == binding(inputs), owner
+        for pair in proposal.plan.owned(owner):
+            author = ex.read_json(inputs[ex.cell_path(pair).as_posix()])['author']
             assert author.strip().casefold() != review['reviewer'].strip().casefold(), owner
+        if directory is not None:
+            path = directory / (owner + '.evidence')
+            raw = proofs[path] = ex.source(path)
+            assert ex.digest(raw) == review['evidenceSHA256'], owner
+            proof = ex.read_json(raw)
+            assert type(proof['missing']) is int and proof['missing'] == 0 and proof['dirty'] is False
+            assert proof['commit'] == review['head']
+            for field in ('owner', 'selectionSHA256', 'inputsSHA256', 'reviewer'):
+                assert proof[field] == review[field], field
+            for field in ('code', 'pixels', 'rights'):
+                assert isinstance(proof[field], str) and proof[field].strip(), field
+    return proofs
+
+
+def reviewed_receipt(proposal, path):
+    reviews = ex.source(path)
+    raw = ex.receipt(proposal, reviews)
+    proofs = review_sources(proposal, reviews, path.parent)
+    proposal.unchanged()
+    for name, data in {**proofs, path: reviews}.items():
+        assert ex.source(name) == data, f'review source drift {name}'
+    return raw
 
 
 def evidence():
@@ -71,8 +127,15 @@ def sheet(owner, legacy, proposal, config, out):
                   dirty=bool(git('status', '--porcelain', '--untracked-files=all')),
                   selectionSHA256=proposal.group_hashes()[owner], comparisons=rows,
                   missing=len(missing), status='review required', registration=ex.REGISTRATION)
-    subprocess.run(['node', ROOT / 'tools/review.js', out], check=True,
-                   input=json.dumps(dict(report=report, images=images)).encode())
+    if not missing:
+        report['inputsSHA256'] = binding(dependencies(proposal, owner))
+    with tempfile.TemporaryDirectory(dir=out.parent) as work:
+        subprocess.run(['node', ROOT / 'tools/review.js', work], check=True,
+                       input=json.dumps(dict(report=report, images=images)).encode())
+        proposal.unchanged()
+        assert git('rev-parse', 'HEAD').strip() == report['commit'], 'HEAD changed'
+        for file in Path(work).iterdir():
+            file.rename(out / file.name)
     print(out, '—', len(missing), 'pending comparisons. Independent review still required.')
 
 
@@ -115,12 +178,12 @@ def main():
         sheet(owner, old, proposal, config, evidence())
         return
     ledger = proposal.inventory()
+    raw = reviewed_receipt(proposal, args.review) if args.review else None
+    proposal.unchanged()
     out = evidence()
     (out / 'selections.jsonl').write_bytes(ledger)
     (out / 'groups.json').write_text(json.dumps(proposal.group_hashes(), indent=2) + '\n')
     if args.review:
-        raw = ex.receipt(proposal, ex.source(args.review))
-        review_sources(plan, args.review)
         (out / 'receipt.json').write_bytes(raw)
         print('Proposed RECEIPT', ex.digest(raw))
     print(out, '— HOLD for independent review. No admission or publication.')

@@ -42,11 +42,6 @@ I06 = CONTRACT / 'i06'
 LEDGER = 'be40a007937c34b45378a896a5ba8e87d3095fa74826ec14ea3a10f6f89f4bc4'
 
 
-def digest(path):
-    assert path.is_file() and not path.is_symlink(), path
-    return hashlib.sha256(path.read_bytes()).hexdigest()
-
-
 def decisions(rows, subjects):
     pairs = [(f, k) for f in sorted(FAMILIES) for k in subjects]
     assert len(rows) == len(pairs) == 2400
@@ -58,32 +53,35 @@ def decisions(rows, subjects):
     assert hashlib.sha256(''.join(compact(r) + '\n' for r in rows).encode()).hexdigest() == LEDGER
 
 
-def _legacy(subjects):
+def _legacy(subjects, inputs):
+    def digest(path):
+        return expansion.digest(inputs[path])
+
     from staged import inspect
     assert not I06.is_symlink() and not (CONTRACT / 'originals').is_symlink()
     assert digest(I06 / 'selections.jsonl') == LEDGER
     assert digest(I06 / 'candidate.sha256') == 'aacd81c3002dbb240dbe4fbd5e20dcbe47f58a6995c5d5cb6b136fc6dfffcaf4'
-    rows = list(map(read_json, (I06 / 'selections.jsonl').read_bytes().splitlines()))
+    rows = list(map(read_json, inputs[I06 / 'selections.jsonl'].splitlines()))
     decisions(rows, subjects)
     receipt = I06 / 'receipt.json'
     assert digest(receipt) == '3da3556277356ba1a81a04354b0eb5996c2267c7ea30d5e8099bee9d4c421f2f'
-    proof = read_json(receipt.read_bytes())
+    proof = read_json(inputs[receipt])
     for name, sha in proof['contractSHA256'].items():
         if name.startswith('contract/'):
             assert digest(ROOT / name) == sha
-    seeds = list(map(read_json, (CONTRACT / 'promotions.jsonl').read_bytes().splitlines()))
-    cells = promote(seeds, subjects, *load_art(CONTRACT, FAMILIES, subjects, read_json))
+    seeds = list(map(read_json, inputs[CONTRACT / 'promotions.jsonl'].splitlines()))
+    cells = promote(seeds, subjects, *load_art(CONTRACT, FAMILIES, subjects, read_json, inputs))
     staged = CONTRACT / 'staged'
     for key, subject in subjects.items():
         if subject['batch'] != '00':
-            inspect(staged / key, subjects, subject['batch'], cells)
+            inspect(staged / key, subjects, subject['batch'], cells, inputs)
     for row in rows:
         family, key, source = row['family'], row['id'], row['source']
         if source == 'NEW-A':
             path = I06 / 'NEW-A.json'
             assert (family, key) == ('prism', 'team')
             assert digest(path) == proof['sourceSHA256']['NEW-A.json']
-            study = read_json(path.read_bytes())
+            study = read_json(inputs[path])
             assert (study['family'], study['id'], study['license']) == (family, key, 'MIT')
             validate(study['nodes'], family)
             cells[family, key] = study['nodes']
@@ -99,10 +97,12 @@ def _legacy(subjects):
 
 
 def inspect_tree(subjects, owner=None):
+    inputs = expansion.snapshot()
+    assert list(subjects.values()) == expansion.lines(inputs[CONTRACT / 'subjects.jsonl'])
     assert subjects == catalog()
     plan = expansion.assignments(subjects)
-    proposal = expansion.inspect_proposals(subjects, plan, CONTRACT / 'staged', owner)
-    legacy = _legacy(subjects)
+    proposal = expansion.inspect_proposals(subjects, plan, CONTRACT / 'staged', owner, inputs)
+    legacy = _legacy(subjects, inputs)
     assert set(legacy) == {(f, k) for f in FAMILIES for k in subjects}
     if expansion.RECEIPT is not None:
         expansion.verify_receipt(proposal)
@@ -113,6 +113,7 @@ def inspect_tree(subjects, owner=None):
               [f'{f}/{k}' for f, k in proposal.cells])
     except subprocess.CalledProcessError as error:
         raise ValueError(error.stderr.decode()) from error
+    proposal.unchanged()
     return legacy, proposal
 
 
@@ -126,6 +127,9 @@ def successor():
     """Separate, fail-closed input for the future reviewed package migration."""
     legacy, proposal = inspect_tree(catalog())
     expansion.verify_receipt(proposal)
+    from proposals import review_sources
+    review_sources(proposal, proposal.inputs[expansion.DIRECTORY / 'reviews.jsonl'])
+    proposal.unchanged()
     cells = legacy | proposal.cells
     assert len(cells) == 6400
     assert set(cells) == {(f, k) for f in FAMILIES for k in proposal.subjects}

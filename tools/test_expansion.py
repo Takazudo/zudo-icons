@@ -8,7 +8,7 @@ from unittest.mock import patch
 from check import catalog, design, identity_digest, read_json
 import expansion as ex
 import generate
-from proposals import art_diff, review_sources, sheet
+from proposals import art_diff, binding, check_commit, dependencies, git, review_sources, reviewed_receipt, sheet
 
 
 def draft(plan):
@@ -155,7 +155,7 @@ class Expansion(unittest.TestCase):
         bad.unlink()
         path.unlink()
         path.symlink_to(path.parent / 'chisel.json')
-        with self.assertRaises(ValueError):
+        with self.assertRaisesRegex(AssertionError, 'solid.json'):
             self.inspect()
 
     def test_proposals_never_select_themselves(self):
@@ -198,20 +198,93 @@ class Expansion(unittest.TestCase):
         self.assertTrue(all(v['384']['gutter'] > 0 for v in report['measurements'].values()))
         self.assertTrue((self.root / 'dark-color-96-2x.png').read_bytes().startswith(b'\x89PNG'))
 
+    def test_source_swap(self):
+        self.fixture()
+        record = ex.record
+
+        def swap(path, *args):
+            row = record(path, *args)
+            path.write_bytes(b'{}')
+            return row
+
+        with patch.object(ex, 'record', swap), self.assertRaisesRegex(AssertionError, 'source drift'):
+            self.inspect()
+
     def test_review_sources(self):
-        # Use real Git objects for a read-only check of the evidence binding.
-        paths = [('solid', k) for k, r in self.old.items() if r['batch'] == '01']
-        review = self.root / 'review.jsonl'
-        proof = self.root / 'I001.evidence'
-        proof.write_bytes(b'temporary evidence')
-        row = dict(owner='I001', head='HEAD', evidenceSHA256=ex.digest(proof.read_bytes()),
-                   reviewer='test reviewer')
-        review.write_bytes(ex.encode([row]))
-        with patch.object(self.plan, 'owned', return_value=paths):
-            review_sources(self.plan, review)
-            proof.write_bytes(b'drift')
-            with self.assertRaises(AssertionError):
-                review_sources(self.plan, review)
+        self.fixture()
+        proposal = self.inspect()
+        proposal.inputs.update(ex.snapshot())
+        for path in self.staged.glob('*/*.json'):
+            proposal.inputs[ex.CONTRACT / path.relative_to(self.root)] = path.read_bytes()
+        proposal.inputs[ex.CONTRACT / 'expansion/subjects.jsonl'] = ex.source(self.directory / 'subjects.jsonl')
+        proposal.comparisons['align-top'] = 'paw'
+        with self.assertRaisesRegex(AssertionError, 'missing-new-comparator'):
+            dependencies(proposal, 'I001')
+        for family, _ in self.plan.owned('I001'):
+            proposal.cells[family, 'paw'] = []
+            proposal.inputs[ex.CONTRACT / 'staged/paw' / (family + '.json')] = b'peer'
+        inputs = dependencies(proposal, 'I001')
+        registration = 'contract/expansion/subjects.jsonl'
+        peer = 'contract/staged/paw/solid.json'
+        seed = 'contract/originals/solid.jsonl'
+        repo = self.root / 'repo'
+        repo.mkdir()
+        with patch('proposals.ROOT', repo):
+            git('init', '-q')
+            for name, raw in inputs.items():
+                path = repo / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes(raw)
+            def commit():
+                git('add', 'contract')
+                git('-c', 'user.name=Fixture', '-c', 'user.email=test@example.invalid',
+                    'commit', '-qm', 'temporary fixture')
+                return git('rev-parse', 'HEAD').strip()
+
+            head = commit()
+            check_commit(head, inputs)
+            with self.assertRaisesRegex(AssertionError, 'requires a commit'):
+                check_commit(git('rev-parse', 'HEAD^{tree}').strip(), inputs)
+            for name in (registration, peer, seed):
+                with self.subTest(name=name):
+                    check_commit(head, inputs)
+                    with self.assertRaisesRegex(AssertionError, 'stale review input'):
+                        check_commit(head, inputs | {name: b'drift'})
+                    (repo / name).unlink()
+                    with self.assertRaisesRegex(AssertionError, name):
+                        check_commit(commit(), inputs)
+                    (repo / name).write_bytes(inputs[name])
+
+            proof = self.root / 'I001.evidence'
+            report = dict(owner='I001', reviewer='fixture reviewer', commit=head, inputsSHA256=binding(inputs),
+                          selectionSHA256=proposal.group_hashes()['I001'], dirty=False, missing=0,
+                          code='test only', pixels='test only', rights='test only')
+            def reviews():
+                return ex.encode([dict(owner='I001', reviewer=report['reviewer'], head=head,
+                                       inputsSHA256=binding(inputs), selectionSHA256=report['selectionSHA256'],
+                                       evidenceSHA256=ex.digest(proof.read_bytes()))])
+            proof.write_bytes(ex.encode([report]))
+            review_sources(proposal, reviews(), self.root)
+            for change in (dict(missing=1), dict(dirty=True), dict(inputsSHA256='0'*64)):
+                proof.write_bytes(ex.encode([report | change]))
+                with self.assertRaises(AssertionError):
+                    review_sources(proposal, reviews(), self.root)
+
+    def test_review_swap(self):
+        path = self.root / 'reviews.jsonl'
+        original = b'original'
+        path.write_bytes(original)
+        proposal = self.inspect()
+
+        def swap(_, raw):
+            self.assertEqual(raw, original)
+            path.write_bytes(b'replacement')
+            return b'fixture'
+
+        with patch.object(proposal, 'unchanged'), patch.object(ex, 'receipt', swap), patch('proposals.review_sources', return_value={}) as verify:
+            with self.assertRaisesRegex(AssertionError, 'review source drift'):
+                reviewed_receipt(proposal, path)
+            verify.assert_called_once_with(proposal, original, self.root)
 
     def test_full_ledger(self):
         # Only synthetic hashes, never actual artwork, reviews or a persistent receipt.
@@ -220,10 +293,10 @@ class Expansion(unittest.TestCase):
             proposal.cells[family, key] = []
             proposal.selections.append(dict(family=family, id=key, batch=self.plan.batches[key],
                                             owner=owner, source='staged', sha256=ex.digest((family + key).encode())))
-        reviews = [dict(owner=owner, head='1'*40, reviewer='test', selectionSHA256=value,
+        reviews = [dict(owner=owner, head='1'*40, inputsSHA256='3'*64, reviewer='test', selectionSHA256=value,
                         evidenceSHA256='2'*64, code='accepted', pixels='accepted', rights='accepted')
                    for owner, value in proposal.group_hashes().items()]
-        for change in [dict(rights='pending'), dict(owner='I002'), dict(selectionSHA256='0'*64)]:
+        for change in [dict(inputsSHA256=''), dict(rights='pending'), dict(owner='I002'), dict(selectionSHA256='0'*64)]:
             with self.assertRaises(AssertionError):
                 ex.receipt(proposal, ex.encode([reviews[0] | change, *reviews[1:]]))
         raw = ex.encode(reviews)

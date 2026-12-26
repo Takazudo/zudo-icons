@@ -5,9 +5,9 @@ from check import FAMILIES, read_json
 from art import validate
 
 
-def record(path, key, family):
+def record(path, key, family, raw=None):
     assert path.is_file() and not path.is_symlink(), path
-    row = read_json(path.read_bytes())
+    row = read_json(path.read_bytes() if raw is None else raw)
     assert set(row) == {'id', 'family', 'author', 'origin', 'license', 'nodes'}
     assert (row['id'], row['family'], row['license']) == (key, family, 'MIT')
     for field in ('author', 'origin'):
@@ -16,14 +16,14 @@ def record(path, key, family):
     return row
 
 
-def inspect(directory, subjects, batch, promoted):
+def inspect(directory, subjects, batch, promoted, inputs=None):
     key = directory.name
     assert batch != '00' and subjects[key]['batch'] == batch, key
     assert not directory.is_symlink() and not directory.parent.is_symlink()
     assert {p.name for p in directory.iterdir()} == {f + '.json' for f in FAMILIES}
     for family in FAMILIES:
         path = directory / (family + '.json')
-        row = record(path, key, family)
+        row = record(path, key, family, inputs[path] if inputs is not None else None)
         pair = family, key
         assert pair not in promoted
         promoted[pair] = row['nodes']

@@ -31,6 +31,15 @@ def source(path):
     return path.read_bytes()
 
 
+def snapshot(root=CONTRACT):
+    files = {}
+    for path in root.rglob('*'):
+        assert not path.is_symlink(), path
+        if not path.is_dir():
+            files[path] = source(path)
+    return files
+
+
 def lines(raw):
     return [read_json(line) for line in raw.decode('utf8').splitlines()]
 
@@ -96,7 +105,7 @@ def register(legacy, plan, raw, identities):
     return validate_catalog(list(ordered.values()), BATCHES, identities), comparators
 
 
-def registry(legacy, plan):
+def registry(legacy, plan, inputs=None):
     required = {'assignments.txt'}
     assert (REGISTRATION is None) == (IDENTITIES_640 is None)
     if REGISTRATION is not None:
@@ -109,7 +118,8 @@ def registry(legacy, plan):
     assert found == required, f'unexpected or missing expansion files {found ^ required}'
     if REGISTRATION is None:
         return legacy, {}
-    raw = source(DIRECTORY / 'subjects.jsonl')
+    path = DIRECTORY / 'subjects.jsonl'
+    raw = source(path) if inputs is None else inputs[path]
     assert digest(raw) == REGISTRATION, 'registration drift'
     return register(legacy, plan, raw, IDENTITIES_640)
 
@@ -194,6 +204,11 @@ class Proposal:
     comparisons: dict
     cells: dict
     selections: list
+    inputs: dict
+    root: Path
+
+    def unchanged(self):
+        assert snapshot(self.root) == self.inputs, 'contract changed during inspection'
 
     def inventory(self):
         require_set(set(self.plan.owners), set(self.cells))
@@ -208,8 +223,11 @@ class Proposal:
         return {owner: digest(encode(rows)) for owner, rows in groups.items()}
 
 
-def inspect_proposals(legacy, plan, staged, owner=None):
-    subjects, comparisons = registry(legacy, plan)
+def inspect_proposals(legacy, plan, staged, owner=None, inputs=None):
+    if inputs is None:
+        inputs = snapshot(staged.parent)
+    subjects, comparisons = registry(legacy, plan, inputs)
+    assert digest(inputs[DIRECTORY / 'assignments.txt']) == PLAN
     assert not staged.is_symlink() and staged.is_dir()
     previous = {k for k, row in legacy.items() if row['batch'] != '00'}
     keys = {p.name for p in staged.iterdir()}
@@ -228,7 +246,8 @@ def inspect_proposals(legacy, plan, staged, owner=None):
             assert path.name == family + '.json' and pair in plan.owners and pair not in cells, path
             assigned = plan.owners[pair]
             try:
-                row = record(path, key, family)
+                raw = inputs[path]
+                row = record(path, key, family, raw)
                 prefix = assigned + ' '
                 assert row['origin'].startswith(prefix) and row['origin'][len(prefix):].strip(), prefix
                 assert all(row[k].isprintable() for k in ('origin', 'author')), 'provenance'
@@ -237,7 +256,8 @@ def inspect_proposals(legacy, plan, staged, owner=None):
                 raise ValueError(f'{path}: {error}') from error
             cells[pair] = row['nodes']
             selections.append(dict(family=family, id=key, batch=plan.batches[key], owner=assigned,
-                                   source='staged', sha256=digest(source(path))))
+                                   source='staged', sha256=digest(raw)))
+            assert source(path) == raw, f'source drift {path}'
     # Local writers only own their 50. Builds require every started assignment to be whole.
     if owner is not None:
         required = plan.owned(owner)
@@ -247,7 +267,7 @@ def inspect_proposals(legacy, plan, staged, owner=None):
         required = set().union(*(plan.owned(name) for name in owners))
         require_set(required, set(cells))
     selections.sort(key=lambda row: (row['family'], row['id']))
-    return Proposal(plan, subjects, comparisons, cells, selections)
+    return Proposal(plan, subjects, comparisons, cells, selections, inputs, staged.parent)
 
 
 def receipt(proposal, reviews):
@@ -257,10 +277,11 @@ def receipt(proposal, reviews):
     rows = lines(reviews)
     assert [row['owner'] for row in rows] == list(hashes), 'expected exactly 80 ordered reviews'
     for row in rows:
-        assert set(row) == {'owner', 'head', 'selectionSHA256', 'reviewer', 'evidenceSHA256',
+        assert set(row) == {'owner', 'head', 'selectionSHA256', 'inputsSHA256', 'reviewer', 'evidenceSHA256',
                             'code', 'pixels', 'rights'}
         assert row['selectionSHA256'] == hashes[row['owner']], row['owner']
         assert re.fullmatch('[0-9a-f]{40}', row['head'])
+        assert re.fullmatch('[0-9a-f]{64}', row['inputsSHA256'])
         assert re.fullmatch('[0-9a-f]{64}', row['evidenceSHA256'])
         assert isinstance(row['reviewer'], str) and row['reviewer'].strip() and row['reviewer'].isprintable()
         assert all(row[field] == 'accepted' for field in ('code', 'pixels', 'rights'))
@@ -273,5 +294,8 @@ def receipt(proposal, reviews):
 def verify_receipt(proposal):
     assert RECEIPT is not None, 'HOLD: no independently reviewed successor receipt'
     assert source(DIRECTORY / 'selections.jsonl') == proposal.inventory(), 'selection drift'
-    expected = receipt(proposal, source(DIRECTORY / 'reviews.jsonl'))
+    reviews = source(DIRECTORY / 'reviews.jsonl')
+    if DIRECTORY / 'reviews.jsonl' in proposal.inputs:
+        assert proposal.inputs[DIRECTORY / 'reviews.jsonl'] == reviews, 'review source drift'
+    expected = receipt(proposal, reviews)
     assert source(DIRECTORY / 'receipt.json') == expected and digest(expected) == RECEIPT, 'receipt drift'
