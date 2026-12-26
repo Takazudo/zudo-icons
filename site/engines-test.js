@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
 import * as playwright from "playwright";
 import { checkLoading } from "./loading-test.js";
-import { checkLocalSwitch } from "./local-switch-test.js";
+import { switchChecks } from "./local-switch-test.js";
 import { preview } from "./preview.js";
 import { checkRouter } from "./router-test.js";
 import { checkLogo, checkShell } from "./shell-test.js";
 import { checkShowcase } from "./showcase-test.js";
-import { checkStability } from "./stability-test.js";
+import { stabilityChecks } from "./stability-test.js";
 import { checkThemes } from "./theme-test.js";
 
 // The short way through the site that a reader takes, with the pages, dialogs
@@ -130,8 +130,8 @@ for (const check of [
   checkTour,
   checkShell,
   checkLogo,
-  checkLocalSwitch,
-  checkStability,
+  ...switchChecks,
+  ...stabilityChecks,
   checkRouter,
   checkThemes,
   checkShowcase,

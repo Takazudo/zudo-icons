@@ -302,13 +302,17 @@ async function checkWithoutClient(browser, base) {
   }
 }
 
+export const stabilityChecks = [
+  checkTakeover,
+  checkEarlyChoice,
+  checkSharedLinks,
+  checkUnasked,
+  checkReturn,
+  checkExamples,
+  checkWithoutClient,
+];
+
 export async function checkStability(browser, base) {
-  await checkTakeover(browser, base);
-  await checkEarlyChoice(browser, base);
-  await checkSharedLinks(browser, base);
-  await checkUnasked(browser, base);
-  await checkReturn(browser, base);
-  await checkExamples(browser, base);
-  await checkWithoutClient(browser, base);
+  for (const check of stabilityChecks) await check(browser, base);
   console.log("Layout, shared links and scroll position stay still on load");
 }

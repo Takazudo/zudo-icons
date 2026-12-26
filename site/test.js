@@ -292,8 +292,10 @@ try {
   for (const mount of [base, url]) await checkLocalSwitch(browser, mount);
   await checkPaint(browser, base);
   await checkHighlight(browser, url);
-  for (const mount of [base, url]) {
-    await checkAuthoring(browser, mount);
+  for (const mount of [base, url]) await checkAuthoring(browser, mount);
+  // Navigate every fragment. Keep the two histories in separate contexts
+  // so the two mounts can run concurrently without sharing page state.
+  async function checkIndex(mount, plain) {
     let total = 0;
     for (const lang of ["", "ja/"])
       for (const fam of Object.keys(design.families)) {
@@ -370,11 +372,14 @@ try {
           assert.deepEqual(match, [hash, 1, 12]);
           total++;
         }
-        console.log(path, total);
+        console.log(mount + path, total);
       }
     assert.equal(total, 12800);
     console.log("direct script-free subjects", mount, total);
+    await plain.close();
   }
+  const demo = await browser.newPage({ javaScriptEnabled: false });
+  await Promise.all([checkIndex(base, plain), checkIndex(url, demo)]);
   const p = await browser.newPage();
   p.on("pageerror", (e) => failures.push(String(e)));
   p.on("console", (m) => {
