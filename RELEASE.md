@@ -1,6 +1,6 @@
 # Releasing @takazudo/zudo-icons
 
-A reviewed manifest, `contract/releases/<version>.json`, names the version and pins the exact public bytes. Merging the pull request that adds it publishes that version to npm. Nothing in the tools or workflows names a version.
+A reviewed manifest, `contract/releases/<version>.json`, names the version and pins the exact public bytes. Merging the pull request that adds it publishes that version to npm. The normal release path selects the version from the manifest. The temporary [0.3.0 recovery](#030-recovery) below has a single fixed target.
 
 ## Roles
 
@@ -76,6 +76,14 @@ Every job runs only on the first attempt. **Never rerun, re-dispatch, remove a m
 - **Submit rejected by npm.** Check the trusted publisher for drift, then the registry and the marker. Do not substitute an npm token or retry the version.
 - **Submit or verify uncertain, including a timeout.** Freeze and inspect the original run and the registry independently. If npm holds exactly the manifest bytes with valid provenance, reconcile the draft with a reviewed one-shot workflow. The completed [0.1.0](https://github.com/Takazudo/zudo-icons/blob/ea2f59312d4f631250fd8825b0230400606e8027/.github/workflows/recover-010.yml) and [0.1.1](https://github.com/Takazudo/zudo-icons/blob/ea2f59312d4f631250fd8825b0230400606e8027/.github/workflows/recover-011.yml) recoveries are the precedent: rebind the original run, artifact, tags and signed registry bytes, reserve an immutable `zudo-icons-attempt/<version>/finalize` tag, then publish only the original draft. Remove the workflow once the release is confirmed.
 - **Finalize uncertain.** Check the release by ID and tag. GitHub has no atomic compare-and-publish, so never edit the draft while a run is active.
+
+### 0.3.0 recovery
+
+**Merging [#287](https://github.com/Takazudo/zudo-icons/pull/287) can publish 0.3.0.** Keep it in draft until independent review and explicit owner approval of the exact head. Confirm the standing publisher, protections, registry history, tags and drafts before authorizing. Only a regular Takazudo merge directly on [#285](https://github.com/Takazudo/zudo-icons/pull/285) is eligible. Keep main frozen through final verification.
+
+The first successful main push **Icon contracts** run for that merge triggers the existing `publish-icons.yml` via `workflow_run`. The temporary check binds both owner merges, the original CI artifact, the [failed prepare](https://github.com/Takazudo/zudo-icons/actions/runs/52002882774/job/160787106652) and four skipped downstream jobs. Fresh reports must match the original reports. The new CI proof, tags, release and npm provenance use the recovery merge SHA. The tag messages also bind the original source and failed run. All normal claim and publication checks still apply.
+
+Do not rerun either workflow. If recovery stops, follow the stage-specific rules above. After confirmation remove the temporary exception in a reviewed pull request. Keep full history in prepare, submit and verify because all three rebuild from reviewed historical sources.
 
 ## Offline verification
 

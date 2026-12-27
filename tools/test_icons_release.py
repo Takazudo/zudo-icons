@@ -355,6 +355,16 @@ class Protocol(unittest.TestCase):
         for command in ("npm test", "rehearse_release.py --active", "icons_release.py prepare"):
             self.assertIn(command, prepare)
 
+    def test_source_reviews_have_history_in_each_pack_job(self):
+        # npm test, rebuild and the registry install check all call successor().
+        jobs = Path(r.FLOW).read_text().split("\n  gate:\n")[1]
+        for name, following in (("prepare", "claim"), ("submit", "verify"), ("verify", "finalize")):
+            with self.subTest(job=name):
+                job = jobs.split(f"\n  {name}:\n")[1].split(f"\n  {following}:\n")[0]
+                checkout = job.split("      - uses: actions/checkout@")[1].split("      - ")[0]
+                self.assertIn("          fetch-depth: 0\n", checkout)
+                self.assertIn("          persist-credentials: false\n", checkout)
+
     def test_release_intent(self):
         sha = "a" * 40
         parents = [{"sha": "b" * 40}, {"sha": "c" * 40}]
@@ -737,6 +747,111 @@ class UpstreamRun(unittest.TestCase):
         workflow = Path(r.CI).read_text()
         for forbidden in ("workflow_dispatch", "id-token:", ": write", "environment:", "npm publish"):
             self.assertNotIn(forbidden, workflow)
+
+
+class PreclaimRecovery(unittest.TestCase):
+    """Only local fixtures. An unexpected API path or any write fails the test."""
+
+    def setUp(self):
+        self.release = spec.load("0.3.0")
+        self.sha, self.head, self.tree = "a" * 40, "b" * 40, "c" * 40
+        self.commit = dict(sha=self.sha, parents=[dict(sha=r.ORIGINAL), dict(sha=self.head)],
+                           commit=dict(tree=dict(sha=self.tree)),
+                           files=[dict(filename=name, status="modified") for name in
+                                  (r.FLOW, "RELEASE.md", "tools/icons_release.py", "tools/test_icons_release.py")])
+        self.repo = dict(id=r.RID, full_name=r.REPO)
+
+    def test_only_immediate_owner_merge(self):
+        self.assertTrue(r.recovery_intent(self.commit, self.sha))
+        for change in (dict(parents=self.commit["parents"][:1]),
+                       dict(parents=list(reversed(self.commit["parents"]))),
+                       dict(files=self.commit["files"] + [dict(filename="contract/x", status="modified")])):
+            self.assertFalse(r.recovery_intent(dict(self.commit, **change), self.sha))
+        original = dict(sha=r.ORIGINAL, parents=[{}, {}], commit=dict(tree=dict(sha=r.ORIGINAL_TREE)),
+                        files=[dict(filename=name, status="added") for name in
+                               ("contract/releases/0.3.0.json", "notes/0.3.0.md")])
+        pr = dict(number=287, head=dict(sha=self.head, ref="fix/icons-030-preclaim-recovery", repo=self.repo))
+        rows = {"git/commits/" + self.head: self.commit["commit"], "commits/" + r.ORIGINAL: original}
+        with patch.object(r, "api", side_effect=rows.__getitem__):
+            for current, previous in [(pr, 285), (dict(pr, number=288), 285), (pr, 284),
+                                      (dict(pr, head=dict(pr["head"], ref="other")), 285)]:
+                with patch.object(r, "verify_merge_owner", side_effect=[current, dict(number=previous)]) as owner:
+                    if (current, previous) == (pr, 285):
+                        r.recovery_owners(self.commit, self.sha, self.release)
+                        self.assertEqual(owner.call_count, 2)
+                    else:
+                        with self.assertRaises(ValueError):
+                            r.recovery_owners(self.commit, self.sha, self.release)
+
+    def test_prepare_requires_recovery_and_fresh_proof(self):
+        with (
+            patch.dict(r.ENV, {"GITHUB_SHA": self.sha}),
+            patch.object(r, "held", return_value=False),
+            patch.object(r, "api", return_value=self.commit),
+            patch.object(r, "recovery_owners") as owners,
+            patch.object(r, "inspect", return_value=(b"new", "binding")) as inspect,
+            patch.object(r, "proof", return_value=b"new") as proof,
+            patch.object(r, "ready") as ready,
+            patch.object(r, "output") as output,
+        ):
+            with patch.dict(self.commit, parents=[dict(sha=self.head)]):
+                r.prepare(self.release)
+            owners.assert_not_called()
+            inspect.assert_not_called()
+            with patch.object(r, "proof", return_value=b"stale"), self.assertRaises(ValueError):
+                r.prepare(self.release)
+            ready.assert_not_called()
+            output.assert_not_called()
+            r.prepare(self.release)
+            owners.assert_called_with(self.commit, self.sha, self.release)
+            proof.assert_called_once_with(self.release)
+            ready.assert_called_once_with(self.release)
+            output.assert_called_with("ready", "1")
+
+    def test_original_evidence(self):
+        ci = dict(id=52001182014, workflow_id=456734661, path=r.CI, event="push", conclusion="success",
+                  repository=self.repo, head_repository=self.repo, head_sha=r.ORIGINAL, head_branch="main",
+                  head_commit=dict(id=r.ORIGINAL, tree_id=r.ORIGINAL_TREE), run_attempt=1,
+                  status="completed", updated_at="2026-12-26T20:16:54Z")
+        failed = dict(ci, id=52002882774, workflow_id=457782564, path=r.FLOW, event="workflow_run",
+                      conclusion="failure", created_at="2026-12-26T20:16:59Z")
+        jobs = [dict(name=name, run_id=failed["id"], run_attempt=1, head_sha=r.ORIGINAL,
+                     status="completed", conclusion="skipped", steps=[])
+                for name in ("gate", "prepare", "claim", "submit", "verify", "finalize")]
+        jobs[0].update(conclusion="success")
+        jobs[1].update(id=160787106652, conclusion="failure", steps=[dict(name="Run npm test", conclusion="failure")])
+        meta = dict(id=17933022135, name="icon-evidence-" + r.ORIGINAL, expired=False, size_in_bytes=920454,
+                    digest=r.ORIGINAL_ZIP, workflow_run=dict(id=ci["id"], head_sha=r.ORIGINAL,
+                    head_branch="main", repository_id=r.RID, head_repository_id=r.RID))
+        rows = {
+            "actions/runs/52001182014": ci,
+            "actions/runs/52002882774": failed,
+            "actions/runs/52002882774/attempts/1/jobs": dict(total_count=6, jobs=jobs),
+            "actions/runs/52001182014/artifacts": dict(total_count=1, artifacts=[meta]),
+            "actions/artifacts/17933022135/zip": b"fixture",
+        }
+        proof = dict(commit=self.sha, tree=self.tree, publisher=r.digest(Path(r.FLOW).read_bytes()), reports={})
+        old = dict(proof, commit=r.ORIGINAL, tree=r.ORIGINAL_TREE,
+                   publisher="9c99788c022640f9eed2a85939417a8c0d7c661b853302b713cad97496b7fd95")
+
+        def read():
+            return r.recovery_evidence(self.release, json.dumps(proof).encode())
+
+        with (patch.object(r, "api", side_effect=lambda path, *, binary=False: rows[path]),
+              patch.object(r, "archive", return_value=json.dumps(old, sort_keys=True).encode())):
+            self.assertEqual(read()["failed"], failed["id"])
+            for row, change in [
+                (failed, dict(id=1)), (failed, dict(head_sha=self.sha)), (failed, dict(run_attempt=2)),
+                (failed, dict(path="other")), (ci, dict(run_attempt=2)), (ci, dict(conclusion="failure")),
+                (ci["head_commit"], dict(tree_id=self.tree)), (jobs[1], dict(id=1)),
+                (jobs[1]["steps"][0], dict(name="other")), (jobs[2], dict(conclusion="success")),
+                (jobs[3], dict(steps=[{}])), (meta, dict(digest="sha256:other")), (proof, dict(reports={"x": 1})),
+            ]:
+                with self.subTest(change=change), patch.dict(row, change), self.assertRaises(ValueError):
+                    read()
+            for field in ("raw", "candidate", "sha256", "version"):
+                with self.subTest(field=field), patch.object(self.release, field, b"wrong"), self.assertRaises(ValueError):
+                    read()
 
 
 class Preparation(unittest.TestCase):
