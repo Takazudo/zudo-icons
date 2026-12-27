@@ -1,0 +1,15 @@
+{
+  "candidate": "f2192fee61f492b9644abb8d6c99fdeda43a10b1c28574e7397bcb92174c0207",
+  "exports": 12814,
+  "files": 19232,
+  "installed": 9892620,
+  "integrity": "sha512-PWqiop4ZVsGHl2x7H5Nr2sztmLgFOD9Z7KF3H5EClz61UifKLKTymV+Q2Z+/bErTaPnlT0cOOrDnn4Q6mN1Hsw==",
+  "notes": "notes/0.4.0.md",
+  "notesSha256": "8a9959207e54dd922b76878e55817a9aba49e2129315fddb9db46414aa277cd7",
+  "package": "@takazudo/zudo-icons",
+  "packed": 1571930,
+  "previous": "0.3.0",
+  "schema": 1,
+  "sha256": "f5eb879f2edc8e5bf892f16768fcc1585460f21cd590ac49797f3c7315770766",
+  "version": "0.4.0"
+}
