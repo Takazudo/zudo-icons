@@ -927,6 +927,8 @@ try {
           await page.keyboard.press("Tab");
           assert(await page.locator("#category:focus").count());
           await page.keyboard.press("Tab");
+          assert(await page.locator("#sort:focus").count());
+          await page.keyboard.press("Tab");
           assert(await page.locator("#color:focus").count());
           await page.keyboard.press("Tab");
           assert(await page.locator("#mono:focus").count());
@@ -1086,6 +1088,8 @@ try {
           await family.focus();
           await p.keyboard.press("Tab");
           assert(await p.locator("#category:focus").count());
+          await p.keyboard.press("Tab");
+          assert(await p.locator("#sort:focus").count());
           await p.keyboard.press("Tab");
           assert(await p.locator("#color:focus").count());
           await family.focus();
