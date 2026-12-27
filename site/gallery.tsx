@@ -121,6 +121,39 @@ function Gallery({ rows, family, families, lang, base, t }) {
             {arrow}
           </div>
         </label>
+        <label>
+          {t("Sort by", "並び順")}
+          <div class="selectBox">
+            <select id="sort">
+              <option value="">{t("Default", "標準")}</option>
+              <option
+                value="created-asc"
+                aria-label={t("Created, oldest first", "作成日の古い順")}
+              >
+                {t("Created ↑", "作成日 ↑")}
+              </option>
+              <option
+                value="created-desc"
+                aria-label={t("Created, newest first", "作成日の新しい順")}
+              >
+                {t("Created ↓", "作成日 ↓")}
+              </option>
+              <option
+                value="updated-asc"
+                aria-label={t("Updated, oldest first", "更新日の古い順")}
+              >
+                {t("Updated ↑", "更新日 ↑")}
+              </option>
+              <option
+                value="updated-desc"
+                aria-label={t("Updated, newest first", "更新日の新しい順")}
+              >
+                {t("Updated ↓", "更新日 ↓")}
+              </option>
+            </select>
+            {arrow}
+          </div>
+        </label>
         <div role="group" aria-label={t("Appearance", "配色")}>
           <span class="key">{t("Appearance", "配色")}</span>
           <div class="seg">

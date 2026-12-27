@@ -11,6 +11,7 @@ import "./recipe-test.js";
 import { checkHighlight } from "./highlight-test.js";
 import { checkShell, checkLogo } from "./shell-test.js";
 import { checkCatalog } from "./catalog-test.js";
+import { checkOrder, checkOrderLayout } from "./order-test.js";
 import { checkThemes } from "./theme-test.js";
 import { checkStability } from "./stability-test.js";
 import "./search-test.js";
@@ -926,6 +927,8 @@ try {
           await page.keyboard.press("Tab");
           assert(await page.locator("#category:focus").count());
           await page.keyboard.press("Tab");
+          assert(await page.locator("#sort:focus").count());
+          await page.keyboard.press("Tab");
           assert(await page.locator("#color:focus").count());
           await page.keyboard.press("Tab");
           assert(await page.locator("#mono:focus").count());
@@ -1086,6 +1089,8 @@ try {
           await p.keyboard.press("Tab");
           assert(await p.locator("#category:focus").count());
           await p.keyboard.press("Tab");
+          assert(await p.locator("#sort:focus").count());
+          await p.keyboard.press("Tab");
           assert(await p.locator("#color:focus").count());
           await family.focus();
           const scroll = await p.evaluate(() => scrollY);
@@ -1124,7 +1129,10 @@ try {
     console.log("verified family keyboard navigation and reading order passed");
   }
   async function checkFilters() {
+    await p.setViewportSize({ width: 1440, height: 960 });
+    await checkOrder(p, url + "ja/browse/prism/");
     for (const lang of ["", "ja/"]) {
+      await checkOrderLayout(p, url + lang + "browse/prism/");
       await p.setViewportSize({ width: 1440, height: 960 });
       await p.goto(url + lang + "browse/pixel/");
       const category = p.locator("#category");
@@ -1183,21 +1191,6 @@ try {
       assert.deepEqual(await visible.allTextContents(), ["map"]);
       await p.locator("#category").selectOption("planning");
       assert.deepEqual(await visible.allTextContents(), ["sitemap"]);
-      for (const width of [320, 390, 760, 761, 920, 921, 1100, 1440]) {
-        await p.setViewportSize({ width, height: 960 });
-        const [text, room] = await p.locator("#category").evaluate((menu) => {
-          const style = getComputedStyle(menu);
-          const pen = document.createElement("canvas").getContext("2d");
-          pen.font = style.font;
-          return [
-            pen.measureText(menu.options[0].text).width,
-            menu.clientWidth -
-              parseFloat(style.paddingLeft) -
-              parseFloat(style.paddingRight),
-          ];
-        });
-        assert(text <= room, lang + width + ": " + text + " > " + room);
-      }
       // A larger font in the browser settings must not push the buttons out.
       await p.setViewportSize({ width: 921, height: 960 });
       await p.evaluate(

@@ -630,9 +630,17 @@ select {
   font-weight: 480;
   letter-spacing: 0;
 }
+main[data-family] {
+  container: gallery / inline-size;
+}
 .filter {
   display: grid;
-  grid-template-columns: minmax(180px, 1fr) 175px 210px auto;
+  /* Reserve room for the direction arrow plus the select padding and borders. */
+  --sort-width: calc(5rem + 56px);
+  grid-template-columns: minmax(180px, 1fr) 175px 210px max(
+      154px,
+      var(--sort-width)
+    ) auto;
   gap: 14px;
   background: var(--bg);
   position: sticky;
@@ -646,6 +654,9 @@ label,
   display: block;
   font-size: 0.875rem;
   font-weight: 600;
+}
+.filter .seg {
+  min-height: 44px;
 }
 .filter label > div,
 .filter .seg {
@@ -890,7 +901,8 @@ body:has(dialog[open]) {
     grid-template-columns: repeat(auto-fill, minmax(116px, 1fr));
   }
   .filter {
-    grid-template-columns: 1fr 145px 190px auto;
+    gap: 8px;
+    grid-template-columns: minmax(0, 1fr) 130px 190px var(--sort-width) auto;
   }
   .catalog {
     gap: 16px;
@@ -908,16 +920,37 @@ body:has(dialog[open]) {
     padding: 0 13px;
   }
 }
+/* Reflow on text zoom as well as narrow screens. Only pin two rows when
+   there is no details panel sharing the sticky area. */
+@container gallery (width <= max(920px, 57.5rem)) {
+  .filter {
+    position: static;
+    grid-template-columns: 1fr minmax(190px, 1fr) 1fr 1fr;
+    gap: 8px;
+  }
+  .filter label:first-child {
+    grid-column: 1 / -1;
+  }
+  .inspector {
+    --panel-top: calc(var(--bar) + 18px);
+    max-height: calc(100dvh - var(--bar) - 40px);
+  }
+}
 @media (max-width: 920px) {
+  @container gallery (width > max(760px, 47.5rem)) {
+    .filter {
+      position: sticky;
+    }
+    .item {
+      /* Header, two rows of controls and their labels, plus focus clearance. */
+      scroll-margin-top: calc(var(--bar) + 160px + 3rem);
+    }
+  }
   .catalog {
     display: block;
   }
   .inspector {
     display: none;
-  }
-  .filter {
-    gap: 8px;
-    grid-template-columns: 1fr 130px 190px auto;
   }
   .modalBody .action {
     display: flex;
@@ -933,6 +966,18 @@ body:has(dialog[open]) {
   .mosaic {
     min-height: auto;
     grid-template-rows: repeat(5, 11vw);
+  }
+}
+@container gallery (width <= max(760px, 47.5rem)) {
+  .filter {
+    position: static;
+    grid-template-columns: 1fr minmax(160px, 1fr);
+    gap: 10px;
+  }
+}
+@container gallery (width < 20rem) {
+  .filter > * {
+    grid-column: 1 / -1;
   }
 }
 @media (max-width: 760px) {
@@ -969,23 +1014,11 @@ body:has(dialog[open]) {
   .section > .spread label {
     width: 100%;
   }
-  .filter {
-    position: static;
-    grid-template-columns: 1fr minmax(160px, 1fr);
-    gap: 10px;
-  }
-  .filter label:first-child,
-  .filter > div {
-    grid-column: span 2;
-  }
   .filter .selectBox select {
     padding-right: 36px;
   }
-  .filter > div .key {
-    display: none;
-  }
-  .filter .seg {
-    margin-top: 0;
+  .filter #sort {
+    padding-inline: 8px 28px;
   }
   .catalog {
     padding-top: 14px;

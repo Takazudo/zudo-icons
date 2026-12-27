@@ -2,7 +2,7 @@
 
 `npm run build` generates the package into `dist/` from the catalog and the reviewed drawings. This candidate is private and keeps the version `0.0.0-private.0`. A release repacks it, rewriting only `package.json` (version, repository, public access and removal of `private`) and the opening paragraph of `README.md`; see [RELEASE.md](../RELEASE.md). The package README that users read is [tools/package/README.md](../tools/package/README.md).
 
-The expanded package is on hold. Production generation calls `generate.successor()` and stops without [verified admission](expansion.md#qualify-the-successor), including independent human rights review and the reviewed receipt digest. There is no fallback to the historical archive. Use a full checkout containing every reviewed commit.
+Production generation calls `generate.successor()` and stops without [verified admission](expansion.md#qualify-the-successor), including independent human rights review and the reviewed receipt digest. There is no fallback to the historical archive. Use a full checkout containing every reviewed commit.
 
 Use Linux x64 with the versions pinned in `mise.toml`. Run `mise install` in a clean checkout with a writable npm cache. The npm version matters: it decides the archive bytes that the candidate pin records.
 
@@ -25,7 +25,7 @@ npm run build
 python3 -B tools/test_package.py
 ```
 
-On first use the last command prints a digest only after two identical clean packs and then stops at the missing pin. Independently reproduce and review that digest before recording its single lowercase hex line in `contract/candidate-640.sha256`. Preserve the [historical candidate pin](../contract/i06/candidate.sha256). From a clean checkout containing the reviewed new pin, run the following.
+On first use the last command prints a digest only after two identical clean packs and then stops at the missing pin. Independently reproduce and review that digest before recording its single lowercase hex line in `contract/candidate-dated.sha256`. Preserve the [i06 pin](../contract/i06/candidate.sha256) and the [undated 640-subject pin](../contract/candidate-640.sha256). From a clean checkout containing the reviewed new pin, run the following.
 
 ```sh
 npm test

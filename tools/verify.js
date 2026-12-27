@@ -46,6 +46,12 @@ try {
   for (const row of legacy.values()) row.near.sort();
   const byId = (a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
   subjects.sort(byId);
+  const dates = rows("subject-dates");
+  assert.deepEqual(
+    dates.map((d) => d.id),
+    subjects.map((row) => row.id),
+  );
+  for (const [i, row] of subjects.entries()) Object.assign(row, dates[i]);
   choices.sort(byId);
   assert.equal(new Set(subjects.map((row) => row.id)).size, 640);
   assert.equal(choices.length, 6400);

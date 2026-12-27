@@ -51,8 +51,9 @@ class Admission(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp, patch.object(spec, 'PRIVATE', Path(tmp) / 'absent'):
             with self.assertRaisesRegex(ValueError, 'HOLD'):
                 spec.target()
-        with patch.object(spec, 'PRIVATE', spec.I06):
-            with self.assertRaisesRegex(ValueError, 'historical candidate'):
+        self.assertEqual(spec.UNDATED.read_text(), spec.load('0.3.0').candidate + '\n')
+        for old in (spec.I06, spec.UNDATED):
+            with patch.object(spec, 'PRIVATE', old), self.assertRaisesRegex(ValueError, 'historical candidate'):
                 spec.target()
 
     def test_archive_paths(self):

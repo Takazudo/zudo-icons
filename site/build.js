@@ -87,6 +87,17 @@ async function build() {
   });
   assert.equal(new Set(expected.map(({ id }) => id)).size, 640);
   assert.deepEqual(rows.map(metadata), expected.map(metadata));
+  assert.deepEqual(
+    rows.map(({ id, createdDate, updatedDate }) => ({
+      id,
+      createdDate,
+      updatedDate,
+    })),
+    readFileSync("contract/subject-dates.jsonl", "utf8")
+      .trim()
+      .split("\n")
+      .map(JSON.parse),
+  );
   const families = design.families;
   assert.equal(Object.keys(families).length, 10);
   const ids = ["rocket", "book-open", "components", "rocket"];
@@ -327,12 +338,16 @@ import family from "@takazudo/zudo-icons/styles/rounded/registry"`),
         comparisons: JSON.stringify(comparisons),
         hashes: JSON.stringify(hashes),
         subjectMetadata: JSON.stringify(
-          rows.map(({ id, label, category, prismSlot }) => ({
-            id,
-            label,
-            category,
-            prismSlot,
-          })),
+          rows.map(
+            ({ id, label, category, prismSlot, createdDate, updatedDate }) => ({
+              id,
+              createdDate,
+              updatedDate,
+              label,
+              category,
+              prismSlot,
+            }),
+          ),
         ),
         familyMetadata: JSON.stringify(families),
       },
