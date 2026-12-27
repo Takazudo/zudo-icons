@@ -976,9 +976,16 @@ body:has(dialog[open]) {
     width: 100%;
   }
   .filter {
+    container: gallery-tools / inline-size;
     position: static;
     grid-template-columns: 1fr minmax(160px, 1fr);
     gap: 10px;
+  }
+  /* At high text zoom, keep the color controls and sort label on separate rows. */
+  @container gallery-tools (max-width: 18rem) {
+    .filter > * {
+      grid-column: 1 / -1;
+    }
   }
   .filter .selectBox select {
     padding-right: 36px;
