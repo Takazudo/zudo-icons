@@ -630,9 +630,17 @@ select {
   font-weight: 480;
   letter-spacing: 0;
 }
+main[data-family] {
+  container: gallery / inline-size;
+}
 .filter {
   display: grid;
-  grid-template-columns: minmax(180px, 1fr) 175px 210px 154px auto;
+  /* Reserve room for the direction arrow plus the select padding and borders. */
+  --sort-width: calc(5rem + 56px);
+  grid-template-columns: minmax(180px, 1fr) 175px 210px max(
+      154px,
+      var(--sort-width)
+    ) auto;
   gap: 14px;
   background: var(--bg);
   position: sticky;
@@ -894,7 +902,7 @@ body:has(dialog[open]) {
   }
   .filter {
     gap: 8px;
-    grid-template-columns: minmax(0, 1fr) 130px 190px 136px auto;
+    grid-template-columns: minmax(0, 1fr) 130px 190px var(--sort-width) auto;
   }
   .catalog {
     gap: 16px;
@@ -912,18 +920,37 @@ body:has(dialog[open]) {
     padding: 0 13px;
   }
 }
+/* Reflow on text zoom as well as narrow screens. Only pin two rows when
+   there is no details panel sharing the sticky area. */
+@container gallery (width <= max(920px, 57.5rem)) {
+  .filter {
+    position: static;
+    grid-template-columns: 1fr minmax(190px, 1fr) 1fr 1fr;
+    gap: 8px;
+  }
+  .filter label:first-child {
+    grid-column: 1 / -1;
+  }
+  .inspector {
+    --panel-top: calc(var(--bar) + 18px);
+    max-height: calc(100dvh - var(--bar) - 40px);
+  }
+}
 @media (max-width: 920px) {
+  @container gallery (width > max(760px, 47.5rem)) {
+    .filter {
+      position: sticky;
+    }
+    .item {
+      /* Header, two rows of controls and their labels, plus focus clearance. */
+      scroll-margin-top: calc(var(--bar) + 160px + 3rem);
+    }
+  }
   .catalog {
     display: block;
   }
   .inspector {
     display: none;
-  }
-  .filter {
-    grid-template-columns: 1fr minmax(190px, 1fr) 1fr 1fr;
-  }
-  .filter label:first-child {
-    grid-column: 1 / -1;
   }
   .modalBody .action {
     display: flex;
@@ -939,6 +966,18 @@ body:has(dialog[open]) {
   .mosaic {
     min-height: auto;
     grid-template-rows: repeat(5, 11vw);
+  }
+}
+@container gallery (width <= max(760px, 47.5rem)) {
+  .filter {
+    position: static;
+    grid-template-columns: 1fr minmax(160px, 1fr);
+    gap: 10px;
+  }
+}
+@container gallery (width < 20rem) {
+  .filter > * {
+    grid-column: 1 / -1;
   }
 }
 @media (max-width: 760px) {
@@ -974,18 +1013,6 @@ body:has(dialog[open]) {
   }
   .section > .spread label {
     width: 100%;
-  }
-  .filter {
-    container: gallery-tools / inline-size;
-    position: static;
-    grid-template-columns: 1fr minmax(160px, 1fr);
-    gap: 10px;
-  }
-  /* At high text zoom, keep the color controls and sort label on separate rows. */
-  @container gallery-tools (max-width: 18rem) {
-    .filter > * {
-      grid-column: 1 / -1;
-    }
   }
   .filter .selectBox select {
     padding-right: 36px;

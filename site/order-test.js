@@ -70,3 +70,75 @@ export async function checkOrder(page, url) {
   assert(!new URL(page.url()).searchParams.has("sort"));
   console.log("Gallery subject order passed", url);
 }
+
+async function checkControlSizes(page, where) {
+  for (const selector of ["#category", "#sort", "#search"]) {
+    const [text, room] = await page.locator(selector).evaluate((control) => {
+      const style = getComputedStyle(control);
+      const pen = document.createElement("canvas").getContext("2d");
+      pen.font = style.font;
+      const labels =
+        control.id === "search"
+          ? [control.placeholder]
+          : control.id === "sort"
+            ? [...control.options].map((o) => o.text)
+            : [control.options[0].text];
+      return [
+        Math.max(...labels.map((label) => pen.measureText(label).width)),
+        // Search input clientWidth already excludes padding in Chromium.
+        control.getBoundingClientRect().width -
+          parseFloat(style.borderLeftWidth) -
+          parseFloat(style.borderRightWidth) -
+          parseFloat(style.paddingLeft) -
+          parseFloat(style.paddingRight),
+      ];
+    });
+    assert(text <= room, `${where} ${selector}: ${text} > ${room}`);
+  }
+}
+
+// Test the closed native select. Its value and accessible name can still be
+// correct when the two direction arrows paint as the same ellipsis.
+export async function checkOrderLayout(page, url) {
+  await page.goto(url);
+  await page.waitForSelector("#gallery.interactive");
+  await page.evaluate(() => document.fonts.ready);
+  const sort = page.locator("#sort");
+  for (const width of [320, 390, 760, 761, 920, 921, 1100, 1101, 1440]) {
+    await page.setViewportSize({ width, height: 700 });
+    for (const scale of width < 760 ? [100] : [100, 150, 200]) {
+      const where = `${url} at ${width}px, ${scale}% text`;
+      await page.evaluate((size) => {
+        document.documentElement.style.fontSize = size + "%";
+        window.scrollTo(0, 0);
+      }, scale);
+      await checkControlSizes(page, where);
+      if (scale > 100) {
+        await sort.selectOption("updated-asc");
+        const asc = await sort.screenshot();
+        await sort.selectOption("updated-desc");
+        const desc = await sort.screenshot();
+        assert(!asc.equals(desc), where + " hides the direction arrow");
+        await sort.selectOption("");
+      }
+      if (width < 760 || width > 921) continue;
+      await page.locator(".results .item").nth(80).focus();
+      for (let step = 1; step <= 15; step++) {
+        await page.keyboard.press("Shift+Tab");
+        const { id, top, edge } = await page.evaluate(() => {
+          const row = document.activeElement;
+          const edge = Math.max(
+            document.querySelector("header").getBoundingClientRect().bottom,
+            document.querySelector("#tools").getBoundingClientRect().bottom,
+          );
+          return { id: row.id, top: row.getBoundingClientRect().top, edge };
+        });
+        assert(
+          top >= edge,
+          `${where}: ${id} at ${top} under toolbar at ${edge}`,
+        );
+        if (step === 15) assert.equal(id, "row-bridge", where);
+      }
+    }
+  }
+}
