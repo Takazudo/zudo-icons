@@ -1201,7 +1201,10 @@ try {
                   : [control.options[0].text];
             return [
               Math.max(...labels.map((label) => pen.measureText(label).width)),
-              control.clientWidth -
+              // Search input clientWidth already excludes padding in Chromium.
+              control.getBoundingClientRect().width -
+                parseFloat(style.borderLeftWidth) -
+                parseFloat(style.borderRightWidth) -
                 parseFloat(style.paddingLeft) -
                 parseFloat(style.paddingRight),
             ];
