@@ -11,6 +11,7 @@ import "./recipe-test.js";
 import { checkHighlight } from "./highlight-test.js";
 import { checkShell, checkLogo } from "./shell-test.js";
 import { checkCatalog } from "./catalog-test.js";
+import { checkOrder } from "./order-test.js";
 import { checkThemes } from "./theme-test.js";
 import { checkStability } from "./stability-test.js";
 import "./search-test.js";
@@ -1124,6 +1125,8 @@ try {
     console.log("verified family keyboard navigation and reading order passed");
   }
   async function checkFilters() {
+    await p.setViewportSize({ width: 1440, height: 960 });
+    await checkOrder(p, url + "ja/browse/prism/");
     for (const lang of ["", "ja/"]) {
       await p.setViewportSize({ width: 1440, height: 960 });
       await p.goto(url + lang + "browse/pixel/");

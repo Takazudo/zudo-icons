@@ -1,3 +1,4 @@
+import { orderedSubjects } from "./order.js";
 import { index, match } from "./search.js";
 
 // Selected while the reader has chosen no icon.
@@ -23,6 +24,7 @@ function initGallery({
   const find = (s) => root.querySelector(s);
   const search = find("#search"),
     category = find("#category"),
+    sort = find("#sort"),
     styles = find("#family-filter");
   const rail = find("#details"),
     dialog = find("#gallery-detail");
@@ -42,7 +44,18 @@ function initGallery({
       ...index([id, ...labels, ...aliases, key, ja]),
     };
   });
-  let selected;
+  const byId = new Map(items.map((entry) => [entry.id, entry]));
+  let ordered, order, selected;
+  function updateOrder() {
+    if (order === sort.value) return;
+    order = sort.value;
+    ordered = orderedSubjects(window.r04.subjects, order).map(({ id }) =>
+      byId.get(id),
+    );
+    const list = find(".results");
+    if (ordered.some((entry, i) => entry.item !== list.children[i]))
+      list.replaceChildren(...ordered.map((entry) => entry.item));
+  }
   const prefix = html.lang === "ja" ? "ja/" : "";
   // Family documents are verified whole pages, but on the Gallery a family
   // change is local state: each strategy keeps the shell mounted and commits
@@ -208,6 +221,7 @@ function initGallery({
     for (const [key, value] of Object.entries({
       q: search.value,
       category: category.value,
+      sort: sort.value,
       mono: mono() ? "1" : "",
       icon: selected?.id,
     })) {
@@ -411,7 +425,8 @@ function initGallery({
     { filter = false, open = false, focus = false, push = false } = {},
   ) {
     cancelSwitch();
-    const listed = items.filter(
+    updateOrder();
+    const listed = ordered.filter(
       (e) => !category.value || e.key === category.value,
     );
     let results = match(listed, search.value);
@@ -419,7 +434,7 @@ function initGallery({
     const reset = !filter && wanted && !results.includes(wanted);
     if (reset) {
       search.value = category.value = "";
-      results = items;
+      results = ordered;
     }
     const next = results.includes(wanted) ? wanted : results[0];
     if (selected !== next && selected) {
@@ -461,6 +476,8 @@ function initGallery({
     search.value = params.get("q") || "";
     category.value = params.get("category") || "";
     if (category.selectedIndex < 0) category.value = "";
+    sort.value = params.get("sort") || "";
+    if (sort.selectedIndex < 0) sort.value = "";
     styles.value = family;
     if (event || traverse || params.has("mono"))
       html.classList.toggle("mono", params.get("mono") === "1");
@@ -571,6 +588,7 @@ function initGallery({
     { signal },
   );
   category.addEventListener("change", filter, { signal });
+  sort.addEventListener("change", filter, { signal });
   find("#clear").onclick = () => {
     search.value = category.value = "";
     render(initial);

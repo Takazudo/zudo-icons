@@ -12,6 +12,7 @@ import generate
 import release_spec as spec
 from check import package_paths, package_exports
 from staged import inspect
+from subject_dates import dated_subjects
 from generate import CONTRACT, FAMILIES, ROOT, I06, decisions, audit, catalog, load_art, promote, read_json, svg, validate
 
 
@@ -20,6 +21,42 @@ class Admission(unittest.TestCase):
         with patch.object(generate, 'successor', side_effect=AssertionError('HOLD')), \
                 self.assertRaisesRegex(AssertionError, 'HOLD'):
             generate.compile_package()
+
+    def test_dates(self):
+        subjects = {'a': {'id': 'a'}, 'b': {'id': 'b'}}
+        old = dict(id='a', createdDate=None, updatedDate=None)
+        new = dict(id='b', createdDate='2024-02-29', updatedDate='2024-03-01')
+
+        def join(*rows):
+            raw = '\n'.join(map(json.dumps, rows)).encode()
+            return dated_subjects(subjects, raw, legacy={'a'})
+
+        self.assertEqual(join(old, new), {'a': old, 'b': new})
+        self.assertEqual(join(old, dict(new, updatedDate='2024-02-29'))['a'], old)
+        self.assertEqual(subjects['a'], {'id': 'a'})
+        for rows in [(old,), (new, old), (old, old, new), (old, new, dict(new, id='c')),
+                     (old, dict(new, id='c')), (old, dict(new, extra=1)), (old, {'id': 'b'}),
+                     (old, dict(new, updatedDate='2024-02-28'))]:
+            with self.subTest(rows=rows), self.assertRaises(AssertionError):
+                join(*rows)
+        for value in (None, False, 20240229, '', '0000-01-01', '2023-02-29', '2024-02-30',
+                      '2024-13-01', '20240229', '2024-2-9', '2024-W09-4', '2024-02-29T00:00:00Z'):
+            for field in ('createdDate', 'updatedDate'):
+                with self.subTest(value=value, field=field), self.assertRaises((AssertionError, ValueError)):
+                    join(old, new | {field: value})
+
+    def test_admission_dates(self):
+        # #49 and #197. Reverse links are public semantic changes for their old endpoints.
+        legacy = catalog()
+        additions = list(map(read_json, (CONTRACT / 'expansion/subjects.jsonl').read_bytes().splitlines()))
+        changed = {key for row in additions for key in row['near'] if key in legacy}
+        self.assertEqual(len(changed), 127)
+        dates = list(map(read_json, (CONTRACT / 'subject-dates.jsonl').read_bytes().splitlines()))
+        for row in dates:
+            key = row['id']
+            created = '2026-12-17' if key in legacy else '2026-12-27'
+            self.assertEqual(row['createdDate'], created, key)
+            self.assertEqual(row['updatedDate'], '2026-12-27' if key in changed else created, key)
 
     def test_choice(self):
         subjects = catalog()

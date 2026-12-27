@@ -9,7 +9,13 @@ export type Subject = {
   readonly near: readonly Id[];
   readonly prismSlot: 0 | 1 | 2 | 3 | 4 | 5;
 };
-export declare const subjects: readonly Subject[];
+export type DatedSubject = Subject & {
+  /** First admission of this ID in Asia/Tokyo (YYYY-MM-DD), or unknown. */
+  readonly createdDate: string | null;
+  /** Latest semantic or drawing change across all families, or unknown. */
+  readonly updatedDate: string | null;
+};
+export declare const subjects: readonly DatedSubject[];
 export declare const design: {
   readonly families: Readonly<Record<Family, string>>;
   readonly viewBox: readonly [0, 0, 24, 24];

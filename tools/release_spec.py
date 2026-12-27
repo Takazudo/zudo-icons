@@ -8,7 +8,8 @@ from release import NAME, digest, parse, require
 
 ROOT = Path("contract/releases")
 I06 = Path("contract/i06/candidate.sha256")
-PRIVATE = Path("contract/candidate-640.sha256")
+UNDATED = Path("contract/candidate-640.sha256")
+PRIVATE = Path("contract/candidate-dated.sha256")
 # Unprepared catalogs rehearse under a prerelease that is never published.
 REHEARSAL = "0.0.0-rehearsal.0"
 SEMVER = re.compile(r"(0|[1-9]\d{0,8})\.(0|[1-9]\d{0,8})\.(0|[1-9]\d{0,8})")
@@ -112,7 +113,7 @@ def private_pin():
     raw = PRIVATE.read_bytes()
     require(re.fullmatch(rb"[a-f0-9]{64}\n", raw), "private candidate pin")
     pin = raw[:-1].decode("ascii")
-    require(pin != I06.read_text().strip(), "historical candidate")
+    require(pin not in {I06.read_text().strip(), UNDATED.read_text().strip()}, "historical candidate")
     return pin
 
 

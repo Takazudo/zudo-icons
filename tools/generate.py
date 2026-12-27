@@ -7,6 +7,7 @@ from pathlib import Path
 from xml.etree import ElementTree as ET
 
 import expansion
+from subject_dates import dated_subjects
 from art import ARITY, TRANSFORMS, element, load_art, validate
 from check import CONTRACT, FAMILIES, ROOT, catalog, design, read_json
 
@@ -169,7 +170,11 @@ def declarations(groups):
 
 def compile_package():
     subjects, cells = successor()
-    return _render(subjects, cells)
+    # Only IDs from the frozen i06 and expansion registrations may have unknown dates.
+    original = catalog()
+    legacy = original.keys() | expansion.assignments(original).batches.keys()
+    raw = expansion.source(CONTRACT / 'subject-dates.jsonl')
+    return _render(dated_subjects(subjects, raw, legacy=legacy), cells)
 
 
 def historical_package():
@@ -193,7 +198,7 @@ def _render(subjects, cells, *, historical=False):
 
     public = [{k: v for k, v in row.items() if k != 'batch'} for row in subjects.values()]
     module('metadata', f'export const subjects = {compact(public)};\nexport const design = {compact(config)};\n',
-           (TEMPLATES / 'metadata.d.ts').read_text())
+           (TEMPLATES / ('i06-metadata.d.ts' if historical else 'metadata.d.ts')).read_text())
     module('validate', ''.join(f'export const is{name} = value => {compact(values)}.includes(value);\n'
                                for name, values in groups.items()), declarations(groups))
     module('build', (TEMPLATES / 'build.js').read_text(), (TEMPLATES / 'build.d.ts').read_text())

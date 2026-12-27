@@ -632,7 +632,7 @@ select {
 }
 .filter {
   display: grid;
-  grid-template-columns: minmax(180px, 1fr) 175px 210px auto;
+  grid-template-columns: minmax(180px, 1fr) 175px 210px 154px auto;
   gap: 14px;
   background: var(--bg);
   position: sticky;
@@ -890,7 +890,7 @@ body:has(dialog[open]) {
     grid-template-columns: repeat(auto-fill, minmax(116px, 1fr));
   }
   .filter {
-    grid-template-columns: 1fr 145px 190px auto;
+    grid-template-columns: minmax(0, 1fr) 145px 190px 142px auto;
   }
   .catalog {
     gap: 16px;
@@ -917,7 +917,7 @@ body:has(dialog[open]) {
   }
   .filter {
     gap: 8px;
-    grid-template-columns: 1fr 130px 190px auto;
+    grid-template-columns: minmax(0, 1fr) 130px 173px 136px auto;
   }
   .modalBody .action {
     display: flex;
@@ -974,18 +974,17 @@ body:has(dialog[open]) {
     grid-template-columns: 1fr minmax(160px, 1fr);
     gap: 10px;
   }
-  .filter label:first-child,
-  .filter > div {
+  .filter label:first-child {
     grid-column: span 2;
   }
   .filter .selectBox select {
     padding-right: 36px;
   }
-  .filter > div .key {
-    display: none;
+  .filter #sort {
+    padding-inline: 8px 28px;
   }
   .filter .seg {
-    margin-top: 0;
+    min-height: 44px;
   }
   .catalog {
     padding-top: 14px;

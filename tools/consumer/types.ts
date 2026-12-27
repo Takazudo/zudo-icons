@@ -18,6 +18,12 @@ const nodes: readonly VectorNode[] = a.nodes;
 for (const row of subjects)
   if (isDrawable(row.id))
     resolve({ enabled: true, family: "rounded", ids: [row.id] });
+const created: string | null = subjects[0].createdDate;
+const updated: string | null = subjects[0].updatedDate;
+// @ts-expect-error Consumers must account for unknown dates.
+const known: string = subjects[0].createdDate;
+// @ts-expect-error A subject date is read-only.
+subjects[0].updatedDate = null;
 const k: Drawable = id;
 const svg: string = toSVG(a);
 toSVG(b, { size: 18, accent: "#1359ad" });
