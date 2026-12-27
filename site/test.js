@@ -1188,18 +1188,29 @@ try {
       assert.deepEqual(await visible.allTextContents(), ["sitemap"]);
       for (const width of [320, 390, 760, 761, 920, 921, 1100, 1440]) {
         await p.setViewportSize({ width, height: 960 });
-        const [text, room] = await p.locator("#category").evaluate((menu) => {
-          const style = getComputedStyle(menu);
-          const pen = document.createElement("canvas").getContext("2d");
-          pen.font = style.font;
-          return [
-            pen.measureText(menu.options[0].text).width,
-            menu.clientWidth -
-              parseFloat(style.paddingLeft) -
-              parseFloat(style.paddingRight),
-          ];
-        });
-        assert(text <= room, lang + width + ": " + text + " > " + room);
+        for (const selector of ["#category", "#sort", "#search"]) {
+          const [text, room] = await p.locator(selector).evaluate((control) => {
+            const style = getComputedStyle(control);
+            const pen = document.createElement("canvas").getContext("2d");
+            pen.font = style.font;
+            const labels =
+              control.id === "search"
+                ? [control.placeholder]
+                : control.id === "sort"
+                  ? [...control.options].map((o) => o.text)
+                  : [control.options[0].text];
+            return [
+              Math.max(...labels.map((label) => pen.measureText(label).width)),
+              control.clientWidth -
+                parseFloat(style.paddingLeft) -
+                parseFloat(style.paddingRight),
+            ];
+          });
+          assert(
+            text <= room,
+            lang + width + selector + ": " + text + " > " + room,
+          );
+        }
       }
       // A larger font in the browser settings must not push the buttons out.
       await p.setViewportSize({ width: 921, height: 960 });
