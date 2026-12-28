@@ -32,6 +32,6 @@ To use a custom icon only in your own project, follow [Make your own icon](https
 
 ## Pull requests
 
-Work on a branch and keep each pull request focused. The **icon-contract** check must pass on the exact head. Site pull requests also run the site checks. Maintainers release new versions through the [release procedure](RELEASE.md); contributors never publish, tag or change repository settings.
+Choose the base explicitly. Use `develop` once available for development and back-sync. Reserve `main` for the routing migration, reviewed promotions and release PRs. Existing assignment PRs keep `moya/icons-640-integration`. Keep each pull request focused. The **icon-contract** check must pass on the exact head. Site pull requests also run the site checks. Maintainers release new versions through the [release procedure](RELEASE.md); contributors never publish, tag or change repository settings.
 
 By contributing you agree that your work is licensed under the [MIT License](LICENSE).

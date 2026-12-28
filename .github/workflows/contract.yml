@@ -1,7 +1,7 @@
 name: Icon contracts
 on:
   pull_request:
-    branches: [main, moya/icons-640-integration]
+    branches: [main, develop, moya/icons-640-integration]
   push:
     branches: [main]
 
@@ -25,6 +25,8 @@ jobs:
       - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
       - run: npm ci --ignore-scripts
       - run: npm run format:md:check
+      - run: node scripts/agent-workflows/check.mjs
+      - run: node --test scripts/agent-workflows/contract.test.mjs
       - run: npm exec -- playwright install chromium --only-shell
       - name: Verify assignment ownership on integration PRs
         env:
