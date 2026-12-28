@@ -7,10 +7,12 @@ import {
   readFileSync,
   readdirSync,
   rmSync,
+  renameSync,
+  existsSync,
   symlinkSync,
   writeFileSync,
 } from "node:fs";
-import { join } from "node:path";
+import { join, dirname, resolve } from "node:path";
 import { tmpdir } from "node:os";
 import { check, instructions, names } from "./check.mjs";
 import { run, choose, advisory } from "./resolve-bumps.mjs";
@@ -237,6 +239,7 @@ test("frozen PR evidence, serialized delivery and partial recovery with a fake w
       return;
     assert.equal(checks.base, round.baseSha);
     assert.equal(checks.head, round.head);
+    assert.equal(checks.approvedHead, round.head, "owner approval is stale");
     for (const gate of ["icon-contract", "rehearsal", "consumer"])
       assert.equal(checks[gate], "success");
     const key = round.repo + "/" + round.destination;
@@ -267,6 +270,7 @@ test("frozen PR evidence, serialized delivery and partial recovery with a fake w
   };
   develop.push("later");
   const green = {
+    approvedHead: "h",
     head: "h",
     base: "main1",
     "icon-contract": "success",
@@ -284,7 +288,10 @@ test("frozen PR evidence, serialized delivery and partial recovery with a fake w
   const bot = { ...round, head: "bot" };
   assert.throws(() => deliver(bot, green));
   assert.deepEqual(writes, []);
-  const fresh = { ...green, head: "bot" };
+  const checked = { ...green, head: "bot" };
+  assert.throws(() => deliver(bot, checked), /approval is stale/);
+  assert.deepEqual(writes, []);
+  const fresh = { ...checked, approvedHead: bot.head };
   ledger.set("one", "absent");
   ledger.set("two", "unknown");
   await assert.rejects(deliver(bot, fresh));
@@ -294,4 +301,127 @@ test("frozen PR evidence, serialized delivery and partial recovery with a fake w
   assert.equal(first, deliver(bot, fresh));
   await first;
   assert.deepEqual(writes, ["one", "two"]);
+});
+
+function checkout(t) {
+  const root = temp(t);
+  for (const path of ["AGENTS.md", "CLAUDE.md", ".agents", ".claude", ".grok"])
+    cpSync(path, join(root, path), { recursive: true });
+  return root;
+}
+test("generator validates all destinations before editing any wrapper", (t) => {
+  for (const part of [
+    ".grok",
+    ".grok/skills",
+    ".grok/skills/l-release",
+    ".grok/skills/l-release/SKILL.md",
+  ]) {
+    for (const dangling of [true, false]) {
+      const root = checkout(t),
+        path = join(root, part),
+        target = join(root, "fixture");
+      const stale = join(root, ".claude/skills/l-release/SKILL.md");
+      writeFileSync(stale, "stale");
+      renameSync(path, dangling ? join(root, "saved") : target);
+      symlinkSync(target, path);
+      const before = snapshot(root);
+      assert.throws(() => check(root, true));
+      assert.equal(existsSync(target), !dangling);
+      assert.deepEqual(snapshot(root), before);
+    }
+  }
+  const root = checkout(t);
+  rmSync(join(root, ".grok"), { recursive: true });
+  check(root, true);
+  check(root);
+});
+test("alternate directory names cannot hide YAML registrations", (t) => {
+  const root = checkout(t),
+    dir = join(root, ".codex/skills/alternate");
+  mkdirSync(dir, { recursive: true });
+  const file = join(dir, "SKILL.md");
+  for (const field of [
+    "name: l-release",
+    "name: 'l-release' # comment",
+    '"name": "l-release"',
+    "name: 'l-make-release'",
+    'name: "l-\\u0072elease"',
+  ]) {
+    writeFileSync(file, "---\r\ndescription: test\r\n" + field + "\r\n---\r\n");
+    assert.throws(() => check(root), /alternate/);
+  }
+  writeFileSync(file, "---\nname: 'local-other'\n---\nname: l-release\n");
+  check(root);
+});
+test("same-byte replacements during review or lookup stop the whole batch", async (t) => {
+  for (const kind of ["link", "replacement", "parent", "before-apply"]) {
+    const root = temp(t),
+      docs = join(root, "docs"),
+      file = join(docs, "package.json");
+    mkdirSync(docs);
+    const raw = JSON.stringify({ dependencies: { "@takazudo/foo": "1.0.0" } });
+    for (const dir of [root, docs]) {
+      writeFileSync(join(dir, "package.json"), raw);
+      writeFileSync(join(dir, "package-lock.json"), "{}");
+    }
+    const fixture = join(root, "fixtures");
+    mkdirSync(fixture);
+    const other = join(fixture, "package.json");
+    writeFileSync(other, raw);
+    const { digest } = await run(root, [], { get: () => meta });
+    function swap() {
+      if (kind === "parent") {
+        renameSync(docs, join(fixture, "saved"));
+        symlinkSync(join(fixture, "saved"), docs);
+      } else {
+        renameSync(file, join(fixture, "original"));
+        if (kind === "link") symlinkSync(other, file);
+        else writeFileSync(file, raw);
+      }
+    }
+    if (kind === "before-apply") swap();
+    await assert.rejects(
+      run(root, ["--apply", digest], {
+        get: () => {
+          if (kind !== "before-apply") swap();
+          return meta;
+        },
+      }),
+    );
+    for (const path of [file, join(root, "package.json"), other])
+      assert.equal(read(path), raw);
+    assert.equal(read(join(root, "package-lock.json")), "{}");
+  }
+});
+test("static wrapper routes preserve resolver filters, dry-run and opaque flag values", async (t) => {
+  const root = temp(t);
+  writeFileSync(join(root, "package-lock.json"), "{}");
+  writeFileSync(
+    join(root, "package.json"),
+    JSON.stringify({
+      dependencies: { "@takazudo/foo": "1.0.0", "@takazudo/bar": "1.0.0" },
+    }),
+  );
+  const before = snapshot(root);
+  for (const client of [".claude", ".grok"]) {
+    const file = join(client, "skills/l-zudo-bump/SKILL.md");
+    const route = read(file).match(/read \[l-zudo-bump\]\(([^)]+)\)/);
+    const source = resolve(dirname(file), route[1]);
+    assert.equal(source, resolve(".agents/skills/l-zudo-bump/SKILL.md"));
+    assert.match(read(source), /resolve-bumps\.mjs/);
+    const calls = [];
+    const plan = await run(
+      root,
+      ["@takazudo/foo", "--json", "--dry-run", "--apply", 'one "quoted" value'],
+      {
+        get: (name) => {
+          calls.push(name);
+          return meta;
+        },
+      },
+    );
+    assert.deepEqual(calls, ["@takazudo/foo"]);
+    assert.equal(plan.rows[0].to, "1.2.0");
+    assert.deepEqual(snapshot(root), before);
+  }
 });

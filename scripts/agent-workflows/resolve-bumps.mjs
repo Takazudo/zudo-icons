@@ -1,10 +1,6 @@
+import { inspect, replaceReviewed } from "./files.mjs";
 import { parseArgs } from "node:util";
-import {
-  readdirSync,
-  readFileSync,
-  realpathSync,
-  writeFileSync,
-} from "node:fs";
+import { readdirSync, readFileSync, realpathSync } from "node:fs";
 import { join, resolve, relative } from "node:path";
 import { createRequire } from "node:module";
 import { execFileSync, spawnSync } from "node:child_process";
@@ -75,6 +71,8 @@ export function inventory(root) {
           review.push(rel);
         else walk(file, owner);
       } else if (e.isFile() && e.name === "package.json") {
+        const id = inspect(root, file);
+        assert(id, file);
         const raw = readFileSync(file, "utf8"),
           pkg = JSON.parse(raw);
         assert(pkg && typeof pkg === "object" && !Array.isArray(pkg), rel);
@@ -89,7 +87,7 @@ export function inventory(root) {
           "packageManager",
         ])
           if (key in pkg) review.push({ file: rel, key, value: pkg[key] });
-        files.push({ rel, raw, pkg, owner });
+        files.push({ rel, id, raw, pkg, owner });
       } else if (
         /^(ZUDO_DEPS_PINS\.md|pnpm-workspace.yaml|\.npmrc)$/.test(e.name)
       )
@@ -248,7 +246,7 @@ export async function run(root, args, { get = lookup, report = audit } = {}) {
     .update(
       JSON.stringify([
         plan,
-        files.map((f) => f.raw),
+        files.map((f) => [f.id, f.raw]),
         roots.map((r) =>
           r.lock.map((l) => readFileSync(join(root, r.path, l), "utf8")),
         ),
@@ -261,14 +259,18 @@ export async function run(root, args, { get = lookup, report = audit } = {}) {
       !unsupported && !rows.some((r) => r.reason === "graduation decision"),
       "manual decision required",
     );
-    for (const f of files)
-      assert.equal(readFileSync(join(root, f.rel), "utf8"), f.raw);
-    for (const f of changed)
-      writeFileSync(
-        join(root, f.rel),
-        JSON.stringify(f.pkg, null, f.raw.match(/\n([ \t]+)"/)?.[1] ?? 2) +
-          "\n",
-      );
+    replaceReviewed(
+      root,
+      files.map((f) => ({
+        path: join(root, f.rel),
+        id: f.id,
+        raw: f.raw,
+        body: changed.has(f)
+          ? JSON.stringify(f.pkg, null, f.raw.match(/\n([ \t]+)"/)?.[1] ?? 2) +
+            "\n"
+          : undefined,
+      })),
+    );
   }
   return { ...plan, digest };
 }
