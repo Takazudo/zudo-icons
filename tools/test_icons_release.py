@@ -343,15 +343,31 @@ class Protocol(unittest.TestCase):
 
     def test_gate_workflow_boundary(self):
         workflow = Path(r.FLOW).read_text()
-        gate, prepare = workflow.split("\n  gate:\n")[1].split("\n  prepare:\n")
+        gate, tail = workflow.split("\n  gate:\n")[1].split("\n  evidence:\n")
+        wait, prepare = tail.split("\n  prepare:\n")
         prepare = prepare.split("\n  claim:\n")[0]
         self.assertIn("    permissions:\n      contents: read\n    runs-on:", gate)
         for text in ("write", "GH_TOKEN", "npm "):
             self.assertNotIn(text, gate)
-        # Both jobs admit only the first attempt of the exact upstream run.
+        self.assertIn("on:\n  push:\n    branches: [main]\n\npermissions: {}", workflow)
+        for forbidden in ("workflow_run:", "workflow_dispatch", "actions: write", "secrets.", "NPM_TOKEN"):
+            self.assertNotIn(forbidden, workflow)
         guard = gate[gate.index("    if: >-\n"):gate.index("    permissions:")].rstrip()
-        self.assertIn("github.event.workflow_run.run_attempt == 1 && github.run_attempt == '1'", guard)
-        self.assertIn(guard + " &&\n      needs.gate.outputs.candidate == '1'\n", prepare)
+        self.assertIn("github.event.after == github.sha && github.run_attempt == '1'", guard)
+        for job in [wait, prepare]:
+            self.assertIn(guard, job)
+        self.assertIn("needs.gate.outputs.candidate == '1'", wait)
+        self.assertIn("needs: evidence", prepare)
+        self.assertIn("timeout-minutes: 35", wait)
+        self.assertIn("actions: read", wait)
+        self.assertNotIn("write", wait)
+        self.assertEqual(workflow.count("id-token: write"), 1)
+        submit = workflow.split("\n  submit:\n")[1].split("\n  verify:\n")[0]
+        self.assertIn("id-token: write", submit)
+        self.assertNotIn("contents: write", submit)
+        self.assertEqual(workflow.count("ref: ${{ github.sha }}"), 7)
+        self.assertEqual(workflow.count("UPSTREAM: ${{ needs.prepare.outputs.upstream }}"), 4)
+        self.assertEqual(workflow.count("ADMITTED: ${{ needs.prepare.outputs.admitted }}"), 4)
         for command in ("npm test", "rehearse_release.py --active", "icons_release.py prepare"):
             self.assertIn(command, prepare)
 
@@ -594,20 +610,19 @@ class LiveBoundary(unittest.TestCase):
         op = dict(
             push,
             id=2,
-            workflow_id=3,
+            workflow_id=r.PUBLISHER_ID,
             path=r.FLOW,
-            event="workflow_run",
+            event="push",
             status="in_progress",
             conclusion=None,
         )
-        event = dict(action="completed", repository=repo, workflow_run=push)
-        args = [event, push, op, "sha", "tree", 1, 2, 3]
+        args = [push, op, "sha", "tree", 1, 2]
         r.event_check(*args)
-        for i in range(3):
+        for i in range(2):
             for key in push:
                 bad = list(args)
                 bad[i] = copy.deepcopy(args[i])
-                row = bad[i] if i else bad[i]["workflow_run"]
+                row = bad[i]
                 row[key] = None if row[key] is not None else "success"
                 with self.subTest(i=i, key=key), self.assertRaises((ValueError, KeyError, TypeError)):
                     r.event_check(*bad)
@@ -632,7 +647,7 @@ class UpstreamRun(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
-        self.release = hypothetical(tmp.name)
+        self.release = hypothetical(tmp.name, version="0.4.1", previous="0.4.0")
         sha, tree = "a" * 40, "b" * 40
         repo = dict(id=r.RID, full_name=r.REPO)
         self.run_ = dict(
@@ -641,8 +656,8 @@ class UpstreamRun(unittest.TestCase):
             status="completed", conclusion="success", created_at="2026-01-01T00:00:00Z",
             run_started_at="2026-01-01T00:00:00Z", updated_at="2026-01-01T00:10:00Z",
         )
-        op = dict(self.run_, id=2, workflow_id=3, path=r.FLOW, event="workflow_run", status="in_progress",
-                  conclusion=None, created_at="2026-01-01T00:11:00Z")
+        op = dict(self.run_, id=2, workflow_id=r.PUBLISHER_ID, path=r.FLOW, event="push", status="in_progress",
+                  conclusion=None, created_at="2026-01-01T00:00:01Z")
 
         def step(number, name, start, end):
             return dict(number=number, name=name, status="completed", conclusion="success",
@@ -672,19 +687,24 @@ class UpstreamRun(unittest.TestCase):
             workflow_run=dict(id=1, repository_id=r.RID, head_repository_id=r.RID, head_sha=sha, head_branch="main"),
         )
         event = Path(tmp.name) / "event.json"
-        event.write_text(json.dumps(dict(action="completed", repository=repo, workflow_run=self.run_)))
+        self.event = dict(repository=repo, ref="refs/heads/main", before="d"*40, after=sha,
+                          head_commit=dict(id=sha), created=False, deleted=False, forced=False)
+        event.write_text(json.dumps(self.event))
         self.env = dict(
             GITHUB_REPOSITORY=r.REPO, GITHUB_REPOSITORY_ID=str(r.RID), GITHUB_RUN_ATTEMPT="1",
-            GITHUB_REF="refs/heads/main", GITHUB_EVENT_NAME="workflow_run", GITHUB_SHA=sha, GITHUB_WORKFLOW_SHA=sha,
+            GITHUB_REF="refs/heads/main", GITHUB_EVENT_NAME="push", GITHUB_SHA=sha, GITHUB_WORKFLOW_SHA=sha,
             GITHUB_WORKFLOW_REF=r.REPO + "/" + r.FLOW + "@refs/heads/main", GITHUB_EVENT_PATH=str(event),
-            UPSTREAM="1", GITHUB_RUN_ID="2",
+            UPSTREAM="1", GITHUB_RUN_ID="2", ADMITTED=str(int(r.timestamp("2026-01-01T00:11:00Z"))),
         )
         self.source = dict(commit=sha, tree=tree)
+        self.search = f"actions/workflows/456734661/runs?branch=main&event=push&head_sha={sha}"
         self.rows = {
+            self.search: dict(total_count=1, workflow_runs=[self.run_]),
+            "branches/main": dict(commit=dict(sha=sha)),
             "actions/runs/1": self.run_,
             "actions/runs/2": op,
-            "actions/workflows/publish-icons.yml": dict(id=3, path=r.FLOW, state="active"),
-            "git/commits/" + sha: dict(tree=dict(sha=tree)),
+            "actions/workflows/publish-icons.yml": dict(id=r.PUBLISHER_ID, path=r.FLOW, state="active"),
+            "git/commits/" + sha: dict(tree=dict(sha=tree), parents=[dict(sha="d"*40), dict(sha="e"*40)]),
             "actions/artifacts/9/zip": self.zip,
         }
 
@@ -701,6 +721,120 @@ class UpstreamRun(unittest.TestCase):
             patch.object(r.time, "time", return_value=r.timestamp("2026-01-01T00:12:00Z")),
         ):
             return r.inspect(self.release)
+
+    def test_oidc_only_mock_submission(self):
+        release = self.release
+        env = dict(MARKER="marker", TAG_OBJECT="tag", DRAFT="77",
+                   DRAFT_PROOF=r.draft_digest("fixed", 77, release), NPM_TOKEN="unused",
+                   NODE_AUTH_TOKEN="unused", GH_TOKEN="unused", GITHUB_TOKEN="unused")
+        with (
+            patch.dict(r.ENV, env, clear=True),
+            patch.object(r, "verify_tag"),
+            patch.object(r, "ready"),
+            patch.object(Path, "read_bytes", return_value=b"fixture"),
+            patch.object(r, "digest", wraps=r.digest) as digest,
+            patch.object(r.subprocess, "check_output", return_value=b"11.9.0"),
+            patch.object(r.subprocess, "run") as publish,
+        ):
+            digest.side_effect = lambda data: release.sha256 if data == b"fixture" else hashlib.sha256(data).hexdigest()
+            with self.assertRaisesRegex(ValueError, "OIDC required"):
+                r.submit("fixed", release)
+            publish.assert_not_called()
+            r.ENV.update(ACTIONS_ID_TOKEN_REQUEST_URL="mock", ACTIONS_ID_TOKEN_REQUEST_TOKEN="mock")
+            r.submit("fixed", release)
+            publish.assert_called_once()
+            supplied = publish.call_args.kwargs["env"]
+            for key in ("NPM_TOKEN", "NODE_AUTH_TOKEN", "GH_TOKEN", "GITHUB_TOKEN"):
+                self.assertNotIn(key, supplied)
+            self.assertEqual(supplied["NPM_CONFIG_USERCONFIG"], "/dev/null")
+            self.assertEqual(supplied["NPM_CONFIG_FETCH_RETRIES"], "0")
+
+    def test_push_identity_and_chronology(self):
+        for key, value in (("forced", True), ("created", True), ("deleted", True),
+                           ("after", "c"*40), ("before", "e"*40), ("ref", "refs/heads/develop"),
+                           ("repository", dict(id=1, full_name=r.REPO)), ("head_commit", dict(id="other"))):
+            Path(self.env["GITHUB_EVENT_PATH"]).write_text(json.dumps(dict(self.event, **{key:value})))
+            with self.subTest(field=key), self.assertRaises(ValueError):
+                self.inspect()
+        Path(self.env["GITHUB_EVENT_PATH"]).write_text(json.dumps(self.event))
+        for key, value in (("GITHUB_EVENT_NAME", "workflow_run"), ("GITHUB_REF", "refs/heads/develop"),
+                           ("GITHUB_RUN_ATTEMPT", "2"), ("GITHUB_WORKFLOW_SHA", "0"*40),
+                           ("ADMITTED", "0"), ("UPSTREAM", "2")):
+            with self.subTest(field=key), patch.dict(self.env, {key:value}), self.assertRaises(ValueError):
+                self.inspect()
+        for changes in (dict(created_at="2025-12-01T00:00:00Z"), dict(updated_at="2026-01-01T00:12:00Z"),
+                        dict(run_attempt=2), dict(conclusion="failure")):
+            with patch.dict(self.run_, changes), self.assertRaises(ValueError):
+                self.inspect()
+        with patch.dict(self.rows, {"branches/main": dict(commit=dict(sha="other"))}), self.assertRaises(ValueError):
+            self.inspect()
+
+    def wait(self, results, main=None):
+        sha = self.env["GITHUB_SHA"]
+        commit = dict(sha=sha, parents=self.rows["git/commits/" + sha]["parents"], files=[
+            dict(filename="contract/releases/0.4.1.json", status="added"),
+            dict(filename="notes/0.4.1.md", status="added")])
+        replies = iter(results)
+        def read_only(path):
+            if path == "commits/" + sha:
+                return commit
+            if path == self.search:
+                return next(replies)
+            self.assertEqual(path, "branches/main")
+            return dict(commit=dict(sha=main or sha))
+
+        self.outputs = []
+        with (
+            patch.dict(r.ENV, self.env, clear=True),
+            patch.object(r.spec, "target", return_value=self.release),
+            patch.object(r, "source", return_value=self.source),
+            patch.object(r, "api", side_effect=read_only),
+            patch.object(r.time, "time", return_value=r.timestamp("2026-01-01T00:11:00Z")),
+            patch.object(r.time, "sleep") as sleep,
+            patch.object(r, "output", side_effect=lambda *args: self.outputs.append(args)),
+            patch.object(r, "claim", side_effect=AssertionError),
+            patch.object(r, "submit", side_effect=AssertionError),
+        ):
+            r.main("wait")
+            return sleep.call_count
+
+    def test_wait_and_pin_first_attempt(self):
+        empty = dict(total_count=0, workflow_runs=[])
+        success = self.rows[self.search]
+        queued = dict(total_count=1, workflow_runs=[dict(self.run_, status="queued", conclusion=None)])
+        self.assertEqual(self.wait([empty, queued, success]), 2)
+        self.assertEqual(self.outputs, [("upstream", "1"), ("admitted", self.env["ADMITTED"])])
+        for results in ([empty]*70, [queued, empty], [dict(total_count=2, workflow_runs=[self.run_])],
+                        [dict(total_count=2, workflow_runs=[self.run_, self.run_])]):
+            with self.assertRaises(ValueError):
+                self.wait(results)
+            self.assertEqual(self.outputs, [])
+        for changes in (dict(id=4), dict(run_attempt=2), dict(head_branch="develop"), dict(event="pull_request"),
+                        dict(workflow_id=1), dict(head_sha="wrong"), dict(conclusion="failure"),
+                        dict(conclusion="cancelled"), dict(conclusion="skipped"),
+                        dict(created_at="2025-12-01T00:00:00Z")):
+            with self.subTest(change=changes), self.assertRaises(ValueError):
+                self.wait([queued, dict(total_count=1, workflow_runs=[dict(self.run_, **changes)])])
+            self.assertEqual(self.outputs, [])
+        with self.assertRaises(ValueError):
+            self.wait([success], main="moved")
+        self.assertEqual(self.outputs, [])
+
+    def test_provenance_boundary(self):
+        for version in ("0.1.0", "0.1.1", "0.1.2", "0.2.0", "0.3.0", "0.4.0", "0.4.1", "1.0.0"):
+            expected = "workflow_run" if version not in ("0.4.1", "1.0.0") else "push"
+            statement, extensions = registry.claims("source", "42", "archive", version)
+            github = statement["predicate"]["buildDefinition"]["internalParameters"]["github"]
+            self.assertEqual(github["event_name"], expected)
+            self.assertEqual(extensions[20], expected)
+            github["event_name"] = "push" if expected == "workflow_run" else "workflow_run"
+            payload = base64.b64encode(json.dumps(statement).encode()).decode()
+            bundle = dict(dsseEnvelope=dict(payloadType="application/vnd.in-toto+json", payload=payload))
+            with patch.object(registry.subprocess, "run") as verify, self.assertRaises(ValueError):
+                registry.provenance(bundle, "source", "42", "archive", version)
+            verify.assert_not_called()
+        with self.assertRaises(ValueError):
+            registry.publication_event("0.2.1")
 
     def test_exact_run(self):
         data, binding = self.inspect()

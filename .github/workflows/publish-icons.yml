@@ -1,17 +1,12 @@
 name: Publish Icons
 on:
-  workflow_run:
-    workflows: [Icon contracts]
+  push:
     branches: [main]
-    types: [completed]
 
 permissions: {}
 concurrency:
   group: icons-release
   cancel-in-progress: false
-
-env:
-  UPSTREAM: ${{ github.event.workflow_run.id }}
 
 jobs:
   # Read only. This job can only stop work: prepare repeats every check.
@@ -19,15 +14,9 @@ jobs:
     if: >-
       github.repository == 'Takazudo/zudo-icons' &&
       github.event.repository.id == 1499360954 &&
-      github.event.workflow_run.repository.id == 1499360954 &&
-      github.event.workflow_run.head_repository.id == 1499360954 &&
-      github.event.workflow_run.event == 'push' &&
-      github.event.workflow_run.head_branch == 'main' &&
-      github.event.workflow_run.head_sha == github.sha &&
-      github.event.workflow_run.workflow_id == 456734661 &&
-      github.event.workflow_run.path == '.github/workflows/contract.yml' &&
-      github.event.workflow_run.conclusion == 'success' &&
-      github.event.workflow_run.run_attempt == 1 && github.run_attempt == '1'
+      github.event_name == 'push' && github.ref == 'refs/heads/main' &&
+      github.event.after == github.sha && github.run_attempt == '1' &&
+      !github.event.created && !github.event.deleted && !github.event.forced
     permissions:
       contents: read
     runs-on: ubuntu-24.04
@@ -37,6 +26,7 @@ jobs:
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
+          ref: ${{ github.sha }}
           persist-credentials: false
       - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
         with:
@@ -45,21 +35,49 @@ jobs:
       - run: python3 -B tools/icons_release.py gate
         id: gate
 
-  prepare:
+  evidence:
     needs: gate
     if: >-
       github.repository == 'Takazudo/zudo-icons' &&
       github.event.repository.id == 1499360954 &&
-      github.event.workflow_run.repository.id == 1499360954 &&
-      github.event.workflow_run.head_repository.id == 1499360954 &&
-      github.event.workflow_run.event == 'push' &&
-      github.event.workflow_run.head_branch == 'main' &&
-      github.event.workflow_run.head_sha == github.sha &&
-      github.event.workflow_run.workflow_id == 456734661 &&
-      github.event.workflow_run.path == '.github/workflows/contract.yml' &&
-      github.event.workflow_run.conclusion == 'success' &&
-      github.event.workflow_run.run_attempt == 1 && github.run_attempt == '1' &&
+      github.event_name == 'push' && github.ref == 'refs/heads/main' &&
+      github.event.after == github.sha && github.run_attempt == '1' &&
+      !github.event.created && !github.event.deleted && !github.event.forced &&
       needs.gate.outputs.candidate == '1'
+    permissions:
+      contents: read
+      actions: read
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    outputs:
+      upstream: ${{ steps.wait.outputs.upstream }}
+      admitted: ${{ steps.wait.outputs.admitted }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
+        with:
+          cache: false
+          install_args: python
+      - run: python3 -B tools/icons_release.py wait
+        id: wait
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+  prepare:
+    needs: evidence
+    if: >-
+      github.repository == 'Takazudo/zudo-icons' &&
+      github.event.repository.id == 1499360954 &&
+      github.event_name == 'push' && github.ref == 'refs/heads/main' &&
+      github.event.after == github.sha && github.run_attempt == '1' &&
+      !github.event.created && !github.event.deleted && !github.event.forced &&
+      needs.evidence.outputs.upstream != '' && needs.evidence.outputs.admitted != ''
+    env:
+      UPSTREAM: ${{ needs.evidence.outputs.upstream }}
+      ADMITTED: ${{ needs.evidence.outputs.admitted }}
     permissions:
       contents: read
       actions: read
@@ -67,12 +85,15 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     outputs:
+      upstream: ${{ needs.evidence.outputs.upstream }}
+      admitted: ${{ needs.evidence.outputs.admitted }}
       binding: ${{ steps.gate.outputs.binding }}
       ready: ${{ steps.gate.outputs.ready }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
           fetch-depth: 0
+          ref: ${{ github.sha }}
           persist-credentials: false
       - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
         with:
@@ -103,6 +124,7 @@ jobs:
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
+          ref: ${{ github.sha }}
           persist-credentials: false
       - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
         with:
@@ -111,6 +133,8 @@ jobs:
         id: gate
         env:
           GH_TOKEN: ${{ github.token }}
+          UPSTREAM: ${{ needs.prepare.outputs.upstream }}
+          ADMITTED: ${{ needs.prepare.outputs.admitted }}
           BINDING: ${{ needs.prepare.outputs.binding }}
 
   submit:
@@ -128,6 +152,7 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
           fetch-depth: 0
+          ref: ${{ github.sha }}
           persist-credentials: false
       - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
         with:
@@ -140,6 +165,8 @@ jobs:
         id: gate
         env:
           GH_TOKEN: ${{ github.token }}
+          UPSTREAM: ${{ needs.prepare.outputs.upstream }}
+          ADMITTED: ${{ needs.prepare.outputs.admitted }}
           BINDING: ${{ needs.prepare.outputs.binding }}
           MARKER: ${{ needs.claim.outputs.marker }}
           TAG_OBJECT: ${{ needs.claim.outputs.tag }}
@@ -160,6 +187,7 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
           fetch-depth: 0
+          ref: ${{ github.sha }}
           persist-credentials: false
       - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
         with:
@@ -170,6 +198,8 @@ jobs:
         id: gate
         env:
           GH_TOKEN: ${{ github.token }}
+          UPSTREAM: ${{ needs.prepare.outputs.upstream }}
+          ADMITTED: ${{ needs.prepare.outputs.admitted }}
           BINDING: ${{ needs.prepare.outputs.binding }}
           MARKER: ${{ needs.claim.outputs.marker }}
           TAG_OBJECT: ${{ needs.claim.outputs.tag }}
@@ -187,6 +217,7 @@ jobs:
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
+          ref: ${{ github.sha }}
           persist-credentials: false
       - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
         with:
@@ -194,6 +225,8 @@ jobs:
       - run: python3 -B tools/icons_release.py finalize
         env:
           GH_TOKEN: ${{ github.token }}
+          UPSTREAM: ${{ needs.prepare.outputs.upstream }}
+          ADMITTED: ${{ needs.prepare.outputs.admitted }}
           BINDING: ${{ needs.prepare.outputs.binding }}
           MARKER: ${{ needs.claim.outputs.marker }}
           TAG_OBJECT: ${{ needs.claim.outputs.tag }}

@@ -54,16 +54,19 @@ Check these for the initial setup or after actual drift only.
 
 The owner merges with a regular merge commit from the Takazudo GitHub account. A squash, a rebase, a merge by another account or bot, or a commit that changes anything besides the new manifest and notes does not publish. Updating the branch from `main` first is fine.
 
-From this merge until **Publish Icons** has finished, merge nothing else to `main`. A newer push cancels the CI run that starts the release or makes the release stop, and a later push does not publish that manifest.
+From this merge until **Publish Icons** has finished, merge nothing else to `main`. A newer push cancels the independent CI run or makes the release stop, and a later push does not publish that manifest.
 
-The first successful Icon contracts run on `main` then starts `publish-icons.yml`:
+The same push to `main` starts Icon contracts and `publish-icons.yml` independently. Both use the pushed SHA. The production gallery deploy is independent and never authorizes publication. The publisher runs these jobs in order:
 
 1. **gate** (read only) stops within about a minute when there is nothing to publish. It can only stop work.
-2. **prepare** (read only) rebuilds the archive and binds it to the exact CI run, artifact, tag policy and registry state.
-3. **claim** (contents write) creates the attempt marker, the version tag and a draft release.
-4. **submit** (OIDC only) publishes the archive once with provenance.
-5. **verify** (read only) downloads the published package and checks its bytes, `latest`, signed provenance and a clean install. It waits up to 20 minutes for the registry to show the version. Wrong data or an authorization error stops it at once.
-6. **finalize** (contents write) publishes the draft release.
+2. **evidence** (read only) requires the matching two-file merge and waits for the first attempt of Icon contracts on that exact main SHA. It checks up to 70 times at 30-second intervals within a 35-minute job. No matching run yet can mean a scheduling delay. A changed or ambiguous run, failed checks, timeout or moved main stops the attempt.
+3. **prepare** (read only) rebuilds the archive and binds it to the exact CI run, artifact, tag policy and registry state.
+4. **claim** (contents write) creates the attempt marker, the version tag and a draft release.
+5. **submit** (OIDC only) publishes the archive once with provenance.
+6. **verify** (read only) downloads the published package and checks its bytes, `latest`, signed provenance and a clean install. It waits up to 20 minutes for the registry to show the version. Wrong data or an authorization error stops it at once.
+7. **finalize** (contents write) publishes the draft release.
+
+Every stage from prepare through finalize independently checks the selected CI ID, job steps, commit tree, workflow digests and artifact against the review. Both runs must have been created within two minutes of each other, with a 90-minute freshness limit. CI must finish before evidence admission. Keep main frozen until completion because checking the branch and writing to npm cannot be atomic.
 
 No job holds both contents write and OIDC. Afterwards record the run, release and registry integrity in the release's tracking issue.
 
@@ -96,9 +99,13 @@ python3 -B tools/icons_release.py consumer
 
 ## Branch routing and release rounds
 
-**Default branch hold.** Keep main as default until a separately reviewed publication design preserves main identity. [GitHub workflow_run](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#workflow_run) uses the default branch and SHA for its workflow. Changing that default would move privileged workflow control and break the main SHA, ref and provenance checks in publish-icons.yml, tools/icons_release.py and tools/icons_registry.py. Do not weaken them. After migration CI and production verification, create develop from that main, protect both with the GitHub Actions icon-contract check, and verify a develop PR without production jobs. Site, Firefox and WebKit checks are path-specific.
+**Default branch hold.** Keep main as default until the owner accepts the publisher migration. The six historical manifests through 0.4.0 retain the exact `workflow_run` event in both provenance and certificate checks. Later versions require `push` on main in both checks. Never infer the policy from an incoming attestation.
+
+Before cutover, independently review the migration and confirm the unchanged trusted publisher registration. Verify an ordinary main merge passes Icon contracts, the gallery deploy and the publisher's no-write HOLD. Confirm the protected develop branch starts at verified main and its PRs run icon-contract without production jobs. Site, Firefox and WebKit checks are path-specific. Change the default only with separate owner approval. A HOLD does not prove live OIDC acceptance. Verify that on the next independently authorized release.
+
+For rollback, freeze releases, reconcile any outstanding claim with its owner and restore main as default before returning to the old trigger via a reviewed PR. Preserve verification of every signed release under its actual historical policy. Never run both publishers for a release or retry a consumed version.
 
 1. Search release issues, branches, open and merged PRs, workflows, attempts, tags, drafts and registry first. Resume matching work through l-release-recover. Record repository, destination, last independently verified npm version/integrity and site deployment SHA, current main and develop SHAs, scope and owner in one round issue. For an explicitly requested promotion, serialize with a create-only remote branch per repository and destination (e.g. round/icons-production from current main). On conflict read the existing record and join or stop. Keep ownership until verification and sync finish. Never overwrite a claim or take another owner's attempt.
 2. List commits and actual tree differences from main and each delivered baseline. Stop for unrelated work on a narrow request. Merge only the recorded develop SHA with `git merge --no-ff <frozen-sha>` on the temporary branch. Keep later commits on develop. Audit before and after repairs. Fix relevant documentation, regenerate outputs and review candidate pins here. Choose the greatest compatibility impact across the round (breaking major, additive minor, compatible fix patch). Record deliver or skip and reason separately for gallery and npm. Every main push still runs the production workflow even for unchanged site content.
 3. Open the promotion PR to main without a new manifest. Require owner review and normal merge preserving history. Before every merge repeat the audit against actual head and base including bot edits, require current successful icon-contract with all steps and applicable site checks, and invalidate stale, skipped or missing evidence. Verify the accepted SHA, deployment run and changed paths on the canonical gallery. Wait for the ordinary publisher's expected HOLD. Stop on unexpected results.
-4. For changed public bytes only, branch from that accepted main and follow sections 1–3 for a **separate** release PR. Never mix promotion edits into the two-file diff. Bind the reviewed receipt and delivery records to the exact accepted release merge. Verify all six jobs, artifact, tag, signed provenance, integrity, latest, clean install, public release and gallery deployment again. Record each outcome or HOLD independently. After completion open a history-preserving sync PR from accepted main into current develop, verify checks and ancestry, and preserve concurrent work. No publication from sync.
+4. For changed public bytes only, branch from that accepted main and follow sections 1–3 for a **separate** release PR. Never mix promotion edits into the two-file diff. Bind the reviewed receipt and delivery records to the exact accepted release merge. Verify all seven jobs, artifact, tag, signed provenance, integrity, latest, clean install, public release and gallery deployment again. Record each outcome or HOLD independently. After completion open a history-preserving sync PR from accepted main into current develop, verify checks and ancestry, and preserve concurrent work. No publication from sync.

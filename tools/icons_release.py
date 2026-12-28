@@ -80,37 +80,98 @@ def api(path, create=None, binary=False, *, finalize=False):
         return parse(res.read())
 
 
-def event_check(event, run, op, sha, tree, rid, oid, wid):
-    same(event, action="completed")
-    same(event["repository"], id=RID, full_name=REPO)
-    for row in [event["workflow_run"], run, op]:
-        for field in ["head_repository", "repository"]:
-            same(row[field], id=RID, full_name=REPO)
-        same(row, head_sha=sha, head_branch="main", run_attempt=1)
-        same(row["head_commit"], id=sha, tree_id=tree)
-    for row in [event["workflow_run"], run]:
-        same(
-            row,
-            id=rid,
-            workflow_id=456734661,
-            path=CI,
-            event="push",
-            status="completed",
-            conclusion="success",
-        )
+CI_ID = 456734661
+PUBLISHER_ID = 457782564
+
+
+def push_context():
     same(
-        op,
-        id=oid,
-        workflow_id=wid,
-        path=FLOW,
-        event="workflow_run",
-        status="in_progress",
-        conclusion=None,
+        ENV,
+        GITHUB_REPOSITORY=REPO,
+        GITHUB_REPOSITORY_ID=str(RID),
+        GITHUB_RUN_ATTEMPT="1",
+        GITHUB_REF="refs/heads/main",
+        GITHUB_EVENT_NAME="push",
+        GITHUB_WORKFLOW_REF=REPO + "/" + FLOW + "@refs/heads/main",
     )
-    require(
-        oid != rid and wid != 456734661 and all(type(i) is int and i > 0 for i in (oid, rid, wid)),
-        "distinct operations",
-    )
+    sha = ENV["GITHUB_SHA"]
+    require(re.fullmatch("[0-9a-f]{40}", sha), "push SHA")
+    same(ENV, GITHUB_WORKFLOW_SHA=sha)
+    event = parse(Path(ENV["GITHUB_EVENT_PATH"]).read_bytes())
+    same(event, ref="refs/heads/main", after=sha, created=False, deleted=False, forced=False)
+    same(event["repository"], id=RID, full_name=REPO)
+    same(event["head_commit"], id=sha)
+    state = source()
+    same(state, commit=sha)
+    return event, sha, state["tree"]
+
+
+def run_identity(row, sha, tree):
+    for field in ["head_repository", "repository"]:
+        same(row[field], id=RID, full_name=REPO)
+    same(row, head_sha=sha, head_branch="main", run_attempt=1, event="push")
+    same(row["head_commit"], id=sha, tree_id=tree)
+
+
+def event_check(run, op, sha, tree, rid, oid):
+    for row in [run, op]:
+        run_identity(row, sha, tree)
+    same(run, id=rid, workflow_id=CI_ID, path=CI, status="completed", conclusion="success")
+    same(op, id=oid, workflow_id=PUBLISHER_ID, path=FLOW, status="in_progress", conclusion=None)
+    require(oid != rid and all(type(i) is int and i > 0 for i in (oid, rid)), "distinct operations")
+
+
+def find_ci(sha, tree):
+    same(api("branches/main")["commit"], sha=sha)
+    result = api(f"actions/workflows/{CI_ID}/runs?branch=main&event=push&head_sha={sha}")
+    rows = result["workflow_runs"]
+    require(isinstance(rows, list) and len(rows) <= 1, "ambiguous CI")
+    same(result, total_count=len(rows))
+    if not rows:
+        return None
+    row = rows[0]
+    run_identity(row, sha, tree)
+    same(row, workflow_id=CI_ID, path=CI)
+    require(type(row["id"]) is int and row["id"] > 0, "CI id")
+    return row
+
+
+def wait_for_ci(release):
+    from icons_registry import publication_event
+
+    event, sha, tree = push_context()
+    commit = api(f"commits/{sha}")
+    if not release_intent(commit, sha, release):
+        print("HOLD: no matching release merge")
+        return
+    same(commit["parents"][0], sha=event["before"])
+    require(release.prepared and publication_event(release.version) == "push", "legacy release")
+    # Only this read-only job waits. A run cannot disappear or change once observed.
+    deadline = time.monotonic() + 35 * 60
+    pinned = None
+    for attempt in range(70):
+        if attempt:
+            time.sleep(min(30, max(0, deadline - time.monotonic())))
+        require(time.monotonic() < deadline, "CI timeout")
+        row = find_ci(sha, tree)
+        require(time.monotonic() < deadline, "CI timeout")
+        if row is None:
+            require(pinned is None, "CI disappeared")
+            continue
+        if pinned is None:
+            pinned = row["id"]
+        same(row, id=pinned)
+        if row["status"] == "completed":
+            same(row, conclusion="success")
+            admitted = int(time.time())
+            require(admitted - 5400 <= timestamp(row["created_at"]) <= timestamp(row["updated_at"])
+                    <= admitted, "stale CI")
+            output("upstream", str(pinned))
+            output("admitted", str(admitted))
+            return
+        require(row["status"] in ("queued", "in_progress", "waiting", "pending", "requested"), "CI state")
+        same(row, conclusion=None)
+    raise ValueError("CI timeout")
 
 
 def timestamp(value):
@@ -165,34 +226,29 @@ def proof(release):
 
 def inspect(release):
     """Bind this operation to the exact successful main push CI run and artifact."""
-    same(
-        ENV,
-        GITHUB_REPOSITORY=REPO,
-        GITHUB_REPOSITORY_ID=str(RID),
-        GITHUB_RUN_ATTEMPT="1",
-        GITHUB_REF="refs/heads/main",
-        GITHUB_EVENT_NAME="workflow_run",
-        GITHUB_WORKFLOW_REF=REPO + "/" + FLOW + "@refs/heads/main",
-    )
-    sha = ENV["GITHUB_SHA"]
-    tree = source()["tree"]
-    same(source(), commit=sha)
-    same(ENV, GITHUB_WORKFLOW_SHA=sha)
-    event = parse(Path(ENV["GITHUB_EVENT_PATH"]).read_bytes())
+    from icons_registry import publication_event
+
+    require(release.prepared and publication_event(release.version) == "push", "legacy release")
+    event, sha, tree = push_context()
     rid, oid = int(ENV["UPSTREAM"]), int(ENV["GITHUB_RUN_ID"])
+    admitted = int(ENV["ADMITTED"])
+    selected = find_ci(sha, tree)
+    require(selected is not None, "missing CI")
+    same(selected, id=rid, status="completed", conclusion="success")
     run = api(f"actions/runs/{rid}")
     op = api(f"actions/runs/{oid}")
-    wf = api("actions/workflows/publish-icons.yml")
-    same(wf, path=FLOW, state="active")
-    event_check(event, run, op, sha, tree, rid, oid, wf["id"])
-    same(api("git/commits/" + sha)["tree"], sha=tree)
+    same(api("actions/workflows/publish-icons.yml"), id=PUBLISHER_ID, path=FLOW, state="active")
+    event_check(run, op, sha, tree, rid, oid)
+    commit = api("git/commits/" + sha)
+    same(commit["tree"], sha=tree)
+    require(len(commit["parents"]) == 2, "merge required")
+    same(commit["parents"][0], sha=event["before"])
     now = time.time()
+    # Both runs start from the same push. CI must finish before evidence admission.
     require(
-        now - 5400
-        <= timestamp(run["created_at"])
-        <= timestamp(run["updated_at"])
-        <= timestamp(op["created_at"])
-        <= now,
+        now - 5400 <= timestamp(run["created_at"]) <= timestamp(run["updated_at"]) <= admitted <= now
+        and now - 5400 <= timestamp(op["created_at"]) <= admitted
+        and abs(timestamp(run["created_at"]) - timestamp(op["created_at"])) <= 120,
         "stale run",
     )
     jobs = api(f"actions/runs/{rid}/attempts/1/jobs")
@@ -253,6 +309,7 @@ def inspect(release):
         source=sha,
         tree=tree,
         ci=rid,
+        admitted=admitted,
         run=oid,
         artifact=aid,
         archive=meta["digest"],
@@ -495,10 +552,14 @@ def submit(binding, release):
     ready(release)
     path = Path("evidence/submit.tgz")
     require(digest(path.read_bytes()) == release.sha256, "submission digest")
+    require(ENV.get("ACTIONS_ID_TOKEN_REQUEST_URL") and ENV.get("ACTIONS_ID_TOKEN_REQUEST_TOKEN"),
+            "OIDC required")
+    require(not Path(".npmrc").exists() and not Path(".npmrc").is_symlink(), "unexpected npm config")
     env = {
         k: v
         for k, v in ENV.items()
-        if k.startswith(("GITHUB_", "ACTIONS_ID_TOKEN_"))
+        if (k.startswith("GITHUB_") and k != "GITHUB_TOKEN")
+        or k in ("ACTIONS_ID_TOKEN_REQUEST_TOKEN", "ACTIONS_ID_TOKEN_REQUEST_URL")
         or k in ("PATH", "HOME", "CI", "RUNNER_ENVIRONMENT", "RUNNER_OS")
     }
     env.update(
@@ -626,6 +687,9 @@ def main(mode):
     if mode == "gate":
         if not held(release):
             output("candidate", "1")
+        return
+    if mode == "wait":
+        wait_for_ci(release)
         return
     if mode == "prepare":
         prepare(release)

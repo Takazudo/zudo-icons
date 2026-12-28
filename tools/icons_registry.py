@@ -60,6 +60,19 @@ def metadata(package, raw, release):
     return sha.hex()
 
 
+# Last manifest admitted by the old publisher. Never infer policy from the bundle.
+LEGACY = frozenset({"0.1.0", "0.1.1", "0.1.2", "0.2.0", "0.3.0", "0.4.0"})
+
+
+def publication_event(version):
+    from release_spec import core
+
+    if version in LEGACY:
+        return "workflow_run"
+    require(core(version) > core("0.4.0"), "unrecognized historical version")
+    return "push"
+
+
 def claims(sha, run, archive, version):
     from icons_release import FLOW, REPO, RID
 
@@ -67,7 +80,8 @@ def claims(sha, run, archive, version):
     ref = "refs/heads/main"
     workflow = repo + "/" + FLOW + "@" + ref
     invocation = f"{repo}/actions/runs/{run}/attempts/1"
-    github = dict(event_name="workflow_run", repository_id=str(RID), repository_owner_id="128233")
+    event = publication_event(version)
+    github = dict(event_name=event, repository_id=str(RID), repository_owner_id="128233")
     build = dict(
         buildType="https://slsa-framework.github.io/github-actions-buildtypes/workflow/v1",
         externalParameters=dict(workflow=dict(ref=ref, repository=repo, path=FLOW)),
@@ -97,7 +111,7 @@ def claims(sha, run, archive, version):
         17: "128233",
         18: workflow,
         19: sha,
-        20: "workflow_run",
+        20: event,
         21: invocation,
         22: "public",
     }
