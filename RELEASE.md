@@ -27,7 +27,7 @@ Manifests form one chain: each names its predecessor in `previous`. Versions are
 
 ## 1. Prepare the release pull request
 
-Use Linux x64 with the `mise.toml` pins and a writable npm cache. Work on a branch. The `/l-make-release` (Claude) and `$l-make-release` (Codex) skills follow these steps.
+Use Linux x64 with the `mise.toml` pins and a writable npm cache. Work on a branch. Invoke `l-release` for preparation and rehearsal. The original `l-make-release` alias forwards the same arguments.
 
 1. Write bilingual notes in `notes/<version>.md` with `## English` and `## 日本語` sections, following `notes/0.1.0.md`. Commit them.
 2. From a clean checkout of that commit run:
@@ -93,3 +93,12 @@ env -i PATH="$PATH" HOME="$HOME" python3 -B tools/icons_release.py rebuild
 python3 -B tools/icons_release.py compare
 python3 -B tools/icons_release.py consumer
 ```
+
+## Branch routing and release rounds
+
+**Default branch hold.** Keep main as default until a separately reviewed publication design preserves main identity. [GitHub workflow_run](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#workflow_run) uses the default branch and SHA for its workflow. Changing that default would move privileged workflow control and break the main SHA, ref and provenance checks in publish-icons.yml, tools/icons_release.py and tools/icons_registry.py. Do not weaken them. After migration CI and production verification, create develop from that main, protect both with the GitHub Actions icon-contract check, and verify a develop PR without production jobs. Site, Firefox and WebKit checks are path-specific.
+
+1. Search release issues, branches, open and merged PRs, workflows, attempts, tags, drafts and registry first. Resume matching work through l-release-recover. Record repository, destination, last independently verified npm version/integrity and site deployment SHA, current main and develop SHAs, scope and owner in one round issue. For an explicitly requested promotion, serialize with a create-only remote branch per repository and destination (e.g. round/icons-production from current main). On conflict read the existing record and join or stop. Keep ownership until verification and sync finish. Never overwrite a claim or take another owner's attempt.
+2. List commits and actual tree differences from main and each delivered baseline. Stop for unrelated work on a narrow request. Merge only the recorded develop SHA with `git merge --no-ff <frozen-sha>` on the temporary branch. Keep later commits on develop. Audit before and after repairs. Fix relevant documentation, regenerate outputs and review candidate pins here. Choose the greatest compatibility impact across the round (breaking major, additive minor, compatible fix patch). Record deliver or skip and reason separately for gallery and npm. Every main push still runs the production workflow even for unchanged site content.
+3. Open the promotion PR to main without a new manifest. Require owner review and normal merge preserving history. Before every merge repeat the audit against actual head and base including bot edits, require current successful icon-contract with all steps and applicable site checks, and invalidate stale, skipped or missing evidence. Verify the accepted SHA, deployment run and changed paths on the canonical gallery. Wait for the ordinary publisher's expected HOLD. Stop on unexpected results.
+4. For changed public bytes only, branch from that accepted main and follow sections 1–3 for a **separate** release PR. Never mix promotion edits into the two-file diff. Bind the reviewed receipt and delivery records to the exact accepted release merge. Verify all six jobs, artifact, tag, signed provenance, integrity, latest, clean install, public release and gallery deployment again. Record each outcome or HOLD independently. After completion open a history-preserving sync PR from accepted main into current develop, verify checks and ancestry, and preserve concurrent work. No publication from sync.
