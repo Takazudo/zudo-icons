@@ -5,6 +5,7 @@ import time
 
 from check import ROOT, CONTRACT, catalog, identity_digest
 import expansion as ex
+import expansion_740
 from generate import audit, successor, svg
 from proposals import binding, dependencies, git
 from test_expansion import draft
@@ -35,7 +36,7 @@ def exercise():
     raw = ex.encode(draft(plan))
     rows, _ = ex.register(old, plan, raw, None)
     ex.REGISTRATION, ex.IDENTITIES_640 = ex.digest(raw), identity_digest(rows)
-    ex.RECEIPT = None
+    ex.RECEIPT = expansion_740.RECEIPT = None
     (ex.DIRECTORY / 'subjects.jsonl').write_bytes(raw)
     for index, ((family, key), owner) in enumerate(sorted(plan.owners.items()), 1):
         path = ROOT / ex.cell_path((family, key))

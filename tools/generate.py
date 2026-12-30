@@ -7,9 +7,10 @@ from pathlib import Path
 from xml.etree import ElementTree as ET
 
 import expansion
+import expansion_740
 from subject_dates import dated_subjects
 from art import ARITY, TRANSFORMS, element, load_art, validate
-from check import CONTRACT, FAMILIES, ROOT, catalog, design, read_json
+from check import CONTRACT, FAMILIES, ROOT, catalog, design, package_ids, read_json
 
 if not __debug__:
     raise SystemExit('Python assertions required')
@@ -135,7 +136,7 @@ def successor():
     cells = legacy | proposal.cells
     assert len(cells) == 6400
     assert set(cells) == {(f, k) for f in FAMILIES for k in proposal.subjects}
-    return proposal.subjects, cells
+    return expansion_740.extend(proposal.subjects, cells, proposal.inputs)
 
 
 def svg(nodes, colors=None):
@@ -183,7 +184,7 @@ def historical_package():
 
 
 def _render(subjects, cells, *, historical=False):
-    assert len(subjects) == (240 if historical else 640)
+    assert list(subjects) == (list(catalog()) if historical else package_ids())
     assert set(cells) == {(f, k) for f in FAMILIES for k in subjects}
     config = design()
     images = {f'{f}/{k}': svg(nodes) for (f, k), nodes in cells.items()}

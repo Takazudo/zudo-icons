@@ -9,6 +9,7 @@ from unittest.mock import patch
 
 from check import catalog, design, identity_digest, read_json
 import expansion as ex
+import expansion_740
 import generate
 from proposals import art_diff, binding, check_commit, dependencies, git, review_sources, reviewed_receipt, sheet
 
@@ -403,7 +404,7 @@ class Expansion(unittest.TestCase):
                                             owner=owner, source='staged', sha256=ex.digest(raw)))
         legacy = {(family, key): [] for family in ex.FAMILIES for key in self.old}
         with tempfile.TemporaryDirectory() as tmp, patch('proposals.ROOT', Path(tmp)), \
-                patch.object(ex, 'CONTRACT', self.root), \
+                patch.object(ex, 'CONTRACT', self.root), patch.object(expansion_740, 'RECEIPT', None), \
                 patch.object(generate, 'inspect_tree', return_value=(legacy, proposal)):
             shutil.copytree(self.root, Path(tmp) / 'contract')
             git('init', '-q')
