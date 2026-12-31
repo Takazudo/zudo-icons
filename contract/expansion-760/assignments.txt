@@ -1,2 +1,0 @@
-41 I101 I102 arrow-to-bottom arrow-to-left arrow-to-right arrow-to-top asterisk backspace chevrons-left-right chevrons-up-down divide eject
-41 I103 I104 equal grip-horizontal hash more-vertical not-equal parentheses play-pause plus-minus signal-bars volume-low
