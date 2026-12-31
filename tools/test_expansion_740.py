@@ -35,6 +35,22 @@ class SecondExpansion(unittest.TestCase):
     def path(self, family, key):
         return second.CONTRACT.parent / second.cell_path((family, key))
 
+    def test_one_mask_index_covers_both(self):
+        # The larger index replaces the first one, never drops its proposals.
+        first = self.inspect()
+        with patch.object(generate, 'inspect_tree', return_value=({}, first)) as tree, \
+                patch.object(ex, 'verify_receipt'), patch('proposals.review_sources'), \
+                patch.object(first, 'unchanged'), patch.object(second, 'extend') as extend, \
+                patch.object(second, 'RECEIPT', 'pinned'):
+            with self.assertRaises((AssertionError, KeyError)):
+                generate.successor()
+            tree.assert_called_once_with(masks=False)
+            extend.assert_not_called()
+        with patch('generate.audit') as audit:
+            second.check_drawings({('solid', 'check'): []}, first, [('solid', 'check')])
+            self.assertIn('solid/check', audit.call_args.args[1])
+            self.assertEqual(len(audit.call_args.args[1]), 1001)
+
     def test_plan(self):
         self.assertEqual(self.plan.owners['fine-line', 'checkbox'], 'I081')
         self.assertEqual(self.plan.owners['prism', 'anchor'], 'I100')

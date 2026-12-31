@@ -98,7 +98,7 @@ def _legacy(subjects, inputs):
     return cells
 
 
-def inspect_tree(subjects=None, owner=None):
+def inspect_tree(subjects=None, owner=None, *, masks=True):
     inputs = expansion.snapshot()
     captured = catalog(inputs)
     assert subjects is None or subjects == captured
@@ -111,6 +111,10 @@ def inspect_tree(subjects=None, owner=None):
         expansion.verify_receipt(proposal)
     expansion.check_geometry(legacy, proposal.cells)
     # A single mask index across old and pending cells, including the other writers.
+    # Only a caller that runs the larger index of the second expansion may skip it.
+    if not masks:
+        proposal.unchanged()
+        return legacy, proposal
     try:
         audit({f'{f}/{k}': svg(nodes) for (f, k), nodes in (legacy | proposal.cells).items()},
               [f'{f}/{k}' for f, k in proposal.cells])
@@ -128,7 +132,7 @@ def admit(subjects):
 
 def successor():
     """Only production input for the expanded package."""
-    legacy, proposal = inspect_tree()
+    legacy, proposal = inspect_tree(masks=expansion_740.RECEIPT is None)
     expansion.verify_receipt(proposal)
     from proposals import review_sources
     review_sources(proposal, proposal.inputs[expansion.DIRECTORY / 'reviews.jsonl'])
@@ -136,7 +140,7 @@ def successor():
     cells = legacy | proposal.cells
     assert len(cells) == 6400
     assert set(cells) == {(f, k) for f in FAMILIES for k in proposal.subjects}
-    return expansion_740.extend(proposal.subjects, cells, proposal.inputs)
+    return expansion_740.extend(proposal.subjects, cells, proposal.inputs, proposal.cells)
 
 
 def svg(nodes, colors=None):

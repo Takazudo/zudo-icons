@@ -13,7 +13,7 @@ import generate
 
 
 def build():
-    previous, proposal = expansion_740.pending()
+    previous, _, proposal = expansion_740.pending()
     proposal.inventory()
     with patch.object(generate, 'successor', return_value=(proposal.subjects, previous | proposal.cells)), \
             patch.object(generate, 'package_ids', return_value=list(proposal.subjects)):

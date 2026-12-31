@@ -20,7 +20,7 @@ DIRECTORY = CONTRACT / 'expansion-740'
 PLAN = '356d3fdef7b8ca542d49f50a0da4da09a0098e372a5f80acaa610b46abf00b67'
 REGISTRATION = '52228012798b506e81f1e1ac7375f3b32653e9b86248d5ebe00860fd176d9bbc'
 IDENTITIES = 'b344a7f59277543789fab721d0f95d2fccda3c1b95404a517e8639730074e909'
-RECEIPT = None
+RECEIPT = '5667c7abcac110b25bb0d7901f8171b01bc0cd817f8980ff3a4d7565d720b15d'
 ADDED = {str(n): 20 for n in range(36, 41)}
 BATCHES = ex.BATCHES | ADDED
 EVIDENCE = {'receipt.json', 'selections.jsonl', 'reviews.jsonl'}
@@ -90,13 +90,13 @@ def inspect(subjects, inputs, *, partial=False):
     return ex.Proposal(plan, combined, comparisons, cells, selections, inputs, CONTRACT)
 
 
-def check_drawings(previous, proposal):
+def check_drawings(previous, proposal, first=()):
     """No reused geometry or raster mask between any two of the 7,400 drawings."""
     from generate import audit, svg
     ex.check_geometry(previous, proposal.cells)
     try:
         audit({f'{f}/{k}': svg(nodes) for (f, k), nodes in (previous | proposal.cells).items()},
-              [f'{f}/{k}' for f, k in proposal.cells])
+              [f'{f}/{k}' for f, k in [*first, *proposal.cells]])
     except subprocess.CalledProcessError as error:
         raise ValueError(error.stderr.decode()) from error
 
@@ -164,13 +164,13 @@ def verify_receipt(proposal):
     review_sources(proposal, reviews)
 
 
-def extend(subjects, cells, inputs):
+def extend(subjects, cells, inputs, first=()):
     """Production input. Identity until the receipt is pinned."""
     if RECEIPT is None:
         return subjects, cells
     proposal = inspect(subjects, inputs)
     verify_receipt(proposal)
-    check_drawings(cells, proposal)
+    check_drawings(cells, proposal, first)
     proposal.unchanged()
     return proposal.subjects, cells | proposal.cells
 
@@ -178,10 +178,10 @@ def extend(subjects, cells, inputs):
 def pending():
     """The proposal against the admitted 640, whether or not it is admitted itself."""
     from generate import inspect_tree
-    legacy, first = inspect_tree()
+    legacy, first = inspect_tree(masks=False)
     ex.verify_receipt(first)
     previous = legacy | first.cells
-    return previous, inspect(first.subjects, first.inputs)
+    return previous, first.cells, inspect(first.subjects, first.inputs)
 
 
 def main():
@@ -201,8 +201,8 @@ def main():
         print('REGISTRATION', ex.digest(raw))
         print('IDENTITIES', identity_digest(rows))
         return
-    previous, proposal = pending()
-    check_drawings(previous, proposal)
+    previous, first, proposal = pending()
+    check_drawings(previous, proposal, first)
     proposal.unchanged()
     print(len(proposal.cells), 'proposed drawings checked against', len(previous), 'admitted')
     if args.review:
