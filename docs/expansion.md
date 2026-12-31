@@ -50,3 +50,17 @@ python3 -B tools/proposals.py --complete
 The release stays on hold for this expansion. The current i06 archive continues to verify against its existing manifest. Task 24 uses `generate.successor()` and requires a separate new candidate pin from two clean builds. See [package verification](package.md) for the isolated fixture and the steps after admission. With the current layout the independent targets are 19,232 files and 12,814 exports. Keep the old manifest chain and rehearse changed bytes under the nonpublishing development version.
 
 Task 25 must check all 640 gallery rows, search entries, recipes, localized copy, comparisons and no-script behavior on both mounts. With the existing routes the site would contain 694 assets before adding headers. Recheck the actual inventory and size limits. Task 26 verifies the exact integrated head and rehearsal. This procedure creates no release manifest, tag, publication or deployment.
+
+## Second expansion to 740 subjects
+
+[`contract/expansion-740/`](../contract/expansion-740) holds 100 more subjects: a fixed [assignment table](../contract/expansion-740/assignments.txt) for I081–I100, the [registration](../contract/expansion-740/subjects.jsonl) and one drawing per family under `staged/<id>/<family>.json`. Batches 36–40 contain 20 subjects each. The first expansion and its receipt stay unchanged.
+
+The owner accepted the drawings, their AI origin and MIT publication on 2026-12-31. `RECEIPT` in `tools/expansion_740.py` admits them. If it is unset, the package build stops while the checks still validate every drawing against the whole library.
+
+```sh
+python3 -B tools/expansion_740.py --pins
+python3 -B tools/expansion_740.py --check
+python3 -B tools/test_expansion_740.py
+```
+
+Admission needs 20 ordered review records with the fields described above. Keep each owner's evidence beside them as `I081.evidence` through `I100.evidence`. The reviewer cannot be the author, and `rights` needs the owner's decision. `--review <file>` checks the records against their Git commit, writes the ledger, reviews and receipt beside the registration and prints the digest to pin. Admission also needs new subject dates, a new candidate pin, and the new counts in the consumer, site and package guides.

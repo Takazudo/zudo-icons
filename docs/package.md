@@ -25,7 +25,7 @@ npm run build
 python3 -B tools/test_package.py
 ```
 
-On first use the last command prints a digest only after two identical clean packs and then stops at the missing pin. Independently reproduce and review that digest before recording its single lowercase hex line in `contract/candidate-dated.sha256`. Preserve the [i06 pin](../contract/i06/candidate.sha256) and the [undated 640-subject pin](../contract/candidate-640.sha256). From a clean checkout containing the reviewed new pin, run the following.
+On first use the last command prints a digest only after two identical clean packs and then stops at the missing pin. Independently reproduce and review that digest before recording its single lowercase hex line in `contract/candidate-740.sha256`. Preserve the [i06 pin](../contract/i06/candidate.sha256), the [undated 640-subject pin](../contract/candidate-640.sha256) and the [dated 640-subject pin](../contract/candidate-dated.sha256) of 0.4.0. From a clean checkout containing the reviewed new pin, run the following.
 
 ```sh
 npm test
@@ -38,7 +38,7 @@ Expect `0.0.0-rehearsal.0`, `prepared: false` and no tag or attempt marker. Cont
 
 `npm test` checks the catalog and every drawing, packs twice, compares the archive with the reviewed successor pin, and installs it outside the checkout to exercise TypeScript, SSR and a browser. The reports in `evidence/` list every path, size, hash, export and network request.
 
-The 640 IDs across ten families give 6,400 leaves. Each contributes three files and two exports. Four shared modules and ten registries each add two files and one export. The manifest, README, license and private loader add four files. This gives 19,232 files and 12,814 exports. Checks compare exact paths, conditions and targets as well as counts.
+The 740 IDs across ten families give 7,400 leaves. Each contributes three files and two exports. Four shared modules and ten registries each add two files and one export. The manifest, README, license and private loader add four files. This gives 22,232 files and 14,814 exports. Checks compare exact paths, conditions and targets as well as counts.
 
 ## Contracts
 

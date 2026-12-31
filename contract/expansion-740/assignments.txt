@@ -1,0 +1,10 @@
+36 I081 I082 checkbox radio-button toggle-switch text-field select-menu button dialog tooltip accordion pagination
+36 I083 I084 carousel progress-bar loading-spinner toast side-drawer bottom-sheet file-dropzone stepper date-picker card-layout
+37 I085 I086 arrow-up-right arrow-up-left arrow-down-right arrow-down-left chevrons-up chevrons-down arrow-left-right arrow-up-down corner-down-right corner-up-left
+37 I087 I088 fullscreen-exit panel-top read-aloud scroll-to-top u-turn roundabout swipe pinch-zoom tap drag-drop
+38 I089 I090 feature-flag message-queue load-balancer neural-network prompt sandbox generate-image git-stash git-cherry-pick data-schema
+38 I091 I092 file-spreadsheet file-remove file-edit file-export file-search file-user folder-remove folder-search folder-lock data-export
+39 I093 I094 smile neutral-face frown phone-incoming phone-outgoing phone-missed bell-add newsletter hand-wave celebration
+39 I095 I096 cookie face-scan shield-off safe spam gavel copyright blackboard user-settings user-search
+40 I097 I098 piggy-bank loyalty-card subscription atom dna microscope telescope magnet stethoscope pill
+40 I099 I100 cat dog bird fish cake soccer-ball dice glasses t-shirt anchor

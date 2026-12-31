@@ -64,12 +64,16 @@ def validate_catalog(rows, batches, identities):
 
 def package_ids():
     import expansion
+    import expansion_740
     legacy = catalog()
     plan = expansion.assignments(legacy)
     # Derive expected identities from the frozen assignment plan, independently
     # of the registration and any selections used by the generator.
     keys = sorted(legacy.keys() | plan.batches.keys())
     assert len(keys) == 640
+    if expansion_740.RECEIPT is not None:
+        keys = sorted([*keys, *expansion_740.assignments(keys).batches])
+        assert len(keys) == 740
     return keys
 
 

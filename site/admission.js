@@ -50,7 +50,7 @@ const names = [
     ...pages.map((path) => prefix + path + "index.html"),
   ]),
 ].sort();
-assert.equal(new Set(names).size, 694);
+assert.equal(new Set(names).size, 794);
 
 export function inventory(root, packaged = false) {
   const wanted = packaged ? ["_headers", ...names].sort() : names;

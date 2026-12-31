@@ -9,7 +9,7 @@ const entries = Array.from(html.matchAll(/data-terms="([^"]+)"/g), (found) => {
   const names = [id, ...labels, ...aliases, category];
   return { id, labels, aliases, category, names, ...index(names) };
 });
-assert.equal(entries.length, 640);
+assert.equal(entries.length, 740);
 const find = (query, from = entries) => match(from, query).map((e) => e.id);
 
 // A name, label or keyword finds exactly the icons that contain it after folding hyphens and kana.
@@ -51,7 +51,21 @@ for (const { id, labels } of entries) {
 }
 for (const [query, ...ids] of [
   ["だうんろーど", "download"],
-  ["left arrow", "arrow-left"],
+  [
+    "left arrow",
+    "arrow-down-left",
+    "arrow-left",
+    "arrow-left-right",
+    "arrow-up-left",
+  ],
+  [
+    "right arrow",
+    "arrow-down-right",
+    "arrow-left-right",
+    "arrow-right",
+    "arrow-up-right",
+    "corner-down-right",
+  ],
   ["git ブランチ", "git-branch"],
   // One word that is typed as two, without the icons that hold both parts.
   ["log in", "login"],
@@ -61,7 +75,7 @@ for (const [query, ...ids] of [
   ["publish in", "cloud-upload", "inbox", "toc"],
   ["check in", "attendance", "inventory-check"],
   // "Plus" and "add" are two names, and "rope" starts no word in "folder open".
-  ["sad"],
+  ["sad", "frown"],
   ["rope"],
   ["arrow zzz"],
 ])
@@ -70,7 +84,7 @@ for (const [query, ...ids] of [
 assert.deepEqual(find("light b"), ["brightness", "lighthouse", "lightning"]);
 for (const query of ["light bu", "light bul"])
   assert.deepEqual(find(query), ["lightbulb"], query);
-assert.equal(find(" - ").length, 640);
+assert.equal(find(" - ").length, 740);
 
 // "Site map" is a label. It counts as one word only where no icon has it.
 const planning = entries.filter((e) => e.category === "planning");

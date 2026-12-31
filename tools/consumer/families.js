@@ -29,7 +29,7 @@ for (const family of workerData) {
     base + root.slice(1) + "/registry"
   );
   const cells = expected.filter((c) => c.family === family);
-  assert.equal(cells.length, 640);
+  assert.equal(cells.length, 740);
   assert.deepEqual(
     Object.keys(registry),
     rows.map((row) => row.id),

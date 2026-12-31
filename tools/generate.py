@@ -7,9 +7,10 @@ from pathlib import Path
 from xml.etree import ElementTree as ET
 
 import expansion
+import expansion_740
 from subject_dates import dated_subjects
 from art import ARITY, TRANSFORMS, element, load_art, validate
-from check import CONTRACT, FAMILIES, ROOT, catalog, design, read_json
+from check import CONTRACT, FAMILIES, ROOT, catalog, design, package_ids, read_json
 
 if not __debug__:
     raise SystemExit('Python assertions required')
@@ -97,7 +98,7 @@ def _legacy(subjects, inputs):
     return cells
 
 
-def inspect_tree(subjects=None, owner=None):
+def inspect_tree(subjects=None, owner=None, *, masks=True):
     inputs = expansion.snapshot()
     captured = catalog(inputs)
     assert subjects is None or subjects == captured
@@ -110,6 +111,10 @@ def inspect_tree(subjects=None, owner=None):
         expansion.verify_receipt(proposal)
     expansion.check_geometry(legacy, proposal.cells)
     # A single mask index across old and pending cells, including the other writers.
+    # Only a caller that runs the larger index of the second expansion may skip it.
+    if not masks:
+        proposal.unchanged()
+        return legacy, proposal
     try:
         audit({f'{f}/{k}': svg(nodes) for (f, k), nodes in (legacy | proposal.cells).items()},
               [f'{f}/{k}' for f, k in proposal.cells])
@@ -127,7 +132,7 @@ def admit(subjects):
 
 def successor():
     """Only production input for the expanded package."""
-    legacy, proposal = inspect_tree()
+    legacy, proposal = inspect_tree(masks=expansion_740.RECEIPT is None)
     expansion.verify_receipt(proposal)
     from proposals import review_sources
     review_sources(proposal, proposal.inputs[expansion.DIRECTORY / 'reviews.jsonl'])
@@ -135,7 +140,7 @@ def successor():
     cells = legacy | proposal.cells
     assert len(cells) == 6400
     assert set(cells) == {(f, k) for f in FAMILIES for k in proposal.subjects}
-    return proposal.subjects, cells
+    return expansion_740.extend(proposal.subjects, cells, proposal.inputs, proposal.cells)
 
 
 def svg(nodes, colors=None):
@@ -183,7 +188,7 @@ def historical_package():
 
 
 def _render(subjects, cells, *, historical=False):
-    assert len(subjects) == (240 if historical else 640)
+    assert list(subjects) == (list(catalog()) if historical else package_ids())
     assert set(cells) == {(f, k) for f in FAMILIES for k in subjects}
     config = design()
     images = {f'{f}/{k}': svg(nodes) for (f, k), nodes in cells.items()}

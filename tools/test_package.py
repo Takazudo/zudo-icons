@@ -46,17 +46,22 @@ class Admission(unittest.TestCase):
                     join(old, new | {field: value})
 
     def test_admission_dates(self):
-        # #49 and #197. Reverse links are public semantic changes for their old endpoints.
+        # #49, #197 and #299. Reverse links are public semantic changes for their old endpoints.
         legacy = catalog()
         additions = list(map(read_json, (CONTRACT / 'expansion/subjects.jsonl').read_bytes().splitlines()))
         changed = {key for row in additions for key in row['near'] if key in legacy}
         self.assertEqual(len(changed), 127)
+        second = list(map(read_json, (CONTRACT / 'expansion-740/subjects.jsonl').read_bytes().splitlines()))
+        newest = {row['id'] for row in second}
+        linked = {key for row in second for key in row['near']} - newest
+        self.assertEqual((len(newest), len(linked)), (100, 121))
         dates = list(map(read_json, (CONTRACT / 'subject-dates.jsonl').read_bytes().splitlines()))
+        self.assertEqual(len(dates), 740)
         for row in dates:
             key = row['id']
-            created = '2026-12-17' if key in legacy else '2026-12-27'
-            self.assertEqual(row['createdDate'], created, key)
-            self.assertEqual(row['updatedDate'], '2026-12-27' if key in changed else created, key)
+            created = '2026-12-31' if key in newest else '2026-12-17' if key in legacy else '2026-12-27'
+            updated = '2026-12-31' if key in linked else '2026-12-27' if key in changed else created
+            self.assertEqual((row['createdDate'], row['updatedDate']), (created, updated), key)
 
     def test_choice(self):
         subjects = catalog()
@@ -141,7 +146,7 @@ def pack_tree(files, out, *, historical=False):
     generate.write_package(files, out)
     expected = {p.relative_to(out).as_posix(): p.read_bytes() for p in out.rglob('*') if p.is_file()}
     manifest = read_json(expected['package.json'])
-    assert (len(expected), len(manifest['exports'])) == ((7232, 4814) if historical else (19232, 12814))
+    assert (len(expected), len(manifest['exports'])) == ((7232, 4814) if historical else (22232, 14814))
     assert manifest['private'] is True
     allowed = package_paths(historical=historical)
     assert manifest['exports'] == package_exports(allowed)

@@ -52,7 +52,11 @@ class Admission(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'HOLD'):
                 spec.target()
         self.assertEqual(spec.UNDATED.read_text(), spec.load('0.3.0').candidate + '\n')
-        for old in (spec.I06, spec.UNDATED):
+        self.assertEqual(spec.DATED.read_text(), spec.load('0.4.0').candidate + '\n')
+        self.assertEqual([spec.subject_count(spec.load(v).candidate) for v in ('0.2.0', '0.3.0', '0.4.0')],
+                         [240, 640, 640])
+        self.assertEqual(spec.subject_count('0' * 64), 740)
+        for old in (spec.I06, spec.UNDATED, spec.DATED):
             with patch.object(spec, 'PRIVATE', old), self.assertRaisesRegex(ValueError, 'historical candidate'):
                 spec.target()
 

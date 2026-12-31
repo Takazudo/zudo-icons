@@ -148,8 +148,8 @@ function Home({
           </h1>
           <p>
             {t(
-              "640 icons, each drawn ten ways.",
-              "640種類のアイコンを、10通りの表現で。",
+              "740 icons, each drawn ten ways.",
+              "740種類のアイコンを、10通りの表現で。",
             )}
           </p>
           <div class="flex">

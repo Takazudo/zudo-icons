@@ -11,7 +11,7 @@ A reviewed manifest, `contract/releases/<version>.json`, names the version and p
 
 ## How the version is selected
 
-`python3 -B tools/icons_release.py status` prints the target for the current tree. The historical i06 and undated 640-subject pins remain immutable. A missing successor pin stops target selection. The latest manifest is the target when its `candidate` equals the reviewed [successor pin](docs/package.md#verify-the-admitted-package) in `contract/candidate-dated.sha256`. Otherwise the package has changed since the last release, and the target is `0.0.0-rehearsal.0`, which is never published. Any change to the candidate bytes counts, including an edit of `tools/package/README.md`, and reaches npm only with the next version.
+`python3 -B tools/icons_release.py status` prints the target for the current tree. The historical i06, undated 640-subject and dated 640-subject pins remain immutable. A missing successor pin stops target selection. The latest manifest is the target when its `candidate` equals the reviewed [successor pin](docs/package.md#verify-the-admitted-package) in `contract/candidate-740.sha256`. Otherwise the package has changed since the last release, and the target is `0.0.0-rehearsal.0`, which is never published. Any change to the candidate bytes counts, including an edit of `tools/package/README.md`, and reaches npm only with the next version.
 
 Manifests form one chain: each names its predecessor in `previous`. Versions are plain `MAJOR.MINOR.PATCH` and must increase. A merged manifest is immutable, and a released package cannot be prepared again.
 
