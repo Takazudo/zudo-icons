@@ -36,7 +36,7 @@ def source():
 
 def stable(root, private, release):
     require(digest(private.read_bytes()) == release.candidate, "private baseline")
-    count = 240 if release.candidate == spec.I06.read_text().strip() else 640
+    count = spec.subject_count(release.candidate)
     dist = root / 'dist'
     with tarfile.open(private) as archive:
         for member in archive:
@@ -148,7 +148,7 @@ def main():
     state = source()
     require(run('npm', '--version') == '11.9.0', 'npm pin')
     subjects, cells = successor()
-    require(len(subjects) == 640 and len(cells) == 6400, 'selections')
+    require(len(subjects) == 740 and len(cells) == 7400, 'selections')
     notes = release.notes.read_bytes()
     require(digest(notes) == release.manifest['notesSha256'], 'notes drift')
     private = Path('evidence/candidate.tgz')

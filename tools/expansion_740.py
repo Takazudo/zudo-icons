@@ -1,6 +1,7 @@
 """Second expansion, 640 to 740 subjects. Chained to the first receipt and never edits it.
 
-Without a pinned RECEIPT the drawings are checked but every package stays at 640 subjects.
+Without a pinned RECEIPT only the first 640 subjects are admitted, so the current package build
+stops. The drawings can still be checked.
 """
 import argparse
 from collections import Counter
@@ -17,7 +18,7 @@ if not __debug__:
 
 DIRECTORY = CONTRACT / 'expansion-740'
 PLAN = '356d3fdef7b8ca542d49f50a0da4da09a0098e372a5f80acaa610b46abf00b67'
-REGISTRATION = '3a4ba7bd18566cce87f025096b956b4b86c7470343dab39b18c2ce1687cffb25'
+REGISTRATION = '52228012798b506e81f1e1ac7375f3b32653e9b86248d5ebe00860fd176d9bbc'
 IDENTITIES = 'b344a7f59277543789fab721d0f95d2fccda3c1b95404a517e8639730074e909'
 RECEIPT = None
 ADDED = {str(n): 20 for n in range(36, 41)}
@@ -104,7 +105,9 @@ def dependencies(proposal, owner):
     """Everything a reviewer of one assignment relied on, apart from older neighbours' pinned art."""
     paths = [CONTRACT / 'design.json', ex.DIRECTORY / 'receipt.json',
              DIRECTORY / 'assignments.txt', DIRECTORY / 'subjects.jsonl']
-    paths += [CONTRACT.parent / cell_path(pair) for pair in proposal.plan.owned(owner)]
+    pairs = proposal.plan.owned(owner)
+    neighbours = {(family, proposal.comparisons[key]) for family, key in pairs}
+    paths += [CONTRACT.parent / cell_path(pair) for pair in pairs | (neighbours & proposal.plan.owners.keys())]
     return {p.relative_to(CONTRACT.parent).as_posix(): proposal.inputs[p] for p in sorted(paths)}
 
 
@@ -127,7 +130,7 @@ def receipt(proposal, reviews):
                            subjects=740, cells=7400, additions=ex.digest(ledger), reviews=ex.digest(reviews))])
 
 
-def review_sources(proposal, reviews):
+def review_sources(proposal, reviews, directory=None):
     """Bind each review to committed bytes and to somebody other than the author."""
     from proposals import binding, check_commit
     for review in ex.lines(reviews):
@@ -138,6 +141,17 @@ def review_sources(proposal, reviews):
         for pair in proposal.plan.owned(owner):
             author = read_json(inputs[cell_path(pair).as_posix()])['author']
             assert author.strip().casefold() != review['reviewer'].strip().casefold(), owner
+        if directory is None:
+            continue
+        raw = ex.source(directory / (owner + '.evidence'))
+        assert ex.digest(raw) == review['evidenceSHA256'], owner
+        proof = read_json(raw)
+        assert type(proof['missing']) is int and proof['missing'] == 0 and proof['dirty'] is False, owner
+        assert proof['commit'] == review['head'], owner
+        for field in ('owner', 'selectionSHA256', 'inputsSHA256', 'reviewer'):
+            assert proof[field] == review[field], field
+        for field in ('code', 'pixels', 'rights'):
+            assert isinstance(proof[field], str) and proof[field].strip(), field
 
 
 def verify_receipt(proposal):
@@ -194,7 +208,7 @@ def main():
     if args.review:
         reviews = ex.source(args.review)
         raw = receipt(proposal, reviews)
-        review_sources(proposal, reviews)
+        review_sources(proposal, reviews, args.review.parent)
         for name, data in (('selections.jsonl', proposal.inventory()), ('reviews.jsonl', reviews),
                            ('receipt.json', raw)):
             (DIRECTORY / name).write_bytes(data)

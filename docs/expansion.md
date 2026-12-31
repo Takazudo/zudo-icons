@@ -55,7 +55,7 @@ Task 25 must check all 640 gallery rows, search entries, recipes, localized copy
 
 [`contract/expansion-740/`](../contract/expansion-740) holds 100 more subjects: a fixed [assignment table](../contract/expansion-740/assignments.txt) for I081–I100, the [registration](../contract/expansion-740/subjects.jsonl) and one drawing per family under `staged/<id>/<family>.json`. Batches 36–40 contain 20 subjects each. The first expansion and its receipt stay unchanged.
 
-The proposal is on hold until `RECEIPT` is pinned in `tools/expansion_740.py`. Without that pin the package, its digest and the site stay at 640 subjects. The checks still validate every drawing against the whole library.
+The owner accepted the drawings, their AI origin and MIT publication on 2026-12-31. `RECEIPT` in `tools/expansion_740.py` admits them. If it is unset, the package build stops while the checks still validate every drawing against the whole library.
 
 ```sh
 python3 -B tools/expansion_740.py --pins
@@ -63,4 +63,4 @@ python3 -B tools/expansion_740.py --check
 python3 -B tools/test_expansion_740.py
 ```
 
-Admission needs 20 ordered review records with the fields described above and no evidence files. The reviewer cannot be the author, and `rights` needs the owner's decision. `--review <file>` checks the records against their Git commit, writes the ledger, reviews and receipt beside the registration and prints the digest to pin. Admission also needs new subject dates, a new candidate pin, and the new counts in the consumer, site and package guides.
+Admission needs 20 ordered review records with the fields described above. Keep each owner's evidence beside them as `I081.evidence` through `I100.evidence`. The reviewer cannot be the author, and `rights` needs the owner's decision. `--review <file>` checks the records against their Git commit, writes the ledger, reviews and receipt beside the registration and prints the digest to pin. Admission also needs new subject dates, a new candidate pin, and the new counts in the consumer, site and package guides.

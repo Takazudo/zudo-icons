@@ -6,6 +6,7 @@ import subprocess
 import tempfile
 from unittest.mock import patch
 
+import expansion_740
 import generate
 import rehearse_release as rehearsal
 import release_spec as spec
@@ -34,13 +35,15 @@ def verify_format(root, archive, baseline, release):
 
 
 def candidate(root):
-    legacy, proposal = generate.inspect_tree()
+    previous, proposal = expansion_740.pending()
     proposal.inventory()
     # Inject only at the package API. No simulated review, receipt or ledger.
-    with patch.object(generate, 'successor', return_value=(proposal.subjects, legacy | proposal.cells)) as api:
+    with patch.object(generate, 'successor', return_value=(proposal.subjects, previous | proposal.cells)) as api, \
+            patch.object(generate, 'package_ids', return_value=list(proposal.subjects)):
         files = generate.compile_package()
         api.assert_called_once_with()
-    return pack_tree(files, root / 'dist')
+    with patch('check.package_ids', return_value=list(proposal.subjects)):
+        return pack_tree(files, root / 'dist')
 
 
 def consumer(root, archive):

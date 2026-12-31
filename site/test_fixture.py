@@ -8,13 +8,15 @@ from unittest.mock import patch
 
 root = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(root / 'tools'))
+import expansion_740
 import generate
 
 
 def build():
-    legacy, proposal = generate.inspect_tree()
+    previous, proposal = expansion_740.pending()
     proposal.inventory()
-    with patch.object(generate, 'successor', return_value=(proposal.subjects, legacy | proposal.cells)):
+    with patch.object(generate, 'successor', return_value=(proposal.subjects, previous | proposal.cells)), \
+            patch.object(generate, 'package_ids', return_value=list(proposal.subjects)):
         files = generate.compile_package()
     target = Path(tempfile.mkdtemp(prefix='zudo-site-fixture-'))
     print('TEST ONLY, unadmitted site:', target, flush=True)

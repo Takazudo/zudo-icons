@@ -97,6 +97,11 @@ class SecondExpansion(unittest.TestCase):
         with self.assertRaisesRegex(AssertionError, 'unexpected'):
             self.inspect({second.DIRECTORY / 'receipt.json': b'{}'})
 
+    def test_neighbours_are_bound(self):
+        inputs = second.dependencies(self.inspect(), 'I097')
+        self.assertIn('contract/expansion-740/staged/u-turn/solid.json', inputs)
+        self.assertNotIn('contract/expansion-740/staged/cat/solid.json', inputs)
+
     def test_admission(self):
         # Synthetic reviews against a real commit of the real drawings, in a temporary repository.
         proposal = self.inspect()
@@ -123,6 +128,18 @@ class SecondExpansion(unittest.TestCase):
             for change in (dict(reviewer=author), dict(inputsSHA256='0' * 64), dict(head='0' * 40)):
                 with self.subTest(change=change), self.assertRaises(Exception):
                     second.review_sources(proposal, ex.encode([rows[0] | change, *rows[1:]]))
+            proofs = Path(tmp) / 'proofs'
+            proofs.mkdir()
+            with self.assertRaises(AssertionError):
+                second.review_sources(proposal, ex.encode(rows), proofs)
+            for row in rows:
+                proof = ex.encode([{**row, 'commit': head, 'missing': 0, 'dirty': False}])
+                (proofs / (row['owner'] + '.evidence')).write_bytes(proof)
+                row['evidenceSHA256'] = ex.digest(proof)
+            second.review_sources(proposal, ex.encode(rows), proofs)
+            (proofs / 'I100.evidence').write_bytes(b'{}')
+            with self.assertRaises(AssertionError):
+                second.review_sources(proposal, ex.encode(rows), proofs)
             reviews = ex.encode(rows)
             receipt = second.receipt(proposal, reviews)
             evidence = {second.DIRECTORY / 'reviews.jsonl': reviews,

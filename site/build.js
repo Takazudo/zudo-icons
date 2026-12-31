@@ -70,7 +70,11 @@ async function build() {
   }
   const rows = subjects.filter((r) => isDrawable(r.id));
   // Reject stale historical output and substitutions even at the right count.
-  const expected = ["subjects.jsonl", "expansion/subjects.jsonl"]
+  const expected = [
+    "subjects.jsonl",
+    "expansion/subjects.jsonl",
+    "expansion-740/subjects.jsonl",
+  ]
     .flatMap((name) =>
       readFileSync("contract/" + name, "utf8")
         .trim()
@@ -85,7 +89,7 @@ async function build() {
     aliases,
     prismSlot,
   });
-  assert.equal(new Set(expected.map(({ id }) => id)).size, 640);
+  assert.equal(new Set(expected.map(({ id }) => id)).size, 740);
   assert.deepEqual(rows.map(metadata), expected.map(metadata));
   assert.deepEqual(
     rows.map(({ id, createdDate, updatedDate }) => ({

@@ -1,6 +1,6 @@
 # Zudo Icons
 
-240 semantic icon IDs, each drawn in ten visual families: 2,400 drawings in one MIT-licensed package. Choose one family for a project and store only the IDs. You can switch to another family, or turn icons off, without touching a single assignment.
+740 semantic icon IDs, each drawn in ten visual families: 7,400 drawings in one MIT-licensed package. npm releases up to 0.4.0 contain the first 640 IDs. Choose one family for a project and store only the IDs. You can switch to another family, or turn icons off, without touching a single assignment.
 
 **[Website](https://zudo-icons.zudolab.dev/)** · [Gallery](https://zudo-icons.zudolab.dev/browse/fine-line/) · [Getting started](https://zudo-icons.zudolab.dev/guide/) · [API reference](https://zudo-icons.zudolab.dev/api/) · [日本語](https://zudo-icons.zudolab.dev/ja/) · [npm](https://www.npmjs.com/package/@takazudo/zudo-icons)
 
@@ -85,7 +85,7 @@ Every drawing also ships as `styles/<family>/icons/<id>.svg`. Copy the file at b
 import { subjects } from "@takazudo/zudo-icons/metadata";
 import { isDrawable } from "@takazudo/zudo-icons/validate";
 
-subjects.length; // 240
+subjects.length; // 740
 subjects.find((subject) => subject.id === "rocket").label; // { en: "Launch", ja: "開始" }
 isDrawable("rocket"); // true
 ```
@@ -117,4 +117,4 @@ Need a subject that is not in the catalog? [Make your own icon](https://zudo-ico
 
 Released under the [MIT License](LICENSE). Copyright (c) 2026 Zudo Icons contributors.
 
-AI agents generated Zudo Icons and its icon collection under project direction. Every packaged drawing is traceable to its source record: the [original family files](contract/originals), the [reviewed alternatives](contract/candidates.jsonl), the [staged drawings](contract/staged) with their author, origin and license fields, and the [I06 selection ledger](contract/i06/selections.jsonl) that picks one source per family and ID. Contributions must be original and carry the same provenance; see [CONTRIBUTING.md](CONTRIBUTING.md).
+AI agents generated Zudo Icons and its icon collection under project direction. Every packaged drawing is traceable to its source record: the [original family files](contract/originals), the [reviewed alternatives](contract/candidates.jsonl), the [staged drawings](contract/staged) and the [second expansion](contract/expansion-740) with their author, origin and license fields, and the [I06 selection ledger](contract/i06/selections.jsonl) that picks one source per family and ID. Contributions must be original and carry the same provenance; see [CONTRIBUTING.md](CONTRIBUTING.md).

@@ -12,7 +12,7 @@ assert.equal(realpathSync(dir), process.cwd() + "/" + dir);
 const { expected, subjects: rows } = JSON.parse(readFileSync("expected.json"));
 assert.deepEqual(subjects, rows);
 const manifest = JSON.parse(readFileSync(dir + "/package.json"));
-// Node resolves 12,800 leaf subpaths against the entire export map.
+// Node resolves 14,800 leaf subpaths against the entire export map.
 // Partition by family so each registry and all its leaves share one module cache.
 const families = Object.keys(design.families);
 const count = Math.min(4, availableParallelism());
@@ -46,7 +46,7 @@ const paths = [
   "./svg",
   ...results.flat(),
 ];
-assert.equal(paths.length, 12814);
+assert.equal(paths.length, 14814);
 assert.deepEqual(Object.keys(manifest.exports), paths.sort());
 for (const row of rows) {
   assert(isId(row.id));
@@ -177,5 +177,5 @@ for (const suffix of [
   });
 writeFileSync("imports.json", JSON.stringify(paths, null, 2));
 console.log(
-  "All 6400 installed leaves, SVGs, registries, toSVG and both SSR projections passed",
+  "All 7400 installed leaves, SVGs, registries, toSVG and both SSR projections passed",
 );

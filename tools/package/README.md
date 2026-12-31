@@ -1,10 +1,10 @@
 # Zudo Icons private candidate
 
-This private test build has 640 subject records and 640 drawable IDs in each of ten families. A public release replaces this title and paragraph and pins the result in a reviewed manifest.
+This private test build has 740 subject records and 740 drawable IDs in each of ten families. A public release replaces this title and paragraph and pins the result in a reviewed manifest.
 
 [Website](https://zudo-icons.zudolab.dev/) · [Gallery](https://zudo-icons.zudolab.dev/browse/fine-line/) · [Getting started](https://zudo-icons.zudolab.dev/guide/) · [API reference](https://zudo-icons.zudolab.dev/api/) · [日本語](https://zudo-icons.zudolab.dev/ja/) · [Source](https://github.com/Takazudo/zudo-icons)
 
-Every subject ID is drawn in ten families: Fine line, Rounded, Chisel, Solid, Duotone, Folded, Pixel, Reverse, Copper and Prism, for 6,400 drawings in total. Choose one family for a project and store only the IDs. Switching the family keeps every assignment. Each drawing is plain data, so the package ships no CSS, framework or runtime dependency.
+Every subject ID is drawn in ten families: Fine line, Rounded, Chisel, Solid, Duotone, Folded, Pixel, Reverse, Copper and Prism, for 7,400 drawings in total. Choose one family for a project and store only the IDs. Switching the family keeps every assignment. Each drawing is plain data, so the package ships no CSS, framework or runtime dependency.
 
 ## Install
 
@@ -18,7 +18,7 @@ The package is ESM only. Every entry point is a subpath; there is no root import
 | --- | --- |
 | `@takazudo/zudo-icons/styles/<family>/icons/<id>` | One drawing as typed data |
 | `@takazudo/zudo-icons/styles/<family>/icons/<id>.svg` | The same drawing as a standalone SVG file |
-| `@takazudo/zudo-icons/styles/<family>/registry` | All 640 drawings of one family, keyed by ID |
+| `@takazudo/zudo-icons/styles/<family>/registry` | All 740 drawings of one family, keyed by ID |
 | `@takazudo/zudo-icons/metadata` | English and Japanese labels, aliases, categories and the design table, without artwork |
 | `@takazudo/zudo-icons/validate` | `isId`, `isFamily` and `isDrawable` guards and the TypeScript types |
 | `@takazudo/zudo-icons/svg` | `toSVG()`, which renders one drawing as an SVG string |

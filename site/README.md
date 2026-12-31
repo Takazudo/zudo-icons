@@ -38,7 +38,7 @@ The build writes ignored files into `evidence/site/`. The preview serves them at
 - Code samples are highlighted at build time with the ZFB Markdown highlighter and shipped as plain HTML.
 - `node site/exports-test.js` checks the SVG, JSX and TSX exports, and `node site/social-test.js` checks page metadata.
 
-## Test the proposed 640-subject site
+## Test the 740-subject site
 
 The production build is on hold until independent successor review. With dependencies and browsers installed, run `python3 -B site/test_fixture.py` from the checkout. Change into the printed temporary directory and run the following commands there.
 
@@ -50,7 +50,7 @@ node site/engines-test.js webkit
 
 The fixture validates the staged inventory and substitutes it in memory at the package API for one compilation. It copies the site into a fresh temporary directory and links back to the checkout for dependencies and inputs. The checkout's package and site output stay untouched. Discard the directory after testing. Never use fixture output for admission, upload or release. Once review is complete, rerun the production build, all three browser suites, asset checks and CI dry run on the reviewed commit.
 
-The site checks reconcile both subject files in ASCII ID order, including bilingual labels, aliases, categories and Prism slots. Expect 640 comparisons, 44 HTML documents and ten other assets (694 files before `_headers`). Each mount has 12,800 script-free gallery links across two languages and ten styles.
+The site checks reconcile all three subject files in ASCII ID order, including bilingual labels, aliases, categories and Prism slots. Expect 740 comparisons, 44 HTML documents and ten other assets (794 files before `_headers`). Each mount has 14,800 script-free gallery links across two languages and ten styles.
 
 ### Layout reference
 

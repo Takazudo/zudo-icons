@@ -256,7 +256,7 @@ export async function checkLocalSwitch(
     const loader = p.locator(".preview-loader");
     // Keep the full grid and all asserted panels in the reference document.
     // Avoid sending several megabytes of unrelated detail markup over
-    // Playwright on every comparison. The live page has all 640 panels.
+    // Playwright on every comparison. The live page has all 740 panels.
     const expected = (family, ids) => {
       const panels = new Set();
       const source = readFileSync(
@@ -267,7 +267,7 @@ export async function checkLocalSwitch(
         panels.add(id);
         return ids.includes(id) ? article : "";
       });
-      assert.equal(panels.size, 640);
+      assert.equal(panels.size, 740);
       for (const id of ids) assert(panels.has(id), id);
       return source;
     };
@@ -348,7 +348,7 @@ export async function checkLocalSwitch(
               page.querySelector("#plain h2").textContent,
             document.querySelectorAll("#error").length === 1,
             document.querySelectorAll("#gallery-detail").length === 1,
-            document.querySelectorAll("#details article").length === 640,
+            document.querySelectorAll("#details article").length === 740,
           ];
         },
         { source: expected(family, ids), family, ids },
