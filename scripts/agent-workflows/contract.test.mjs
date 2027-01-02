@@ -216,8 +216,11 @@ test("actual route and production boundaries", () => {
   ])
     assert(contract.includes(step));
   assert.match(flow("main-deploy"), /push:\n    branches: \[main\]/);
-  assert.match(flow("publish-icons"), /workflow_run:[\s\S]*branches: \[main\]/);
-  assert.match(flow("publish-icons"), /head_sha == github.sha/);
+  assert.match(
+    flow("publish-icons"),
+    /on:\n  push:\n    branches: \[main\]\n\npermissions: \{\}/,
+  );
+  assert.match(flow("publish-icons"), /github\.event\.after == github\.sha/);
   assert.match(flow("site"), /pull_request:\n    paths:/);
   assert.doesNotMatch(
     read("site/build.js"),

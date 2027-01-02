@@ -80,37 +80,103 @@ def api(path, create=None, binary=False, *, finalize=False):
         return parse(res.read())
 
 
-def event_check(event, run, op, sha, tree, rid, oid, wid):
-    same(event, action="completed")
-    same(event["repository"], id=RID, full_name=REPO)
-    for row in [event["workflow_run"], run, op]:
-        for field in ["head_repository", "repository"]:
-            same(row[field], id=RID, full_name=REPO)
-        same(row, head_sha=sha, head_branch="main", run_attempt=1)
-        same(row["head_commit"], id=sha, tree_id=tree)
-    for row in [event["workflow_run"], run]:
-        same(
-            row,
-            id=rid,
-            workflow_id=456734661,
-            path=CI,
-            event="push",
-            status="completed",
-            conclusion="success",
-        )
+CI_ID = 456734661
+PUBLISHER_ID = 457782564
+
+
+def push_context():
     same(
-        op,
-        id=oid,
-        workflow_id=wid,
-        path=FLOW,
-        event="workflow_run",
-        status="in_progress",
-        conclusion=None,
+        ENV,
+        GITHUB_REPOSITORY=REPO,
+        GITHUB_REPOSITORY_ID=str(RID),
+        GITHUB_RUN_ATTEMPT="1",
+        GITHUB_REF="refs/heads/main",
+        GITHUB_EVENT_NAME="push",
+        GITHUB_WORKFLOW_REF=REPO + "/" + FLOW + "@refs/heads/main",
     )
-    require(
-        oid != rid and wid != 456734661 and all(type(i) is int and i > 0 for i in (oid, rid, wid)),
-        "distinct operations",
-    )
+    sha = ENV["GITHUB_SHA"]
+    require(re.fullmatch("[0-9a-f]{40}", sha), "push SHA")
+    same(ENV, GITHUB_WORKFLOW_SHA=sha)
+    event = parse(Path(ENV["GITHUB_EVENT_PATH"]).read_bytes())
+    same(event, ref="refs/heads/main", after=sha, created=False, deleted=False, forced=False)
+    same(event["repository"], id=RID, full_name=REPO)
+    same(event["head_commit"], id=sha)
+    state = source()
+    same(state, commit=sha)
+    return event, sha, state["tree"]
+
+
+def run_identity(row, sha, tree):
+    for field in ["head_repository", "repository"]:
+        same(row[field], id=RID, full_name=REPO)
+    same(row, head_sha=sha, head_branch="main", run_attempt=1, event="push")
+    same(row["head_commit"], id=sha, tree_id=tree)
+
+
+def event_check(run, op, sha, tree, rid, oid):
+    for row in [run, op]:
+        run_identity(row, sha, tree)
+    same(run, id=rid, workflow_id=CI_ID, path=CI, status="completed", conclusion="success")
+    same(op, id=oid, workflow_id=PUBLISHER_ID, path=FLOW, status="in_progress", conclusion=None)
+    require(oid != rid and all(type(i) is int and i > 0 for i in (oid, rid)), "distinct operations")
+
+
+def find_ci(sha, tree):
+    same(api("branches/main")["commit"], sha=sha)
+    result = api(f"actions/workflows/{CI_ID}/runs?branch=main&event=push&head_sha={sha}")
+    rows = result["workflow_runs"]
+    require(isinstance(rows, list) and len(rows) <= 1, "ambiguous CI")
+    same(result, total_count=len(rows))
+    if not rows:
+        return None
+    row = rows[0]
+    run_identity(row, sha, tree)
+    same(row, workflow_id=CI_ID, path=CI)
+    require(type(row["id"]) is int and row["id"] > 0, "CI id")
+    return row
+
+
+def wait_for_ci(release):
+    from icons_registry import publication_event
+
+    event, sha, tree = push_context()
+    commit = api(f"commits/{sha}")
+    if not release_intent(commit, sha, release):
+        print("HOLD: no matching release merge")
+        return
+    same(commit["parents"][0], sha=event["before"])
+    require(release.prepared and publication_event(release.version) == "push", "legacy release")
+    # Only this read-only job waits. A run cannot disappear or change once observed.
+    deadline = time.monotonic() + 35 * 60
+    pinned = None
+    for attempt in range(70):
+        if attempt:
+            time.sleep(min(30, max(0, deadline - time.monotonic())))
+        require(time.monotonic() < deadline, "CI timeout")
+        try:
+            row = find_ci(sha, tree)
+        except (subprocess.CalledProcessError, subprocess.TimeoutExpired):
+            # A failed read observes nothing. It uses up one lookup and never admits a run.
+            print("CI lookup failed; retrying within the same limits")
+            continue
+        require(time.monotonic() < deadline, "CI timeout")
+        if row is None:
+            require(pinned is None, "CI disappeared")
+            continue
+        if pinned is None:
+            pinned = row["id"]
+        same(row, id=pinned)
+        if row["status"] == "completed":
+            same(row, conclusion="success")
+            admitted = int(time.time())
+            require(admitted - 5400 <= timestamp(row["created_at"]) <= timestamp(row["updated_at"])
+                    <= admitted, "stale CI")
+            output("upstream", str(pinned))
+            output("admitted", str(admitted))
+            return
+        require(row["status"] in ("queued", "in_progress", "waiting", "pending", "requested"), "CI state")
+        same(row, conclusion=None)
+    raise ValueError("CI timeout")
 
 
 def timestamp(value):
@@ -165,34 +231,29 @@ def proof(release):
 
 def inspect(release):
     """Bind this operation to the exact successful main push CI run and artifact."""
-    same(
-        ENV,
-        GITHUB_REPOSITORY=REPO,
-        GITHUB_REPOSITORY_ID=str(RID),
-        GITHUB_RUN_ATTEMPT="1",
-        GITHUB_REF="refs/heads/main",
-        GITHUB_EVENT_NAME="workflow_run",
-        GITHUB_WORKFLOW_REF=REPO + "/" + FLOW + "@refs/heads/main",
-    )
-    sha = ENV["GITHUB_SHA"]
-    tree = source()["tree"]
-    same(source(), commit=sha)
-    same(ENV, GITHUB_WORKFLOW_SHA=sha)
-    event = parse(Path(ENV["GITHUB_EVENT_PATH"]).read_bytes())
+    from icons_registry import publication_event
+
+    require(release.prepared and publication_event(release.version) == "push", "legacy release")
+    event, sha, tree = push_context()
     rid, oid = int(ENV["UPSTREAM"]), int(ENV["GITHUB_RUN_ID"])
+    admitted = int(ENV["ADMITTED"])
+    selected = find_ci(sha, tree)
+    require(selected is not None, "missing CI")
+    same(selected, id=rid, status="completed", conclusion="success")
     run = api(f"actions/runs/{rid}")
     op = api(f"actions/runs/{oid}")
-    wf = api("actions/workflows/publish-icons.yml")
-    same(wf, path=FLOW, state="active")
-    event_check(event, run, op, sha, tree, rid, oid, wf["id"])
-    same(api("git/commits/" + sha)["tree"], sha=tree)
+    same(api("actions/workflows/publish-icons.yml"), id=PUBLISHER_ID, path=FLOW, state="active")
+    event_check(run, op, sha, tree, rid, oid)
+    commit = api("git/commits/" + sha)
+    same(commit["tree"], sha=tree)
+    require(len(commit["parents"]) == 2, "merge required")
+    same(commit["parents"][0], sha=event["before"])
     now = time.time()
+    # Both runs start from the same push. CI must finish before evidence admission.
     require(
-        now - 5400
-        <= timestamp(run["created_at"])
-        <= timestamp(run["updated_at"])
-        <= timestamp(op["created_at"])
-        <= now,
+        now - 5400 <= timestamp(run["created_at"]) <= timestamp(run["updated_at"]) <= admitted <= now
+        and now - 5400 <= timestamp(op["created_at"]) <= admitted
+        and abs(timestamp(run["created_at"]) - timestamp(op["created_at"])) <= 120,
         "stale run",
     )
     jobs = api(f"actions/runs/{rid}/attempts/1/jobs")
@@ -210,15 +271,24 @@ def inspect(release):
     for step in job["steps"]:
         same(step, status="completed", conclusion="success")
         require(
-            number < step["number"]
+            type(step["number"]) is int and number < step["number"]
             and last <= timestamp(step["started_at"]) <= timestamp(step["completed_at"]) <= contract_end,
             "execution",
         )
         last, number = timestamp(step["completed_at"]), step["number"]
     names = [s["name"] for s in job["steps"]]
-    a, b = "Run npm test", "Verify offline stable-format rehearsal (no release)"
-    require(names.count(a) == names.count(b) == 1 and names.index(a) < names.index(b), "checks")
-    rehearsal_end = timestamp(job["steps"][names.index(b)]["completed_at"])
+    upload = re.search(r"^      - uses: (actions/upload-artifact@[0-9a-f]{40}) ",
+                       Path(CI).read_text(), re.MULTILINE)
+    require(upload, "pinned artifact action")
+    checks = [
+        "Run node scripts/agent-workflows/check.mjs",
+        "Run node --test scripts/agent-workflows/contract.test.mjs",
+        "Run npm test",
+        "Verify offline stable-format rehearsal (no release)",
+        "Run " + upload[1],
+    ]
+    require([name for name in names if name in checks] == checks, "checks")
+    transfer = job["steps"][names.index(checks[-1])]
     artifacts = api(f"actions/runs/{rid}/artifacts")
     same(artifacts, total_count=1)
     require([m["name"] for m in artifacts["artifacts"]] == ["icon-evidence-" + sha], "artifacts")
@@ -231,7 +301,8 @@ def inspect(release):
         head_sha=sha,
         head_branch="main",
     )
-    require(rehearsal_end <= timestamp(meta["created_at"]) <= contract_end, "artifact creation")
+    require(timestamp(transfer["started_at"]) <= timestamp(meta["created_at"])
+            <= timestamp(transfer["completed_at"]), "artifact creation")
     require(timestamp(meta["expires_at"]) > now and 0 < meta["size_in_bytes"] < 8000000, "artifact")
     aid = meta["id"]
     data = archive(api(f"actions/artifacts/{aid}/zip", binary=True), meta)
@@ -253,6 +324,7 @@ def inspect(release):
         source=sha,
         tree=tree,
         ci=rid,
+        admitted=admitted,
         run=oid,
         artifact=aid,
         archive=meta["digest"],
@@ -365,16 +437,48 @@ def release_intent(commit, sha, release):
 
 
 def verify_merge_owner(commit, sha):
-    pulls = api(f"commits/{sha}/pulls")
-    matches = [pr for pr in pulls if pr["base"]["ref"] == "main"
-               and pr.get("merge_commit_sha") == sha and pr.get("merged_at")]
+    # On a non-default branch the commit can be associated with many PRs.
+    seen = set()
+    matches = []
+    for page in range(1, 11):
+        rows = api(f"commits/{sha}/pulls?per_page=100&page={page}")
+        require(isinstance(rows, list) and len(rows) <= 100, "PR page")
+        for row in rows:
+            require(isinstance(row, dict), "PR record")
+            number = row.get("number")
+            require(type(number) is int and number > 0 and number not in seen, "PR number")
+            seen.add(number)
+            base = row.get("base")
+            require(isinstance(base, dict) and type(base.get("ref")) is str and base["ref"], "PR base")
+            require("merged_at" in row and "merge_commit_sha" in row, "PR merge fields")
+            # Validate even rows that would otherwise be excluded before selection.
+            if "merged" in row:
+                same(row, merged=row["merged_at"] is not None)
+            if row["merged_at"] is not None:
+                timestamp(row["merged_at"])
+                require(isinstance(row["merge_commit_sha"], str)
+                        and re.fullmatch("[0-9a-f]{40}", row["merge_commit_sha"]), "merged SHA")
+                if base["ref"] == "main" and row["merge_commit_sha"] == sha:
+                    matches.append(row)
+        if len(rows) < 100:
+            break
+    else:
+        raise ValueError("incomplete PR listing")
+
     require(len(matches) == 1, "exact merged release PR")
-    pr = api(f"pulls/{matches[0]['number']}")
-    same(pr, merged=True, merge_commit_sha=sha)
-    same(pr["base"], ref="main")
-    same(pr["base"]["repo"], full_name=REPO, id=RID)
-    same(pr["head"], sha=commit["parents"][1]["sha"])
-    same(pr["merged_by"], login="Takazudo", id=128233)
+    listed = matches[0]
+    detail = api(f"pulls/{listed['number']}")
+    same(detail, number=listed["number"], merged=True, merge_commit_sha=sha, merged_at=listed["merged_at"])
+    ref = listed["head"]["ref"]
+    require(type(ref) is str and ref, "PR head ref")
+    same(detail["head"], ref=ref)
+    for pr in (listed, detail):
+        same(pr["base"], ref="main")
+        same(pr["base"]["repo"], full_name=REPO, id=RID)
+        same(pr["head"], sha=commit["parents"][1]["sha"])
+        same(pr["head"]["repo"], full_name=REPO, id=RID)
+        if pr is detail or "merged_by" in pr:
+            same(pr["merged_by"], login="Takazudo", id=128233)
 
 
 def tag_policy():
@@ -495,10 +599,14 @@ def submit(binding, release):
     ready(release)
     path = Path("evidence/submit.tgz")
     require(digest(path.read_bytes()) == release.sha256, "submission digest")
+    require(ENV.get("ACTIONS_ID_TOKEN_REQUEST_URL") and ENV.get("ACTIONS_ID_TOKEN_REQUEST_TOKEN"),
+            "OIDC required")
+    require(not Path(".npmrc").exists() and not Path(".npmrc").is_symlink(), "unexpected npm config")
     env = {
         k: v
         for k, v in ENV.items()
-        if k.startswith(("GITHUB_", "ACTIONS_ID_TOKEN_"))
+        if (k.startswith("GITHUB_") and k != "GITHUB_TOKEN")
+        or k in ("ACTIONS_ID_TOKEN_REQUEST_TOKEN", "ACTIONS_ID_TOKEN_REQUEST_URL")
         or k in ("PATH", "HOME", "CI", "RUNNER_ENVIRONMENT", "RUNNER_OS")
     }
     env.update(
@@ -626,6 +734,9 @@ def main(mode):
     if mode == "gate":
         if not held(release):
             output("candidate", "1")
+        return
+    if mode == "wait":
+        wait_for_ci(release)
         return
     if mode == "prepare":
         prepare(release)

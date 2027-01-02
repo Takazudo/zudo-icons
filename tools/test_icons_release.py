@@ -1,17 +1,19 @@
 """Offline checks of the version-aware release protocol. No network, tags or publication."""
 
 import base64
+from contextlib import contextmanager
 import copy
 import hashlib
 import io
 import json
 import os
+import subprocess
 from pathlib import Path
 import tempfile
 import unittest
 import zipfile
 from urllib.error import HTTPError
-from unittest.mock import patch
+from unittest.mock import DEFAULT, patch
 
 import icons_registry as registry
 import icons_release as r
@@ -20,6 +22,17 @@ import release_spec as spec
 
 HERE = Path.cwd()
 NOTES = "# @takazudo/zudo-icons 0.2.0\n\n## English\n\nFixture.\n\n## 日本語\n\nフィクスチャ。\n"
+
+
+@contextmanager
+def no_writes():
+    with patch.multiple(r, claim=DEFAULT, submit=DEFAULT,
+                        finish=DEFAULT) as operations:
+        try:
+            yield
+        finally:
+            for operation in operations.values():
+                operation.assert_not_called()
 
 
 def manifest(version="0.2.0", previous="0.1.0", **change):
@@ -343,15 +356,31 @@ class Protocol(unittest.TestCase):
 
     def test_gate_workflow_boundary(self):
         workflow = Path(r.FLOW).read_text()
-        gate, prepare = workflow.split("\n  gate:\n")[1].split("\n  prepare:\n")
+        gate, tail = workflow.split("\n  gate:\n")[1].split("\n  evidence:\n")
+        wait, prepare = tail.split("\n  prepare:\n")
         prepare = prepare.split("\n  claim:\n")[0]
         self.assertIn("    permissions:\n      contents: read\n    runs-on:", gate)
         for text in ("write", "GH_TOKEN", "npm "):
             self.assertNotIn(text, gate)
-        # Both jobs admit only the first attempt of the exact upstream run.
+        self.assertIn("on:\n  push:\n    branches: [main]\n\npermissions: {}", workflow)
+        for forbidden in ("workflow_run:", "workflow_dispatch", "actions: write", "secrets.", "NPM_TOKEN"):
+            self.assertNotIn(forbidden, workflow)
         guard = gate[gate.index("    if: >-\n"):gate.index("    permissions:")].rstrip()
-        self.assertIn("github.event.workflow_run.run_attempt == 1 && github.run_attempt == '1'", guard)
-        self.assertIn(guard + " &&\n      needs.gate.outputs.candidate == '1'\n", prepare)
+        self.assertIn("github.event.after == github.sha && github.run_attempt == '1'", guard)
+        for job in [wait, prepare]:
+            self.assertIn(guard, job)
+        self.assertIn("needs.gate.outputs.candidate == '1'", wait)
+        self.assertIn("needs: evidence", prepare)
+        self.assertIn("timeout-minutes: 35", wait)
+        self.assertIn("actions: read", wait)
+        self.assertNotIn("write", wait)
+        self.assertEqual(workflow.count("id-token: write"), 1)
+        submit = workflow.split("\n  submit:\n")[1].split("\n  verify:\n")[0]
+        self.assertIn("id-token: write", submit)
+        self.assertNotIn("contents: write", submit)
+        self.assertEqual(workflow.count("ref: ${{ github.sha }}"), 7)
+        self.assertEqual(workflow.count("UPSTREAM: ${{ needs.prepare.outputs.upstream }}"), 4)
+        self.assertEqual(workflow.count("ADMITTED: ${{ needs.prepare.outputs.admitted }}"), 4)
         for command in ("npm test", "rehearse_release.py --active", "icons_release.py prepare"):
             self.assertIn(command, prepare)
 
@@ -389,18 +418,59 @@ class Protocol(unittest.TestCase):
         sha = "a" * 40
         head = "b" * 40
         commit = dict(parents=[{}, {"sha": head}])
-        base = dict(ref="main", repo=dict(full_name=r.REPO, id=r.RID))
-        row = dict(merged=True, merged_at="merged", merge_commit_sha=sha, base=base, number=22,
-                   merged_by=dict(login="Takazudo", id=128233), head=dict(sha=head))
-        with patch.object(r, "api", side_effect=[[row], row]):
-            r.verify_merge_owner(commit, sha)
-        for bad in [dict(merged_by=dict(login="someone-else", id=1)), dict(head=dict(sha="wrong")),
-                    dict(merged=False), dict(base=dict(base, repo=dict(full_name=r.REPO, id=666)))]:
-            with self.subTest(bad=bad), patch.object(r, "api", side_effect=[[row], dict(row, **bad)]):
-                with self.assertRaises(ValueError):
-                    r.verify_merge_owner(commit, sha)
-        with patch.object(r, "api", return_value=[]), self.assertRaises(ValueError):
-            r.verify_merge_owner(commit, sha)
+        repo = dict(full_name=r.REPO, id=r.RID)
+        base = dict(ref="main", repo=repo)
+        row = dict(merged_at="2026-01-01T00:00:00Z", merge_commit_sha=sha, base=base, number=22,
+                   head=dict(sha=head, repo=repo, ref="release"))
+        detail = dict(row, merged=True, merged_by=dict(login="Takazudo", id=128233))
+        first = [dict(row, number=i, merged_at=None, merge_commit_sha=None) for i in range(100, 200)]
+        prefix = f"commits/{sha}/pulls?per_page=100&page="
+
+        def check(pages, result=detail):
+            replies = {prefix + str(i): page for i, page in enumerate(pages, 1)}
+            replies["pulls/22"] = result
+
+            def read(path):
+                response = replies[path]
+                if isinstance(response, Exception):
+                    raise response
+                return response
+
+            with no_writes(), patch.object(r, "api", side_effect=read) as calls:
+                r.verify_merge_owner(commit, sha)
+                self.assertEqual([c.args[0] for c in calls.call_args_list], list(replies))
+
+        check([[row]])
+        check([first, [row]])
+        full = [row] + first[1:]
+        open_pr = dict(row, number=23, merged=False, merged_at=None)
+        check([[dict(row, merged=True), open_pr]])
+        contradictory = dict(open_pr, merged=True)
+        for pages in ([[row, contradictory]], [full, [contradictory]],
+                      [[row, dict(open_pr, merged=0)]],
+                      [[row, dict(row, number=23, merged=False, merge_commit_sha="d"*40)]]):
+            with self.subTest(page=len(pages)), self.assertRaisesRegex(ValueError, "merged"):
+                check(pages)
+        with self.assertRaises(OSError):
+            check([full, OSError("interrupted")])
+        for pages in ([[]], [first, []], [full, [dict(row, number=23)]], [full, full],
+                      [full, {}], [full, [None]], [full, [dict(number=77)]], [full + [row]],
+                      [[dict(row, number=True)]], [[dict(row, merged_at=False)]],
+                      [[dict(row, merged_by=dict(login="other", id=1))]]):
+            with self.subTest(pages=len(pages)), self.assertRaises(ValueError):
+                check(pages)
+        with self.assertRaisesRegex(ValueError, "incomplete PR"):
+            check([full] + [[dict(item, number=item["number"] + 100*i) for item in first]
+                            for i in range(1, 10)])
+        for bad in [dict(merged_by=dict(login="someone-else", id=1)), dict(merged=False),
+                    dict(number=23), dict(merge_commit_sha="c"*40), dict(merged_at=None),
+                    dict(head=dict(row["head"], sha="wrong")), dict(head=dict(row["head"], ref="other")),
+                    dict(head=dict(row["head"], repo=dict(repo, id=1))), dict(base=dict(base, ref="develop")),
+                    dict(base=dict(base, repo=dict(repo, id=666)))]:
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                check([[row]], dict(detail, **bad))
+        with self.assertRaises(ValueError):
+            check([[dict(row, head=dict(row["head"], sha="wrong"))]])
 
     def test_unpublished_existing_manifest_does_not_release_on_maintenance_merge(self):
         sha = "a" * 40
@@ -594,20 +664,19 @@ class LiveBoundary(unittest.TestCase):
         op = dict(
             push,
             id=2,
-            workflow_id=3,
+            workflow_id=r.PUBLISHER_ID,
             path=r.FLOW,
-            event="workflow_run",
+            event="push",
             status="in_progress",
             conclusion=None,
         )
-        event = dict(action="completed", repository=repo, workflow_run=push)
-        args = [event, push, op, "sha", "tree", 1, 2, 3]
+        args = [push, op, "sha", "tree", 1, 2]
         r.event_check(*args)
-        for i in range(3):
+        for i in range(2):
             for key in push:
                 bad = list(args)
                 bad[i] = copy.deepcopy(args[i])
-                row = bad[i] if i else bad[i]["workflow_run"]
+                row = bad[i]
                 row[key] = None if row[key] is not None else "success"
                 with self.subTest(i=i, key=key), self.assertRaises((ValueError, KeyError, TypeError)):
                     r.event_check(*bad)
@@ -632,7 +701,7 @@ class UpstreamRun(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
-        self.release = hypothetical(tmp.name)
+        self.release = hypothetical(tmp.name, version="0.4.1", previous="0.4.0")
         sha, tree = "a" * 40, "b" * 40
         repo = dict(id=r.RID, full_name=r.REPO)
         self.run_ = dict(
@@ -641,8 +710,8 @@ class UpstreamRun(unittest.TestCase):
             status="completed", conclusion="success", created_at="2026-01-01T00:00:00Z",
             run_started_at="2026-01-01T00:00:00Z", updated_at="2026-01-01T00:10:00Z",
         )
-        op = dict(self.run_, id=2, workflow_id=3, path=r.FLOW, event="workflow_run", status="in_progress",
-                  conclusion=None, created_at="2026-01-01T00:11:00Z")
+        op = dict(self.run_, id=2, workflow_id=r.PUBLISHER_ID, path=r.FLOW, event="push", status="in_progress",
+                  conclusion=None, created_at="2026-01-01T00:00:01Z")
 
         def step(number, name, start, end):
             return dict(number=number, name=name, status="completed", conclusion="success",
@@ -651,8 +720,12 @@ class UpstreamRun(unittest.TestCase):
         self.job = dict(
             name="icon-contract", run_id=1, run_attempt=1, head_sha=sha, status="completed", conclusion="success",
             started_at="2026-01-01T00:01:00Z", completed_at="2026-01-01T00:09:00Z",
-            steps=[step(1, "Run npm test", 1, 3),
-                   step(2, "Verify offline stable-format rehearsal (no release)", 3, 7)],
+            steps=[step(1, "Run node scripts/agent-workflows/check.mjs", 1, 1),
+                   step(2, "Run node --test scripts/agent-workflows/contract.test.mjs", 1, 2),
+                   step(3, "Run npm test", 2, 3),
+                   step(4, "Verify offline stable-format rehearsal (no release)", 3, 6),
+                   dict(step(5, "Run actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f", 7, 8),
+                        completed_at="2026-01-01T00:08:30Z")],
         )
         self.data = json.dumps(dict(
             commit=sha, tree=tree, publisher=r.digest(Path(r.FLOW).read_bytes()),
@@ -672,23 +745,28 @@ class UpstreamRun(unittest.TestCase):
             workflow_run=dict(id=1, repository_id=r.RID, head_repository_id=r.RID, head_sha=sha, head_branch="main"),
         )
         event = Path(tmp.name) / "event.json"
-        event.write_text(json.dumps(dict(action="completed", repository=repo, workflow_run=self.run_)))
+        self.event = dict(repository=repo, ref="refs/heads/main", before="d"*40, after=sha,
+                          head_commit=dict(id=sha), created=False, deleted=False, forced=False)
+        event.write_text(json.dumps(self.event))
         self.env = dict(
             GITHUB_REPOSITORY=r.REPO, GITHUB_REPOSITORY_ID=str(r.RID), GITHUB_RUN_ATTEMPT="1",
-            GITHUB_REF="refs/heads/main", GITHUB_EVENT_NAME="workflow_run", GITHUB_SHA=sha, GITHUB_WORKFLOW_SHA=sha,
+            GITHUB_REF="refs/heads/main", GITHUB_EVENT_NAME="push", GITHUB_SHA=sha, GITHUB_WORKFLOW_SHA=sha,
             GITHUB_WORKFLOW_REF=r.REPO + "/" + r.FLOW + "@refs/heads/main", GITHUB_EVENT_PATH=str(event),
-            UPSTREAM="1", GITHUB_RUN_ID="2",
+            UPSTREAM="1", GITHUB_RUN_ID="2", ADMITTED=str(int(r.timestamp("2026-01-01T00:11:00Z"))),
         )
         self.source = dict(commit=sha, tree=tree)
+        self.search = f"actions/workflows/456734661/runs?branch=main&event=push&head_sha={sha}"
         self.rows = {
+            self.search: dict(total_count=1, workflow_runs=[self.run_]),
+            "branches/main": dict(commit=dict(sha=sha)),
             "actions/runs/1": self.run_,
             "actions/runs/2": op,
-            "actions/workflows/publish-icons.yml": dict(id=3, path=r.FLOW, state="active"),
-            "git/commits/" + sha: dict(tree=dict(sha=tree)),
+            "actions/workflows/publish-icons.yml": dict(id=r.PUBLISHER_ID, path=r.FLOW, state="active"),
+            "git/commits/" + sha: dict(tree=dict(sha=tree), parents=[dict(sha="d"*40), dict(sha="e"*40)]),
             "actions/artifacts/9/zip": self.zip,
         }
 
-    def inspect(self, jobs=None, artifacts=None):
+    def inspect(self, jobs=None, artifacts=None, now="2026-01-01T00:12:00Z"):
         jobs = [self.job] if jobs is None else jobs
         artifacts = [self.meta] if artifacts is None else artifacts
         rows = dict(self.rows)
@@ -697,15 +775,239 @@ class UpstreamRun(unittest.TestCase):
         with (
             patch.dict(r.ENV, self.env),
             patch.object(r, "source", return_value=self.source),
-            patch.object(r, "api", side_effect=lambda path, **_: rows[path]),
-            patch.object(r.time, "time", return_value=r.timestamp("2026-01-01T00:12:00Z")),
+            no_writes(),
+            patch.object(r, "api", side_effect=lambda path, *, binary=False: rows[path]),
+            patch.object(r.time, "time", return_value=r.timestamp(now)),
         ):
             return r.inspect(self.release)
+
+    def test_oidc_only_mock_submission(self):
+        release = self.release
+        env = dict(MARKER="marker", TAG_OBJECT="tag", DRAFT="77",
+                   DRAFT_PROOF=r.draft_digest("fixed", 77, release), NPM_TOKEN="unused",
+                   NODE_AUTH_TOKEN="unused", GH_TOKEN="unused", GITHUB_TOKEN="unused")
+        with (
+            patch.dict(r.ENV, env, clear=True),
+            patch.object(r, "verify_tag"),
+            patch.object(r, "ready"),
+            patch.object(Path, "read_bytes", return_value=b"fixture"),
+            patch.object(r, "digest", wraps=r.digest) as digest,
+            patch.object(r.subprocess, "check_output", return_value=b"11.9.0"),
+            patch.object(r.subprocess, "run") as publish,
+        ):
+            digest.side_effect = lambda data: release.sha256 if data == b"fixture" else hashlib.sha256(data).hexdigest()
+            with self.assertRaisesRegex(ValueError, "OIDC required"):
+                r.submit("fixed", release)
+            publish.assert_not_called()
+            r.ENV.update(ACTIONS_ID_TOKEN_REQUEST_URL="mock", ACTIONS_ID_TOKEN_REQUEST_TOKEN="mock")
+            r.submit("fixed", release)
+            publish.assert_called_once()
+            supplied = publish.call_args.kwargs["env"]
+            for key in ("NPM_TOKEN", "NODE_AUTH_TOKEN", "GH_TOKEN", "GITHUB_TOKEN"):
+                self.assertNotIn(key, supplied)
+            self.assertEqual(supplied["NPM_CONFIG_USERCONFIG"], "/dev/null")
+            self.assertEqual(supplied["NPM_CONFIG_FETCH_RETRIES"], "0")
+
+    def test_push_identity_and_chronology(self):
+        for key, value in (("forced", True), ("created", True), ("deleted", True),
+                           ("after", "c"*40), ("before", "e"*40), ("ref", "refs/heads/develop"),
+                           ("repository", dict(id=1, full_name=r.REPO)), ("head_commit", dict(id="other"))):
+            Path(self.env["GITHUB_EVENT_PATH"]).write_text(json.dumps(dict(self.event, **{key:value})))
+            with self.subTest(field=key), self.assertRaises(ValueError):
+                self.inspect()
+        Path(self.env["GITHUB_EVENT_PATH"]).write_text(json.dumps(self.event))
+        for key, value in (("GITHUB_EVENT_NAME", "workflow_run"), ("GITHUB_REF", "refs/heads/develop"),
+                           ("GITHUB_RUN_ATTEMPT", "2"), ("GITHUB_WORKFLOW_SHA", "0"*40),
+                           ("ADMITTED", "0"), ("UPSTREAM", "2")):
+            with self.subTest(field=key), patch.dict(self.env, {key:value}), self.assertRaises(ValueError):
+                self.inspect()
+        for changes in (dict(created_at="2025-12-01T00:00:00Z"), dict(updated_at="2026-01-01T00:12:00Z"),
+                        dict(run_attempt=2), dict(conclusion="failure")):
+            with patch.dict(self.run_, changes), self.assertRaises(ValueError):
+                self.inspect()
+        with patch.dict(self.rows, {"branches/main": dict(commit=dict(sha="other"))}), self.assertRaises(ValueError):
+            self.inspect()
+
+    def wait(self, results, main=None, now="2026-01-01T00:11:00Z", cost=0, files=None):
+        sha = self.env["GITHUB_SHA"]
+        commit = dict(sha=sha, parents=self.rows["git/commits/" + sha]["parents"], files=[
+            dict(filename="contract/releases/0.4.1.json", status="added"),
+            dict(filename="notes/0.4.1.md", status="added")] if files is None else files)
+        replies = iter(results)
+        clock = [0]
+        self.lookups = 0
+
+        def pause(seconds):
+            clock[0] += seconds
+
+        def read_only(path):
+            if path == "commits/" + sha:
+                return commit
+            if path == self.search:
+                self.lookups += 1
+                clock[0] += cost
+                reply = next(replies)
+                if isinstance(reply, Exception):
+                    raise reply
+                return reply
+            self.assertEqual(path, "branches/main")
+            return dict(commit=dict(sha=main or sha))
+
+        self.outputs = []
+        with (
+            patch.dict(r.ENV, self.env, clear=True),
+            patch.object(r.spec, "target", return_value=self.release),
+            patch.object(r, "source", return_value=self.source),
+            patch.object(r, "api", side_effect=read_only),
+            patch.object(r.time, "time", return_value=r.timestamp(now)),
+            patch.object(r.time, "monotonic", side_effect=lambda: clock[0]),
+            patch.object(r.time, "sleep", side_effect=pause) as sleep,
+            patch.object(r, "output", side_effect=lambda *args: self.outputs.append(args)),
+            no_writes(),
+        ):
+            r.main("wait")
+            return sleep.call_count
+
+    def test_wait_and_pin_first_attempt(self):
+        empty = dict(total_count=0, workflow_runs=[])
+        success = self.rows[self.search]
+        queued = dict(total_count=1, workflow_runs=[dict(self.run_, status="queued", conclusion=None)])
+        self.assertEqual(self.wait([empty, queued, success]), 2)
+        self.assertEqual(self.outputs, [("upstream", "1"), ("admitted", self.env["ADMITTED"])])
+        for results in ([empty]*70, [queued, empty], [dict(total_count=2, workflow_runs=[self.run_])],
+                        [dict(total_count=2, workflow_runs=[self.run_, self.run_])]):
+            with self.assertRaises(ValueError):
+                self.wait(results)
+            self.assertEqual(self.outputs, [])
+        for changes in (dict(id=4), dict(run_attempt=2), dict(head_branch="develop"), dict(event="pull_request"),
+                        dict(workflow_id=1), dict(head_sha="wrong"), dict(conclusion="failure"),
+                        dict(conclusion="cancelled"), dict(conclusion="skipped"),
+                        dict(created_at="2025-12-01T00:00:00Z")):
+            with self.subTest(change=changes), self.assertRaises(ValueError):
+                self.wait([queued, dict(total_count=1, workflow_runs=[dict(self.run_, **changes)])])
+            self.assertEqual(self.outputs, [])
+        with self.assertRaises(ValueError):
+            self.wait([success], main="moved")
+        self.assertEqual(self.outputs, [])
+
+    def test_wait_survives_failed_reads_within_limits(self):
+        success = self.rows[self.search]
+        queued = dict(total_count=1, workflow_runs=[dict(self.run_, status="queued", conclusion=None)])
+        failed = r.subprocess.CalledProcessError(1, "gh")
+        timeout = r.subprocess.TimeoutExpired("gh", 60)
+        self.assertEqual(self.wait([failed, queued, timeout, success]), 3)
+        self.assertEqual(self.outputs, [("upstream", "1"), ("admitted", self.env["ADMITTED"])])
+        # A failed read never forgets the pinned run and never extends the lookup cap.
+        changed = dict(total_count=1, workflow_runs=[dict(self.run_, id=4)])
+        for results, message in (([failed]*70 + [success], "CI timeout"), ([queued, failed, changed], "id"),
+                                 ([queued, failed, dict(total_count=0, workflow_runs=[])], "CI disappeared")):
+            with self.assertRaisesRegex(ValueError, message):
+                self.wait(results)
+            self.assertEqual(self.outputs, [])
+
+    def test_wait_limits(self):
+        empty = dict(total_count=0, workflow_runs=[])
+        success = self.rows[self.search]
+        self.assertEqual(self.wait([empty]*69 + [success]), 69)
+        self.assertEqual(self.lookups, 70)
+        self.wait([success], cost=35*60 - 1)
+        for results, cost, lookups in (([empty]*70 + [success], 0, 70), ([empty]*70, 120, 14),
+                                       ([success], 35*60, 1)):
+            with self.assertRaisesRegex(ValueError, "CI timeout"):
+                self.wait(results, cost=cost)
+            self.assertEqual((self.lookups, self.outputs), (lookups, []))
+        self.wait([success], now="2026-01-01T01:30:00Z")
+        with self.assertRaisesRegex(ValueError, "stale CI"):
+            self.wait([success], now="2026-01-01T01:30:01Z")
+        self.assertEqual(self.outputs, [])
+        self.wait([], files=[dict(filename="RELEASE.md", status="modified")])
+        self.assertEqual((self.lookups, self.outputs), (0, []))
+
+    def test_creation_gap_and_freshness_limits(self):
+        op = self.rows["actions/runs/2"]
+        with patch.dict(op, created_at="2026-01-01T00:02:00Z"):
+            self.inspect()
+        for created in ("2026-01-01T00:02:01Z", "2025-12-31T23:57:59Z"):
+            with patch.dict(op, created_at=created), self.assertRaisesRegex(ValueError, "stale run"):
+                self.inspect()
+        self.inspect(now="2026-01-01T01:30:00Z")
+        with self.assertRaisesRegex(ValueError, "stale run"):
+            self.inspect(now="2026-01-01T01:30:01Z")
+        with patch.dict(op, created_at="2025-12-31T23:59:59Z"), self.assertRaisesRegex(ValueError, "stale run"):
+            self.inspect(now="2026-01-01T01:30:00Z")
+
+    def test_provenance_boundary(self):
+        for version in ("0.1.0", "0.1.1", "0.1.2", "0.2.0", "0.3.0", "0.4.0", "0.4.1", "1.0.0"):
+            expected = "workflow_run" if version not in ("0.4.1", "1.0.0") else "push"
+            statement, extensions = registry.claims("source", "42", "archive", version)
+            github = statement["predicate"]["buildDefinition"]["internalParameters"]["github"]
+            self.assertEqual(github["event_name"], expected)
+            self.assertEqual(extensions[20], expected)
+            github["event_name"] = "push" if expected == "workflow_run" else "workflow_run"
+            payload = base64.b64encode(json.dumps(statement).encode()).decode()
+            bundle = dict(dsseEnvelope=dict(payloadType="application/vnd.in-toto+json", payload=payload))
+            with patch.object(registry.subprocess, "run") as verify, self.assertRaises(ValueError):
+                registry.provenance(bundle, "source", "42", "archive", version)
+            verify.assert_not_called()
+        with self.assertRaises(ValueError):
+            registry.publication_event("0.2.1")
+
+    def test_hypothetical_cutover_and_certificate_event(self):
+        # Exercise only the existing DER comparison with a synthetic certificate.
+        # This does not exercise Sigstore verification or fetch trust material.
+        verifier = Path("tools/npm-provenance.js").read_text()
+        loop = verifier[verifier.index("for (const [id, value] of Object.entries(extensions))"):]
+        fixture = """
+            import assert from "node:assert/strict";
+            const extensions = JSON.parse(process.argv[1]);
+            const cert = {extension(oid) {
+              const id = oid.split(".").at(-1);
+              const bytes = Buffer.from(id === "20" ? process.argv[2] : extensions[id]);
+              return {value: Buffer.concat([Buffer.from([12, bytes.length]), bytes])};
+            }};
+        """
+        version = "0.5.0"
+        self.assertNotIn(version, registry.LEGACY)
+        for legacy, expected, wrong in (
+            (registry.LEGACY, "push", "workflow_run"),
+            (registry.LEGACY | {version}, "workflow_run", "push"),
+        ):
+            with patch.object(registry, "LEGACY", legacy):
+                statement, extensions = registry.claims("source", "42", "archive", version)
+                github = statement["predicate"]["buildDefinition"]["internalParameters"]["github"]
+                self.assertEqual(github["event_name"], expected)
+                self.assertEqual(extensions[20], expected)
+                for event in (expected, wrong):
+                    result = subprocess.run(
+                        ["node", "--input-type=module", "-e", fixture + loop, json.dumps(extensions), event],
+                        capture_output=True, text=True, timeout=10,
+                    )
+                    if event == expected:
+                        self.assertEqual(result.returncode, 0, result.stderr)
+                    else:
+                        self.assertNotEqual(result.returncode, 0)
+                        self.assertIn("ERR_ASSERTION", result.stderr)
+                github["event_name"] = wrong
+                payload = base64.b64encode(json.dumps(statement).encode()).decode()
+                bundle = dict(dsseEnvelope=dict(payloadType="application/vnd.in-toto+json", payload=payload))
+                with patch.object(registry.subprocess, "run") as verify, self.assertRaises(ValueError):
+                    registry.provenance(bundle, "source", "42", "archive", version)
+                verify.assert_not_called()
 
     def test_exact_run(self):
         data, binding = self.inspect()
         self.assertEqual(data, self.data)
         self.assertEqual(json.loads(binding)["artifact"], 9)
+
+    def test_ci_workflow_runs_the_required_steps(self):
+        # GitHub names an unnamed step "Run " plus its command or action.
+        steps = []
+        for line in Path(r.CI).read_text().split("    steps:\n")[1].splitlines():
+            if line.startswith("      - "):
+                key, value = line[8:].split(": ", 1)
+                steps.append(value if key == "name" else "Run " + value.split(" #")[0])
+        required = [step["name"] for step in self.job["steps"]]
+        self.assertEqual([name for name in steps if name in required], required)
 
     def test_job_set(self):
         renamed = dict(self.job, name="legacy-seed")
@@ -714,7 +1016,18 @@ class UpstreamRun(unittest.TestCase):
                 self.inspect(jobs=jobs)
 
     def test_job_execution(self):
-        test, rehearsal = self.job["steps"]
+        steps = self.job["steps"]
+        for i, step in enumerate(steps):
+            for replacement in ([], [dict(step, conclusion="skipped")], [dict(step, conclusion="failure")],
+                                [dict(step, name=steps[i-1]["name"])], [dict(step, number=True)]):
+                with self.subTest(index=i, replacement=replacement), self.assertRaises(ValueError):
+                    self.inspect(jobs=[dict(self.job, steps=steps[:i] + replacement + steps[i+1:])])
+            swapped = steps.copy()
+            swapped[i] = dict(step, name=steps[i-1]["name"])
+            swapped[i-1] = dict(steps[i-1], name=step["name"])
+            with self.assertRaises(ValueError):
+                self.inspect(jobs=[dict(self.job, steps=swapped)])
+        test, rehearsal = steps[2:4]
         for change in [
             dict(conclusion="failure"),
             dict(head_sha="c" * 40),
@@ -725,7 +1038,9 @@ class UpstreamRun(unittest.TestCase):
             dict(steps=[rehearsal, test]),
             dict(steps=[test, dict(rehearsal, conclusion="skipped")]),
             dict(steps=[test, dict(rehearsal, name="Other")]),
-            dict(steps=[test, dict(rehearsal, started_at="2026-01-01T00:02:00Z")]),
+            dict(steps=steps[:3] + [dict(rehearsal, started_at="2026-01-01T00:02:00Z")] + steps[4:]),
+            dict(steps=steps + [dict(test, number=6, started_at=self.job["completed_at"],
+                                     completed_at=self.job["completed_at"])]),
         ]:
             with self.subTest(change=change), self.assertRaises(ValueError):
                 self.inspect(jobs=[dict(self.job, **change)])
@@ -738,6 +1053,8 @@ class UpstreamRun(unittest.TestCase):
             [dict(self.meta, name="icon-evidence-other")],
             [dict(self.meta, digest="sha256:" + "0" * 64)],
             [dict(self.meta, created_at="2026-01-01T00:06:00Z")],
+            [dict(self.meta, created_at="2026-01-01T00:06:59Z")],
+            [dict(self.meta, created_at="2026-01-01T00:08:31Z")],
             [dict(self.meta, workflow_run=dict(self.meta["workflow_run"], head_sha="c" * 40))],
         ):
             with self.subTest(artifacts=artifacts), self.assertRaises(ValueError):
