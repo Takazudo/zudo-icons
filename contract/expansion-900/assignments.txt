@@ -1,0 +1,16 @@
+41 I101 I102 arrow-to-bottom arrow-to-left arrow-to-right arrow-to-top asterisk backspace chevrons-left-right chevrons-up-down divide eject
+41 I103 I104 equal grip-horizontal hash more-vertical not-equal parentheses play-pause plus-minus signal-bars volume-low
+42 I105 I106 file-download file-upload file-print file-share file-heart file-play file-key file-refresh folder-check folder-download
+42 I107 I108 folder-upload folder-heart folder-play folder-clock folder-share folder-alert calendar-search calendar-heart calendar-minus calendar-alert
+43 I109 I110 calendar-edit calendar-share calendar-lock calendar-download user-lock user-alert user-heart user-star user-clock user-mail
+43 I111 I112 user-key user-share cloud-check cloud-alert cloud-lock cloud-search cloud-plus cloud-minus cloud-play cloud-key
+44 I113 I114 shield-plus shield-minus shield-lock shield-key shield-star shield-heart shield-clock shield-cancel mail-plus mail-check
+44 I115 I116 mail-lock mail-search mail-heart mail-cancel mail-alert mail-edit message-plus message-check message-lock message-search
+45 I117 I118 message-heart message-cancel message-alert message-edit bookmark-plus bookmark-minus bookmark-check bookmark-search bookmark-heart bookmark-cancel
+45 I119 I120 bookmark-clock bookmark-edit database-plus database-minus database-check database-search database-lock database-alert database-download database-upload
+46 I121 I122 enter-key shift-key tab-key option-key spacebar escape-key asterisk-circle at-sign vertical-rule text-width
+46 I123 I124 less-than greater-than less-than-or-equal greater-than-or-equal square-root pi infinity approximately-equal function binary-tree
+47 I125 I126 panel-bottom layout-sidebar-right layout-sidebar-left layout-masonry layout-header row-insert-above row-insert-below column-insert-left column-insert-right table-delete-row
+47 I127 I128 table-delete-column flip-horizontal flip-vertical align-horizontal-center align-vertical-center distribute-horizontal distribute-vertical crop-square aspect-ratio picture-frame
+48 I129 I130 tv speaker earbuds sim-card usb-drive watch mouse-wheel battery-full satellite-dish plug-off
+48 I131 I132 keypad charging-cable train-track road signpost bus-stop fence bench wind-turbine sunset-water
