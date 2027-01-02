@@ -59,7 +59,7 @@ From this merge until **Publish Icons** has finished, merge nothing else to `mai
 The same push to `main` starts Icon contracts and `publish-icons.yml` independently. Both use the pushed SHA. The production gallery deploy is independent and never authorizes publication. The publisher runs these jobs in order:
 
 1. **gate** (read only) stops within about a minute when there is nothing to publish. It can only stop work.
-2. **evidence** (read only) requires the matching two-file merge and waits for the first attempt of Icon contracts on that exact main SHA. It checks up to 70 times at 30-second intervals within a 35-minute job. No matching run yet can mean a scheduling delay. A changed or ambiguous run, failed checks, timeout or moved main stops the attempt.
+2. **evidence** (read only) requires the matching two-file merge and waits for the first attempt of Icon contracts on that exact main SHA. It checks up to 70 times at 30-second intervals within a 35-minute job. No matching run yet can mean a scheduling delay. A failed GitHub read uses up one check and the wait continues. A changed or ambiguous run, failed checks, timeout or moved main stops the attempt.
 3. **prepare** (read only) rebuilds the archive and binds it to the exact CI run, artifact, tag policy and registry state.
 4. **claim** (contents write) creates the attempt marker, the version tag and a draft release.
 5. **submit** (OIDC only) publishes the archive once with provenance.

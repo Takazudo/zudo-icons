@@ -271,15 +271,24 @@ def inspect(release):
     for step in job["steps"]:
         same(step, status="completed", conclusion="success")
         require(
-            number < step["number"]
+            type(step["number"]) is int and number < step["number"]
             and last <= timestamp(step["started_at"]) <= timestamp(step["completed_at"]) <= contract_end,
             "execution",
         )
         last, number = timestamp(step["completed_at"]), step["number"]
     names = [s["name"] for s in job["steps"]]
-    a, b = "Run npm test", "Verify offline stable-format rehearsal (no release)"
-    require(names.count(a) == names.count(b) == 1 and names.index(a) < names.index(b), "checks")
-    rehearsal_end = timestamp(job["steps"][names.index(b)]["completed_at"])
+    upload = re.search(r"^      - uses: (actions/upload-artifact@[0-9a-f]{40}) ",
+                       Path(CI).read_text(), re.MULTILINE)
+    require(upload, "pinned artifact action")
+    checks = [
+        "Run node scripts/agent-workflows/check.mjs",
+        "Run node --test scripts/agent-workflows/contract.test.mjs",
+        "Run npm test",
+        "Verify offline stable-format rehearsal (no release)",
+        "Run " + upload[1],
+    ]
+    require([name for name in names if name in checks] == checks, "checks")
+    transfer = job["steps"][names.index(checks[-1])]
     artifacts = api(f"actions/runs/{rid}/artifacts")
     same(artifacts, total_count=1)
     require([m["name"] for m in artifacts["artifacts"]] == ["icon-evidence-" + sha], "artifacts")
@@ -292,7 +301,8 @@ def inspect(release):
         head_sha=sha,
         head_branch="main",
     )
-    require(rehearsal_end <= timestamp(meta["created_at"]) <= contract_end, "artifact creation")
+    require(timestamp(transfer["started_at"]) <= timestamp(meta["created_at"])
+            <= timestamp(transfer["completed_at"]), "artifact creation")
     require(timestamp(meta["expires_at"]) > now and 0 < meta["size_in_bytes"] < 8000000, "artifact")
     aid = meta["id"]
     data = archive(api(f"actions/artifacts/{aid}/zip", binary=True), meta)
@@ -427,16 +437,48 @@ def release_intent(commit, sha, release):
 
 
 def verify_merge_owner(commit, sha):
-    pulls = api(f"commits/{sha}/pulls")
-    matches = [pr for pr in pulls if pr["base"]["ref"] == "main"
-               and pr.get("merge_commit_sha") == sha and pr.get("merged_at")]
+    # On a non-default branch the commit can be associated with many PRs.
+    seen = set()
+    matches = []
+    for page in range(1, 11):
+        rows = api(f"commits/{sha}/pulls?per_page=100&page={page}")
+        require(isinstance(rows, list) and len(rows) <= 100, "PR page")
+        for row in rows:
+            require(isinstance(row, dict), "PR record")
+            number = row.get("number")
+            require(type(number) is int and number > 0 and number not in seen, "PR number")
+            seen.add(number)
+            base = row.get("base")
+            require(isinstance(base, dict) and type(base.get("ref")) is str and base["ref"], "PR base")
+            require("merged_at" in row and "merge_commit_sha" in row, "PR merge fields")
+            # Validate even rows that would otherwise be excluded before selection.
+            if "merged" in row:
+                same(row, merged=row["merged_at"] is not None)
+            if row["merged_at"] is not None:
+                timestamp(row["merged_at"])
+                require(isinstance(row["merge_commit_sha"], str)
+                        and re.fullmatch("[0-9a-f]{40}", row["merge_commit_sha"]), "merged SHA")
+                if base["ref"] == "main" and row["merge_commit_sha"] == sha:
+                    matches.append(row)
+        if len(rows) < 100:
+            break
+    else:
+        raise ValueError("incomplete PR listing")
+
     require(len(matches) == 1, "exact merged release PR")
-    pr = api(f"pulls/{matches[0]['number']}")
-    same(pr, merged=True, merge_commit_sha=sha)
-    same(pr["base"], ref="main")
-    same(pr["base"]["repo"], full_name=REPO, id=RID)
-    same(pr["head"], sha=commit["parents"][1]["sha"])
-    same(pr["merged_by"], login="Takazudo", id=128233)
+    listed = matches[0]
+    detail = api(f"pulls/{listed['number']}")
+    same(detail, number=listed["number"], merged=True, merge_commit_sha=sha, merged_at=listed["merged_at"])
+    ref = listed["head"]["ref"]
+    require(type(ref) is str and ref, "PR head ref")
+    same(detail["head"], ref=ref)
+    for pr in (listed, detail):
+        same(pr["base"], ref="main")
+        same(pr["base"]["repo"], full_name=REPO, id=RID)
+        same(pr["head"], sha=commit["parents"][1]["sha"])
+        same(pr["head"]["repo"], full_name=REPO, id=RID)
+        if pr is detail or "merged_by" in pr:
+            same(pr["merged_by"], login="Takazudo", id=128233)
 
 
 def tag_policy():
