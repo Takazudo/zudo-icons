@@ -779,7 +779,10 @@ class UpstreamRun(unittest.TestCase):
             if path == "commits/" + sha:
                 return commit
             if path == self.search:
-                return next(replies)
+                reply = next(replies)
+                if isinstance(reply, Exception):
+                    raise reply
+                return reply
             self.assertEqual(path, "branches/main")
             return dict(commit=dict(sha=main or sha))
 
@@ -819,6 +822,21 @@ class UpstreamRun(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.wait([success], main="moved")
         self.assertEqual(self.outputs, [])
+
+    def test_wait_survives_failed_reads_within_limits(self):
+        success = self.rows[self.search]
+        queued = dict(total_count=1, workflow_runs=[dict(self.run_, status="queued", conclusion=None)])
+        failed = r.subprocess.CalledProcessError(1, "gh")
+        timeout = r.subprocess.TimeoutExpired("gh", 60)
+        self.assertEqual(self.wait([failed, queued, timeout, success]), 3)
+        self.assertEqual(self.outputs, [("upstream", "1"), ("admitted", self.env["ADMITTED"])])
+        # A failed read never forgets the pinned run and never extends the lookup cap.
+        changed = dict(total_count=1, workflow_runs=[dict(self.run_, id=4)])
+        for results, message in (([failed]*70 + [success], "CI timeout"), ([queued, failed, changed], "id"),
+                                 ([queued, failed, dict(total_count=0, workflow_runs=[])], "CI disappeared")):
+            with self.assertRaisesRegex(ValueError, message):
+                self.wait(results)
+            self.assertEqual(self.outputs, [])
 
     def test_provenance_boundary(self):
         for version in ("0.1.0", "0.1.1", "0.1.2", "0.2.0", "0.3.0", "0.4.0", "0.4.1", "1.0.0"):

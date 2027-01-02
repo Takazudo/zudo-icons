@@ -153,7 +153,12 @@ def wait_for_ci(release):
         if attempt:
             time.sleep(min(30, max(0, deadline - time.monotonic())))
         require(time.monotonic() < deadline, "CI timeout")
-        row = find_ci(sha, tree)
+        try:
+            row = find_ci(sha, tree)
+        except (subprocess.CalledProcessError, subprocess.TimeoutExpired):
+            # A failed read observes nothing. It uses up one lookup and never admits a run.
+            print("CI lookup failed; retrying within the same limits")
+            continue
         require(time.monotonic() < deadline, "CI timeout")
         if row is None:
             require(pinned is None, "CI disappeared")
