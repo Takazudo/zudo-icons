@@ -724,7 +724,8 @@ class UpstreamRun(unittest.TestCase):
                    step(2, "Run node --test scripts/agent-workflows/contract.test.mjs", 1, 2),
                    step(3, "Run npm test", 2, 3),
                    step(4, "Verify offline stable-format rehearsal (no release)", 3, 6),
-                   step(5, "Run actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f", 7, 9)],
+                   dict(step(5, "Run actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f", 7, 8),
+                        completed_at="2026-01-01T00:08:30Z")],
         )
         self.data = json.dumps(dict(
             commit=sha, tree=tree, publisher=r.digest(Path(r.FLOW).read_bytes()),
@@ -998,6 +999,16 @@ class UpstreamRun(unittest.TestCase):
         self.assertEqual(data, self.data)
         self.assertEqual(json.loads(binding)["artifact"], 9)
 
+    def test_ci_workflow_runs_the_required_steps(self):
+        # GitHub names an unnamed step "Run " plus its command or action.
+        steps = []
+        for line in Path(r.CI).read_text().split("    steps:\n")[1].splitlines():
+            if line.startswith("      - "):
+                key, value = line[8:].split(": ", 1)
+                steps.append(value if key == "name" else "Run " + value.split(" #")[0])
+        required = [step["name"] for step in self.job["steps"]]
+        self.assertEqual([name for name in steps if name in required], required)
+
     def test_job_set(self):
         renamed = dict(self.job, name="legacy-seed")
         for jobs in ([], [self.job, renamed], [self.job, self.job], [renamed]):
@@ -1043,6 +1054,7 @@ class UpstreamRun(unittest.TestCase):
             [dict(self.meta, digest="sha256:" + "0" * 64)],
             [dict(self.meta, created_at="2026-01-01T00:06:00Z")],
             [dict(self.meta, created_at="2026-01-01T00:06:59Z")],
+            [dict(self.meta, created_at="2026-01-01T00:08:31Z")],
             [dict(self.meta, workflow_run=dict(self.meta["workflow_run"], head_sha="c" * 40))],
         ):
             with self.subTest(artifacts=artifacts), self.assertRaises(ValueError):
