@@ -82,10 +82,10 @@ def assignments(legacy, inputs=None):
     return Plan(batches, owners)
 
 
-def register(legacy, plan, raw, identities):
+def register(legacy, plan, raw, identities, batches=BATCHES):
     """Keep the historical rows immutable. Only extend existing near lists in memory."""
     additions = unique((row['id'], row) for row in lines(raw))
-    assert list(additions) == sorted(plan.batches), 'expected exactly the 400 planned IDs in ASCII order'
+    assert list(additions) == sorted(plan.batches), 'expected exactly the planned IDs in ASCII order'
     combined = {key: dict(row, near=row['near'].copy()) for key, row in legacy.items()}
     comparators = {}
     categories = {row['category'] for row in legacy.values()}
@@ -100,11 +100,11 @@ def register(legacy, plan, raw, identities):
     for key in legacy:
         combined[key]['near'].sort()
     ordered = dict(sorted(combined.items()))
-    assert len(ordered) == 640
+    assert len(ordered) == sum(batches.values())
     # An unsigned projection is available solely to calculate pins for catalog review.
     if identities is None:
         identities = identity_digest(ordered)
-    return validate_catalog(list(ordered.values()), BATCHES, identities), comparators
+    return validate_catalog(list(ordered.values()), batches, identities), comparators
 
 
 def registry(legacy, plan, inputs=None):
@@ -217,7 +217,8 @@ class Proposal:
 
     def inventory(self):
         require_set(set(self.plan.owners), set(self.cells))
-        assert len(self.subjects) == 640 and len(self.selections) == 4000
+        assert self.plan.batches.keys() <= self.subjects.keys()
+        assert len(self.selections) == len(self.plan.owners)
         assert [(r['family'], r['id']) for r in self.selections] == sorted(self.plan.owners)
         return encode(self.selections)
 

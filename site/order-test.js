@@ -137,7 +137,7 @@ export async function checkOrderLayout(page, url) {
           top >= edge,
           `${where}: ${id} at ${top} under toolbar at ${edge}`,
         );
-        if (step === 15) assert.equal(id, "row-bridge", where);
+        if (step === 15) assert.equal(id, "row-" + subjects[65].id, where);
       }
     }
   }

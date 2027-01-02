@@ -8,7 +8,7 @@
       "Leave the installed package and its registry intact. A local asset has no official ID."
     ],
     "official": [
-      "Search contract/subjects.jsonl and contract/expansion/subjects.jsonl for existing IDs, aliases and nearby meanings. Propose a stable lowercase kebab-case ID, category, English and Japanese labels, at least two aliases per language, reciprocal near links, batch and prismSlot (0–5). The current 640 identities are pinned. Agree on a catalog revision with maintainers before expanding it.",
+      "Search contract/subjects.jsonl, contract/expansion/subjects.jsonl and contract/expansion-740/subjects.jsonl for existing IDs, aliases and nearby meanings. Propose a stable lowercase kebab-case ID, category, English and Japanese labels, at least two aliases per language, reciprocal near links, batch and prismSlot (0–5). The current 740 identities are pinned. Agree on a catalog revision with maintainers before expanding it.",
       "Draw all ten variants independently. Use contract/staged/<id>/<family>.json as the model. Include id, family, author, origin, license (MIT) and nodes. Document modifications and permissions, retain contributor credits and the MIT notice, and request a rights review.",
       "Follow tools/art.py and docs/delivery.md. Submit structured data only. Use ordered g, path, rect and filled circle nodes, at most 64 nodes, 32 siblings and four group levels. Use allowed transform tuples only. Paths take 1–256 command arrays beginning with a move. Use evenodd on filled paths. A stroked path needs fill none, width 1–4, butt, round or square caps and round or miter joins. Node opacity is 0.2–1. Family weights below are starting points.",
       "Keep proposals outside the reviewed set. contract/promotions.jsonl records seed choices from contract/originals and candidates. contract/i06/selections.jsonl pins the current sources by hash, including NEW-A for Prism team. Staging alone cannot grant promotion. Require the same IDs in every family and independent review of provenance, code and rendered pixels at the exact commit before updating selections.",
@@ -35,7 +35,7 @@
       "インストール済みのパッケージや登録一覧は変更しません。手元で作ったアイコンに公式IDは付きません。"
     ],
     "official": [
-      "contract/subjects.jsonl と contract/expansion/subjects.jsonl で既存のID、別名、意味の近い項目を調べます。小文字のケバブケースで固定のIDを決め、カテゴリ、日英の表示名、各言語で2つ以上の別名、相互の near、バッチ、prismSlot（0〜5）を提案します。現行の640件は固定されているので、追加前に管理者とカタログの改訂方針を決めます。",
+      "contract/subjects.jsonl、contract/expansion/subjects.jsonl、contract/expansion-740/subjects.jsonl で既存のID、別名、意味の近い項目を調べます。小文字のケバブケースで固定のIDを決め、カテゴリ、日英の表示名、各言語で2つ以上の別名、相互の near、バッチ、prismSlot（0〜5）を提案します。現行の740件は固定されているので、追加前に管理者とカタログの改訂方針を決めます。",
       "全10ファミリーをそれぞれ描き起こします。contract/staged/<id>/<family>.json を手本に id、family、author、origin、license（MIT）、nodes を記載します。変更点と許諾を記録し、貢献者の表記とMITの通知を残して権利関係の確認を依頼します。",
       "tools/art.py と docs/delivery.md に従い、構造化データで提出します。g、path、rect、塗りの circle を描画順に並べ、ノードは全体で64個、同じ親の下で32個、グループは4階層までとします。変換は許可された数値の組だけを使います。パスは移動から始まる1〜256個の命令配列で表し、塗りには evenodd を使います。線のパスは fill を none、線幅を1〜4、線端を butt、round、square のいずれか、結合を round か miter にします。ノードの不透明度は0.2〜1です。各作例の線幅は描き始めるときの目安です。",
       "提案中の作品は採用済みの組から分けます。contract/promotions.jsonl は contract/originals と候補からの初期選定を記録したものです。現在の採用元は contract/i06/selections.jsonl でハッシュまで固定され、Prism の team には NEW-A が使われています。配置だけでは採用されません。全ファミリーでIDをそろえ、対象コミットの出典、コード、描画結果を別のレビュアーが確認してから選定記録を更新します。",

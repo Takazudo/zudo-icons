@@ -30,7 +30,7 @@ import {
 import { design, subjects } from "../dist/metadata.js";
 import { resolve } from "../dist/build.js";
 const root = "evidence/site";
-assert.equal(Object.keys(inventory(root)).length, 694);
+assert.equal(Object.keys(inventory(root)).length, 794);
 checkCatalog(root);
 const tsApi = new API();
 function guard(source) {
@@ -153,7 +153,7 @@ try {
     await plain.goto(mount + locale + "browse/rounded/");
     assert.equal(
       await results(plain, locale).getByRole("listitem").count(),
-      640,
+      740,
     );
     assert(await plain.locator("#search-privacy").isHidden());
     await checkCurrent(plain.locator("#plain"), "Rounded");
@@ -305,7 +305,7 @@ try {
         const links = await plain
           .locator("li a")
           .evaluateAll((as) => as.map((a) => a.hash));
-        assert.equal(links.length, 640);
+        assert.equal(links.length, 740);
         assert.deepEqual(
           links,
           subjects.map(({ id }) => "#icon-" + id),
@@ -360,7 +360,7 @@ try {
         for (const hash of links) {
           await plain.goto(mount + path + hash);
           // Scope the twelve links to the actual fragment target. A page-wide
-          // :has() on every navigation repeatedly scans all 640 detail panels.
+          // :has() on every navigation repeatedly scans all 740 detail panels.
           const match = await plain.evaluate((hash) => {
             const targets = document.querySelectorAll(hash);
             const article = targets[0]?.closest("article");
@@ -375,7 +375,7 @@ try {
         }
         console.log(mount + path, total);
       }
-    assert.equal(total, 12800);
+    assert.equal(total, 14800);
     console.log("direct script-free subjects", mount, total);
     await plain.close();
   }
@@ -1179,7 +1179,7 @@ try {
       await p.waitForFunction(
         () =>
           document.querySelectorAll("li[data-terms]:not([hidden])").length ===
-          640,
+          740,
       );
       assert.equal(await p.inputValue("#category"), "");
       await p.locator("#search").fill("synth");
@@ -1237,7 +1237,7 @@ try {
   const input = p.locator("input[type=search]");
   await input.dispatchEvent("compositionstart");
   await input.fill("はじめ");
-  assert.equal(await p.locator("li[data-terms]:visible").count(), 640);
+  assert.equal(await p.locator("li[data-terms]:visible").count(), 740);
   await input.dispatchEvent("compositionend");
   await input.fill("はじめに");
   assert.equal(await p.locator("li[data-terms]:visible").count(), 1);

@@ -6,9 +6,11 @@ import subprocess
 import tempfile
 from unittest.mock import patch
 
+import expansion_740
 import generate
 import rehearse_release as rehearsal
 import release_spec as spec
+from check import package_ids
 from release import digest, inventory, parse
 from test_package import pack_tree
 
@@ -34,10 +36,11 @@ def verify_format(root, archive, baseline, release):
 
 
 def candidate(root):
-    legacy, proposal = generate.inspect_tree()
+    previous, _, proposal = expansion_740.pending()
     proposal.inventory()
     # Inject only at the package API. No simulated review, receipt or ledger.
-    with patch.object(generate, 'successor', return_value=(proposal.subjects, legacy | proposal.cells)) as api:
+    with patch.object(generate, 'successor', return_value=(proposal.subjects, previous | proposal.cells)) as api, \
+            patch.object(generate, 'package_ids', return_value=list(proposal.subjects)):
         files = generate.compile_package()
         api.assert_called_once_with()
     return pack_tree(files, root / 'dist')
@@ -74,5 +77,10 @@ if __name__ == '__main__':
     assert rehearsal.run('npm', '--version') == '11.9.0'
     with tempfile.TemporaryDirectory() as tmp:
         historical(Path(tmp))
-    with tempfile.TemporaryDirectory() as first, tempfile.TemporaryDirectory() as second:
+    # The pending IDs apply to every independent path check of the fixture.
+    with patch.object(expansion_740, 'RECEIPT', None):
+        base = package_ids()
+    ids = sorted([*base, *expansion_740.assignments(base).batches])
+    with tempfile.TemporaryDirectory() as first, tempfile.TemporaryDirectory() as second, \
+            patch('check.package_ids', return_value=ids):
         fixture(Path(first), Path(second))
